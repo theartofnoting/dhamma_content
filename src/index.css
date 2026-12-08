@@ -1,44 +1,57 @@
 @import "tailwindcss";
-@import "./theme/tokens.css";
-@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Myanmar", "Padauk", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
 
 @layer base {
   html {
-    font-family: var(--font-body);
+    font-family: var(--font-sans);
+    background-color: #F8F7F4;
+    color: #1C1917;
     scroll-behavior: smooth;
-    background-color: var(--surface-canvas);
-    color: var(--ink-primary);
   }
 
-  h1,
-  h2,
-  h3,
-  .font-display {
-    font-family: var(--font-display);
-  }
-
-  .font-mono-code {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
+  h1, h2, h3 {
+    text-wrap: balance;
   }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+/* Custom subtle range input for audio scrubber */
+input[type="range"].audio-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
 }
 
-.text-balance {
-  text-wrap: balance;
+input[type="range"].audio-scrubber::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+}
+
+input[type="range"].audio-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #1E4D3B;
+  margin-top: -4px;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].audio-scrubber:hover::-webkit-slider-thumb {
+  transform: scale(1.2);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }

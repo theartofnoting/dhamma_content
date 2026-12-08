@@ -1,6 +1,6 @@
 {
-  "name": "Vipassana Bhavana — Dhamma Page",
-  "description": "Sổ tay lưu trữ Pháp thoại và hướng dẫn thực hành từ các Thiền sư (Sayadaw) và các hoạt động của nhóm Vipassana Bhavana.",
+  "name": "Ovada Katha Audio Archive",
+  "description": "Bilingual English and Vietnamese Dhamma discourse archive with labeled script blocks and Gemini Text-to-Speech narration.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
