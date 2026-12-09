@@ -217,3 +217,172 @@ export function formatFileSize(bytes: number): string {
   }
   return `${Math.round(bytes / 1024)} KB`;
 }
+
+// Compatibility types and helpers retained for the archive's legacy admin,
+// code-block, and TTS views. The public catalog uses the shared catalog types
+// above, while these helpers remain isolated to those optional views.
+export type LanguageTrack = "burm" | "eng" | "viet";
+export type TtsModelId =
+  | "gemini-3.8-flash-lite-tts"
+  | "gemini-3.8-flash-tts";
+export type VoiceName = "Charon" | "Kore" | "Zephyr" | "Fenrir" | "Puck";
+
+export interface HostedAudioInfo {
+  url: string;
+  filename: string;
+  size: number;
+}
+
+export interface DiscoveredSeriesItem {
+  id: string;
+  number: string;
+  baseFilename: string;
+  dateRaw: string;
+  sttFiles: {
+    burm?: string;
+    eng?: string;
+    viet?: string;
+  };
+  hostedAudio: {
+    burm?: HostedAudioInfo;
+    eng?: HostedAudioInfo;
+    viet?: HostedAudioInfo;
+  };
+  docxUrl?: string;
+}
+
+export interface LoadedLecture {
+  id: string;
+  number: string;
+  baseFilename: string;
+  dateDisplay: string;
+  dateDisplayViet: string;
+  titleBurm: string;
+  titleEng: string;
+  titleViet: string;
+  summaryEng: string;
+  summaryViet: string;
+  keyTerms: string[];
+  burmText: string;
+  engText: string;
+  vietText: string;
+  hostedAudio: {
+    burm?: HostedAudioInfo;
+    eng?: HostedAudioInfo;
+    viet?: HostedAudioInfo;
+  };
+  docxUrl?: string;
+  isCustom?: boolean;
+}
+
+export interface VoiceOption {
+  name: VoiceName;
+  label: string;
+  character: string;
+}
+
+export interface StylePreset {
+  id: string;
+  label: string;
+  prompt: string;
+}
+
+export const VOICE_OPTIONS: VoiceOption[] = [
+  { name: "Charon", label: "Charon", character: "Measured, resonant monastic calm" },
+  { name: "Kore", label: "Kore", character: "Clear, poised editorial clarity" },
+  { name: "Zephyr", label: "Zephyr", character: "Gentle, unhurried contemplative tone" },
+  { name: "Fenrir", label: "Fenrir", character: "Deep, grounded elder cadence" },
+  { name: "Puck", label: "Puck", character: "Warm, approachable instructional voice" },
+];
+
+export const STYLE_PRESETS: StylePreset[] = [
+  {
+    id: "dhamma-discourse",
+    label: "Serene Discourse",
+    prompt:
+      "Calm, unhurried, compassionate monastic Dhamma discourse with clear Pali pronunciation and peaceful pauses between teachings.",
+  },
+  {
+    id: "clear-study",
+    label: "Clear Study",
+    prompt: "Clear, articulate instructional narration with crisp pronunciation and steady, even pacing.",
+  },
+  {
+    id: "meditative",
+    label: "Quiet Reflection",
+    prompt:
+      "Soft, unhurried meditative reading with gentle warmth, unforced cadence, and serene stillness.",
+  },
+];
+
+export interface EditorialMetadata {
+  dateDisplay: string;
+  dateDisplayViet: string;
+  titleEng: string;
+  titleViet: string;
+  titleBurm: string;
+  summaryEng: string;
+  summaryViet: string;
+  keyTerms: string[];
+}
+
+export const EDITORIAL_METADATA: Record<string, EditorialMetadata> = {};
+
+export function parseDateRaw(dateRaw: string): { eng: string; viet: string } {
+  const match = dateRaw.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+  if (!match) {
+    return { eng: dateRaw || "Undated", viet: dateRaw || "Không rõ ngày" };
+  }
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3]);
+  const months = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+  return {
+    eng: `${months[month - 1] ?? "Month"} ${day}, ${year}`,
+    viet: `${day} tháng ${month}, ${year}`,
+  };
+}
+
+export function parseTranscriptSegments(rawText: string): ParsedTranscript {
+  return parseTranscript(rawText);
+}
+
+export function countWords(text: string): number {
+  const normalized = text.trim();
+  return normalized ? normalized.split(/\s+/).length : 0;
+}
+
+export function formatExactBlocks(
+  lecture: LoadedLecture,
+  languages: LanguageTrack[]
+): string {
+  const label: Record<LanguageTrack, string> = {
+    burm: "BURMESE",
+    eng: "ENGLISH",
+    viet: "VIETNAMESE",
+  };
+  return languages
+    .map((language) => {
+      const text =
+        language === "burm"
+          ? lecture.burmText
+          : language === "eng"
+            ? lecture.engText
+            : lecture.vietText;
+      return `=== ${label[language]} ===\n${text.trim()}`;
+    })
+    .join("\n\n");
+}

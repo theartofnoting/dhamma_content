@@ -19,6 +19,8 @@ export interface ActiveAudioTrack {
   languageLabel: string;
   filename: string;
   url: string;
+  blob?: Blob;
+  downloadFilename?: string;
 }
 
 interface AudioDockProps {

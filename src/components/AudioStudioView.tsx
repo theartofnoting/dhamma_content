@@ -437,12 +437,15 @@ export function AudioStudioView({
                             </button>
                             <button
                               type="button"
-                              onClick={() =>
-                                downloadBlob(
-                                  cached.blob!,
-                                  cached.downloadFilename
-                                )
-                              }
+                              onClick={() => {
+                                if (cached.blob) {
+                                  downloadBlob(
+                                    cached.blob,
+                                    cached.downloadFilename ??
+                                      `${lecture.baseFilename}_${lang}.wav`
+                                  );
+                                }
+                              }}
                               className="inline-flex items-center gap-1 rounded-md bg-[#1E4D3B]/10 px-2.5 py-1.5 text-xs font-medium text-[#1E4D3B] hover:bg-[#1E4D3B]/15 whitespace-nowrap"
                             >
                               <Download
