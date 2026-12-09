@@ -46,18 +46,15 @@ export function PracticeTipsSection({
   return (
     <section
       id="tips-section"
-      className="border-t border-[#E5DFD3] bg-[#FBF9F5] py-14"
+      className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-16"
     >
-      <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium tracking-wider uppercase text-[#78716C]">
-              {dict.navTips}
-            </p>
-            <h2 className="mt-1.5 font-serif text-3xl font-semibold text-[#1C1917] sm:text-4xl">
+            <h2 className="font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[36px]">
               {dict.navTips}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
+            <p className="mt-2 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
               {dict.tipsSectionSubtitle}
             </p>
           </div>
@@ -69,10 +66,10 @@ export function PracticeTipsSection({
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
                     selectedCategory === cat
-                      ? "border-[#1E4D3B] bg-[#1E4D3B] text-white"
-                      : "border-[#E5DFD3] bg-white text-[#57534E] hover:text-[#1C1917]"
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {cat === "All" ? dict.allFilter : cat}
@@ -82,20 +79,20 @@ export function PracticeTipsSection({
           )}
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="mt-9 grid grid-cols-1 gap-6 md:grid-cols-3">
           {filteredTips.map((tip) => (
             <article
               key={tip.id}
-              className="flex flex-col justify-between rounded-xl border border-[#E5DFD3] bg-white p-6"
+              className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 p-6 sm:p-7"
             >
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-wider text-[#78716C]">
+                <p className="text-xs font-medium text-[var(--accent)]">
                   {tip.category}
                 </p>
-                <h3 className="mt-2 font-serif text-xl font-semibold text-[#1C1917]">
+                <h3 className="mt-2 font-serif text-xl font-medium leading-snug text-[var(--text-primary)]">
                   {pickLocalizedText(tip.title, locale)}
                 </h3>
-                <p className="mt-3 text-sm leading-[1.75] text-[#57534E]">
+                <p className="mt-3 text-sm leading-[1.8] text-[var(--text-secondary)]">
                   {pickLocalizedText(tip.body, locale)}
                 </p>
               </div>

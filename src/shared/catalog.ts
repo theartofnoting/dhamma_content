@@ -19,6 +19,7 @@ export interface AudioAssetRef {
 
 export interface DiscourseRecord {
   id: string; // canonical key: "<lineage>::<sayadaw>::<numberOrSlug>"
+  urlSlug: string; // clean short URL slug: "<lineage-slug>/<number-or-title-slug>", e.g. "aung-thu-kha/3-001"
   lineage: string;
   sayadaw: string; // teacher name or "Unknown"
   teacher: string; // alias for lineage/sayadaw display compatibility
@@ -87,6 +88,88 @@ export function encodeAssetPath(relativePath: string): string {
     .split("/")
     .map((segment) => encodeURIComponent(segment))
     .join("/");
+}
+
+/**
+ * Converts a lineage name, discourse number, or title into a clean lowercase URL segment.
+ * Examples:
+ * - "Aung Thu Kha" -> "aung-thu-kha"
+ * - "3.001" -> "3-001"
+ * - "Ovādakathā" -> "ovadakatha"
+ * - "Thiền Định" -> "thien-dinh"
+ */
+export function slugifyUrlPart(raw: string): string {
+  return raw
+    .replace(/[đĐ]/g, "d")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Builds the short, human-readable discourse URL slug: `<lineage-slug>/<number-or-title-slug>`.
+ * Example: `aung-thu-kha/3-001`
+ */
+export function buildDiscourseUrlSlug(
+  discourse: Pick<DiscourseRecord, "lineage" | "number" | "slugTitle" | "baseFilename">
+): string {
+  const lineageSlug = slugifyUrlPart(discourse.lineage) || "dhamma";
+  const itemRaw = discourse.number?.trim() || discourse.slugTitle?.trim() || discourse.baseFilename?.trim() || "";
+  const itemSlug = slugifyUrlPart(itemRaw) || "discourse";
+  return `${lineageSlug}/${itemSlug}`;
+}
+
+function safeDecodeURIComponent(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+/**
+ * Resolves a discourse from either the clean short URL (`aung-thu-kha/3-001`)
+ * or legacy encoded canonical ID (`Aung%20Thu%20Kha%3A%3AAung%20Thu%20Kha%3A%3A001`).
+ */
+export function findDiscourseByUrlParam(
+  discourses: DiscourseRecord[],
+  rawParam: string
+): DiscourseRecord | null {
+  const trimmed = rawParam.trim().replace(/^\/+|\/+$/g, "");
+  if (!trimmed) return null;
+
+  const decoded = safeDecodeURIComponent(trimmed).trim().replace(/^\/+|\/+$/g, "");
+  const lowerTrimmed = trimmed.toLowerCase();
+  const lowerDecoded = decoded.toLowerCase();
+
+  // 1. Exact clean urlSlug match (preferred)
+  const bySlug = discourses.find(
+    (d) =>
+      d.urlSlug.toLowerCase() === lowerTrimmed ||
+      d.urlSlug.toLowerCase() === lowerDecoded
+  );
+  if (bySlug) return bySlug;
+
+  // 2. Exact legacy canonical ID match (100% backward compatibility)
+  const byId = discourses.find((d) => d.id === decoded || d.id === trimmed);
+  if (byId) return byId;
+
+  // 3. Fallback: match by original un-overridden filename number inside same lineage
+  const parts = lowerDecoded.split("/");
+  if (parts.length === 2) {
+    const [linPart, numPart] = parts;
+    const byLineageAndBaseNum = discourses.find((d) => {
+      if (slugifyUrlPart(d.lineage) !== linPart) return false;
+      const baseNumMatch = d.baseFilename.match(/^(\d+)/);
+      const baseNumSlug = baseNumMatch ? slugifyUrlPart(baseNumMatch[1]) : "";
+      return baseNumSlug === numPart || slugifyUrlPart(d.number) === numPart;
+    });
+    if (byLineageAndBaseNum) return byLineageAndBaseNum;
+  }
+
+  return null;
 }
 
 /**
@@ -389,6 +472,12 @@ export function buildCatalogFromEntries(
       const parsedDate = parseDateRaw(meta.dateRaw);
       record = {
         id: canonicalId,
+        urlSlug: buildDiscourseUrlSlug({
+          lineage,
+          number: meta.number,
+          slugTitle: meta.slugTitle,
+          baseFilename: effectiveBaseFilename,
+        }),
         lineage,
         sayadaw,
         teacher: sayadaw,
@@ -409,6 +498,7 @@ export function buildCatalogFromEntries(
       if (kind === "text" && /^[0-9a-zA-Z._-]+$/.test(effectiveBaseFilename)) {
         record.baseFilename = effectiveBaseFilename;
         if (meta.slugTitle) record.slugTitle = meta.slugTitle;
+        record.urlSlug = buildDiscourseUrlSlug(record);
       }
       if (!record.dateRaw && meta.dateRaw) {
         const parsedDate = parseDateRaw(meta.dateRaw);
@@ -498,7 +588,12 @@ export function mergeDiscourseWithMeta(
   discourse: DiscourseRecord,
   meta: DiscourseMetaLike | undefined
 ): DiscourseRecord {
-  if (!meta) return discourse;
+  if (!meta) {
+    return {
+      ...discourse,
+      urlSlug: discourse.urlSlug || buildDiscourseUrlSlug(discourse),
+    };
+  }
 
   const nextDateRaw = meta.dateRaw !== undefined ? meta.dateRaw : discourse.dateRaw;
   const parsedDate =
@@ -510,15 +605,24 @@ export function mergeDiscourseWithMeta(
           my: discourse.dateDisplayMy,
         };
 
+  const nextLineage = meta.lineage || discourse.lineage;
   const nextSayadaw = meta.sayadaw || discourse.sayadaw;
+  const nextNumber = meta.number !== undefined ? meta.number : discourse.number;
+  const nextSlugTitle = meta.slugTitle || discourse.slugTitle;
 
   return {
     ...discourse,
-    lineage: meta.lineage || discourse.lineage,
+    urlSlug: buildDiscourseUrlSlug({
+      lineage: nextLineage,
+      number: nextNumber,
+      slugTitle: nextSlugTitle,
+      baseFilename: discourse.baseFilename,
+    }),
+    lineage: nextLineage,
     sayadaw: nextSayadaw,
     teacher: nextSayadaw,
-    number: meta.number !== undefined ? meta.number : discourse.number,
-    slugTitle: meta.slugTitle || discourse.slugTitle,
+    number: nextNumber,
+    slugTitle: nextSlugTitle,
     customTitle: meta.title ?? discourse.customTitle,
     dateRaw: nextDateRaw,
     dateDisplayEng: parsedDate.eng,

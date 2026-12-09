@@ -1,20 +1,85 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Cormorant Garamond", "Noto Serif Myanmar", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "Noto Sans Myanmar", "Padauk", system-ui, -apple-system, sans-serif;
+  --font-serif: "Lora", "Noto Serif Myanmar", Georgia, serif;
+  --font-sans: "Be Vietnam Pro", "Noto Sans Myanmar", "Padauk", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ==========================================================================
+   Three Luminous Daylight Sanctuary Templates (Zero Warm-Yellow / Dark Cliché)
+   ========================================================================== */
+
+:root,
+[data-theme="mist"] {
+  --bg-canvas: #ffffff;
+  --bg-surface: #f4f8fa;
+  --bg-subtle: #eaf1f5;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --border-subtle: #e2eaf0;
+  --border-strong: #c8d6e0;
+  --text-primary: #14202b;
+  --text-secondary: #4a5c6d;
+  --text-muted: #768899;
+  --accent: #1b627b;
+  --accent-hover: #134c61;
+  --accent-soft: #e9f3f7;
+  --accent-border: rgba(27, 98, 123, 0.28);
+}
+
+[data-theme="lotus"] {
+  --bg-canvas: #ffffff;
+  --bg-surface: #f6f7fb;
+  --bg-subtle: #eceff7;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --border-subtle: #e4e7f0;
+  --border-strong: #ccd1e3;
+  --text-primary: #1a1f31;
+  --text-secondary: #515870;
+  --text-muted: #7c839b;
+  --accent: #3b5288;
+  --accent-hover: #2d406d;
+  --accent-soft: #edf1fa;
+  --accent-border: rgba(59, 82, 136, 0.28);
+}
+
+[data-theme="dew"] {
+  --bg-canvas: #ffffff;
+  --bg-surface: #f3f8f6;
+  --bg-subtle: #e6f2ed;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --border-subtle: #dcebe4;
+  --border-strong: #c1dad0;
+  --text-primary: #15241e;
+  --text-secondary: #4a6058;
+  --text-muted: #728880;
+  --accent: #1f6e5b;
+  --accent-hover: #165747;
+  --accent-soft: #e8f5f1;
+  --accent-border: rgba(31, 110, 91, 0.28);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #FBF9F5;
-    color: #1C1917;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     scroll-behavior: smooth;
   }
 
-  h1, h2, h3 {
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+  }
+
+  h1,
+  h2,
+  h3 {
     text-wrap: balance;
   }
 }
@@ -38,7 +103,7 @@ input[type="range"].audio-scrubber::-webkit-slider-thumb {
   width: 12px;
   height: 12px;
   border-radius: 9999px;
-  background: #1E4D3B;
+  background: var(--accent);
   margin-top: -4px;
   transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -51,7 +116,9 @@ input[type="range"].audio-scrubber:hover::-webkit-slider-thumb {
   html {
     scroll-behavior: auto;
   }
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }

@@ -6,6 +6,8 @@ import { defineConfig, type Plugin } from 'vite';
 import {
   buildCatalogFromEntries,
   encodeAssetPath,
+  mergeDiscourseWithMeta,
+  type DiscourseMetaLike,
   type RawAssetEntry,
 } from './src/shared/catalog';
 
@@ -58,6 +60,20 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
       const repo = (process.env.VITE_GITHUB_REPO || 'dhamma_content').trim();
       const manifest = buildCatalogFromEntries(entries, `${owner}/${repo}`);
 
+      // Read optional archive.json overrides so sitemap.xml emits clean final slugs
+      let discourseMetaMap: Record<string, DiscourseMetaLike> = {};
+      const archivePath = path.join(publicDir, 'content', 'archive.json');
+      if (fs.existsSync(archivePath)) {
+        try {
+          const parsed = JSON.parse(fs.readFileSync(archivePath, 'utf-8')) as {
+            discourseMeta?: Record<string, DiscourseMetaLike>;
+          };
+          discourseMetaMap = parsed.discourseMeta ?? {};
+        } catch {
+          discourseMetaMap = {};
+        }
+      }
+
       // 1. Static zero-hardcode assets manifest for GitHub Pages
       fs.writeFileSync(
         path.join(distDir, 'assets-manifest.json'),
@@ -83,8 +99,9 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
 
       for (const group of manifest.teachers) {
         for (const d of group.discourses) {
+          const merged = mergeDiscourseWithMeta(d, discourseMetaMap[d.id]);
           urls.push({
-            loc: `${siteBase}/#discourse/${encodeURIComponent(d.id)}`,
+            loc: `${siteBase}/#discourse/${merged.urlSlug}`,
             priority: '0.8',
           });
         }

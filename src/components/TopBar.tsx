@@ -51,10 +51,10 @@ export function TopBar({
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-[#E5DFD3] bg-[#FBF9F5]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
         {adminSession.isAuthenticated && viewMode !== "admin" && (
-          <div className="border-b border-[#173D2E] bg-[#1E4D3B] text-white">
-            <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-1.5 text-xs sm:px-8">
+          <div className="bg-[var(--accent)] text-white">
+            <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-1.5 text-xs sm:px-8">
               <div className="flex min-w-0 items-center gap-2 truncate">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">
@@ -69,7 +69,7 @@ export function TopBar({
                   )}
                 </span>
                 {hasPendingAdminChanges && (
-                  <span className="hidden sm:inline font-mono text-[11px] text-[#FDE68A]">
+                  <span className="hidden sm:inline font-mono text-[11px] text-white/85">
                     · Unpublished edits
                   </span>
                 )}
@@ -94,12 +94,12 @@ export function TopBar({
           </div>
         )}
 
-        <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between gap-4 px-4 sm:h-16 sm:gap-8 sm:px-8">
-          {/* Zone 1: Single-line editorial Brand wordmark */}
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-8">
+          {/* Zone 1: Single-line calm serif brand wordmark */}
           <button
             type="button"
             onClick={() => handleSelectNav("discourses")}
-            className="font-serif text-xl font-semibold tracking-tight text-[#1C1917] sm:text-2xl whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E4D3B]"
+            className="font-serif text-xl font-medium tracking-tight text-[var(--text-primary)] sm:text-[22px] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
           >
             {dict.brand}
           </button>
@@ -107,7 +107,7 @@ export function TopBar({
           {/* Zone 2: Clear, high-contrast 5-link primary navigation (desktop) */}
           <nav
             aria-label="Primary"
-            className="hidden lg:flex h-full items-center gap-7"
+            className="hidden lg:flex h-full items-center gap-8"
           >
             {navItems.map((item) => {
               const isActive =
@@ -118,17 +118,17 @@ export function TopBar({
                   type="button"
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => handleSelectNav(item.id)}
-                  className={`relative inline-flex h-full items-center text-[15px] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E4D3B] ${
+                  className={`relative inline-flex h-full items-center text-[15px] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] ${
                     isActive
-                      ? "font-semibold text-[#1E4D3B]"
-                      : "font-medium text-[#292524] hover:text-[#1E4D3B]"
+                      ? "font-semibold text-[var(--accent)]"
+                      : "font-normal text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <span>{item.label}</span>
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-t-full bg-[#1E4D3B]"
+                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent)]"
                     />
                   )}
                 </button>
@@ -141,7 +141,7 @@ export function TopBar({
             <div
               role="group"
               aria-label="Website language"
-              className="inline-flex items-center rounded-lg border border-[#DCD4C6] bg-[#F4EFE6] p-0.5"
+              className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5"
             >
               {LOCALE_OPTIONS.map((item) => {
                 const isActive = locale === item.id;
@@ -152,10 +152,10 @@ export function TopBar({
                     aria-pressed={isActive}
                     onClick={() => onChangeLocale(item.id)}
                     title={item.native}
-                    className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                       isActive
-                        ? "bg-[#1E4D3B] text-white"
-                        : "text-[#44403C] hover:text-[#1C1917]"
+                        ? "bg-[var(--bg-canvas)] text-[var(--accent)] shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     <span className="hidden sm:inline">{item.native}</span>
@@ -167,10 +167,14 @@ export function TopBar({
 
             <button
               type="button"
-              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-label={
+                mobileMenuOpen
+                  ? "Close navigation menu"
+                  : "Open navigation menu"
+              }
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((open) => !open)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#E5DFD3] bg-white text-[#1C1917] transition-colors hover:bg-[#F4EFE6] lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface)] lg:hidden"
             >
               {mobileMenuOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -185,9 +189,9 @@ export function TopBar({
         {mobileMenuOpen && (
           <nav
             aria-label="Mobile menu"
-            className="border-t border-[#E5DFD3] bg-[#FBF9F5] px-4 py-3 shadow-sm lg:hidden"
+            className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 shadow-sm lg:hidden"
           >
-            <div className="flex flex-col divide-y divide-[#EFEAE0]">
+            <div className="flex flex-col divide-y divide-[var(--border-subtle)]">
               {navItems.map((item) => {
                 const isActive =
                   viewMode === "public" && activeSection === item.id;
@@ -199,15 +203,15 @@ export function TopBar({
                     onClick={() => handleSelectNav(item.id)}
                     className={`flex min-h-[48px] w-full items-center justify-between px-2 text-left text-base transition-colors ${
                       isActive
-                        ? "font-semibold text-[#1E4D3B]"
-                        : "font-medium text-[#1C1917] hover:text-[#1E4D3B]"
+                        ? "font-semibold text-[var(--accent)]"
+                        : "font-normal text-[var(--text-primary)] hover:text-[var(--accent)]"
                     }`}
                   >
                     <span>{item.label}</span>
                     {isActive && (
                       <span
                         aria-hidden="true"
-                        className="h-2 w-2 rounded-full bg-[#1E4D3B]"
+                        className="h-2 w-2 rounded-full bg-[var(--accent)]"
                       />
                     )}
                   </button>
@@ -218,11 +222,11 @@ export function TopBar({
         )}
       </header>
 
-      {/* Non-sticky legible section tabs on mobile/tablet (public browse view only — stays out of the way when reading!) */}
+      {/* Non-sticky legible section tabs on mobile/tablet (public browse view only) */}
       {viewMode === "public" && (
         <nav
           aria-label="Section tabs"
-          className="border-b border-[#E5DFD3] bg-white lg:hidden"
+          className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] lg:hidden"
         >
           <div className="flex items-center gap-1 overflow-x-auto px-3 sm:px-6 no-scrollbar">
             {navItems.map((item) => {
@@ -235,15 +239,15 @@ export function TopBar({
                   onClick={() => handleSelectNav(item.id)}
                   className={`relative inline-flex min-h-[46px] items-center px-3.5 text-[15px] whitespace-nowrap shrink-0 transition-colors ${
                     isActive
-                      ? "font-semibold text-[#1E4D3B]"
-                      : "font-medium text-[#44403C] hover:text-[#1C1917]"
+                      ? "font-semibold text-[var(--accent)]"
+                      : "font-normal text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <span>{item.label}</span>
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-2 bottom-0 h-[2.5px] rounded-t-full bg-[#1E4D3B]"
+                      className="absolute inset-x-2 bottom-0 h-[2px] bg-[var(--accent)]"
                     />
                   )}
                 </button>

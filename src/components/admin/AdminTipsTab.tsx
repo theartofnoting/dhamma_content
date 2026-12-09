@@ -142,10 +142,10 @@ export function AdminTipsTab({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#1C1917]">
+          <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
             Practice Tips ({archive.tips.length})
           </h2>
-          <p className="mt-0.5 text-sm text-[#57534E]">
+          <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
             Trilingual meditation reminders for sitting, walking, and daily
             mindfulness.
           </p>
@@ -153,7 +153,7 @@ export function AdminTipsTab({
         <button
           type="button"
           onClick={openNew}
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#1E4D3B] px-4 py-2 text-sm font-semibold text-white hover:bg-[#173D2E]"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Add Tip</span>
@@ -163,17 +163,17 @@ export function AdminTipsTab({
       {editingId && (
         <form
           onSubmit={handleSave}
-          className="rounded-xl border border-[#1E4D3B]/30 bg-white p-5 sm:p-6 space-y-5"
+          className="rounded-xl border border-[var(--accent)]/30 bg-white p-5 sm:p-6 space-y-5"
         >
           <div className="flex items-center justify-between">
-            <h3 className="font-serif text-xl font-semibold text-[#1C1917]">
+            <h3 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
               {editingId === "new" ? "New Practice Tip" : "Edit Practice Tip"}
             </h3>
             <button
               type="button"
               onClick={() => setEditingId(null)}
               aria-label="Close practice tip form"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#78716C] hover:bg-[#F4EFE6]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-surface)]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -182,7 +182,7 @@ export function AdminTipsTab({
           <div className="max-w-xs">
             <label
               htmlFor="tip-category"
-              className="block text-xs font-semibold uppercase tracking-wide text-[#57534E]"
+              className="block text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]"
             >
               Category
             </label>
@@ -195,7 +195,7 @@ export function AdminTipsTab({
                   category: e.target.value as TipCategory,
                 }))
               }
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3 py-2 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
             >
               {TIP_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -209,7 +209,7 @@ export function AdminTipsTab({
             <div>
               <label
                 htmlFor="tip-title-vi"
-                className="block text-xs font-semibold text-[#57534E]"
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
                 Title (Tiếng Việt)
               </label>
@@ -220,11 +220,11 @@ export function AdminTipsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, titleVi: e.target.value }))
                 }
-                className="mt-1 min-h-[42px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+                className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
               <label
                 htmlFor="tip-body-vi"
-                className="mt-3 block text-xs font-medium text-[#57534E]"
+                className="mt-3 block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Body (Tiếng Việt)
               </label>
@@ -235,14 +235,14 @@ export function AdminTipsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, bodyVi: e.target.value }))
                 }
-                className="mt-1 w-full rounded-lg border border-[#D6CEBE] bg-white p-3 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-white p-3 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="tip-title-en"
-                className="block text-xs font-semibold text-[#57534E]"
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
                 Title (English)
               </label>
@@ -253,11 +253,11 @@ export function AdminTipsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, titleEn: e.target.value }))
                 }
-                className="mt-1 min-h-[42px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+                className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
               <label
                 htmlFor="tip-body-en"
-                className="mt-3 block text-xs font-medium text-[#57534E]"
+                className="mt-3 block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Body (English)
               </label>
@@ -268,14 +268,14 @@ export function AdminTipsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, bodyEn: e.target.value }))
                 }
-                className="mt-1 w-full rounded-lg border border-[#D6CEBE] bg-white p-3 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-white p-3 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="tip-title-my"
-                className="block text-xs font-semibold text-[#57534E]"
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
                 Title (မြန်မာ)
               </label>
@@ -286,11 +286,11 @@ export function AdminTipsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, titleMy: e.target.value }))
                 }
-                className="mt-1 min-h-[42px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+                className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
               <label
                 htmlFor="tip-body-my"
-                className="mt-3 block text-xs font-medium text-[#57534E]"
+                className="mt-3 block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Body (မြန်မာ)
               </label>
@@ -301,7 +301,7 @@ export function AdminTipsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, bodyMy: e.target.value }))
                 }
-                className="mt-1 w-full rounded-lg border border-[#D6CEBE] bg-white p-3 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-white p-3 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
           </div>
@@ -310,14 +310,14 @@ export function AdminTipsTab({
             <button
               type="button"
               onClick={() => setEditingId(null)}
-              className="min-h-[42px] rounded-lg border border-[#D6CEBE] bg-white px-4 py-2 text-sm font-medium text-[#57534E]"
+              className="min-h-[42px] rounded-lg border border-[var(--border-strong)] bg-white px-4 py-2 text-sm font-medium text-[var(--text-secondary)]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#1E4D3B] px-5 py-2 text-sm font-semibold text-white hover:bg-[#173D2E] disabled:opacity-60"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60"
             >
               {isSaving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -355,7 +355,7 @@ export function AdminTipsTab({
             <button
               type="button"
               onClick={() => setConfirmDelete(null)}
-              className="min-h-[38px] rounded-lg border border-[#D6CEBE] bg-white px-4 py-1.5 text-xs font-medium text-[#1C1917]"
+              className="min-h-[38px] rounded-lg border border-[var(--border-strong)] bg-white px-4 py-1.5 text-xs font-medium text-[var(--text-primary)]"
             >
               Cancel
             </button>
@@ -363,9 +363,9 @@ export function AdminTipsTab({
         </div>
       )}
 
-      <div className="divide-y divide-[#EFEAE0] overflow-hidden rounded-xl border border-[#E5DFD3] bg-white">
+      <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white">
         {archive.tips.length === 0 ? (
-          <p className="p-6 text-sm text-[#57534E]">
+          <p className="p-6 text-sm text-[var(--text-secondary)]">
             No practice tips added yet.
           </p>
         ) : (
@@ -375,13 +375,13 @@ export function AdminTipsTab({
               className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
             >
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#1E4D3B]">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
                   {tip.category}
                 </p>
-                <p className="mt-0.5 font-serif text-lg font-semibold text-[#1C1917]">
+                <p className="mt-0.5 font-serif text-lg font-semibold text-[var(--text-primary)]">
                   {tip.title.vi || tip.title.en || tip.title.my || "Untitled"}
                 </p>
-                <p className="mt-0.5 line-clamp-1 text-xs text-[#57534E]">
+                <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-secondary)]">
                   {tip.body.vi || tip.body.en || tip.body.my}
                 </p>
               </div>
@@ -389,7 +389,7 @@ export function AdminTipsTab({
                 <button
                   type="button"
                   onClick={() => openEdit(tip)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1C1917] hover:border-[#1E4D3B] hover:text-[#1E4D3B]"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >
                   <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Edit</span>
@@ -398,7 +398,7 @@ export function AdminTipsTab({
                   type="button"
                   onClick={() => setConfirmDelete(tip)}
                   aria-label="Delete practice tip"
-                  className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[#E5DFD3] bg-white px-3 py-1.5 text-xs text-[#78716C] hover:border-[#DC2626]/40 hover:bg-[#FEF2F2] hover:text-[#DC2626]"
+                  className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs text-[var(--text-muted)] hover:border-[#DC2626]/40 hover:bg-[#FEF2F2] hover:text-[#DC2626]"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>

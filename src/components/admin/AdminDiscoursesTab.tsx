@@ -2,6 +2,7 @@ import {
   Edit3,
   FileAudio,
   FileText,
+  Link2,
   Loader2,
   Plus,
   Save,
@@ -12,11 +13,13 @@ import {
 } from "lucide-react";
 import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import type { SiteLocale } from "../../data/i18n";
-import type {
-  DiscourseRecord,
-  LanguageKey,
-  LoadedTranscripts,
+import {
+  parseTranscript,
+  type DiscourseRecord,
+  type LanguageKey,
+  type LoadedTranscripts,
 } from "../../data/lectures";
+import { fetchDiscourseTranscripts } from "../../services/catalogClient";
 import {
   commitFileToGitHub,
   deleteFileFromGitHub,
@@ -27,6 +30,7 @@ import {
 } from "../../services/serverAdmin";
 import {
   UNKNOWN_SAYADAW_KEY,
+  buildDiscourseUrlSlug,
   buildLineageAssetPath,
   sanitizePathSegment,
 } from "../../shared/catalog";
@@ -53,6 +57,7 @@ interface AdminDiscoursesTabProps {
     commitMessage: string
   ) => Promise<void>;
   onRefreshCatalog: () => Promise<void>;
+  onHydrateTranscript: (discourseId: string, loaded: LoadedTranscripts) => void;
   onNotify: (kind: "success" | "error", message: string) => void;
 }
 
@@ -106,6 +111,7 @@ export function AdminDiscoursesTab({
   transcriptCache,
   onPersistArchive,
   onRefreshCatalog,
+  onHydrateTranscript,
   onNotify,
 }: AdminDiscoursesTabProps) {
   const [search, setSearch] = useState("");
@@ -121,6 +127,8 @@ export function AdminDiscoursesTab({
     eng: string;
     burm: string;
   }>({ viet: "", eng: "", burm: "" });
+  const [isLoadingEditTranscripts, setIsLoadingEditTranscripts] =
+    useState(false);
   const [audioUploads, setAudioUploads] = useState<
     Partial<Record<LanguageKey, File>>
   >({});
@@ -168,6 +176,7 @@ export function AdminDiscoursesTab({
       const haystack = [
         d.number,
         d.slugTitle,
+        d.urlSlug,
         primary,
         secondary,
         d.lineage,
@@ -188,8 +197,30 @@ export function AdminDiscoursesTab({
     transcriptCache,
   ]);
 
+  // Live auto-extracted titles from loaded/edited .txt files so Admin always sees them!
+  const autoExtractedTitles = useMemo(() => {
+    const tr = editingDiscourse ? transcriptCache[editingDiscourse.id] : undefined;
+    return {
+      vi: parseTranscript(form.textViet).headerTitle || tr?.titles.viet || "",
+      en: parseTranscript(form.textEng).headerTitle || tr?.titles.eng || "",
+      my: parseTranscript(form.textBurm).headerTitle || tr?.titles.burm || "",
+    };
+  }, [editingDiscourse, form.textBurm, form.textEng, form.textViet, transcriptCache]);
+
+  const previewUrlSlug = useMemo(
+    () =>
+      buildDiscourseUrlSlug({
+        lineage: form.lineage || editingDiscourse?.lineage || "dhamma",
+        number: form.number,
+        slugTitle: form.slugTitle || editingDiscourse?.slugTitle || "",
+        baseFilename: editingDiscourse?.baseFilename || form.slugTitle || "",
+      }),
+    [editingDiscourse, form.lineage, form.number, form.slugTitle]
+  );
+
   const startCreate = () => {
     setEditingDiscourse(null);
+    setIsLoadingEditTranscripts(false);
     setForm({
       ...EMPTY_FORM,
       lineage: lineageSuggestions[0] || "",
@@ -229,9 +260,51 @@ export function AdminDiscoursesTab({
     setInitialTexts({ viet, eng, burm });
     setAudioUploads({});
     setActiveTranscriptTab(
-      viet ? "viet" : eng ? "eng" : burm ? "burm" : "viet"
+      viet
+        ? "viet"
+        : eng
+          ? "eng"
+          : burm
+            ? "burm"
+            : discourse.textFiles.viet
+              ? "viet"
+              : discourse.textFiles.eng
+                ? "eng"
+                : "burm"
     );
     setMode("edit");
+
+    // If any linked .txt file is missing from cache (e.g. opened right after login),
+    // fetch live transcripts on-demand directly from GitHub API / local / raw fallback!
+    const hasMissingLinkedText =
+      (Boolean(discourse.textFiles.viet) && !viet) ||
+      (Boolean(discourse.textFiles.eng) && !eng) ||
+      (Boolean(discourse.textFiles.burm) && !burm);
+
+    if (hasMissingLinkedText) {
+      setIsLoadingEditTranscripts(true);
+      const ghToken =
+        session.authMode === "github" ? session.token : undefined;
+      void fetchDiscourseTranscripts(discourse, session.repoTarget, ghToken, true)
+        .then((loaded) => {
+          onHydrateTranscript(discourse.id, loaded);
+          const nextViet = loaded.raw.viet || viet;
+          const nextEng = loaded.raw.eng || eng;
+          const nextBurm = loaded.raw.burm || burm;
+          setForm((prev) => ({
+            ...prev,
+            textViet: prev.textViet || nextViet,
+            textEng: prev.textEng || nextEng,
+            textBurm: prev.textBurm || nextBurm,
+          }));
+          setInitialTexts({ viet: nextViet, eng: nextEng, burm: nextBurm });
+        })
+        .finally(() => {
+          setIsLoadingEditTranscripts(false);
+        });
+    } else {
+      setIsLoadingEditTranscripts(false);
+    }
   };
 
   const handleLoadTxtFile = async (
@@ -281,7 +354,12 @@ export function AdminDiscoursesTab({
       onNotify("error", "Please enter a Lineage name.");
       return;
     }
-    if (!cleanSlug && !form.titleVi.trim() && !form.titleEn.trim() && !form.titleMy.trim()) {
+    if (
+      !cleanSlug &&
+      !form.titleVi.trim() &&
+      !form.titleEn.trim() &&
+      !form.titleMy.trim()
+    ) {
       onNotify(
         "error",
         "Please enter a short title / filename stem or at least one display title."
@@ -312,7 +390,6 @@ export function AdminDiscoursesTab({
     ].filter(Boolean);
     const computedBaseFilename = stemParts.join("_");
 
-    // Determine which text & audio files actually need to be written
     const filesToWrite: Array<{
       path: string;
       text?: string;
@@ -376,7 +453,6 @@ export function AdminDiscoursesTab({
 
     setIsSaving(true);
     try {
-      // 1) Write only new/changed asset files
       if (filesToWrite.length > 0) {
         if (session.authMode === "server") {
           await saveDiscourseFilesToServer(session.token, filesToWrite);
@@ -395,7 +471,6 @@ export function AdminDiscoursesTab({
         }
       }
 
-      // 2) Persist editable metadata overrides to archive.json
       const canonicalId =
         mode === "edit" && editingDiscourse
           ? editingDiscourse.id
@@ -502,27 +577,39 @@ export function AdminDiscoursesTab({
   };
 
   if (mode === "create" || mode === "edit") {
-    const editingDisplayTitle =
-      editingDiscourse
-        ? getDiscourseDisplayTitle(
-            editingDiscourse,
-            transcriptCache[editingDiscourse.id],
-            locale
-          ).primary
-        : "";
+    const editingDisplayTitle = editingDiscourse
+      ? getDiscourseDisplayTitle(
+          editingDiscourse,
+          transcriptCache[editingDiscourse.id],
+          locale
+        ).primary
+      : "";
+
+    const linkedTextEntries = editingDiscourse
+      ? (["viet", "eng", "burm"] as LanguageKey[])
+          .filter((l) => Boolean(editingDiscourse.textFiles[l]))
+          .map((l) => ({
+            lang: l === "viet" ? "VI" : l === "eng" ? "EN" : "MY",
+            path: editingDiscourse.textFiles[l]!.path,
+          }))
+      : [];
 
     return (
       <form onSubmit={handleSave} className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5DFD3] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
           <div>
-            <h2 className="font-serif text-2xl font-semibold text-[#1C1917]">
+            <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)]">
               {mode === "edit" ? "Edit Discourse" : "New Discourse"}
             </h2>
             {mode === "edit" && editingDisplayTitle && (
-              <p className="mt-0.5 text-sm text-[#57534E]">
+              <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
                 {editingDisplayTitle}
               </p>
             )}
+            <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-xs text-[var(--accent)]">
+              <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>#discourse/{previewUrlSlug}</span>
+            </p>
           </div>
           <button
             type="button"
@@ -530,28 +617,47 @@ export function AdminDiscoursesTab({
               setMode("list");
               setEditingDiscourse(null);
             }}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-sm font-medium text-[#57534E] hover:bg-[#F4EFE6] hover:text-[#1C1917]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
             <span>Cancel</span>
           </button>
         </div>
 
+        {/* Linked Source Files Diagnostic Strip */}
+        {mode === "edit" && linkedTextEntries.length > 0 && (
+          <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+            <p className="text-xs font-semibold text-[var(--text-primary)]">
+              Linked Repository Text Files ({linkedTextEntries.length})
+            </p>
+            <ul className="mt-2 space-y-1 font-mono text-xs text-[var(--text-secondary)]">
+              {linkedTextEntries.map((item) => (
+                <li key={item.lang} className="truncate">
+                  <span className="font-semibold text-[var(--accent)]">
+                    [{item.lang}]
+                  </span>{" "}
+                  {item.path}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* Core Metadata — ALL fields editable */}
-        <section className="rounded-xl border border-[#E5DFD3] bg-white p-5 sm:p-6">
-          <h3 className="text-sm font-semibold text-[#1C1917]">
+        <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6">
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
             Identity &amp; Metadata
           </h3>
-          <p className="mt-1 text-xs text-[#78716C]">
-            Every field below can be edited freely at any time without breaking
-            existing file links.
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            Every field below can be edited freely without breaking existing
+            file links.
           </p>
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <label
                 htmlFor="disc-number"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#57534E]"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Number (optional)
               </label>
@@ -562,15 +668,15 @@ export function AdminDiscoursesTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, number: e.target.value }))
                 }
-                placeholder="e.g. 001"
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+                placeholder="e.g. 3.001"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="disc-slug"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#57534E]"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Short Title / Filename Stem
               </label>
@@ -581,15 +687,15 @@ export function AdminDiscoursesTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, slugTitle: e.target.value }))
                 }
-                placeholder="e.g. Mindfulness Discourse"
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+                placeholder="e.g. Ovādakathā"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="disc-date"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#57534E]"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Date (D.M.YYYY)
               </label>
@@ -601,14 +707,14 @@ export function AdminDiscoursesTab({
                   setForm((p) => ({ ...p, dateRaw: e.target.value }))
                 }
                 placeholder="D.M.YYYY"
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="disc-lineage"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#57534E]"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Lineage *
               </label>
@@ -621,7 +727,7 @@ export function AdminDiscoursesTab({
                   setForm((p) => ({ ...p, lineage: e.target.value }))
                 }
                 placeholder="Select or enter lineage"
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
               />
               <datalist id="admin-lineage-options">
                 {lineageSuggestions.map((name) => (
@@ -633,7 +739,7 @@ export function AdminDiscoursesTab({
             <div>
               <label
                 htmlFor="disc-sayadaw"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#57534E]"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Sayadaw / Teacher
               </label>
@@ -646,7 +752,7 @@ export function AdminDiscoursesTab({
                   setForm((p) => ({ ...p, sayadaw: e.target.value }))
                 }
                 placeholder="Leave blank if unknown"
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
               />
               <datalist id="admin-sayadaw-options">
                 {sayadawSuggestions.map((name) => (
@@ -658,7 +764,7 @@ export function AdminDiscoursesTab({
             <div>
               <label
                 htmlFor="disc-keywords"
-                className="block text-xs font-semibold uppercase tracking-wide text-[#57534E]"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
               >
                 Keywords / Topics
               </label>
@@ -670,25 +776,26 @@ export function AdminDiscoursesTab({
                   setForm((p) => ({ ...p, keywordsInput: e.target.value }))
                 }
                 placeholder="Comma-separated topics or Pāli terms"
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
           </div>
 
-          {/* Optional localized display titles */}
-          <div className="mt-5 border-t border-[#EFEAE0] pt-5">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-[#57534E]">
+          {/* Optional localized display titles with live auto-detected preview from .txt */}
+          <div className="mt-6 border-t border-[var(--border-subtle)] pt-5">
+            <h4 className="text-xs font-semibold text-[var(--text-primary)]">
               Display Titles by Language (optional overrides)
             </h4>
-            <p className="mt-1 text-xs text-[#78716C]">
-              Leave blank to use the title inside each transcript file, or enter
-              custom titles to display in the archive list and reader.
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              Titles are automatically extracted from the first line of each
+              linked .txt file. Leave blank to keep the auto-extracted title
+              shown below.
             </p>
-            <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <label
                   htmlFor="disc-title-vi"
-                  className="block text-xs font-medium text-[#57534E]"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
                 >
                   Tiếng Việt
                 </label>
@@ -699,14 +806,21 @@ export function AdminDiscoursesTab({
                   onChange={(e) =>
                     setForm((p) => ({ ...p, titleVi: e.target.value }))
                   }
-                  placeholder="Vietnamese display title"
-                  className="mt-1 min-h-[42px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+                  placeholder={
+                    autoExtractedTitles.vi || "Vietnamese display title"
+                  }
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
+                {autoExtractedTitles.vi && !form.titleVi.trim() && (
+                  <p className="mt-1 text-[11px] leading-snug text-[var(--accent)]">
+                    Auto from .txt: {autoExtractedTitles.vi}
+                  </p>
+                )}
               </div>
               <div>
                 <label
                   htmlFor="disc-title-en"
-                  className="block text-xs font-medium text-[#57534E]"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
                 >
                   English
                 </label>
@@ -717,14 +831,21 @@ export function AdminDiscoursesTab({
                   onChange={(e) =>
                     setForm((p) => ({ ...p, titleEn: e.target.value }))
                   }
-                  placeholder="English display title"
-                  className="mt-1 min-h-[42px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+                  placeholder={
+                    autoExtractedTitles.en || "English display title"
+                  }
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
+                {autoExtractedTitles.en && !form.titleEn.trim() && (
+                  <p className="mt-1 text-[11px] leading-snug text-[var(--accent)]">
+                    Auto from .txt: {autoExtractedTitles.en}
+                  </p>
+                )}
               </div>
               <div>
                 <label
                   htmlFor="disc-title-my"
-                  className="block text-xs font-medium text-[#57534E]"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
                 >
                   မြန်မာ (Burmese)
                 </label>
@@ -735,26 +856,33 @@ export function AdminDiscoursesTab({
                   onChange={(e) =>
                     setForm((p) => ({ ...p, titleMy: e.target.value }))
                   }
-                  placeholder="Burmese display title"
-                  className="mt-1 min-h-[42px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+                  placeholder={
+                    autoExtractedTitles.my || "Burmese display title"
+                  }
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
+                {autoExtractedTitles.my && !form.titleMy.trim() && (
+                  <p className="mt-1 text-[11px] leading-snug text-[var(--accent)]">
+                    Auto from .txt: {autoExtractedTitles.my}
+                  </p>
+                )}
               </div>
             </div>
           </div>
         </section>
 
         {/* Transcripts Editor */}
-        <section className="rounded-xl border border-[#E5DFD3] bg-white p-5 sm:p-6">
+        <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-semibold text-[#1C1917]">
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 Transcripts (.txt)
               </h3>
-              <p className="mt-0.5 text-xs text-[#78716C]">
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                 Only transcripts you modify are written to storage.
               </p>
             </div>
-            <div className="flex items-center gap-1.5 rounded-lg border border-[#E5DFD3] bg-[#F4EFE6] p-1">
+            <div className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
               {(
                 [
                   { id: "viet", label: "Tiếng Việt" },
@@ -776,8 +904,8 @@ export function AdminDiscoursesTab({
                     onClick={() => setActiveTranscriptTab(tab.id)}
                     className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                       activeTranscriptTab === tab.id
-                        ? "bg-[#1E4D3B] text-white"
-                        : "text-[#57534E] hover:text-[#1C1917]"
+                        ? "bg-[var(--accent)] text-white"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     {tab.label} {hasText ? "· ✓" : ""}
@@ -791,25 +919,43 @@ export function AdminDiscoursesTab({
             <div className="mb-2 flex items-center justify-between gap-2">
               <label
                 htmlFor="disc-transcript-area"
-                className="text-xs font-medium text-[#57534E]"
+                className="text-xs font-medium text-[var(--text-secondary)]"
               >
                 {activeTranscriptTab === "viet"
                   ? "Vietnamese transcript"
                   : activeTranscriptTab === "eng"
                     ? "English transcript"
                     : "Burmese transcript"}
+                {editingDiscourse?.textFiles[activeTranscriptTab]?.filename && (
+                  <span className="ml-2 font-mono text-[11px] text-[var(--text-muted)]">
+                    ({editingDiscourse.textFiles[activeTranscriptTab]!.filename})
+                  </span>
+                )}
               </label>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#D6CEBE] bg-[#FBF9F5] px-3 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#F4EFE6]">
-                <Upload className="h-3.5 w-3.5 text-[#1E4D3B]" aria-hidden="true" />
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--accent-soft)]">
+                <Upload
+                  className="h-3.5 w-3.5 text-[var(--accent)]"
+                  aria-hidden="true"
+                />
                 <span>Load from .txt file</span>
                 <input
                   type="file"
                   accept=".txt,text/plain"
-                  onChange={(e) => void handleLoadTxtFile(activeTranscriptTab, e)}
+                  onChange={(e) =>
+                    void handleLoadTxtFile(activeTranscriptTab, e)
+                  }
                   className="sr-only"
                 />
               </label>
             </div>
+
+            {isLoadingEditTranscripts && (
+              <div className="mb-2 flex items-center gap-2 rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--accent)]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <span>Loading linked .txt files from repository...</span>
+              </div>
+            )}
+
             <textarea
               id="disc-transcript-area"
               rows={11}
@@ -826,20 +972,21 @@ export function AdminDiscoursesTab({
                   ...prev,
                   textViet:
                     activeTranscriptTab === "viet" ? value : prev.textViet,
-                  textEng: activeTranscriptTab === "eng" ? value : prev.textEng,
+                  textEng:
+                    activeTranscriptTab === "eng" ? value : prev.textEng,
                   textBurm:
                     activeTranscriptTab === "burm" ? value : prev.textBurm,
                 }));
               }}
               placeholder="Paste or load transcript text here..."
-              className="w-full rounded-lg border border-[#D6CEBE] bg-[#FBF9F5] p-3.5 font-mono text-sm leading-relaxed text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:bg-white focus:outline-none"
+              className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)]/50 p-3.5 font-mono text-sm leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--bg-canvas)] focus:outline-none"
             />
           </div>
         </section>
 
         {/* Audio Uploads */}
-        <section className="rounded-xl border border-[#E5DFD3] bg-white p-5 sm:p-6">
-          <h3 className="text-sm font-semibold text-[#1C1917]">
+        <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6">
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
             Audio Recordings (optional, max 12 MB each)
           </h3>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -855,24 +1002,26 @@ export function AdminDiscoursesTab({
               return (
                 <div
                   key={item.id}
-                  className="rounded-lg border border-[#E5DFD3] bg-[#FBF9F5] p-4"
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
                 >
-                  <p className="text-xs font-semibold text-[#1C1917]">
+                  <p className="text-xs font-semibold text-[var(--text-primary)]">
                     {item.label}
                   </p>
-                  <p className="mt-1 truncate text-xs text-[#78716C]">
+                  <p className="mt-1 truncate text-xs text-[var(--text-muted)]">
                     {pending
                       ? `New: ${pending.name}`
                       : existing
                         ? `Current: ${existing.filename}`
                         : "Not uploaded yet"}
                   </p>
-                  <label className="mt-3 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#D6CEBE] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#F4EFE6]">
+                  <label className="mt-3 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--accent-soft)]">
                     <FileAudio
-                      className="h-3.5 w-3.5 text-[#1E4D3B]"
+                      className="h-3.5 w-3.5 text-[var(--accent)]"
                       aria-hidden="true"
                     />
-                    <span>{existing || pending ? "Replace audio" : "Upload audio"}</span>
+                    <span>
+                      {existing || pending ? "Replace audio" : "Upload audio"}
+                    </span>
                     <input
                       type="file"
                       accept=".m4a,.mp3,.wav,.ogg,.opus,audio/*"
@@ -887,21 +1036,21 @@ export function AdminDiscoursesTab({
         </section>
 
         {/* Save Bar */}
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#E5DFD3] pt-4">
+        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--border-subtle)] pt-4">
           <button
             type="button"
             onClick={() => {
               setMode("list");
               setEditingDiscourse(null);
             }}
-            className="min-h-[44px] rounded-lg border border-[#D6CEBE] bg-white px-4 py-2 text-sm font-medium text-[#57534E] hover:bg-[#F4EFE6]"
+            className="min-h-[44px] rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSaving}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1E4D3B] px-5 py-2 text-sm font-semibold text-white hover:bg-[#173D2E] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60"
           >
             {isSaving ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -919,10 +1068,10 @@ export function AdminDiscoursesTab({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#1C1917]">
+          <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)]">
             Discourses ({allDiscourses.length})
           </h2>
-          <p className="mt-0.5 text-sm text-[#57534E]">
+          <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
             Edit titles, numbers, dates, Sayadaw attribution, transcripts, and
             audio files.
           </p>
@@ -930,7 +1079,7 @@ export function AdminDiscoursesTab({
         <button
           type="button"
           onClick={startCreate}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1E4D3B] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#173D2E] whitespace-nowrap"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>New Discourse</span>
@@ -941,7 +1090,7 @@ export function AdminDiscoursesTab({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
         <div className="relative sm:col-span-6">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
             aria-hidden="true"
           />
           <input
@@ -950,7 +1099,7 @@ export function AdminDiscoursesTab({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by title, number, Sayadaw, or keyword..."
             aria-label="Search discourses"
-            className="min-h-[44px] w-full rounded-lg border border-[#D6CEBE] bg-white py-2 pl-10 pr-3.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+            className="min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] py-2 pl-10 pr-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
           />
         </div>
         <div className="sm:col-span-3">
@@ -958,7 +1107,7 @@ export function AdminDiscoursesTab({
             aria-label="Filter by lineage"
             value={filterLineage}
             onChange={(e) => setFilterLineage(e.target.value)}
-            className="min-h-[44px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3 py-2 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+            className="min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
           >
             <option value="all">All lineages</option>
             {lineageSuggestions.map((name) => (
@@ -973,7 +1122,7 @@ export function AdminDiscoursesTab({
             aria-label="Filter by Sayadaw"
             value={filterSayadaw}
             onChange={(e) => setFilterSayadaw(e.target.value)}
-            className="min-h-[44px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3 py-2 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+            className="min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
           >
             <option value="all">All Sayadaws</option>
             {sayadawSuggestions.map((name) => (
@@ -1025,7 +1174,7 @@ export function AdminDiscoursesTab({
               type="button"
               disabled={isDeleting}
               onClick={() => setConfirmDeleteDiscourse(null)}
-              className="min-h-[40px] rounded-lg border border-[#D6CEBE] bg-white px-4 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#F4EFE6]"
+              className="min-h-[40px] rounded-lg border border-[var(--border-strong)] bg-white px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface)]"
             >
               Cancel
             </button>
@@ -1034,15 +1183,19 @@ export function AdminDiscoursesTab({
       )}
 
       {/* Discourse list */}
-      <div className="divide-y divide-[#EFEAE0] overflow-hidden rounded-xl border border-[#E5DFD3] bg-white">
+      <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
         {filteredDiscourses.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[#57534E]">
+          <div className="p-8 text-center text-sm text-[var(--text-secondary)]">
             No discourses match your current filter.
           </div>
         ) : (
           filteredDiscourses.map((discourse) => {
             const tr = transcriptCache[discourse.id];
-            const { primary } = getDiscourseDisplayTitle(discourse, tr, locale);
+            const { primary, secondary } = getDiscourseDisplayTitle(
+              discourse,
+              tr,
+              locale
+            );
             const textLangs = (["viet", "eng", "burm"] as LanguageKey[])
               .filter((l) => Boolean(discourse.textFiles[l]))
               .map((l) => (l === "viet" ? "VI" : l === "eng" ? "EN" : "MY"));
@@ -1056,13 +1209,13 @@ export function AdminDiscoursesTab({
                 className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
               >
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#78716C]">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--text-muted)]">
                     {discourse.number && (
-                      <span className="font-mono font-semibold text-[#1E4D3B]">
+                      <span className="font-mono font-semibold text-[var(--accent)]">
                         #{discourse.number}
                       </span>
                     )}
-                    <span className="font-medium text-[#57534E]">
+                    <span className="font-medium text-[var(--text-secondary)]">
                       {discourse.lineage}
                     </span>
                     <span aria-hidden="true">·</span>
@@ -1073,11 +1226,20 @@ export function AdminDiscoursesTab({
                         <span className="font-mono">{discourse.dateRaw}</span>
                       </>
                     )}
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono text-[11px]">
+                      /{discourse.urlSlug}
+                    </span>
                   </div>
-                  <p className="mt-1 font-serif text-lg font-semibold leading-snug text-[#1C1917]">
+                  <p className="mt-1 font-serif text-lg font-medium leading-snug text-[var(--text-primary)]">
                     {primary}
                   </p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#78716C]">
+                  {secondary && secondary !== primary && (
+                    <p className="mt-0.5 text-xs italic text-[var(--text-secondary)]">
+                      {secondary}
+                    </p>
+                  )}
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
                     <span className="inline-flex items-center gap-1">
                       <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>
@@ -1098,7 +1260,7 @@ export function AdminDiscoursesTab({
                   <button
                     type="button"
                     onClick={() => startEdit(discourse)}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1917] transition-colors hover:border-[#1E4D3B] hover:text-[#1E4D3B]"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
                     <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Edit</span>
@@ -1107,7 +1269,7 @@ export function AdminDiscoursesTab({
                     type="button"
                     onClick={() => setConfirmDeleteDiscourse(discourse)}
                     aria-label={`Delete ${primary}`}
-                    className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-xs font-medium text-[#78716C] transition-colors hover:border-[#DC2626]/40 hover:bg-[#FEF2F2] hover:text-[#DC2626]"
+                    className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] transition-colors hover:border-[#DC2626]/40 hover:bg-[#FEF2F2] hover:text-[#DC2626]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

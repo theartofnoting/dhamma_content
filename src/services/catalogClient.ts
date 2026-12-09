@@ -13,13 +13,67 @@ import {
 } from "../shared/catalog";
 import type { ArchiveStoreData, GitHubRepoTarget } from "../types/archive";
 
-const BASE_URL = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
+const BASE_URL = (
+  (typeof import.meta !== "undefined" && import.meta.env?.BASE_URL) ||
+  "/"
+).replace(/\/+$/, "");
+
+/**
+ * Pure, 100% idempotent URL resolver for Vite base paths (e.g. "/dhamma_content/").
+ * Calling this once OR multiple times on the same URL always produces the exact same result,
+ * eliminating the double-prefix bug ("/dhamma_content/dhamma_content/...") on GitHub Pages.
+ */
+export function resolvePublicUrlWithBase(url: string, baseUrl: string): string {
+  if (!url) return "";
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  const cleanUrl = url.startsWith("/") ? url : `/${url}`;
+
+  if (!cleanBase || cleanBase === "/") {
+    return cleanUrl;
+  }
+
+  // Idempotency guard: never prepend baseUrl if already present!
+  if (cleanUrl === cleanBase || cleanUrl.startsWith(`${cleanBase}/`)) {
+    return cleanUrl;
+  }
+
+  return `${cleanBase}${cleanUrl}`;
+}
 
 export function resolvePublicUrl(url: string): string {
-  if (!url) return "";
-  if (/^https?:\/\//i.test(url)) return url;
-  if (!BASE_URL || BASE_URL === "/") return url.startsWith("/") ? url : `/${url}`;
-  return `${BASE_URL}${url.startsWith("/") ? url : `/${url}`}`;
+  return resolvePublicUrlWithBase(url, BASE_URL);
+}
+
+/**
+ * Builds a raw.githubusercontent.com fallback URL for any repository asset under `public/assets/`.
+ */
+export function buildRawGitHubUrl(
+  target: GitHubRepoTarget,
+  repoPath: string,
+  cacheBust = false
+): string {
+  const cleanPath = repoPath.replace(/^\/+/, "");
+  const encoded = encodeAssetPath(cleanPath);
+  const base = `https://raw.githubusercontent.com/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.repo)}/${encodeURIComponent(target.branch)}/${encoded}`;
+  return cacheBust ? `${base}?_ts=${Date.now()}` : base;
+}
+
+/**
+ * Rejects SPA HTML 404 fallback pages (like GitHub Pages `404.html` / `index.html`)
+ * so broken HTTP responses are never mistakenly treated as transcript content.
+ */
+export function isValidTranscriptText(
+  text: string,
+  contentType = ""
+): boolean {
+  const trimmed = text.trim();
+  if (!trimmed) return false;
+  if (contentType.toLowerCase().includes("text/html")) return false;
+  if (/^<!doctype\s+html/i.test(trimmed)) return false;
+  if (/^<html[\s>]/i.test(trimmed)) return false;
+  return true;
 }
 
 /**
@@ -27,9 +81,9 @@ export function resolvePublicUrl(url: string): string {
  * (<owner>.github.io/<repo>/), optional env vars, or falls back cleanly.
  */
 export function detectDefaultRepoTarget(): GitHubRepoTarget {
-  const envOwner = (import.meta.env.VITE_GITHUB_OWNER as string | undefined)?.trim();
-  const envRepo = (import.meta.env.VITE_GITHUB_REPO as string | undefined)?.trim();
-  const envBranch = (import.meta.env.VITE_GITHUB_BRANCH as string | undefined)?.trim();
+  const envOwner = (import.meta.env?.VITE_GITHUB_OWNER as string | undefined)?.trim();
+  const envRepo = (import.meta.env?.VITE_GITHUB_REPO as string | undefined)?.trim();
+  const envBranch = (import.meta.env?.VITE_GITHUB_BRANCH as string | undefined)?.trim();
 
   if (typeof window !== "undefined") {
     const hostMatch = window.location.hostname.match(/^([a-zA-Z0-9-]+)\.github\.io$/i);
@@ -78,7 +132,8 @@ function normalizeCatalogUrls(catalog: CatalogResponse): CatalogResponse {
 
 async function fetchGitHubCatalogDirect(
   target: GitHubRepoTarget,
-  token?: string
+  token?: string,
+  cacheBust = false
 ): Promise<RawAssetEntry[]> {
   try {
     const headers: Record<string, string> = {
@@ -87,8 +142,9 @@ async function fetchGitHubCatalogDirect(
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     }
-    const url = `https://api.github.com/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.repo)}/git/trees/${encodeURIComponent(target.branch)}?recursive=1`;
-    const res = await fetch(url, { headers });
+    const qs = cacheBust ? `recursive=1&_ts=${Date.now()}` : "recursive=1";
+    const url = `https://api.github.com/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.repo)}/git/trees/${encodeURIComponent(target.branch)}?${qs}`;
+    const res = await fetch(url, { headers, cache: "no-store" });
     if (!res.ok) return [];
     const payload = (await res.json()) as {
       tree?: Array<{ path: string; type: string; size?: number }>;
@@ -131,7 +187,9 @@ export async function fetchCatalog(
     qs.set("owner", target.owner);
     qs.set("repo", target.repo);
     qs.set("branch", target.branch);
-    const res = await fetch(`/api/catalog?${qs.toString()}`);
+    const res = await fetch(`/api/catalog?${qs.toString()}`, {
+      cache: forceRefresh ? "no-store" : "default",
+    });
     if (res.ok) {
       const contentType = res.headers.get("content-type") || "";
       if (contentType.includes("application/json")) {
@@ -147,29 +205,32 @@ export async function fetchCatalog(
   const localEntries: RawAssetEntry[] = [];
   try {
     const manifestRes = await fetch(resolvePublicUrl("/assets-manifest.json"), {
-      cache: forceRefresh ? "reload" : "default",
+      cache: forceRefresh ? "no-store" : "default",
     });
     if (manifestRes.ok) {
-      const manifest = (await manifestRes.json()) as CatalogResponse;
-      for (const group of manifest.teachers) {
-        for (const d of group.discourses) {
-          for (const ref of Object.values(d.textFiles)) {
-            if (ref) {
-              localEntries.push({
-                path: ref.path,
-                source: "local",
-                url: resolvePublicUrl(ref.url),
-              });
+      const ct = manifestRes.headers.get("content-type") || "";
+      if (ct.includes("application/json")) {
+        const manifest = (await manifestRes.json()) as CatalogResponse;
+        for (const group of manifest.teachers) {
+          for (const d of group.discourses) {
+            for (const ref of Object.values(d.textFiles)) {
+              if (ref) {
+                localEntries.push({
+                  path: ref.path,
+                  source: "local",
+                  url: ref.url,
+                });
+              }
             }
-          }
-          for (const ref of Object.values(d.audioFiles)) {
-            if (ref) {
-              localEntries.push({
-                path: ref.path,
-                size: ref.size,
-                source: "local",
-                url: resolvePublicUrl(ref.url),
-              });
+            for (const ref of Object.values(d.audioFiles)) {
+              if (ref) {
+                localEntries.push({
+                  path: ref.path,
+                  size: ref.size,
+                  source: "local",
+                  url: ref.url,
+                });
+              }
             }
           }
         }
@@ -182,7 +243,7 @@ export async function fetchCatalog(
   const shouldQueryGitHub =
     forceRefresh || Boolean(authToken) || localEntries.length === 0;
   const githubEntries = shouldQueryGitHub
-    ? await fetchGitHubCatalogDirect(target, authToken)
+    ? await fetchGitHubCatalogDirect(target, authToken, forceRefresh || Boolean(authToken))
     : [];
   const merged = buildCatalogFromEntries(
     [...localEntries, ...githubEntries],
@@ -226,17 +287,20 @@ export async function fetchArchiveStore(
       cache: "no-store",
     });
     if (res.ok) {
-      const data = (await res.json()) as Partial<ArchiveStoreData>;
-      return {
-        ...fallback,
-        ...data,
-        lineages: Array.isArray(data.lineages) ? data.lineages : [],
-        sayadaws: Array.isArray(data.sayadaws) ? data.sayadaws : [],
-        discourseMeta: data.discourseMeta ?? {},
-        tips: Array.isArray(data.tips) ? data.tips : [],
-        events: Array.isArray(data.events) ? data.events : [],
-        formTabs: Array.isArray(data.formTabs) ? data.formTabs : [],
-      };
+      const ct = res.headers.get("content-type") || "";
+      if (ct.includes("application/json")) {
+        const data = (await res.json()) as Partial<ArchiveStoreData>;
+        return {
+          ...fallback,
+          ...data,
+          lineages: Array.isArray(data.lineages) ? data.lineages : [],
+          sayadaws: Array.isArray(data.sayadaws) ? data.sayadaws : [],
+          discourseMeta: data.discourseMeta ?? {},
+          tips: Array.isArray(data.tips) ? data.tips : [],
+          events: Array.isArray(data.events) ? data.events : [],
+          formTabs: Array.isArray(data.formTabs) ? data.formTabs : [],
+        };
+      }
     }
   } catch {
     // Try raw GitHub fallback
@@ -267,51 +331,91 @@ export async function fetchArchiveStore(
   return fallback;
 }
 
-async function fetchSingleText(
-  ref: TextAssetRef,
-  repoTarget?: GitHubRepoTarget
+async function tryFetchPlainText(
+  url: string,
+  cacheMode: RequestCache = "default"
 ): Promise<string> {
-  if (ref.source === "local") {
-    try {
-      const res = await fetch(ref.url);
-      if (res.ok) {
-        return (await res.text()).trim();
-      }
-    } catch {
-      // Fall through
-    }
-  }
-
   try {
-    const qs = new URLSearchParams({ path: ref.path });
-    if (repoTarget) {
-      qs.set("owner", repoTarget.owner);
-      qs.set("repo", repoTarget.repo);
-      qs.set("branch", repoTarget.branch);
-    }
-    const proxyRes = await fetch(`/api/text?${qs.toString()}`);
-    if (proxyRes.ok) {
-      const ct = proxyRes.headers.get("content-type") || "";
-      if (!ct.includes("text/html")) {
-        return (await proxyRes.text()).trim();
-      }
-    }
-  } catch {
-    // Fall through to direct raw URL
-  }
-
-  try {
-    const directRes = await fetch(ref.url);
-    if (!directRes.ok) return "";
-    return (await directRes.text()).trim();
+    const res = await fetch(url, { cache: cacheMode });
+    if (!res.ok) return "";
+    const ct = res.headers.get("content-type") || "";
+    const text = await res.text();
+    if (!isValidTranscriptText(text, ct)) return "";
+    return text.trim();
   } catch {
     return "";
   }
 }
 
+async function fetchSingleText(
+  ref: TextAssetRef,
+  repoTarget?: GitHubRepoTarget,
+  authToken?: string,
+  forceRefresh = false
+): Promise<string> {
+  const target = repoTarget ?? detectDefaultRepoTarget();
+
+  // 1. In GitHub Admin mode, read live uncached text directly from GitHub API
+  //    so Admin always sees exact repository files immediately after commits.
+  if (authToken && target && ref.path.startsWith("public/assets/")) {
+    try {
+      const { fetchTextFileFromGitHub } = await import("./githubAdmin");
+      const liveText = await fetchTextFileFromGitHub({
+        token: authToken,
+        target,
+        filePath: ref.path,
+      });
+      if (liveText && isValidTranscriptText(liveText)) {
+        return liveText;
+      }
+    } catch {
+      // Fall through to static/raw candidates
+    }
+  }
+
+  // 2. Primary resolved static/local URL (now guaranteed idempotent, never double-prefixed)
+  const resolvedUrl = resolvePublicUrl(ref.url);
+  if (resolvedUrl) {
+    const text = await tryFetchPlainText(
+      resolvedUrl,
+      forceRefresh ? "no-store" : "default"
+    );
+    if (text) return text;
+  }
+
+  // 3. Express dev/server proxy route (/api/text)
+  if (ref.path) {
+    const qs = new URLSearchParams({ path: ref.path });
+    if (target) {
+      qs.set("owner", target.owner);
+      qs.set("repo", target.repo);
+      qs.set("branch", target.branch);
+    }
+    const proxyText = await tryFetchPlainText(
+      `/api/text?${qs.toString()}`,
+      forceRefresh ? "no-store" : "default"
+    );
+    if (proxyText) return proxyText;
+  }
+
+  // 4. Direct raw.githubusercontent.com fallback (recovers cleanly if GitHub Pages CDN/base path lags)
+  if (target && ref.path.startsWith("public/assets/")) {
+    const rawUrl = buildRawGitHubUrl(target, ref.path, forceRefresh);
+    const rawText = await tryFetchPlainText(
+      rawUrl,
+      forceRefresh ? "no-store" : "default"
+    );
+    if (rawText) return rawText;
+  }
+
+  return "";
+}
+
 export async function fetchDiscourseTranscripts(
   discourse: DiscourseRecord,
-  repoTarget?: GitHubRepoTarget
+  repoTarget?: GitHubRepoTarget,
+  authToken?: string,
+  forceRefresh = false
 ): Promise<LoadedTranscripts> {
   const langs: LanguageKey[] = ["burm", "eng", "viet"];
   const raw: Partial<Record<LanguageKey, string>> = {};
@@ -320,7 +424,7 @@ export async function fetchDiscourseTranscripts(
     langs.map(async (lang) => {
       const ref = discourse.textFiles[lang];
       if (!ref) return;
-      const text = await fetchSingleText(ref, repoTarget);
+      const text = await fetchSingleText(ref, repoTarget, authToken, forceRefresh);
       if (text) {
         raw[lang] = text;
       }

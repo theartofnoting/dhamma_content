@@ -98,30 +98,27 @@ export function EventsCalendarSection({
   return (
     <section
       id="events-section"
-      className="border-t border-[#E5DFD3] bg-[#F4EFE6]/45 py-14"
+      className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-16"
     >
-      <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium tracking-wider uppercase text-[#78716C]">
-              {dict.navEvents}
-            </p>
-            <h2 className="mt-1.5 font-serif text-3xl font-semibold text-[#1C1917] sm:text-4xl">
+            <h2 className="font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[36px]">
               {dict.navEvents}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
+            <p className="mt-2 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
               {dict.eventsSectionSubtitle}
             </p>
           </div>
 
-          <div className="inline-flex items-center rounded-lg border border-[#E5DFD3] bg-white p-1 shrink-0">
+          <div className="inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1 shrink-0">
             <button
               type="button"
               onClick={() => setViewMode("list")}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === "list"
-                  ? "bg-[#1E4D3B] text-white"
-                  : "text-[#57534E] hover:text-[#1C1917]"
+                  ? "bg-[var(--accent)] text-white"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               <List className="h-3.5 w-3.5" aria-hidden="true" />
@@ -130,10 +127,10 @@ export function EventsCalendarSection({
             <button
               type="button"
               onClick={() => setViewMode("calendar")}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === "calendar"
-                  ? "bg-[#1E4D3B] text-white"
-                  : "text-[#57534E] hover:text-[#1C1917]"
+                  ? "bg-[var(--accent)] text-white"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               <CalendarIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -149,10 +146,10 @@ export function EventsCalendarSection({
               key={type}
               type="button"
               onClick={() => setSelectedType(type)}
-              className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
                 selectedType === type
-                  ? "border-[#1C1917] bg-[#1C1917] text-white"
-                  : "border-[#E5DFD3] bg-white text-[#57534E] hover:text-[#1C1917]"
+                  ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-white"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               {type === "All" ? dict.allFilter : type}
@@ -161,11 +158,11 @@ export function EventsCalendarSection({
         </div>
 
         {filteredEvents.length === 0 ? (
-          <div className="mt-7 rounded-xl border border-[#E5DFD3] bg-white px-6 py-12 text-center text-sm text-[#78716C]">
+          <div className="mt-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-6 py-12 text-center text-sm text-[var(--text-muted)]">
             {dict.noEventsYet}
           </div>
         ) : viewMode === "list" ? (
-          <div className="mt-7 divide-y divide-[#EFEAE0] overflow-hidden rounded-xl border border-[#E5DFD3] bg-white">
+          <div className="mt-7 divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
             {filteredEvents.map((ev) => {
               const isLinkLocation = isSafeHttpUrl(ev.locationOrLink);
               return (
@@ -174,7 +171,7 @@ export function EventsCalendarSection({
                   className="flex flex-col gap-5 px-6 py-6 lg:flex-row lg:items-start lg:justify-between"
                 >
                   <div className="min-w-0 max-w-3xl">
-                    <p className="font-mono text-xs tabular-nums text-[#78716C]">
+                    <p className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
                       {ev.startDate}
                       {ev.endDate && ev.endDate !== ev.startDate
                         ? ` – ${ev.endDate}`
@@ -182,21 +179,23 @@ export function EventsCalendarSection({
                       <span aria-hidden="true"> · </span>
                       <span>{ev.eventType}</span>
                       <span aria-hidden="true"> · </span>
-                      <span className="text-[#1E4D3B]">{ev.status}</span>
+                      <span className="font-medium text-[var(--accent)]">
+                        {ev.status}
+                      </span>
                     </p>
-                    <h3 className="mt-1.5 font-serif text-2xl font-semibold text-[#1C1917]">
+                    <h3 className="mt-1.5 font-serif text-2xl font-medium text-[var(--text-primary)]">
                       {ev.title}
                     </h3>
                     {ev.description && (
-                      <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                         {ev.description}
                       </p>
                     )}
 
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#57534E]">
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--text-secondary)]">
                       {ev.timeRange && (
                         <span className="inline-flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5 text-[#78716C]" />
+                          <Clock className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                           <span>{ev.timeRange}</span>
                         </span>
                       )}
@@ -207,13 +206,13 @@ export function EventsCalendarSection({
                       )}
                       {ev.locationOrLink && (
                         <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="h-3.5 w-3.5 text-[#78716C]" />
+                          <MapPin className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                           {isLinkLocation ? (
                             <a
                               href={ev.locationOrLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-[#1E4D3B] hover:underline"
+                              className="text-[var(--accent)] hover:underline"
                             >
                               Online Session Link
                             </a>
@@ -225,14 +224,13 @@ export function EventsCalendarSection({
                     </div>
                   </div>
 
-                  {/* Reminder (.ics / Google Calendar) & Form Registration Actions */}
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => downloadEventIcs(ev)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6CEBE] bg-white px-3 py-2 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#F4EFE6] whitespace-nowrap"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface)] whitespace-nowrap"
                     >
-                      <Download className="h-3.5 w-3.5 text-[#1E4D3B]" />
+                      <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
                       <span>{dict.downloadIcs}</span>
                     </button>
 
@@ -240,9 +238,9 @@ export function EventsCalendarSection({
                       href={buildGoogleCalendarUrl(ev)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6CEBE] bg-white px-3 py-2 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#F4EFE6] whitespace-nowrap"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface)] whitespace-nowrap"
                     >
-                      <ExternalLink className="h-3.5 w-3.5 text-[#1E4D3B]" />
+                      <ExternalLink className="h-3.5 w-3.5 text-[var(--accent)]" />
                       <span>{dict.addToGoogleCal}</span>
                     </a>
 
@@ -250,7 +248,7 @@ export function EventsCalendarSection({
                       <button
                         type="button"
                         onClick={() => onRegisterWithForm(ev.linkedFormTabId!)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E4D3B] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#173D2E] whitespace-nowrap"
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
                       >
                         <span>{dict.registerNow}</span>
                       </button>
@@ -261,31 +259,30 @@ export function EventsCalendarSection({
             })}
           </div>
         ) : (
-          /* Month Calendar Grid View */
-          <div className="mt-7 overflow-hidden rounded-xl border border-[#E5DFD3] bg-white">
-            <div className="flex items-center justify-between border-b border-[#E5DFD3] px-5 py-4">
+          <div className="mt-7 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
               <button
                 type="button"
                 onClick={() => shiftMonth(-1)}
                 aria-label="Previous month"
-                className="rounded-md border border-[#E5DFD3] p-1.5 text-[#57534E] hover:text-[#1C1917]"
+                className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              <h3 className="font-serif text-xl font-semibold text-[#1C1917]">
+              <h3 className="font-serif text-xl font-medium text-[var(--text-primary)]">
                 {monthLabel}
               </h3>
               <button
                 type="button"
                 onClick={() => shiftMonth(1)}
                 aria-label="Next month"
-                className="rounded-md border border-[#E5DFD3] p-1.5 text-[#57534E] hover:text-[#1C1917]"
+                className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-7 border-b border-[#E5DFD3] bg-[#FBF9F5] text-center font-mono text-[11px] text-[#78716C]">
+            <div className="grid grid-cols-7 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] text-center font-mono text-[11px] text-[var(--text-muted)]">
               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
                 <div key={d} className="py-2">
                   {d}
@@ -293,7 +290,7 @@ export function EventsCalendarSection({
               ))}
             </div>
 
-            <div className="grid grid-cols-7 divide-x divide-y divide-[#EFEAE0]">
+            <div className="grid grid-cols-7 divide-x divide-y divide-[var(--border-subtle)]">
               {monthCells.map((cell) => {
                 const dayEvents = filteredEvents.filter(
                   (ev) =>
@@ -304,14 +301,16 @@ export function EventsCalendarSection({
                   <div
                     key={cell.dateKey}
                     className={`min-h-[96px] p-2 ${
-                      cell.inCurrentMonth ? "bg-white" : "bg-[#FAF8F4]/70"
+                      cell.inCurrentMonth
+                        ? "bg-[var(--bg-canvas)]"
+                        : "bg-[var(--bg-surface)]/70"
                     }`}
                   >
                     <p
                       className={`font-mono text-xs tabular-nums ${
                         cell.inCurrentMonth
-                          ? "text-[#1C1917]"
-                          : "text-[#A8A29E]"
+                          ? "text-[var(--text-primary)]"
+                          : "text-[var(--text-muted)]"
                       }`}
                     >
                       {cell.dayNumber}
@@ -323,7 +322,7 @@ export function EventsCalendarSection({
                           type="button"
                           onClick={() => downloadEventIcs(ev)}
                           title={`${ev.title} — ${dict.downloadIcs}`}
-                          className="block w-full truncate rounded bg-[#1E4D3B]/10 px-1.5 py-0.5 text-left text-[11px] font-medium text-[#1E4D3B] hover:bg-[#1E4D3B] hover:text-white"
+                          className="block w-full truncate rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-left text-[11px] font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
                         >
                           {ev.title}
                         </button>

@@ -8,6 +8,11 @@ import type {
   LoadedTranscripts,
 } from "./data/lectures";
 import {
+  loadSavedTheme,
+  saveThemePreference,
+  type SiteThemeId,
+} from "./data/themes";
+import {
   detectDefaultRepoTarget,
   fetchArchiveStore,
   fetchCatalog,
@@ -15,7 +20,10 @@ import {
   resolvePublicUrl,
 } from "./services/catalogClient";
 import { resetGitHubAdminCaches } from "./services/githubAdmin";
-import { mergeDiscourseWithMeta } from "./shared/catalog";
+import {
+  findDiscourseByUrlParam,
+  mergeDiscourseWithMeta,
+} from "./shared/catalog";
 import type {
   AdminSession,
   ArchiveStoreData,
@@ -54,9 +62,21 @@ const EMPTY_ARCHIVE: ArchiveStoreData = {
   formTabs: [],
 };
 
+function hasAnyTranscriptContent(tr: LoadedTranscripts | undefined): boolean {
+  if (!tr) return false;
+  return Boolean(tr.raw.viet || tr.raw.eng || tr.raw.burm);
+}
+
 export default function App() {
   const [locale, setLocale] = useState<SiteLocale>("vi");
   const dict = UI_DICTIONARY[locale];
+
+  const [theme, setTheme] = useState<SiteThemeId>(() => loadSavedTheme());
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    saveThemePreference(theme);
+  }, [theme]);
 
   const [repoTarget, setRepoTarget] = useState<GitHubRepoTarget>(() =>
     detectDefaultRepoTarget()
@@ -91,8 +111,8 @@ export default function App() {
   const [availabilityFilter, setAvailabilityFilter] =
     useState<AvailabilityFilter>("all");
 
-  // Active discourse & fixed reading language controls
-  const [activeDiscourseId, setActiveDiscourseId] = useState<string | null>(
+  // Active discourse & clean slug / legacy ID routing ref
+  const [activeDiscourseRef, setActiveDiscourseRef] = useState<string | null>(
     null
   );
   const [readingMode, setReadingMode] = useState<ReadingMode>("single");
@@ -154,20 +174,28 @@ export default function App() {
           setActiveFormTabId(archiveData.formTabs[0].id);
         }
 
-        // Preload transcripts so full-text trilingual search & summaries work immediately
+        // Preload transcripts with resilient local -> API -> raw GitHub / GitHub Contents fallback
         const flatDiscourses = catalogData.teachers.flatMap(
           (t) => t.discourses
         );
         const loadedPairs = await Promise.all(
           flatDiscourses.map(async (d) => {
-            const tr = await fetchDiscourseTranscripts(d, target);
+            const tr = await fetchDiscourseTranscripts(
+              d,
+              target,
+              ghToken,
+              forceRefresh
+            );
             return [d.id, tr] as const;
           })
         );
         setTranscriptCache((prev) => {
           const next = { ...prev };
           for (const [id, tr] of loadedPairs) {
-            next[id] = tr;
+            // Never clobber valid already-loaded transcripts with an empty transient failure
+            if (hasAnyTranscriptContent(tr) || !hasAnyTranscriptContent(prev[id])) {
+              next[id] = tr;
+            }
           }
           return next;
         });
@@ -197,7 +225,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Merge discovered discourses with all editable Admin metadata overrides
+  // Merge discovered discourses with all editable Admin metadata overrides (and recompute clean urlSlug)
   const allDiscourses = useMemo<DiscourseRecord[]>(() => {
     const rawList = catalog?.teachers.flatMap((t) => t.discourses) ?? [];
     return rawList.map((d) =>
@@ -205,15 +233,16 @@ export default function App() {
     );
   }, [archive.discourseMeta, catalog]);
 
+  // Resolves BOTH clean short slugs ("aung-thu-kha/3-001") and legacy IDs ("Aung Thu Kha::Aung Thu Kha::001")
   const activeDiscourse = useMemo(
     () =>
-      activeDiscourseId
-        ? allDiscourses.find((d) => d.id === activeDiscourseId) ?? null
+      activeDiscourseRef
+        ? findDiscourseByUrlParam(allDiscourses, activeDiscourseRef)
         : null,
-    [activeDiscourseId, allDiscourses]
+    [activeDiscourseRef, allDiscourses]
   );
 
-  // Sync both URL pathname (/admin, /dhamma_content/admin) and hash (#admin, #discourse/<id>, #lineage, etc.)
+  // Sync both URL pathname (/admin, /dhamma_content/admin) and hash (#admin, #discourse/aung-thu-kha/3-001, #lineage, etc.)
   useEffect(() => {
     const syncFromLocation = () => {
       const basePath = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
@@ -228,9 +257,9 @@ export default function App() {
         return;
       }
       if (relPath.startsWith("discourse/")) {
-        const id = decodeURIComponent(relPath.slice("discourse/".length));
-        if (id) {
-          setActiveDiscourseId(id);
+        const ref = relPath.slice("discourse/".length);
+        if (ref) {
+          setActiveDiscourseRef(ref);
           setViewMode("reader");
           return;
         }
@@ -242,9 +271,9 @@ export default function App() {
         return;
       }
       if (hash.startsWith("discourse/")) {
-        const id = decodeURIComponent(hash.slice("discourse/".length));
-        if (id) {
-          setActiveDiscourseId(id);
+        const ref = hash.slice("discourse/".length);
+        if (ref) {
+          setActiveDiscourseRef(ref);
           setViewMode("reader");
         }
         return;
@@ -272,14 +301,36 @@ export default function App() {
     };
   }, []);
 
-  // Ensure active discourse transcript is loaded if not yet cached
+  // Automatically upgrade legacy encoded discourse URLs in the address bar to the clean short slug
   useEffect(() => {
-    if (!activeDiscourse || transcriptCache[activeDiscourse.id]) return;
+    if (viewMode !== "reader" || !activeDiscourse) return;
+    const expectedHash = `#discourse/${activeDiscourse.urlSlug}`;
+    if (window.location.hash !== expectedHash) {
+      window.history.replaceState(
+        null,
+        "",
+        resolvePublicUrl(`/${expectedHash}`)
+      );
+    }
+  }, [activeDiscourse, activeDiscourseRef, viewMode]);
+
+  // Ensure active discourse transcript is loaded if missing or empty in cache
+  useEffect(() => {
+    if (!activeDiscourse) return;
+    const existing = transcriptCache[activeDiscourse.id];
+    const hasFiles = Object.keys(activeDiscourse.textFiles).length > 0;
+    if (!hasFiles || hasAnyTranscriptContent(existing)) return;
+
     let cancelled = false;
+    const ghToken =
+      adminSession.isAuthenticated && adminSession.authMode === "github"
+        ? adminSession.token
+        : undefined;
+
     setLoadingTranscriptId(activeDiscourse.id);
-    fetchDiscourseTranscripts(activeDiscourse, repoTarget)
+    fetchDiscourseTranscripts(activeDiscourse, repoTarget, ghToken)
       .then((tr) => {
-        if (!cancelled) {
+        if (!cancelled && hasAnyTranscriptContent(tr)) {
           setTranscriptCache((prev) => ({
             ...prev,
             [activeDiscourse.id]: tr,
@@ -296,7 +347,14 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [activeDiscourse, repoTarget, transcriptCache]);
+  }, [
+    activeDiscourse,
+    adminSession.authMode,
+    adminSession.isAuthenticated,
+    adminSession.token,
+    repoTarget,
+    transcriptCache,
+  ]);
 
   // Dynamic static SEO update whenever locale, discourse, or events change
   useEffect(() => {
@@ -344,7 +402,7 @@ export default function App() {
 
   const handleNavigateSection = useCallback((section: PublicSectionId) => {
     setViewMode("public");
-    setActiveDiscourseId(null);
+    setActiveDiscourseRef(null);
     setActiveSection(section);
     window.history.pushState(null, "", resolvePublicUrl(`/#${section}`));
     requestAnimationFrame(() => {
@@ -358,12 +416,12 @@ export default function App() {
   }, []);
 
   const handleOpenDiscourse = useCallback((discourse: DiscourseRecord) => {
-    setActiveDiscourseId(discourse.id);
+    setActiveDiscourseRef(discourse.urlSlug);
     setViewMode("reader");
     window.history.pushState(
       null,
       "",
-      resolvePublicUrl(`/#discourse/${encodeURIComponent(discourse.id)}`)
+      resolvePublicUrl(`/#discourse/${discourse.urlSlug}`)
     );
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
@@ -473,8 +531,22 @@ export default function App() {
     setHasPendingAdminChanges(false);
   }, []);
 
+  const handleHydrateTranscript = useCallback(
+    (discourseId: string, loaded: LoadedTranscripts) => {
+      if (!hasAnyTranscriptContent(loaded)) return;
+      setTranscriptCache((prev) => ({
+        ...prev,
+        [discourseId]: loaded,
+      }));
+    },
+    []
+  );
+
   return (
-    <div lang={locale} className="min-h-screen bg-[#FBF9F5] text-[#1C1917]">
+    <div
+      lang={locale}
+      className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-200"
+    >
       <TopBar
         dict={dict}
         locale={locale}
@@ -525,25 +597,28 @@ export default function App() {
             }}
             onMarkPublished={() => setHasPendingAdminChanges(false)}
             onRefreshCatalog={() => loadAllData(true, undefined, undefined, true)}
+            onHydrateTranscript={handleHydrateTranscript}
             onBackToSite={() => handleNavigateSection("discourses")}
           />
         ) : isLoadingInitial ? (
-          <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-center px-5 py-28 text-center">
+          <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-center px-5 py-28 text-center">
             <Loader2
-              className="h-6 w-6 animate-spin text-[#1E4D3B]"
+              className="h-6 w-6 animate-spin text-[var(--accent)]"
               aria-hidden="true"
             />
-            <p className="mt-3 text-sm text-[#57534E]">{dict.loadingArchive}</p>
+            <p className="mt-3 text-sm text-[var(--text-secondary)]">
+              {dict.loadingArchive}
+            </p>
           </div>
         ) : loadError ? (
           <div className="mx-auto max-w-xl px-5 py-24 text-center">
-            <p className="font-serif text-2xl font-semibold text-[#1C1917]">
+            <p className="font-serif text-2xl font-medium text-[var(--text-primary)]">
               {loadError}
             </p>
             <button
               type="button"
               onClick={() => void loadAllData(true)}
-              className="mt-5 rounded-lg bg-[#1E4D3B] px-4 py-2 text-xs font-medium text-white hover:bg-[#173D2E]"
+              className="mt-5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--accent-hover)]"
             >
               {dict.retry}
             </button>
@@ -590,6 +665,8 @@ export default function App() {
             <HeroSection
               dict={dict}
               locale={locale}
+              theme={theme}
+              onChangeTheme={setTheme}
               totalDiscourses={allDiscourses.length}
               totalAudioFiles={totalAudioCount}
               totalLineages={totalLineageCount}
@@ -598,10 +675,9 @@ export default function App() {
               onChangeQuickQuery={setSearchQuery}
               onJumpToDiscourses={() => handleNavigateSection("discourses")}
               onJumpToSchedule={() => handleNavigateSection("events")}
-              onChangeLocale={handleChangeLocale}
             />
 
-            {/* PRIORITY 1: Articles & Discourses immediately open for casual browsing */}
+            {/* PRIORITY 1: Articles & Discourses immediately open for serene reading */}
             <ArchiveView
               dict={dict}
               locale={locale}
@@ -671,6 +747,8 @@ export default function App() {
             <Footer
               dict={dict}
               locale={locale}
+              theme={theme}
+              onChangeTheme={setTheme}
               onChangeLocale={handleChangeLocale}
               onNavigateSection={handleNavigateSection}
               onOpenAdmin={handleOpenAdmin}

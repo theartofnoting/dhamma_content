@@ -256,6 +256,59 @@ export async function fetchArchiveStoreFromGitHub(params: {
 }
 
 /**
+ * Fetches a live, uncached UTF-8 text file directly from the GitHub Contents API
+ * so Admin edits always see the real latest repository text even before GitHub Pages redeploys.
+ */
+export async function fetchTextFileFromGitHub(params: {
+  token: string;
+  target: GitHubRepoTarget;
+  filePath: string;
+}): Promise<string | null> {
+  try {
+    const cleanPath = assertSafeRepoPath(params.filePath);
+    const encodedPath = encodeRepoPath(cleanPath);
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(params.target.owner)}/${encodeURIComponent(params.target.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(params.target.branch)}&_ts=${Date.now()}`;
+
+    const res = await fetch(apiUrl, {
+      cache: "no-store",
+      headers: {
+        Authorization: `Bearer ${params.token}`,
+        Accept: "application/vnd.github+json",
+      },
+    });
+
+    if (!res.ok) return null;
+    const payload = (await res.json()) as {
+      content?: string;
+      sha?: string;
+      download_url?: string;
+    };
+    if (payload.sha) {
+      knownFileShas.set(shaCacheKey(params.target, cleanPath), payload.sha);
+    }
+
+    if (payload.content) {
+      const cleanedB64 = payload.content.replace(/\s+/g, "");
+      const binary = atob(cleanedB64);
+      const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes).trim();
+    }
+
+    // Large files (>1 MB) omit inline content and provide download_url
+    if (payload.download_url) {
+      const rawRes = await fetch(payload.download_url, { cache: "no-store" });
+      if (rawRes.ok) {
+        return (await rawRes.text()).trim();
+      }
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Commits or updates a single file in the target GitHub repository using the Contents API.
  * Uses a serialized write queue, cache-busted SHA lookups, SHA tracking from responses,
  * and automatic retry on HTTP 409 SHA conflict so rapid edits never fail with stale-SHA errors.

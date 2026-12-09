@@ -102,7 +102,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     heroSubtitle:
       "Đọc và lắng nghe Pháp thoại đối chiếu tiếng Việt, tiếng Anh và tiếng Miến Điện, tra cứu Dòng thiền, Sổ tay thực hành và Lịch các hoạt động cộng đồng.",
     heroImageCaption:
-      "Kinh lá bối và các tập Tam Tạng Pāli trong ánh sáng ban mai.",
+      "Thiền đường mở đón ánh sáng ban mai bên hồ sen tĩnh lặng.",
     heroBrowseDiscourses: "Đọc Pháp thoại",
     heroViewSchedule: "Lịch các hoạt động",
     discoursesUnit: "pháp thoại",
@@ -195,7 +195,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     heroSubtitle:
       "Read and listen to Theravāda discourses across Vietnamese, English, and Burmese, explore meditation lineages, practice tips, and upcoming community activities.",
     heroImageCaption:
-      "Palm-leaf manuscripts and bound Tipiṭaka study volumes in morning light.",
+      "Open sunlit meditation pavilion overlooking a still morning lotus pond.",
     heroBrowseDiscourses: "Browse Discourses",
     heroViewSchedule: "Activities Schedule",
     discoursesUnit: "discourses",
@@ -288,7 +288,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     heroSubtitle:
       "မြန်မာ၊ အင်္ဂလိပ်နှင့် ဗီယက်နမ် တရားတော်များကို ဖတ်ရှုနားဆင်ပြီး တရားအစဉ်အလာ၊ ရှုမှတ်နည်းများနှင့် လှုပ်ရှားမှု အစီအစဉ်များကို လေ့လာနိုင်ပါသည်။",
     heroImageCaption:
-      "နံနက်ခင်းအလင်းရောင်အောက်ရှိ ပေစာများနှင့် ပိဋကတ်တော် လေ့လာရေး စာအုပ်များ။",
+      "ငြိမ်သက်သော ကြာကန်ဘေးရှိ နံနက်ခင်းနေရောင်ခြည် ဖြာကျနေသော တရားထိုင်ဆောင်။",
     heroBrowseDiscourses: "တရားတော်များ ဖတ်ရှုရန်",
     heroViewSchedule: "လှုပ်ရှားမှု အစီအစဉ်",
     discoursesUnit: "တရားတော်",

@@ -85,7 +85,6 @@ export function BilingualReader({
       ? allDiscourses[currentIdx + 1]
       : null;
 
-  // Put active website language first so stacked/narrow views always lead with the reader's language
   const orderedLangs = useMemo<LanguageKey[]>(() => {
     const preferred = localeToLangKey(locale);
     return [preferred, ...ALL_LANGS.filter((l) => l !== preferred)];
@@ -106,7 +105,6 @@ export function BilingualReader({
     [discourse.audioFiles, orderedLangs]
   );
 
-  // Determine exact active single language (guaranteed to exist if any text file exists)
   const resolvedSingleLang: LanguageKey | null = useMemo(() => {
     if (availableTextLangs.length === 0) return null;
     if (availableTextLangs.includes(selectedSingleLang)) {
@@ -122,7 +120,6 @@ export function BilingualReader({
     resolvedSingleLang !== null &&
     resolvedSingleLang !== selectedSingleLang;
 
-  // In Parallel mode, keep only languages that actually have text files
   const effectiveParallelLangs = useMemo(() => {
     if (availableTextLangs.length < 2) return availableTextLangs;
     const active = availableTextLangs.filter((l) => parallelLangs.includes(l));
@@ -201,38 +198,37 @@ export function BilingualReader({
 
   const singleProseClass =
     textScale === "compact"
-      ? "text-[15.5px] leading-[1.82]"
+      ? "text-[15.5px] leading-[1.85]"
       : textScale === "large"
-        ? "text-[19.5px] leading-[1.92]"
-        : "text-[17px] leading-[1.88]";
+        ? "text-[19.5px] leading-[1.95]"
+        : "text-[17.5px] leading-[1.9]";
 
   const parallelProseClass =
     textScale === "compact"
-      ? "text-[14.5px] leading-[1.78]"
+      ? "text-[14.5px] leading-[1.8]"
       : textScale === "large"
-        ? "text-[17.5px] leading-[1.88]"
-        : "text-[16px] leading-[1.84]";
+        ? "text-[17.5px] leading-[1.9]"
+        : "text-[16px] leading-[1.85]";
 
   const scaleIdx = TEXT_SCALES.indexOf(textScale);
 
   return (
     <div
-      className={`mx-auto pb-28 pt-4 sm:px-8 sm:pb-32 sm:pt-7 ${
-        colCount === 3 ? "max-w-[1440px]" : "max-w-[1200px]"
+      className={`mx-auto pb-28 pt-5 sm:px-8 sm:pb-32 sm:pt-8 ${
+        colCount === 3 ? "max-w-[1380px]" : "max-w-[1160px]"
       }`}
     >
-      {/* Clean, Uncramped Back + Discourse Selector + Prev/Next Bar */}
-      <div className="flex items-center justify-between gap-3 border-b border-[#E5DFD3] px-4 pb-4 sm:px-0">
+      {/* Calm Back + Discourse Jump + Prev/Next Bar */}
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 pb-4 sm:px-0">
         <button
           type="button"
           onClick={onBackToIndex}
-          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#44403C] transition-colors hover:text-[#1E4D3B] whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)] whitespace-nowrap shrink-0"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>{dict.allDiscoursesBack}</span>
         </button>
 
-        {/* Compact discourse jump dropdown (works cleanly on mobile & desktop without button clutter) */}
         {allDiscourses.length > 1 && (
           <div className="hidden md:block max-w-xs flex-1">
             <select
@@ -242,7 +238,7 @@ export function BilingualReader({
                 const found = allDiscourses.find((d) => d.id === e.target.value);
                 if (found) onSelectDiscourse(found);
               }}
-              className="w-full rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-xs font-medium text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:bg-[var(--bg-canvas)] focus:outline-none"
             >
               {allDiscourses.map((item) => {
                 const { primary } = getDiscourseDisplayTitle(
@@ -267,7 +263,7 @@ export function BilingualReader({
             disabled={!prevDiscourse}
             onClick={() => prevDiscourse && onSelectDiscourse(prevDiscourse)}
             aria-label={dict.prevDiscourse}
-            className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-xs font-medium text-[#44403C] transition-colors hover:border-[#1E4D3B]/40 hover:text-[#1C1917] disabled:opacity-35 whitespace-nowrap"
+            className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--text-primary)] disabled:opacity-35 whitespace-nowrap"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">{dict.prevDiscourse}</span>
@@ -277,7 +273,7 @@ export function BilingualReader({
             disabled={!nextDiscourse}
             onClick={() => nextDiscourse && onSelectDiscourse(nextDiscourse)}
             aria-label={dict.nextDiscourse}
-            className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-xs font-medium text-[#44403C] transition-colors hover:border-[#1E4D3B]/40 hover:text-[#1C1917] disabled:opacity-35 whitespace-nowrap"
+            className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--text-primary)] disabled:opacity-35 whitespace-nowrap"
           >
             <span className="hidden sm:inline">{dict.nextDiscourse}</span>
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -285,10 +281,12 @@ export function BilingualReader({
         </div>
       </div>
 
-      {/* Editorial Discourse Header */}
-      <header className="mt-5 px-4 pb-5 sm:mt-8 sm:border-b sm:border-[#E5DFD3] sm:px-0 sm:pb-8">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#78716C]">
-          <span className="font-medium text-[#44403C]">{displaySayadaw}</span>
+      {/* Serene Discourse Header */}
+      <header className="mt-6 px-4 pb-6 sm:mt-10 sm:border-b sm:border-[var(--border-subtle)] sm:px-0 sm:pb-8">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[var(--text-muted)]">
+          <span className="font-medium text-[var(--text-secondary)]">
+            {displaySayadaw}
+          </span>
           {discourse.lineage && discourse.lineage !== discourse.sayadaw && (
             <>
               <span aria-hidden="true">·</span>
@@ -319,22 +317,21 @@ export function BilingualReader({
           )}
         </p>
 
-        <h1 className="mt-2 font-serif text-[26px] font-semibold leading-[1.2] text-[#1C1917] sm:mt-2.5 sm:text-4xl">
+        <h1 className="mt-2.5 font-serif text-[26px] font-medium leading-[1.24] text-[var(--text-primary)] sm:mt-3 sm:text-[38px]">
           {primaryTitle}
         </h1>
         {secondaryTitle && secondaryTitle !== primaryTitle && (
-          <p className="mt-1 font-serif text-base italic leading-snug text-[#57534E] sm:mt-1.5 sm:text-xl">
+          <p className="mt-1.5 font-serif text-base italic leading-snug text-[var(--text-secondary)] sm:text-lg">
             {secondaryTitle}
           </p>
         )}
 
-        {/* Streamlined Audio + Reading Mode + Text-Size Controls */}
-        <div className="mt-4 flex flex-col gap-4 sm:mt-6 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
-          {/* Audio strip: only render prominent Play buttons for available recordings */}
-          <div className="space-y-1.5">
+        {/* Audio + Reading Mode + Text-Size Controls */}
+        <div className="mt-5 flex flex-col gap-4 sm:mt-7 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-2">
             {availableAudioLangs.length > 0 ? (
               <>
-                <p className="text-xs font-medium text-[#78716C]">
+                <p className="text-xs font-medium text-[var(--text-muted)]">
                   {dict.audioSectionLabel}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
@@ -348,10 +345,10 @@ export function BilingualReader({
                         key={lang}
                         type="button"
                         onClick={() => onPlayAudio(discourse, lang)}
-                        className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors whitespace-nowrap sm:min-h-[42px] sm:gap-2 sm:px-3.5 ${
+                        className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors whitespace-nowrap sm:min-h-[42px] sm:gap-2 ${
                           isPlayingThis
-                            ? "bg-[#1E4D3B] text-white"
-                            : "border border-[#1E4D3B]/35 bg-white text-[#1E4D3B] hover:bg-[#1E4D3B]/5"
+                            ? "bg-[var(--accent)] text-white"
+                            : "border border-[var(--accent-border)] bg-[var(--accent-soft)]/50 text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                         }`}
                       >
                         {isPlayingThis ? (
@@ -372,32 +369,30 @@ export function BilingualReader({
                   })}
                 </div>
                 {missingAudioLangs.length > 0 && (
-                  <p className="text-xs text-[#78716C]">
+                  <p className="text-xs text-[var(--text-muted)]">
                     {dict.audioComingSoon}:{" "}
                     {missingAudioLangs.map((l) => langLabel(l)).join(", ")}
                   </p>
                 )}
               </>
             ) : (
-              <p className="text-xs text-[#78716C]">
+              <p className="text-xs text-[var(--text-muted)]">
                 {dict.audioSectionLabel}: {dict.audioComingSoon}
               </p>
             )}
           </div>
 
-          {/* Reading Language + Parallel + Reading Size Controls */}
           {availableTextLangs.length > 0 && (
             <div className="flex flex-col items-start gap-2.5 lg:items-end">
               <div className="flex w-full flex-wrap items-center justify-between gap-2 lg:w-auto lg:justify-end">
-                <p className="text-xs font-medium text-[#78716C]">
+                <p className="text-xs font-medium text-[var(--text-muted)]">
                   {dict.readingSectionLabel}
                 </p>
 
-                {/* Comfortable Text-Size Adjuster (A- / A+) */}
                 <div
                   role="group"
                   aria-label="Text size"
-                  className="inline-flex items-center rounded-lg border border-[#E5DFD3] bg-white p-0.5"
+                  className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5"
                 >
                   <button
                     type="button"
@@ -406,11 +401,11 @@ export function BilingualReader({
                     onClick={() =>
                       setTextScale(TEXT_SCALES[Math.max(0, scaleIdx - 1)])
                     }
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#44403C] hover:bg-[#F4EFE6] disabled:opacity-35"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] disabled:opacity-35"
                   >
                     <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-                  <span className="px-1.5 font-serif text-xs font-semibold text-[#44403C] select-none">
+                  <span className="px-1.5 font-serif text-xs font-medium text-[var(--text-secondary)] select-none">
                     Aa
                   </span>
                   <button
@@ -419,10 +414,12 @@ export function BilingualReader({
                     disabled={scaleIdx === TEXT_SCALES.length - 1}
                     onClick={() =>
                       setTextScale(
-                        TEXT_SCALES[Math.min(TEXT_SCALES.length - 1, scaleIdx + 1)]
+                        TEXT_SCALES[
+                          Math.min(TEXT_SCALES.length - 1, scaleIdx + 1)
+                        ]
                       )
                     }
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#44403C] hover:bg-[#F4EFE6] disabled:opacity-35"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] disabled:opacity-35"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -432,7 +429,7 @@ export function BilingualReader({
               <div
                 role="tablist"
                 aria-label={dict.readingSectionLabel}
-                className="flex w-full flex-wrap items-center gap-1 rounded-lg bg-[#EFEAE0] p-1 sm:inline-flex sm:w-auto"
+                className="flex w-full flex-wrap items-center gap-1 rounded-xl bg-[var(--bg-surface)] p-1 sm:inline-flex sm:w-auto"
               >
                 {availableTextLangs.map((lang) => {
                   const isActiveSingle =
@@ -444,15 +441,17 @@ export function BilingualReader({
                       role="tab"
                       aria-selected={isActiveSingle}
                       onClick={() => onSelectSingleLanguage(lang)}
-                      className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap sm:flex-initial ${
+                      className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap sm:flex-initial ${
                         isActiveSingle
-                          ? "bg-[#1E4D3B] text-white"
-                          : "text-[#44403C] hover:bg-white/70 hover:text-[#1C1917]"
+                          ? "bg-[var(--accent)] text-white"
+                          : "text-[var(--text-secondary)] hover:bg-[var(--bg-canvas)] hover:text-[var(--text-primary)]"
                       }`}
                     >
                       <span
                         className={`font-mono text-[10px] ${
-                          isActiveSingle ? "text-white/80" : "text-[#78716C]"
+                          isActiveSingle
+                            ? "text-white/80"
+                            : "text-[var(--text-muted)]"
                         }`}
                       >
                         {langCode(lang)}
@@ -468,10 +467,10 @@ export function BilingualReader({
                     role="tab"
                     aria-selected={isParallelActive}
                     onClick={onSelectParallelMode}
-                    className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap sm:flex-initial ${
+                    className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap sm:flex-initial ${
                       isParallelActive
-                        ? "bg-[#1C1917] text-white"
-                        : "text-[#44403C] hover:bg-white/70 hover:text-[#1C1917]"
+                        ? "bg-[var(--text-primary)] text-white"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-canvas)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -482,9 +481,8 @@ export function BilingualReader({
                 )}
               </div>
 
-              {/* Optional Per-Column Toggle when viewing 3-language Parallel Mode */}
               {isParallelActive && availableTextLangs.length === 3 && (
-                <div className="flex flex-wrap items-center gap-3 text-xs text-[#57534E]">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
                   {availableTextLangs.map((lang) => {
                     const checked = effectiveParallelLangs.includes(lang);
                     const disabled =
@@ -495,7 +493,7 @@ export function BilingualReader({
                         className={`inline-flex min-h-[32px] items-center gap-1.5 select-none ${
                           disabled
                             ? "opacity-60"
-                            : "cursor-pointer hover:text-[#1C1917]"
+                            : "cursor-pointer hover:text-[var(--text-primary)]"
                         }`}
                       >
                         <input
@@ -503,7 +501,7 @@ export function BilingualReader({
                           checked={checked}
                           disabled={disabled}
                           onChange={() => onToggleParallelColumn(lang)}
-                          className="h-4 w-4 accent-[#1E4D3B]"
+                          className="h-4 w-4 accent-[var(--accent)]"
                         />
                         <span>{langLabel(lang)}</span>
                       </label>
@@ -516,38 +514,40 @@ export function BilingualReader({
         </div>
 
         {isUsingFallbackLanguage && (
-          <p className="mt-4 rounded-lg border border-[#E5DFD3] bg-[#F4EFE6] px-4 py-2.5 text-xs text-[#57534E]">
+          <p className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs text-[var(--text-secondary)]">
             {dict.fallbackLangNotice}
           </p>
         )}
       </header>
 
-      {/* Manuscript Reading Canvas — edge-to-edge breathable sheet on mobile, curated 65–72ch column on desktop */}
+      {/* Luminous, Breathable Reading Canvas */}
       {isLoadingTranscript && rows.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
           <Loader2
-            className="h-5 w-5 animate-spin text-[#1E4D3B]"
+            className="h-5 w-5 animate-spin text-[var(--accent)]"
             aria-hidden="true"
           />
-          <p className="mt-3 text-sm text-[#78716C]">{dict.loadingTranscript}</p>
+          <p className="mt-3 text-sm text-[var(--text-muted)]">
+            {dict.loadingTranscript}
+          </p>
         </div>
       ) : colCount === 0 || rows.length === 0 ? (
-        <div className="mx-4 mt-8 max-w-2xl rounded-xl border border-[#E5DFD3] bg-white px-6 py-14 text-center sm:mx-auto sm:mt-10 sm:px-8">
-          <p className="text-sm leading-relaxed text-[#57534E]">
+        <div className="mx-4 mt-8 max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-14 text-center sm:mx-auto sm:mt-10 sm:px-8">
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
             {dict.transcriptComingSoon}
           </p>
         </div>
       ) : !isParallelActive && resolvedSingleLang ? (
-        /* Single-Language Monograph Mode */
-        <article className="mx-auto border-y border-[#E5DFD3] bg-white px-5 py-8 sm:mt-10 sm:max-w-[720px] sm:rounded-xl sm:border sm:px-12 sm:py-12">
-          <p className="text-xs font-medium tracking-wider uppercase text-[#78716C]">
+        /* Single-Language Open Book Page */
+        <article className="mx-auto bg-[var(--bg-canvas)] px-5 py-8 sm:mt-10 sm:max-w-[700px] sm:px-6 sm:py-6">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
             {langLabel(resolvedSingleLang)}
             <span aria-hidden="true"> · </span>
-            <span className="font-mono text-[11px] text-[#A8A29E]">
+            <span className="font-mono text-[11px]">
               {langCode(resolvedSingleLang)}
             </span>
           </p>
-          <div className="mt-6 space-y-6 sm:space-y-7">
+          <div className="mt-7 space-y-7 sm:space-y-8">
             {rows.map((row) => {
               const seg = row[resolvedSingleLang];
               if (!seg) return null;
@@ -564,7 +564,7 @@ export function BilingualReader({
                           ? `Seek audio to ${row.timestamp}`
                           : row.timestamp
                       }
-                      className="mb-1.5 inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-[#78716C] transition-colors hover:text-[#1E4D3B]"
+                      className="mb-1.5 inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
                     >
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{row.timestamp}</span>
@@ -572,7 +572,7 @@ export function BilingualReader({
                   )}
                   <p
                     lang={htmlLang(resolvedSingleLang)}
-                    className={`${singleProseClass} text-[#1C1917]`}
+                    className={`${singleProseClass} text-[var(--text-primary)]`}
                   >
                     {seg.text}
                   </p>
@@ -583,9 +583,9 @@ export function BilingualReader({
         </article>
       ) : (
         /* Adaptive 2-Column or 3-Column Parallel Timestamp-Aligned Reader */
-        <div className="border-y border-[#E5DFD3] bg-white sm:mt-8 sm:overflow-hidden sm:rounded-xl sm:border">
+        <div className="border-y border-[var(--border-subtle)] bg-[var(--bg-canvas)] sm:mt-8 sm:overflow-hidden sm:rounded-2xl sm:border">
           <div
-            className={`hidden border-b border-[#E5DFD3] bg-[#FAF9F6] px-6 py-3.5 lg:grid ${
+            className={`hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-3.5 lg:grid ${
               effectiveParallelLangs.length === 3
                 ? "lg:grid-cols-3"
                 : "lg:grid-cols-2"
@@ -594,23 +594,23 @@ export function BilingualReader({
             {effectiveParallelLangs.map((lang, idx) => (
               <p
                 key={lang}
-                className={`text-xs font-semibold text-[#44403C] ${
+                className={`text-xs font-semibold text-[var(--text-secondary)] ${
                   idx > 0 ? "lg:pl-7" : ""
                 }`}
               >
                 {langLabel(lang)}{" "}
-                <span className="font-mono text-[11px] font-normal text-[#A8A29E]">
+                <span className="font-mono text-[11px] font-normal text-[var(--text-muted)]">
                   · {langCode(lang)}
                 </span>
               </p>
             ))}
           </div>
 
-          <div className="divide-y divide-[#EFEAE0]">
+          <div className="divide-y divide-[var(--border-subtle)]">
             {rows.map((row, rowIdx) => (
               <div key={row.key} className="px-5 py-6 sm:px-6">
-                <div className="mb-3.5 flex items-center gap-2.5 text-xs text-[#78716C]">
-                  <span className="font-mono tabular-nums text-[#A8A29E]">
+                <div className="mb-3.5 flex items-center gap-2.5 text-xs text-[var(--text-muted)]">
+                  <span className="font-mono tabular-nums">
                     {String(rowIdx + 1).padStart(2, "0")}
                   </span>
                   {row.timestamp && (
@@ -626,7 +626,7 @@ export function BilingualReader({
                             ? `Seek audio to ${row.timestamp}`
                             : row.timestamp
                         }
-                        className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[#57534E] transition-colors hover:text-[#1E4D3B]"
+                        className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
                       >
                         <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{row.timestamp}</span>
@@ -649,7 +649,7 @@ export function BilingualReader({
                         key={lang}
                         className={`${
                           colIdx > 0
-                            ? "border-t border-[#EFEAE0] pt-4 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0"
+                            ? "border-t border-[var(--border-subtle)] pt-4 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0"
                             : ""
                         } ${
                           colIdx < effectiveParallelLangs.length - 1
@@ -657,15 +657,17 @@ export function BilingualReader({
                             : ""
                         }`}
                       >
-                        <p className="mb-1.5 text-xs font-semibold text-[#78716C] lg:hidden">
+                        <p className="mb-1.5 text-xs font-semibold text-[var(--text-muted)] lg:hidden">
                           {langLabel(lang)}
                         </p>
                         <p
                           lang={htmlLang(lang)}
-                          className={`${parallelProseClass} text-[#1C1917]`}
+                          className={`${parallelProseClass} text-[var(--text-primary)]`}
                         >
                           {seg?.text ?? (
-                            <span className="italic text-[#A8A29E]">—</span>
+                            <span className="italic text-[var(--text-muted)]">
+                              —
+                            </span>
                           )}
                         </p>
                       </div>
@@ -680,8 +682,8 @@ export function BilingualReader({
 
       {/* Related Discourses Strip */}
       {relatedDiscourses.length > 0 && (
-        <section className="mt-12 border-t border-[#E5DFD3] px-4 pt-9 sm:mt-14 sm:px-0">
-          <h2 className="font-serif text-2xl font-semibold text-[#1C1917]">
+        <section className="mt-14 border-t border-[var(--border-subtle)] px-4 pt-10 sm:px-0">
+          <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)]">
             {dict.relatedDiscoursesTitle}
           </h2>
           <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -699,19 +701,19 @@ export function BilingualReader({
                   key={rel.id}
                   type="button"
                   onClick={() => onSelectDiscourse(rel)}
-                  className="rounded-xl border border-[#E5DFD3] bg-white p-5 text-left transition-colors hover:border-[#1E4D3B]/50 hover:bg-[#FAF8F4]"
+                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 text-left transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--bg-surface)]"
                 >
-                  <p className="font-mono text-xs tabular-nums text-[#78716C]">
+                  <p className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
                     {rel.number || "—"} ·{" "}
                     {rel.sayadaw === UNKNOWN_SAYADAW_KEY
                       ? dict.unknownSayadaw
                       : rel.sayadaw}
                   </p>
-                  <p className="mt-1.5 font-serif text-lg font-semibold text-[#1C1917]">
+                  <p className="mt-1.5 font-serif text-lg font-medium text-[var(--text-primary)]">
                     {primary}
                   </p>
                   {excerpt && (
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#57534E]">
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                       {excerpt}
                     </p>
                   )}

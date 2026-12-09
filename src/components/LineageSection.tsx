@@ -7,6 +7,9 @@ import {
   Volume2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import morningCourtyardImg from "../assets/images/lineage_morning_courtyard_1796797168061.jpg";
+import quietStudyImg from "../assets/images/lineage_quiet_study_1796797167794.jpg";
+import stillLotusImg from "../assets/images/lineage_still_lotus_1796797169512.jpg";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import type {
   DiscourseRecord,
@@ -36,11 +39,33 @@ interface LineageSectionProps {
   onFilterBySayadaw: (lineageName: string, sayadawName: string) => void;
 }
 
-const FALLBACK_IMAGES = [
-  "/assets/images/sayadaw_vipassana_hall_1795114134497.jpg",
-  "/assets/images/sayadaw_abhidhamma_manuscript_1795114132795.jpg",
-  "/assets/images/sayadaw_nikaya_scrolls_1795114133168.jpg",
+const DAYLIGHT_LINEAGE_IMAGES = [
+  morningCourtyardImg,
+  stillLotusImg,
+  quietStudyImg,
 ];
+
+/**
+ * Maps legacy dark monastery placeholder filenames from archive.json to the
+ * new bright, serene daylight sanctuary photographs while preserving any custom
+ * external or newly uploaded portrait URLs.
+ */
+function resolveDaylightPortrait(
+  rawImage: string | undefined,
+  index: number
+): string {
+  const fallback = DAYLIGHT_LINEAGE_IMAGES[index % DAYLIGHT_LINEAGE_IMAGES.length];
+  if (!rawImage || !rawImage.trim()) return fallback;
+  if (
+    rawImage.includes("sayadaw_vipassana_hall_") ||
+    rawImage.includes("sayadaw_abhidhamma_manuscript_") ||
+    rawImage.includes("sayadaw_nikaya_scrolls_") ||
+    rawImage.includes("hero_monastery_library_")
+  ) {
+    return fallback;
+  }
+  return resolvePublicUrl(rawImage);
+}
 
 export function LineageSection({
   dict,
@@ -73,7 +98,7 @@ export function LineageSection({
           id: `auto-${key.replace(/\s+/g, "-")}`,
           name: d.lineage,
           description: {},
-          coverImage: FALLBACK_IMAGES[map.size % FALLBACK_IMAGES.length],
+          coverImage: "",
         });
       }
     }
@@ -108,9 +133,7 @@ export function LineageSection({
           honorific: d.sayadaw === UNKNOWN_SAYADAW_KEY ? "" : dict.sayadawLabel,
           monastery: d.lineage,
           bio: {},
-          portraitImage:
-            matchedLineage?.coverImage ||
-            FALLBACK_IMAGES[list.length % FALLBACK_IMAGES.length],
+          portraitImage: matchedLineage?.coverImage || "",
           books: [],
         });
       }
@@ -133,18 +156,15 @@ export function LineageSection({
   return (
     <section
       id="lineage-section"
-      className="border-t border-[#E5DFD3] bg-[#F4EFE6]/45 py-14"
+      className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-16"
     >
-      <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-        {/* Header */}
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
+        {/* Clean Natural-Case Header */}
         <div className="max-w-2xl">
-          <p className="text-xs font-medium tracking-wider uppercase text-[#78716C]">
-            {dict.navLineage}
-          </p>
-          <h2 className="mt-1.5 font-serif text-3xl font-semibold text-[#1C1917] sm:text-4xl">
+          <h2 className="font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[36px]">
             {dict.navLineage}
           </h2>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#57534E]">
+          <p className="mt-2.5 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
             {dict.lineageSectionSubtitle}
           </p>
         </div>
@@ -154,10 +174,10 @@ export function LineageSection({
           <button
             type="button"
             onClick={() => setSelectedLineageId("all")}
-            className={`rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
+            className={`min-h-[38px] rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors ${
               selectedLineageId === "all"
-                ? "border-[#1E4D3B] bg-[#1E4D3B] text-white"
-                : "border-[#E5DFD3] bg-white text-[#57534E] hover:text-[#1C1917]"
+                ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             {dict.allFilter} ({mergedLineages.length})
@@ -170,10 +190,10 @@ export function LineageSection({
                 key={lin.id}
                 type="button"
                 onClick={() => setSelectedLineageId(lin.id)}
-                className={`rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
+                className={`min-h-[38px] rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                   active
-                    ? "border-[#1E4D3B] bg-[#1E4D3B] text-white"
-                    : "border-[#E5DFD3] bg-white text-[#57534E] hover:text-[#1C1917]"
+                    ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {lin.name}
@@ -189,14 +209,14 @@ export function LineageSection({
             const desc = lin ? pickLocalizedText(lin.description, locale) : "";
             if (!desc) return null;
             return (
-              <p className="mt-5 max-w-3xl text-sm leading-relaxed text-[#57534E]">
+              <p className="mt-5 max-w-3xl text-sm leading-[1.75] text-[var(--text-secondary)]">
                 {desc}
               </p>
             );
           })()}
 
-        {/* Sayadaw Profile Cards with Direct Links to Books / Audio / Articles */}
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Bright Serene Sayadaw Cards */}
+        <div className="mt-9 grid grid-cols-1 gap-6 lg:grid-cols-2">
           {visibleSayadaws.map((sayadaw, idx) => {
             const matchedDiscourses = allDiscourses.filter(
               (d) =>
@@ -216,49 +236,45 @@ export function LineageSection({
                 ? dict.unknownSayadaw
                 : sayadaw.name;
             const bioText = pickLocalizedText(sayadaw.bio, locale);
-            const portrait = resolvePublicUrl(
-              sayadaw.portraitImage ||
-                FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length]
-            );
+            const portrait = resolveDaylightPortrait(sayadaw.portraitImage, idx);
 
             return (
               <article
                 key={sayadaw.id}
-                className="overflow-hidden rounded-xl border border-[#E5DFD3] bg-white"
+                className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
               >
-                <div className="grid grid-cols-1 sm:grid-cols-12">
-                  <div className="sm:col-span-4 bg-[#F4EFE6]">
+                <div className="grid flex-1 grid-cols-1 sm:grid-cols-12">
+                  <div className="min-h-[196px] bg-[var(--bg-surface)] sm:col-span-4">
                     <img
                       src={portrait}
                       alt={displayName}
-                      referrerPolicy="no-referrer"
-                      className="h-48 w-full object-cover sm:h-full"
+                      className="h-52 w-full object-cover sm:h-full"
                     />
                   </div>
                   <div className="flex flex-col justify-between p-6 sm:col-span-8">
                     <div>
-                      <p className="text-[11px] font-medium tracking-wider uppercase text-[#78716C]">
+                      <p className="text-xs text-[var(--text-muted)]">
                         {sayadaw.lineageName || dict.lineageLabel}
                         {sayadaw.monastery &&
                           sayadaw.monastery !== sayadaw.lineageName && (
                             <> · {sayadaw.monastery}</>
                           )}
                       </p>
-                      <h3 className="mt-1 font-serif text-2xl font-semibold text-[#1C1917]">
+                      <h3 className="mt-1 font-serif text-2xl font-medium text-[var(--text-primary)]">
                         {sayadaw.honorific &&
                         sayadaw.name !== UNKNOWN_SAYADAW_KEY
                           ? `${sayadaw.honorific} ${displayName}`
                           : displayName}
                       </h3>
                       {bioText && (
-                        <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
+                        <p className="mt-2.5 text-sm leading-[1.7] text-[var(--text-secondary)]">
                           {bioText}
                         </p>
                       )}
                     </div>
 
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEAE0] pt-4 text-xs">
-                      <div className="flex items-center gap-3 text-[#78716C] tabular-nums">
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4 text-xs">
+                      <div className="flex items-center gap-2.5 text-[var(--text-muted)] tabular-nums">
                         <span>
                           {sayadaw.books.length} {dict.booksLabel}
                         </span>
@@ -278,7 +294,7 @@ export function LineageSection({
                           onClick={() =>
                             setExpandedSayadawId(isExpanded ? null : sayadaw.id)
                           }
-                          className="font-medium text-[#1E4D3B] hover:underline underline-offset-4"
+                          className="font-medium text-[var(--accent)] hover:underline underline-offset-4"
                         >
                           {isExpanded
                             ? "Hide"
@@ -293,7 +309,7 @@ export function LineageSection({
                                 sayadaw.name
                               )
                             }
-                            className="inline-flex items-center gap-1 text-[#57534E] hover:text-[#1C1917]"
+                            className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                           >
                             <span>{dict.viewAllBySayadaw}</span>
                             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -306,15 +322,14 @@ export function LineageSection({
 
                 {/* Expanded Dhamma Works: Books · Audio · Articles */}
                 {isExpanded && (
-                  <div className="border-t border-[#E5DFD3] bg-[#FBF9F5] p-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-                    {/* Books */}
+                  <div className="grid grid-cols-1 gap-6 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 p-6 md:grid-cols-3">
                     <div>
-                      <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#57534E]">
-                        <BookMarked className="h-3.5 w-3.5 text-[#1E4D3B]" />
+                      <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                        <BookMarked className="h-3.5 w-3.5 text-[var(--accent)]" />
                         <span>{dict.booksLabel}</span>
                       </h4>
                       {sayadaw.books.length === 0 ? (
-                        <p className="mt-2.5 text-xs text-[#78716C]">
+                        <p className="mt-2.5 text-xs text-[var(--text-muted)]">
                           {dict.noBooksYet}
                         </p>
                       ) : (
@@ -326,13 +341,13 @@ export function LineageSection({
                                   href={book.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E4D3B] hover:underline"
+                                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent)] hover:underline"
                                 >
                                   <span>{book.title}</span>
                                   <ExternalLink className="h-3 w-3 shrink-0" />
                                 </a>
                               ) : (
-                                <span className="text-xs text-[#1C1917]">
+                                <span className="text-xs text-[var(--text-primary)]">
                                   {book.title}
                                 </span>
                               )}
@@ -342,14 +357,13 @@ export function LineageSection({
                       )}
                     </div>
 
-                    {/* Audio */}
                     <div>
-                      <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#57534E]">
-                        <Volume2 className="h-3.5 w-3.5 text-[#1E4D3B]" />
+                      <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                        <Volume2 className="h-3.5 w-3.5 text-[var(--accent)]" />
                         <span>{dict.audioLabel}</span>
                       </h4>
                       {audioItems.length === 0 ? (
-                        <p className="mt-2.5 text-xs text-[#78716C]">
+                        <p className="mt-2.5 text-xs text-[var(--text-muted)]">
                           {dict.audioComingSoon}
                         </p>
                       ) : (
@@ -370,12 +384,12 @@ export function LineageSection({
                                   onClick={() => onPlayAudio(discourse, lang)}
                                   className={`inline-flex items-center gap-1.5 text-left text-xs transition-colors ${
                                     playing
-                                      ? "font-semibold text-[#1E4D3B]"
-                                      : "text-[#1C1917] hover:text-[#1E4D3B]"
+                                      ? "font-semibold text-[var(--accent)]"
+                                      : "text-[var(--text-primary)] hover:text-[var(--accent)]"
                                   }`}
                                 >
-                                  <Play className="h-3 w-3 shrink-0 text-[#1E4D3B]" />
-                                  <span className="font-mono text-[10px] text-[#78716C]">
+                                  <Play className="h-3 w-3 shrink-0 text-[var(--accent)]" />
+                                  <span className="font-mono text-[10px] text-[var(--text-muted)]">
                                     [{code}]
                                   </span>
                                   <span className="line-clamp-1">
@@ -395,14 +409,13 @@ export function LineageSection({
                       )}
                     </div>
 
-                    {/* Articles / Discourses */}
                     <div>
-                      <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#57534E]">
-                        <BookOpen className="h-3.5 w-3.5 text-[#1E4D3B]" />
+                      <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                        <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" />
                         <span>{dict.articlesLabel}</span>
                       </h4>
                       {matchedDiscourses.length === 0 ? (
-                        <p className="mt-2.5 text-xs text-[#78716C]">
+                        <p className="mt-2.5 text-xs text-[var(--text-muted)]">
                           {dict.emptyCatalog}
                         </p>
                       ) : (
@@ -418,7 +431,7 @@ export function LineageSection({
                                 <button
                                   type="button"
                                   onClick={() => onOpenDiscourse(d)}
-                                  className="text-left text-xs text-[#1C1917] hover:text-[#1E4D3B] hover:underline line-clamp-1"
+                                  className="text-left text-xs text-[var(--text-primary)] hover:text-[var(--accent)] hover:underline line-clamp-1"
                                 >
                                   {primary}
                                 </button>

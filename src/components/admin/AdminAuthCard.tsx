@@ -159,22 +159,22 @@ export function AdminAuthCard({
       <button
         type="button"
         onClick={onBackToSite}
-        className="mb-6 inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[#57534E] transition-colors hover:text-[#1C1917]"
+        className="mb-6 inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         <span>Return to archive</span>
       </button>
 
-      <div className="rounded-xl border border-[#E5DFD3] bg-white p-6 shadow-xs sm:p-8">
+      <div className="rounded-xl border border-[var(--border-subtle)] bg-white p-6 shadow-xs sm:p-8">
         <div className="flex items-start gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#1E4D3B]/10 text-[#1E4D3B]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)]/10 text-[var(--accent)]">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="font-serif text-2xl font-semibold text-[#1C1917] sm:text-3xl">
+            <h1 className="font-serif text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
               Archive Administration
             </h1>
-            <p className="mt-1 text-sm leading-relaxed text-[#57534E]">
+            <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
               Sign in to manage discourses, lineages, Sayadaws, practice tips,
               activities, and forms.
             </p>
@@ -186,7 +186,7 @@ export function AdminAuthCard({
           <div
             role="tablist"
             aria-label="Sign-in method"
-            className="mt-6 grid grid-cols-2 gap-1.5 rounded-lg border border-[#E5DFD3] bg-[#F4EFE6] p-1"
+            className="mt-6 grid grid-cols-2 gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
           >
             <button
               type="button"
@@ -198,8 +198,8 @@ export function AdminAuthCard({
               }}
               className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors ${
                 authTab === "server"
-                  ? "bg-white text-[#1E4D3B] shadow-2xs"
-                  : "text-[#57534E] hover:text-[#1C1917]"
+                  ? "bg-white text-[var(--accent)] shadow-2xs"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               <Lock className="h-4 w-4" aria-hidden="true" />
@@ -215,8 +215,8 @@ export function AdminAuthCard({
               }}
               className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors ${
                 authTab === "github"
-                  ? "bg-white text-[#1E4D3B] shadow-2xs"
-                  : "text-[#57534E] hover:text-[#1C1917]"
+                  ? "bg-white text-[var(--accent)] shadow-2xs"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               <Github className="h-4 w-4" aria-hidden="true" />
@@ -239,9 +239,9 @@ export function AdminAuthCard({
         )}
 
         {serverStatus === null ? (
-          <div className="mt-8 flex items-center justify-center gap-2.5 py-6 text-sm text-[#57534E]">
+          <div className="mt-8 flex items-center justify-center gap-2.5 py-6 text-sm text-[var(--text-secondary)]">
             <Loader2
-              className="h-4 w-4 animate-spin text-[#1E4D3B]"
+              className="h-4 w-4 animate-spin text-[var(--accent)]"
               aria-hidden="true"
             />
             <span>Checking admin connection...</span>
@@ -249,7 +249,7 @@ export function AdminAuthCard({
         ) : authTab === "server" && serverStatus.backendAvailable ? (
           <form onSubmit={handleServerSubmit} className="mt-6 space-y-4">
             {serverStatus.needsSetup && (
-              <div className="rounded-lg border border-[#1E4D3B]/20 bg-[#1E4D3B]/5 px-4 py-3 text-sm leading-relaxed text-[#1E4D3B]">
+              <div className="rounded-lg border border-[var(--accent)]/20 bg-[var(--accent)]/5 px-4 py-3 text-sm leading-relaxed text-[var(--accent)]">
                 First-time setup: create a strong administrator password (at
                 least 8 characters) to protect this server.
               </div>
@@ -258,7 +258,7 @@ export function AdminAuthCard({
             <div>
               <label
                 htmlFor="admin-server-password"
-                className="block text-sm font-medium text-[#1C1917]"
+                className="block text-sm font-medium text-[var(--text-primary)]"
               >
                 {serverStatus.needsSetup
                   ? "Create Administrator Password"
@@ -273,7 +273,7 @@ export function AdminAuthCard({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
 
@@ -281,7 +281,7 @@ export function AdminAuthCard({
               <div>
                 <label
                   htmlFor="admin-server-confirm"
-                  className="block text-sm font-medium text-[#1C1917]"
+                  className="block text-sm font-medium text-[var(--text-primary)]"
                 >
                   Confirm Password
                 </label>
@@ -292,7 +292,7 @@ export function AdminAuthCard({
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password"
-                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
             )}
@@ -300,7 +300,7 @@ export function AdminAuthCard({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#1E4D3B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173D2E] disabled:opacity-60"
+              className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
             >
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -316,7 +316,7 @@ export function AdminAuthCard({
           </form>
         ) : (
           <form onSubmit={handleGitHubSubmit} className="mt-6 space-y-4">
-            <p className="text-xs leading-relaxed text-[#57534E]">
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
               Use a GitHub Personal Access Token with Contents read/write
               permission on your archive repository. Your token stays in memory
               only and is cleared when you refresh or sign out.
@@ -325,7 +325,7 @@ export function AdminAuthCard({
             <div>
               <label
                 htmlFor="admin-gh-token"
-                className="block text-sm font-medium text-[#1C1917]"
+                className="block text-sm font-medium text-[var(--text-primary)]"
               >
                 GitHub Personal Access Token
               </label>
@@ -336,7 +336,7 @@ export function AdminAuthCard({
                 value={pat}
                 onChange={(e) => setPat(e.target.value)}
                 placeholder="ghp_... or github_pat_..."
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2.5 font-mono text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
 
@@ -344,7 +344,7 @@ export function AdminAuthCard({
               <div>
                 <label
                   htmlFor="admin-gh-owner"
-                  className="block text-xs font-medium text-[#57534E]"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
                 >
                   Owner
                 </label>
@@ -354,13 +354,13 @@ export function AdminAuthCard({
                   value={owner}
                   onChange={(e) => setOwner(e.target.value)}
                   placeholder="username"
-                  className="mt-1 min-h-[42px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3 py-2 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
               <div>
                 <label
                   htmlFor="admin-gh-repo"
-                  className="block text-xs font-medium text-[#57534E]"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
                 >
                   Repository
                 </label>
@@ -370,13 +370,13 @@ export function AdminAuthCard({
                   value={repo}
                   onChange={(e) => setRepo(e.target.value)}
                   placeholder="repository"
-                  className="mt-1 min-h-[42px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3 py-2 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
               <div>
                 <label
                   htmlFor="admin-gh-branch"
-                  className="block text-xs font-medium text-[#57534E]"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
                 >
                   Branch
                 </label>
@@ -386,7 +386,7 @@ export function AdminAuthCard({
                   value={branch}
                   onChange={(e) => setBranch(e.target.value)}
                   placeholder="main"
-                  className="mt-1 min-h-[42px] w-full rounded-lg border border-[#D6CEBE] bg-white px-3 py-2 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
             </div>
@@ -394,7 +394,7 @@ export function AdminAuthCard({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#1E4D3B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#173D2E] disabled:opacity-60"
+              className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
             >
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

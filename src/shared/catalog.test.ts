@@ -2,11 +2,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   buildCatalogFromEntries,
+  buildDiscourseUrlSlug,
   buildLineageAssetPath,
   cascadeLineageRename,
   cascadeSayadawRename,
+  findDiscourseByUrlParam,
   mergeDiscourseWithMeta,
   sanitizePathSegment,
+  slugifyUrlPart,
 } from "./catalog.ts";
 
 describe("catalog discovery & metadata editing", () => {
@@ -62,6 +65,7 @@ describe("catalog discovery & metadata editing", () => {
     assert.equal(d1.number, "004");
     assert.equal(d1.slugTitle, "Talk");
     assert.equal(d1.dateRaw, "20.7.2025");
+    assert.equal(d1.urlSlug, "teacher-a/004");
     assert.ok(d1.textFiles.eng);
     assert.ok(d1.textFiles.viet);
 
@@ -69,27 +73,28 @@ describe("catalog discovery & metadata editing", () => {
     assert.ok(d2);
     assert.equal(d2.sayadaw, "TeacherB");
     assert.equal(d2.number, "002");
+    assert.equal(d2.urlSlug, "lineage-b/002");
     assert.ok(d2.audioFiles.eng);
   });
 
-  it("merges full editable discourse metadata overrides including number, slug, customTitle, date, lineage, and sayadaw", () => {
+  it("merges full editable discourse metadata overrides including number, slug, urlSlug, customTitle, date, lineage, and sayadaw", () => {
     const catalog = buildCatalogFromEntries(
       [
         {
-          path: "public/assets/text/Lineage One/004_Original_20.7.2025_eng.txt",
+          path: "public/assets/text/Aung Thu Kha/001_Ovada_Katha_21.9.2024_eng.txt",
           source: "local",
-          url: "/assets/text/Lineage%20One/004_Original_20.7.2025_eng.txt",
+          url: "/assets/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_eng.txt",
         },
       ],
       "owner/repo"
     );
     const base = catalog.teachers[0].discourses[0];
     const merged = mergeDiscourseWithMeta(base, {
-      number: "014",
-      slugTitle: "Mindfulness in Daily Life",
-      dateRaw: "12.8.2025",
-      lineage: "Updated Lineage",
-      sayadaw: "Updated Teacher",
+      number: "3.001",
+      slugTitle: "Ovādakathā",
+      dateRaw: "21.9.2024",
+      lineage: "Aung Thu Kha",
+      sayadaw: "Thantitharra",
       title: {
         vi: "Chánh niệm trong đời sống",
         en: "Mindfulness in Daily Life",
@@ -97,16 +102,39 @@ describe("catalog discovery & metadata editing", () => {
       keywords: ["satipatthana", "vipassana"],
     });
 
-    assert.equal(merged.number, "014");
-    assert.equal(merged.slugTitle, "Mindfulness in Daily Life");
-    assert.equal(merged.dateRaw, "12.8.2025");
-    assert.equal(merged.dateDisplayEng, "August 12, 2025");
-    assert.equal(merged.dateDisplayViet, "12 tháng 8, 2025");
-    assert.equal(merged.lineage, "Updated Lineage");
-    assert.equal(merged.sayadaw, "Updated Teacher");
-    assert.equal(merged.teacher, "Updated Teacher");
+    assert.equal(merged.number, "3.001");
+    assert.equal(merged.urlSlug, "aung-thu-kha/3-001");
+    assert.equal(merged.slugTitle, "Ovādakathā");
+    assert.equal(merged.dateRaw, "21.9.2024");
+    assert.equal(merged.dateDisplayEng, "September 21, 2024");
+    assert.equal(merged.dateDisplayViet, "21 tháng 9, 2024");
+    assert.equal(merged.lineage, "Aung Thu Kha");
+    assert.equal(merged.sayadaw, "Thantitharra");
+    assert.equal(merged.teacher, "Thantitharra");
     assert.equal(merged.customTitle?.vi, "Chánh niệm trong đời sống");
     assert.deepEqual(merged.keywords, ["satipatthana", "vipassana"]);
+
+    // Clean short slug lookup AND legacy encoded canonical ID lookup both resolve the exact discourse
+    assert.equal(findDiscourseByUrlParam([merged], "aung-thu-kha/3-001")?.id, merged.id);
+    assert.equal(
+      findDiscourseByUrlParam([merged], "Aung%20Thu%20Kha%3A%3AAung%20Thu%20Kha%3A%3A001")?.id,
+      merged.id
+    );
+    assert.equal(findDiscourseByUrlParam([merged], "aung-thu-kha/001")?.id, merged.id);
+  });
+
+  it("slugifies Vietnamese and Pali diacritics cleanly for short discourse URLs", () => {
+    assert.equal(slugifyUrlPart("Thiền Định & Minh Sát"), "thien-dinh-minh-sat");
+    assert.equal(slugifyUrlPart("Ovādakathā"), "ovadakatha");
+    assert.equal(
+      buildDiscourseUrlSlug({
+        lineage: "Aung Thu Kha",
+        number: "3.006",
+        slugTitle: "Ovādakathā",
+        baseFilename: "006_Ovada_Katha_22.9.2025",
+      }),
+      "aung-thu-kha/3-006"
+    );
   });
 
   it("cascades lineage and sayadaw renames case-insensitively", () => {

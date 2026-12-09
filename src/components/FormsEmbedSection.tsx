@@ -26,17 +26,14 @@ export function FormsEmbedSection({
   return (
     <section
       id="forms-section"
-      className="border-t border-[#E5DFD3] bg-[#FBF9F5] py-14"
+      className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-16"
     >
-      <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-medium tracking-wider uppercase text-[#78716C]">
-            {dict.navForms}
-          </p>
-          <h2 className="mt-1.5 font-serif text-3xl font-semibold text-[#1C1917] sm:text-4xl">
+          <h2 className="font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[36px]">
             {dict.navForms}
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
+          <p className="mt-2 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
             {dict.formsSectionSubtitle}
           </p>
         </div>
@@ -50,10 +47,10 @@ export function FormsEmbedSection({
                   key={tab.id}
                   type="button"
                   onClick={() => onSelectTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? "border-[#1E4D3B] bg-[#1E4D3B] text-white"
-                      : "border-[#E5DFD3] bg-white text-[#57534E] hover:text-[#1C1917]"
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
@@ -65,14 +62,14 @@ export function FormsEmbedSection({
         )}
 
         {activeTab && (
-          <div className="mt-6 overflow-hidden rounded-xl border border-[#E5DFD3] bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5DFD3] bg-[#FAF9F6] px-6 py-4">
+          <div className="mt-6 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-4">
               <div>
-                <h3 className="font-serif text-xl font-semibold text-[#1C1917]">
+                <h3 className="font-serif text-xl font-medium text-[var(--text-primary)]">
                   {activeTab.label}
                 </h3>
                 {activeTab.description && (
-                  <p className="mt-1 text-xs text-[#57534E]">
+                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
                     {activeTab.description}
                   </p>
                 )}
@@ -83,7 +80,7 @@ export function FormsEmbedSection({
                   href={validated.cleanRawUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6CEBE] bg-white px-3 py-1.5 text-xs font-medium text-[#1E4D3B] hover:bg-[#F4EFE6] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)] whitespace-nowrap"
                 >
                   <span>{dict.openExternalForm}</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -102,7 +99,7 @@ export function FormsEmbedSection({
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <div className="px-6 py-16 text-center text-sm text-[#78716C]">
+              <div className="px-6 py-16 text-center text-sm text-[var(--text-muted)]">
                 {dict.formNotConfigured}
               </div>
             )}
