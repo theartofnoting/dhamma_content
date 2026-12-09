@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-09T07:00:24.014Z",
+  "updatedAt": "2026-12-09T07:00:37.365Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -63,7 +63,9 @@
     {
       "id": "sayadaw-mxfs2rjv-kbmdcn",
       "lineageId": "lineage-mxfrzof2-rmk61p",
-      "name": "Sayadaw U Kelasa",
+      "name": "U Kelasa",
+      "honorific": "Sayadaw U",
+      "monastery": "Myayzin Tawya",
       "bio": {},
       "books": []
     },
