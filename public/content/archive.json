@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-09T06:56:50.240Z",
+  "updatedAt": "2026-12-09T06:57:14.078Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -30,6 +30,11 @@
         "my": "သတိပဋ္ဌာန် ရှုမှတ်နည်းအတိုင်း ဣရိယာပုထ်လေးပါးလုံးတွင် မပြတ်ရှုမှတ်သော ဝိပဿနာ ကျင့်စဉ်။"
       },
       "coverImage": "/assets/images/sayadaw_nikaya_scrolls_1795114133168.jpg"
+    },
+    {
+      "id": "lineage-mxfrzof2-rmk61p",
+      "name": "Myay Zin",
+      "description": {}
     }
   ],
   "sayadaws": [
