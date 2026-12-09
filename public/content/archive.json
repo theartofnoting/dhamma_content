@@ -1,13 +1,12 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-08T19:00:00.000Z",
+  "updatedAt": "2026-12-09T05:16:09.019Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
       "name": "Aung Thu Kha",
       "description": {
-        "vi": "Các bài pháp thoại huấn thị (Ovāda Kathā) và hướng dẫn tu tập thiền Minh Sát (Vipassanā) theo truyền thống Theravāda.",
-        "en": "Ovāda Kathā admonitions and practical Vipassanā meditation discourses in the Theravāda tradition.",
+        "vi": "Các bài pháp thoại huấn thị (Ovāda Kathā) và hướng dẫn tu tập thiền Minh Sát (Vipassanā)",
         "my": "ထေရဝါဒ ဝိပဿနာ ကျင့်စဉ်နှင့် ဩဝါဒကထာ တရားတော်များ။"
       },
       "coverImage": "/assets/images/sayadaw_vipassana_hall_1795114134497.jpg"
@@ -35,20 +34,6 @@
   ],
   "sayadaws": [
     {
-      "id": "aung-thu-kha-sayadaw",
-      "lineageId": "aung-thu-kha",
-      "name": "Aung Thu Kha",
-      "honorific": "Sayadaw",
-      "monastery": "Aung Thu Kha Meditation Center",
-      "bio": {
-        "vi": "Các bài Ovāda Kathā (Lời Huấn Thị) đi thẳng vào căn tính tâm lý, phiền não vi tế và thái độ chánh niệm đúng đắn trong đời sống hàng ngày.",
-        "en": "Direct Ovāda Kathā discourses examining underlying mental temperaments, subtle defilements, and grounded mindfulness in daily practice.",
-        "my": "ယောဂီများအတွက် နေ့စဉ်ကျင့်ကြံအားထုတ်ရာတွင် အခြေခံစိတ်ဓာတ်ခံနှင့် သိမ်မွေ့သော ကိလေသာများကို သတိပြုနိုင်ရန် ဟောကြားသော ဩဝါဒကထာ တရားတော်များ။"
-      },
-      "portraitImage": "/assets/images/sayadaw_vipassana_hall_1795114134497.jpg",
-      "books": []
-    },
-    {
       "id": "ven-parami",
       "lineageId": "mogok-tradition",
       "name": "Ven. Parami",
@@ -61,67 +46,26 @@
       },
       "portraitImage": "/assets/images/sayadaw_abhidhamma_manuscript_1795114132795.jpg",
       "books": []
-    }
-  ],
-  "discourseMeta": {},
-  "tips": [
-    {
-      "id": "tip-gentle-noting",
-      "category": "Sitting",
-      "title": {
-        "vi": "Ghi nhận nhẹ nhàng, không dùng lực căng thẳng",
-        "en": "Note Gently Without Mental Tension",
-        "my": "တင်းကျပ်မှုမရှိဘဲ ညင်သာစွာ ရှုမှတ်ပါ"
-      },
-      "body": {
-        "vi": "Khi quan sát phồng - xẹp hay cảm thọ, giữ tâm biết vừa đủ rõ ràng như đặt một chiếc lá lên mặt nước. Đừng cố gắng ép đối tượng phải biến mất hay phải yên tĩnh.",
-        "en": "When observing rising-falling or sensations, rest awareness lightly on the object without forcing stillness or pushing unpleasant states away.",
-        "my": "ဖောင်းတယ် ပိန်တယ် သို့မဟုတ် ဝေဒနာကို ရှုမှတ်ရာတွင် စိတ်ကို မတင်းကျပ်ဘဲ ဖြစ်ပေါ်နေသည့်အတိုင်း သဘာဝကျကျ သိမှတ်ပါ။"
-      }
     },
     {
-      "id": "tip-subtle-kilesa",
-      "category": "Daily Life",
-      "title": {
-        "vi": "Nhận diện tâm bất thiện ngay khi mới khởi sinh",
-        "en": "Recognize Subtle Unwholesome States Early",
-        "my": "သိမ်မွေ့သော အကုသိုလ်စိတ်များကို စတင်ဖြစ်ပေါ်ချိန်၌ သိမှတ်ပါ"
-      },
-      "body": {
-        "vi": "Sự khó chịu nhỏ, tâm so sánh hay mong cầu vi tế dễ bị bỏ qua trong sinh hoạt thường nhật. Chỉ cần hay biết rõ ràng 'đang khó chịu', 'đang mong cầu' thì sức mạnh của chúng tự lắng xuống.",
-        "en": "Minor irritation, comparison, or subtle craving easily slips by unnoticed in daily routines. Simply acknowledging 'disliking' or 'wanting' weakens its momentum immediately.",
-        "my": "နေ့စဉ်ဘဝတွင် ဖြစ်ပေါ်တတ်သော မကျေနပ်မှု၊ နှိုင်းယှဉ်မှုနှင့် လောဘသိမ်မွေ့များကို ဖြစ်ခိုက်မှာပင် သိမှတ်ပေးခြင်းဖြင့် အားလျော့သွားစေပါသည်။"
-      }
-    },
-    {
-      "id": "tip-walking-continuity",
-      "category": "Walking",
-      "title": {
-        "vi": "Giữ sự liên tục giữa thiền đi và thiền ngồi",
-        "en": "Maintain Continuity Between Walking and Sitting",
-        "my": "စင်္ကြံလျှောက်ခြင်းနှင့် ထိုင်မှတ်ခြင်းကြား သတိမပြတ်ပါစေနှင့်"
-      },
-      "body": {
-        "vi": "Khoảnh khắc chuyển oai nghi từ đứng sang ngồi rất dễ thất niệm. Hãy ghi nhận từng cử động chậm rãi: cúi xuống, chạm sàn, ngồi xuống, đặt tay để duy trì dòng chánh niệm liền mạch.",
-        "en": "Transitions between standing and sitting are where mindfulness often lapses. Note bending, touching, and settling slowly to preserve unbroken continuity.",
-        "my": "ရပ်ရာမှ ထိုင်သည့် အပြောင်းအလဲခဏတွင် သတိလွတ်တတ်ပါသည်။ ကွေးခြင်း၊ ထိခြင်း၊ ထိုင်ခြင်းတို့ကို ဖြည်းညင်းစွာ ဆက်တိုက်ရှုမှတ်ပါ။"
-      }
+      "id": "aung-thu-kha-thantitharra",
+      "lineageId": "aung-thu-kha",
+      "name": "Thantitharra",
+      "honorific": "Sayadaw",
+      "monastery": "",
+      "bio": {},
+      "books": []
     }
   ],
+  "discourseMeta": {
+    "Aung Thu Kha::Aung Thu Kha::001": {
+      "keywords": [],
+      "lineage": "Aung Thu Kha",
+      "sayadaw": "Unknown"
+    }
+  },
+  "tips": [],
   "events": [
-    {
-      "id": "evt-satipatthana-10day",
-      "title": "10-Day Satipaṭṭhāna Vipassanā Course",
-      "eventType": "Retreat Course",
-      "startDate": "2027-03-31",
-      "endDate": "2027-03-31",
-      "timeRange": "05:00 – 21:00 Daily (Noble Silence)",
-      "locationOrLink": "Group Retreat Hall · Main Dhamma Sanctuary",
-      "teacher": "Ven. Dr. Nandamālābhivaṃsa & Senior Assistant Sayadaw",
-      "status": "Registration Open",
-      "description": "Ten-day intensive retreat following the Mahāsatipaṭṭhāna Sutta with alternating sitting and walking periods, evening Abhidhamma & Vipassanā discourses, and daily teacher interviews.",
-      "linkedFormTabId": "form-volunteer-dana"
-    },
     {
       "id": "evt-weekly-sunday-sitting",
       "title": "Daily Meditation Practice",
@@ -133,19 +77,6 @@
       "teacher": "Group Practice Facilitators",
       "status": "Registration Open",
       "description": "One-hour silent Vipassanā sitting"
-    },
-    {
-      "id": "evt-paticcasamuppada-seminar",
-      "title": "Questions to Sayadaw Parami (Mogok Tradition)",
-      "eventType": "Dhamma Talk",
-      "startDate": "2026-11-20",
-      "endDate": "2026-11-20",
-      "timeRange": "14:00 – 16:30",
-      "locationOrLink": "https://us06web.zoom.us/j/87804585528?pwd=yh4JOrq2knCGhnI3fuMqusZSXwVVCG.1",
-      "teacher": "Ven. Parami",
-      "status": "Registration Open",
-      "description": "Focused afternoon discourse and Q&A exploring how contemplation of consciousness (cittānupassanā) severs the link between feeling (vedanā) and craving (taṇhā).",
-      "linkedFormTabId": "form-dhamma-questions"
     }
   ],
   "formTabs": [
@@ -161,14 +92,6 @@
       "id": "form-dhamma-questions",
       "label": "Questions for Sayadaw",
       "description": "Submit meditation practice questions or Abhidhamma / Sutta study inquiries for upcoming Sayadaw Q&A sessions.",
-      "rawUrl": "",
-      "embedUrl": "",
-      "heightPx": 680
-    },
-    {
-      "id": "form-volunteer-dana",
-      "label": "Volunteer & Dāna Support",
-      "description": "Offer Dhamma service, course meal coordination, audio transcription, or Pāli translation assistance for the group.",
       "rawUrl": "",
       "embedUrl": "",
       "heightPx": 680
