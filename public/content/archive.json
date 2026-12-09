@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-09T07:15:38.917Z",
+  "updatedAt": "2026-12-09T07:15:53.901Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -144,7 +144,7 @@
     "Aung Thu Kha::Aung Thu Kha::009": {
       "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Ven. Thantitharra",
-      "number": "009",
+      "number": "3.009",
       "slugTitle": "Ovada Katha",
       "dateRaw": "21.12.2025",
       "keywords": []
