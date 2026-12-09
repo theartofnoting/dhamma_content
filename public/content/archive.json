@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-09T07:01:08.902Z",
+  "updatedAt": "2026-12-09T07:02:01.888Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -80,6 +80,14 @@
       "name": "Pannadipa",
       "honorific": "Sayadaw U",
       "monastery": "Myayzin Tawya",
+      "bio": {},
+      "books": []
+    },
+    {
+      "id": "sayadaw-mxfs5uhs-iprtru",
+      "lineageId": "lineage-mxfs4ply-1extbk",
+      "name": "Thae Inn Gu",
+      "honorific": "Sayadaw Ven.",
       "bio": {},
       "books": []
     }
