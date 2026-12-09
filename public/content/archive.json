@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-09T06:57:14.078Z",
+  "updatedAt": "2026-12-09T06:59:38.107Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -57,6 +57,13 @@
       "lineageId": "aung-thu-kha",
       "name": "Ven. Thantitharra",
       "honorific": "Sayadaw",
+      "bio": {},
+      "books": []
+    },
+    {
+      "id": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "name": "Sayadaw U Kelasa",
       "bio": {},
       "books": []
     }
