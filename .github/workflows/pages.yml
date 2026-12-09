@@ -29,6 +29,8 @@ jobs:
       - name: Build static site for GitHub Pages
         env:
           VITE_BASE_PATH: /dhamma_content/
+          VITE_GITHUB_OWNER: theartofnoting
+          VITE_GITHUB_REPO: dhamma_content
         run: npm run build
       - name: Add SPA fallback for GitHub Pages
         run: cp dist/index.html dist/404.html

@@ -5,7 +5,6 @@ import type { PublicSectionId } from "../types/archive";
 interface FooterProps {
   dict: UiDictionary;
   locale: SiteLocale;
-  repoDisplay: string;
   onChangeLocale: (locale: SiteLocale) => void;
   onNavigateSection: (section: PublicSectionId) => void;
   onOpenAdmin: () => void;
@@ -14,7 +13,6 @@ interface FooterProps {
 export function Footer({
   dict,
   locale,
-  repoDisplay,
   onChangeLocale,
   onNavigateSection,
   onOpenAdmin,
@@ -28,12 +26,6 @@ export function Footer({
           </p>
           <p className="text-xs leading-relaxed text-[#57534E]">
             {dict.footerLicense}
-            {repoDisplay && (
-              <>
-                <span aria-hidden="true"> · </span>
-                <span className="font-mono text-[11px]">{repoDisplay}</span>
-              </>
-            )}
           </p>
         </div>
 

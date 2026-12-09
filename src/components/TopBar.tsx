@@ -47,11 +47,15 @@ export function TopBar({
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>
-                {dict.adminBannerSignedIn}:{" "}
-                <span className="font-mono">
-                  @{adminSession.user?.login} · {adminSession.repoTarget.owner}/
-                  {adminSession.repoTarget.repo}
-                </span>
+                {dict.adminBannerSignedIn}
+                {adminSession.user?.login && (
+                  <>
+                    :{" "}
+                    <span className="font-mono">
+                      @{adminSession.user.login}
+                    </span>
+                  </>
+                )}
               </span>
               {hasPendingAdminChanges && (
                 <span className="rounded bg-white/15 px-2 py-0.5 font-mono text-[11px]">

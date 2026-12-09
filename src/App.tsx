@@ -12,6 +12,7 @@ import {
   fetchArchiveStore,
   fetchCatalog,
   fetchDiscourseTranscripts,
+  resolvePublicUrl,
 } from "./services/catalogClient";
 import type {
   AdminSession,
@@ -60,6 +61,7 @@ export default function App() {
   );
   const [adminSession, setAdminSession] = useState<AdminSession>(() => ({
     isAuthenticated: false,
+    authMode: null,
     token: "",
     user: null,
     repoTarget: detectDefaultRepoTarget(),
@@ -131,7 +133,9 @@ export default function App() {
           fetchCatalog(
             forceRefresh,
             target,
-            adminSession.isAuthenticated ? adminSession.token : undefined
+            adminSession.isAuthenticated && adminSession.authMode === "github"
+              ? adminSession.token
+              : undefined
           ),
           fetchArchiveStore(target),
         ]);
@@ -173,6 +177,7 @@ export default function App() {
     },
     [
       activeFormTabId,
+      adminSession.authMode,
       adminSession.isAuthenticated,
       adminSession.token,
       hasPendingAdminChanges,
@@ -208,9 +213,29 @@ export default function App() {
     [activeDiscourseId, allDiscourses]
   );
 
-  // Sync URL hash for static bookmarking & SEO deep-links (#admin, #discourse/<id>, #lineage, etc.)
+  // Sync both URL pathname (/admin, /dhamma_content/admin) and hash (#admin, #discourse/<id>, #lineage, etc.)
   useEffect(() => {
-    const syncFromHash = () => {
+    const syncFromLocation = () => {
+      const basePath = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
+      let relPath = window.location.pathname;
+      if (basePath && basePath !== "/" && relPath.startsWith(basePath)) {
+        relPath = relPath.slice(basePath.length);
+      }
+      relPath = relPath.replace(/^\/+|\/+$/g, "");
+
+      if (relPath === "admin" || relPath.endsWith("/admin")) {
+        setViewMode("admin");
+        return;
+      }
+      if (relPath.startsWith("discourse/")) {
+        const id = decodeURIComponent(relPath.slice("discourse/".length));
+        if (id) {
+          setActiveDiscourseId(id);
+          setViewMode("reader");
+          return;
+        }
+      }
+
       const hash = window.location.hash.replace(/^#/, "");
       if (hash === "admin") {
         setViewMode("admin");
@@ -234,11 +259,17 @@ export default function App() {
       if (validSections.includes(hash as PublicSectionId)) {
         setViewMode("public");
         setActiveSection(hash as PublicSectionId);
+        return;
       }
+      setViewMode("public");
     };
-    syncFromHash();
-    window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
+    syncFromLocation();
+    window.addEventListener("hashchange", syncFromLocation);
+    window.addEventListener("popstate", syncFromLocation);
+    return () => {
+      window.removeEventListener("hashchange", syncFromLocation);
+      window.removeEventListener("popstate", syncFromLocation);
+    };
   }, []);
 
   // Ensure active discourse transcript is loaded if not yet cached
@@ -315,7 +346,7 @@ export default function App() {
     setViewMode("public");
     setActiveDiscourseId(null);
     setActiveSection(section);
-    window.history.replaceState(null, "", `#${section}`);
+    window.history.pushState(null, "", resolvePublicUrl(`/#${section}`));
     requestAnimationFrame(() => {
       const el = document.getElementById(`${section}-section`);
       if (el) {
@@ -329,17 +360,17 @@ export default function App() {
   const handleOpenDiscourse = useCallback((discourse: DiscourseRecord) => {
     setActiveDiscourseId(discourse.id);
     setViewMode("reader");
-    window.history.replaceState(
+    window.history.pushState(
       null,
       "",
-      `#discourse/${encodeURIComponent(discourse.id)}`
+      resolvePublicUrl(`/#discourse/${encodeURIComponent(discourse.id)}`)
     );
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   const handleOpenAdmin = useCallback(() => {
     setViewMode("admin");
-    window.history.replaceState(null, "", "#admin");
+    window.history.pushState(null, "", resolvePublicUrl("/admin"));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
@@ -435,7 +466,9 @@ export default function App() {
           setAdminSession((prev) => ({
             ...prev,
             isAuthenticated: false,
+            authMode: null,
             token: "",
+            githubToken: undefined,
             user: null,
           }));
           setHasPendingAdminChanges(false);
@@ -449,6 +482,8 @@ export default function App() {
             locale={locale}
             session={adminSession}
             archive={archive}
+            allDiscourses={allDiscourses}
+            transcriptCache={transcriptCache}
             hasPendingChanges={hasPendingAdminChanges}
             onLoginSuccess={(nextSession) => {
               setAdminSession(nextSession);
@@ -463,15 +498,17 @@ export default function App() {
               setAdminSession((prev) => ({
                 ...prev,
                 isAuthenticated: false,
+                authMode: null,
                 token: "",
+                githubToken: undefined,
                 user: null,
               }));
               setHasPendingAdminChanges(false);
-              setViewMode("public");
+              handleNavigateSection("discourses");
             }}
-            onUpdateArchive={(nextArchive) => {
+            onUpdateArchive={(nextArchive, markPending = true) => {
               setArchive(nextArchive);
-              setHasPendingAdminChanges(true);
+              if (markPending) setHasPendingAdminChanges(true);
             }}
             onMarkPublished={() => setHasPendingAdminChanges(false)}
             onRefreshCatalog={() => loadAllData(true)}
@@ -621,7 +658,6 @@ export default function App() {
             <Footer
               dict={dict}
               locale={locale}
-              repoDisplay={`${repoTarget.owner}/${repoTarget.repo}`}
               onChangeLocale={handleChangeLocale}
               onNavigateSection={handleNavigateSection}
               onOpenAdmin={handleOpenAdmin}

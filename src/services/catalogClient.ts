@@ -36,7 +36,7 @@ export function detectDefaultRepoTarget(): GitHubRepoTarget {
     if (hostMatch) {
       const detectedOwner = hostMatch[1];
       const pathSegments = window.location.pathname.split("/").filter(Boolean);
-      const detectedRepo = pathSegments[0] || envRepo || "dhamma_pro";
+      const detectedRepo = pathSegments[0] || envRepo || "dhamma_content";
       return {
         owner: envOwner || detectedOwner,
         repo: envRepo || detectedRepo,
@@ -47,7 +47,7 @@ export function detectDefaultRepoTarget(): GitHubRepoTarget {
 
   return {
     owner: envOwner || "theartofnoting",
-    repo: envRepo || "dhamma_pro",
+    repo: envRepo || "dhamma_content",
     branch: envBranch || "main",
   };
 }
@@ -146,7 +146,9 @@ export async function fetchCatalog(
   // 2. Static GitHub Pages mode: load build-time manifest + optional live GitHub tree merge
   const localEntries: RawAssetEntry[] = [];
   try {
-    const manifestRes = await fetch(resolvePublicUrl("/assets-manifest.json"));
+    const manifestRes = await fetch(resolvePublicUrl("/assets-manifest.json"), {
+      cache: forceRefresh ? "reload" : "default",
+    });
     if (manifestRes.ok) {
       const manifest = (await manifestRes.json()) as CatalogResponse;
       for (const group of manifest.teachers) {
@@ -177,7 +179,11 @@ export async function fetchCatalog(
     // Continue to GitHub tree fallback
   }
 
-  const githubEntries = await fetchGitHubCatalogDirect(target, authToken);
+  const shouldQueryGitHub =
+    forceRefresh || Boolean(authToken) || localEntries.length === 0;
+  const githubEntries = shouldQueryGitHub
+    ? await fetchGitHubCatalogDirect(target, authToken)
+    : [];
   const merged = buildCatalogFromEntries(
     [...localEntries, ...githubEntries],
     `${target.owner}/${target.repo}`

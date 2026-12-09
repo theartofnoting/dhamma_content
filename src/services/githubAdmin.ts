@@ -14,10 +14,13 @@ export interface WritableRepoSummary {
 
 /**
  * Verifies a GitHub Personal Access Token directly against the GitHub API
- * and lists repositories the authenticated user can push to.
+ * and lists repositories the authenticated user can push to (including the target repo).
  * Token is never persisted to localStorage or sessionStorage.
  */
-export async function verifyGitHubToken(token: string): Promise<{
+export async function verifyGitHubToken(
+  token: string,
+  preferredTarget?: GitHubRepoTarget
+): Promise<{
   user: GitHubAuthUser;
   writableRepos: WritableRepoSummary[];
 }> {
@@ -71,6 +74,42 @@ export async function verifyGitHubToken(token: string): Promise<{
       }));
   }
 
+  // Also check preferred target directly (supports fine-grained PATs scoped to one repo or org repos)
+  if (
+    preferredTarget &&
+    !writableRepos.some(
+      (r) =>
+        r.owner.toLowerCase() === preferredTarget.owner.toLowerCase() &&
+        r.name.toLowerCase() === preferredTarget.repo.toLowerCase()
+    )
+  ) {
+    const directRes = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(preferredTarget.owner)}/${encodeURIComponent(preferredTarget.repo)}`,
+      { headers }
+    );
+    if (directRes.ok) {
+      const repoData = (await directRes.json()) as {
+        full_name: string;
+        owner: { login: string };
+        name: string;
+        default_branch: string;
+        permissions?: { push?: boolean; admin?: boolean };
+      };
+      if (
+        !repoData.permissions ||
+        repoData.permissions.push ||
+        repoData.permissions.admin
+      ) {
+        writableRepos.unshift({
+          fullName: repoData.full_name,
+          owner: repoData.owner.login,
+          name: repoData.name,
+          defaultBranch: repoData.default_branch || "main",
+        });
+      }
+    }
+  }
+
   return {
     user: {
       login: userPayload.login,
@@ -81,19 +120,7 @@ export async function verifyGitHubToken(token: string): Promise<{
   };
 }
 
-/**
- * Commits or updates a single file in the target GitHub repository using the Contents API.
- */
-export async function commitFileToGitHub(params: {
-  token: string;
-  target: GitHubRepoTarget;
-  filePath: string;
-  base64Content: string;
-  commitMessage: string;
-}): Promise<{ htmlUrl: string }> {
-  const { token, target, filePath, base64Content, commitMessage } = params;
-
-  // Validate repo path safety before sending to GitHub
+function assertSafeRepoPath(filePath: string): string {
   const cleanPath = filePath.replace(/^\/+/, "");
   if (
     !cleanPath ||
@@ -107,6 +134,21 @@ export async function commitFileToGitHub(params: {
   ) {
     throw new Error(`Disallowed repository file path: ${filePath}`);
   }
+  return cleanPath;
+}
+
+/**
+ * Commits or updates a single file in the target GitHub repository using the Contents API.
+ */
+export async function commitFileToGitHub(params: {
+  token: string;
+  target: GitHubRepoTarget;
+  filePath: string;
+  base64Content: string;
+  commitMessage: string;
+}): Promise<{ htmlUrl: string }> {
+  const { token, target, filePath, base64Content, commitMessage } = params;
+  const cleanPath = assertSafeRepoPath(filePath);
 
   const encodedPath = cleanPath
     .split("/")
@@ -120,7 +162,6 @@ export async function commitFileToGitHub(params: {
     "Content-Type": "application/json",
   };
 
-  // Check if file already exists to retrieve its SHA
   let existingSha: string | undefined;
   const checkRes = await fetch(
     `${apiUrl}?ref=${encodeURIComponent(target.branch)}`,
@@ -160,6 +201,64 @@ export async function commitFileToGitHub(params: {
       result.content?.html_url ||
       `https://github.com/${target.owner}/${target.repo}/blob/${target.branch}/${cleanPath}`,
   };
+}
+
+/**
+ * Deletes an existing asset file in the target GitHub repository using the Contents API.
+ */
+export async function deleteFileFromGitHub(params: {
+  token: string;
+  target: GitHubRepoTarget;
+  filePath: string;
+  commitMessage: string;
+}): Promise<void> {
+  const { token, target, filePath, commitMessage } = params;
+  const cleanPath = assertSafeRepoPath(filePath);
+  if (!cleanPath.startsWith("public/assets/")) {
+    throw new Error("Only asset files may be deleted.");
+  }
+
+  const encodedPath = cleanPath
+    .split("/")
+    .map((s) => encodeURIComponent(s))
+    .join("/");
+
+  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.repo)}/contents/${encodedPath}`;
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json",
+  };
+
+  const checkRes = await fetch(
+    `${apiUrl}?ref=${encodeURIComponent(target.branch)}`,
+    { headers }
+  );
+  if (!checkRes.ok) {
+    if (checkRes.status === 404) return;
+    throw new Error(`Unable to inspect file for deletion (HTTP ${checkRes.status}).`);
+  }
+  const existing = (await checkRes.json()) as { sha?: string };
+  if (!existing.sha) return;
+
+  const delRes = await fetch(apiUrl, {
+    method: "DELETE",
+    headers,
+    body: JSON.stringify({
+      message: commitMessage,
+      sha: existing.sha,
+      branch: target.branch,
+    }),
+  });
+
+  if (!delRes.ok) {
+    const errBody = (await delRes.json().catch(() => ({}))) as {
+      message?: string;
+    };
+    throw new Error(
+      errBody.message || `GitHub delete failed (HTTP ${delRes.status}).`
+    );
+  }
 }
 
 export async function publishArchiveStoreToGitHub(params: {

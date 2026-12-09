@@ -4,7 +4,6 @@ import {
   ChevronRight,
   Clock,
   Columns3,
-  Download,
   Loader2,
   Play,
   Volume2,
@@ -309,42 +308,29 @@ export function BilingualReader({
                 }
 
                 return (
-                  <div key={lang} className="inline-flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => onPlayAudio(discourse, lang)}
-                      className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
-                        isPlayingThis
-                          ? "bg-[#1E4D3B] text-white"
-                          : "border border-[#1E4D3B]/35 bg-white text-[#1E4D3B] hover:bg-[#1E4D3B]/5"
-                      }`}
-                    >
-                      {isPlayingThis ? (
-                        <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : (
-                        <Play
-                          className="h-3.5 w-3.5 translate-x-[0.5px]"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span>
-                        {audioButtonLabel(lang)}
-                        {audio.size > 0 && ` · ${formatFileSize(audio.size)}`}
-                      </span>
-                    </button>
-
-                    <a
-                      href={audio.url}
-                      download={audio.filename}
-                      target="_blank"
-                      rel="noreferrer"
-                      title={`${dict.downloadAudio}: ${audio.filename}`}
-                      aria-label={`${dict.downloadAudio}: ${audio.filename}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5DFD3] bg-white text-[#57534E] transition-colors hover:border-[#1E4D3B] hover:text-[#1E4D3B]"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => onPlayAudio(discourse, lang)}
+                    className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
+                      isPlayingThis
+                        ? "bg-[#1E4D3B] text-white"
+                        : "border border-[#1E4D3B]/35 bg-white text-[#1E4D3B] hover:bg-[#1E4D3B]/5"
+                    }`}
+                  >
+                    {isPlayingThis ? (
+                      <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Play
+                        className="h-3.5 w-3.5 translate-x-[0.5px]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>
+                      {audioButtonLabel(lang)}
+                      {audio.size > 0 && ` · ${formatFileSize(audio.size)}`}
+                    </span>
+                  </button>
                 );
               })}
             </div>

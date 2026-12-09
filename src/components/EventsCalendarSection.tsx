@@ -8,7 +8,7 @@ import {
   List,
   MapPin,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import type { ActivityEvent, ActivityEventType } from "../types/archive";
 import {
@@ -55,6 +55,14 @@ export function EventsCalendarSection({
 
   const [cursorYear, setCursorYear] = useState(initialDate.getFullYear());
   const [cursorMonth, setCursorMonth] = useState(initialDate.getMonth());
+  const [hasUserNavigated, setHasUserNavigated] = useState(false);
+
+  useEffect(() => {
+    if (!hasUserNavigated && events.length > 0) {
+      setCursorYear(initialDate.getFullYear());
+      setCursorMonth(initialDate.getMonth());
+    }
+  }, [events.length, hasUserNavigated, initialDate]);
 
   const filteredEvents = useMemo(
     () =>
@@ -82,6 +90,7 @@ export function EventsCalendarSection({
 
   const shiftMonth = (delta: number) => {
     const next = new Date(cursorYear, cursorMonth + delta, 1);
+    setHasUserNavigated(true);
     setCursorYear(next.getFullYear());
     setCursorMonth(next.getMonth());
   };

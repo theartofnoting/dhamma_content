@@ -88,14 +88,6 @@ export function updatePageSeo(params: {
   upsertMeta('meta[property="og:locale"]', "property", "og:locale", ogLocale);
 
   if (discourse) {
-    const audioUrls = Object.values(discourse.audioFiles)
-      .filter(Boolean)
-      .map((a) => ({
-        "@type": "AudioObject",
-        name: a!.filename,
-        contentUrl: a!.url,
-      }));
-
     upsertJsonLd({
       "@context": "https://schema.org",
       "@type": "Article",
@@ -111,7 +103,6 @@ export function updatePageSeo(params: {
       keywords: mergedKeywords,
       url: canonicalUrl,
       ...(transcripts?.previews.eng ? { abstract: transcripts.previews.eng.slice(0, 240) } : {}),
-      ...(audioUrls.length > 0 ? { associatedMedia: audioUrls } : {}),
     });
     return;
   }

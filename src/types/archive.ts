@@ -108,9 +108,13 @@ export interface GitHubAuthUser {
   avatar_url: string;
 }
 
+export type AdminAuthMode = "server" | "github";
+
 export interface AdminSession {
   isAuthenticated: boolean;
+  authMode: AdminAuthMode | null;
   token: string;
+  githubToken?: string;
   user: GitHubAuthUser | null;
   repoTarget: GitHubRepoTarget;
   writableRepos: Array<{

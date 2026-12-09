@@ -1,5 +1,6 @@
 import "dotenv/config";
-import express from "express";
+import crypto from "node:crypto";
+import express, { type NextFunction, type Request, type Response } from "express";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,19 +15,176 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PUBLIC_DIR = path.resolve(__dirname, "public");
 const ASSETS_ROOT = path.resolve(PUBLIC_DIR, "assets");
+const ARCHIVE_FILE = path.resolve(PUBLIC_DIR, "content", "archive.json");
+const CREDENTIALS_FILE = path.resolve(__dirname, ".admin-credentials.json");
 
-const DEFAULT_GITHUB_OWNER = (process.env.VITE_GITHUB_OWNER || "theartofnoting").trim();
-const DEFAULT_GITHUB_REPO = (process.env.VITE_GITHUB_REPO || "dhamma_pro").trim();
-const DEFAULT_GITHUB_BRANCH = (process.env.VITE_GITHUB_BRANCH || "main").trim();
+const DEFAULT_GITHUB_OWNER = (
+  process.env.VITE_GITHUB_OWNER || "theartofnoting"
+).trim();
+const DEFAULT_GITHUB_REPO = (
+  process.env.VITE_GITHUB_REPO || "dhamma_content"
+).trim();
+const DEFAULT_GITHUB_BRANCH = (
+  process.env.VITE_GITHUB_BRANCH || "main"
+).trim();
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
+const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
 const SAFE_REPO_SEGMENT = /^[a-zA-Z0-9._-]{1,100}$/;
+const ALLOWED_ASSET_EXTENSIONS = new Set([
+  ".txt",
+  ".mp3",
+  ".m4a",
+  ".wav",
+  ".ogg",
+  ".opus",
+]);
+
+const SESSION_SIGNING_SECRET =
+  process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString("hex");
 
 const githubTreeCache = new Map<
   string,
   { fetchedAt: number; entries: RawAssetEntry[] }
 >();
 const remoteTextCache = new Map<string, { fetchedAt: number; text: string }>();
+
+interface StoredCredentials {
+  salt: string;
+  hash: string;
+  createdAt: string;
+}
+
+function getEnvAdminPasscode(): string {
+  return (process.env.ADMIN_PASSCODE || "").trim();
+}
+
+function readStoredCredentials(): StoredCredentials | null {
+  try {
+    if (!fs.existsSync(CREDENTIALS_FILE)) return null;
+    const raw = fs.readFileSync(CREDENTIALS_FILE, "utf-8");
+    const parsed = JSON.parse(raw) as Partial<StoredCredentials>;
+    if (
+      typeof parsed.salt === "string" &&
+      typeof parsed.hash === "string" &&
+      parsed.salt.length > 0 &&
+      parsed.hash.length > 0
+    ) {
+      return {
+        salt: parsed.salt,
+        hash: parsed.hash,
+        createdAt: parsed.createdAt || new Date().toISOString(),
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function hashPasswordWithSalt(password: string, saltHex: string): string {
+  return crypto.scryptSync(password, Buffer.from(saltHex, "hex"), 64).toString("hex");
+}
+
+function verifyPasswordConstantTime(candidate: string, expected: string): boolean {
+  const a = crypto.createHash("sha256").update(candidate).digest();
+  const b = crypto.createHash("sha256").update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+function verifyPasswordAgainstCredentials(
+  candidate: string,
+  creds: StoredCredentials
+): boolean {
+  const derivedHex = hashPasswordWithSalt(candidate, creds.salt);
+  const a = Buffer.from(derivedHex, "hex");
+  const b = Buffer.from(creds.hash, "hex");
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function signAdminToken(): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      role: "admin",
+      iat: Date.now(),
+      exp: Date.now() + TOKEN_TTL_MS,
+      nonce: crypto.randomBytes(8).toString("hex"),
+    }),
+    "utf-8"
+  ).toString("base64url");
+
+  const sig = crypto
+    .createHmac("sha256", SESSION_SIGNING_SECRET)
+    .update(payload)
+    .digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+function verifyAdminToken(token: string): boolean {
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+  const [payload, sig] = parts;
+  if (!payload || !sig) return false;
+
+  const expectedSig = crypto
+    .createHmac("sha256", SESSION_SIGNING_SECRET)
+    .update(payload)
+    .digest("base64url");
+
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return false;
+  }
+
+  try {
+    const decoded = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf-8")
+    ) as { role?: string; exp?: number };
+    return (
+      decoded.role === "admin" &&
+      typeof decoded.exp === "number" &&
+      decoded.exp > Date.now()
+    );
+  } catch {
+    return false;
+  }
+}
+
+function requireAdminAuth(req: Request, res: Response, next: NextFunction): void {
+  const authHeader = req.headers.authorization || "";
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  const token = match ? match[1].trim() : "";
+
+  if (!token || !verifyAdminToken(token)) {
+    res.status(401).json({ error: "Admin authentication required." });
+    return;
+  }
+  next();
+}
+
+function resolveSafeAssetPath(rawPath: string): string | null {
+  const clean = rawPath.replace(/^\/+/, "").trim();
+  if (
+    !clean.startsWith("public/assets/") ||
+    clean.includes("..") ||
+    clean.includes("\\") ||
+    clean.includes("\0")
+  ) {
+    return null;
+  }
+  const ext = path.extname(clean).toLowerCase();
+  if (!ALLOWED_ASSET_EXTENSIONS.has(ext)) {
+    return null;
+  }
+  const relativeToPublic = clean.slice("public/".length);
+  const resolved = path.resolve(PUBLIC_DIR, relativeToPublic);
+  if (!resolved.startsWith(ASSETS_ROOT + path.sep)) {
+    return null;
+  }
+  return resolved;
+}
 
 function resolveSafeRepoParams(query: Record<string, unknown>): {
   owner: string;
@@ -129,12 +287,10 @@ async function getDiscoveredCatalog(
   const localEntries: RawAssetEntry[] = [];
   scanLocalAssets(ASSETS_ROOT, localEntries);
 
-  const githubEntries = await fetchGitHubTreeEntries(
-    owner,
-    repo,
-    branch,
-    forceRefresh
-  );
+  const shouldFetchGitHub = forceRefresh || localEntries.length === 0;
+  const githubEntries = shouldFetchGitHub
+    ? await fetchGitHubTreeEntries(owner, repo, branch, forceRefresh)
+    : [];
 
   return buildCatalogFromEntries(
     [...localEntries, ...githubEntries],
@@ -144,7 +300,9 @@ async function getDiscoveredCatalog(
 
 async function createServer() {
   const app = express();
+  app.use(express.json({ limit: "15mb" }));
 
+  // --- Public Catalog & Transcripts ---
   app.get("/api/catalog", async (req, res) => {
     try {
       const forceRefresh = req.query.refresh === "1";
@@ -213,6 +371,203 @@ async function createServer() {
       res.send(text);
     } catch {
       res.status(502).json({ error: "Unable to load transcript from GitHub." });
+    }
+  });
+
+  // --- Admin Auth & Content Management Endpoints ---
+  app.get("/api/admin/status", (_req, res) => {
+    const envPasscode = getEnvAdminPasscode();
+    const stored = readStoredCredentials();
+    res.setHeader("Cache-Control", "no-store");
+    res.json({
+      backendAvailable: true,
+      envConfigured: envPasscode.length > 0,
+      needsSetup: envPasscode.length === 0 && !stored,
+    });
+  });
+
+  app.post("/api/admin/setup", (req, res) => {
+    const envPasscode = getEnvAdminPasscode();
+    if (envPasscode.length > 0 || readStoredCredentials()) {
+      res.status(409).json({
+        error: "Admin password is already configured. Please sign in instead.",
+      });
+      return;
+    }
+
+    const password =
+      typeof req.body?.password === "string" ? req.body.password : "";
+    if (password.trim().length < 8) {
+      res.status(400).json({
+        error: "Please choose an admin password of at least 8 characters.",
+      });
+      return;
+    }
+
+    const salt = crypto.randomBytes(16).toString("hex");
+    const hash = hashPasswordWithSalt(password, salt);
+    const payload: StoredCredentials = {
+      salt,
+      hash,
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      fs.writeFileSync(CREDENTIALS_FILE, JSON.stringify(payload, null, 2), {
+        encoding: "utf-8",
+        mode: 0o600,
+        flag: "wx",
+      });
+      const token = signAdminToken();
+      res.json({ token });
+    } catch {
+      res.status(409).json({
+        error: "Admin password has already been claimed.",
+      });
+    }
+  });
+
+  app.post("/api/admin/login", (req, res) => {
+    const password =
+      typeof req.body?.password === "string" ? req.body.password : "";
+    if (!password) {
+      res.status(400).json({ error: "Please enter your admin password." });
+      return;
+    }
+
+    const envPasscode = getEnvAdminPasscode();
+    if (envPasscode.length > 0) {
+      if (!verifyPasswordConstantTime(password, envPasscode)) {
+        res.status(401).json({ error: "Invalid admin password." });
+        return;
+      }
+      res.json({ token: signAdminToken() });
+      return;
+    }
+
+    const stored = readStoredCredentials();
+    if (!stored) {
+      res.status(409).json({
+        error: "Admin password has not been set up yet.",
+      });
+      return;
+    }
+
+    if (!verifyPasswordAgainstCredentials(password, stored)) {
+      res.status(401).json({ error: "Invalid admin password." });
+      return;
+    }
+
+    res.json({ token: signAdminToken() });
+  });
+
+  app.put("/api/admin/archive", requireAdminAuth, (req, res) => {
+    const payload = req.body?.archive;
+    if (
+      !payload ||
+      typeof payload !== "object" ||
+      !Array.isArray(payload.lineages) ||
+      !Array.isArray(payload.sayadaws) ||
+      !Array.isArray(payload.tips) ||
+      !Array.isArray(payload.events) ||
+      !Array.isArray(payload.formTabs)
+    ) {
+      res.status(400).json({ error: "Invalid archive payload structure." });
+      return;
+    }
+
+    const nextArchive = {
+      ...payload,
+      version: typeof payload.version === "number" ? payload.version : 2,
+      updatedAt: new Date().toISOString(),
+      discourseMeta:
+        payload.discourseMeta && typeof payload.discourseMeta === "object"
+          ? payload.discourseMeta
+          : {},
+    };
+
+    try {
+      fs.mkdirSync(path.dirname(ARCHIVE_FILE), { recursive: true });
+      fs.writeFileSync(
+        ARCHIVE_FILE,
+        JSON.stringify(nextArchive, null, 2) + "\n",
+        "utf-8"
+      );
+      res.json({ ok: true, updatedAt: nextArchive.updatedAt });
+    } catch (error) {
+      console.error("Archive save error:", error);
+      res.status(500).json({ error: "Unable to save archive content." });
+    }
+  });
+
+  app.put("/api/admin/discourse", requireAdminAuth, (req, res) => {
+    const files = Array.isArray(req.body?.files) ? req.body.files : [];
+    if (files.length === 0) {
+      res.status(400).json({ error: "No discourse files provided." });
+      return;
+    }
+
+    const writtenPaths: string[] = [];
+    try {
+      for (const item of files) {
+        if (!item || typeof item.path !== "string") {
+          res.status(400).json({ error: "Invalid file entry." });
+          return;
+        }
+        const resolved = resolveSafeAssetPath(item.path);
+        if (!resolved) {
+          res.status(400).json({ error: `Disallowed file path: ${item.path}` });
+          return;
+        }
+
+        fs.mkdirSync(path.dirname(resolved), { recursive: true });
+        if (typeof item.text === "string") {
+          fs.writeFileSync(resolved, item.text, "utf-8");
+        } else if (typeof item.base64 === "string") {
+          fs.writeFileSync(resolved, Buffer.from(item.base64, "base64"));
+        } else {
+          res.status(400).json({ error: `Missing file content for ${item.path}` });
+          return;
+        }
+        writtenPaths.push(item.path);
+      }
+
+      githubTreeCache.clear();
+      remoteTextCache.clear();
+      res.json({ ok: true, writtenPaths });
+    } catch (error) {
+      console.error("Discourse save error:", error);
+      res.status(500).json({ error: "Unable to save discourse files." });
+    }
+  });
+
+  app.delete("/api/admin/discourse", requireAdminAuth, (req, res) => {
+    const paths = Array.isArray(req.body?.paths) ? req.body.paths : [];
+    if (paths.length === 0) {
+      res.status(400).json({ error: "No file paths provided." });
+      return;
+    }
+
+    const deletedPaths: string[] = [];
+    try {
+      for (const rawPath of paths) {
+        if (typeof rawPath !== "string") continue;
+        const resolved = resolveSafeAssetPath(rawPath);
+        if (!resolved) {
+          res.status(400).json({ error: `Disallowed file path: ${rawPath}` });
+          return;
+        }
+        if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
+          fs.unlinkSync(resolved);
+          deletedPaths.push(rawPath);
+        }
+      }
+      githubTreeCache.clear();
+      remoteTextCache.clear();
+      res.json({ ok: true, deletedPaths });
+    } catch (error) {
+      console.error("Discourse delete error:", error);
+      res.status(500).json({ error: "Unable to delete discourse files." });
     }
   });
 

@@ -416,8 +416,16 @@ export function ArchiveView({
               return (
                 <article
                   key={discourse.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => onOpenDiscourse(discourse)}
-                  className={`group flex flex-col gap-5 px-5 py-6 transition-colors duration-150 sm:px-7 lg:flex-row lg:items-center lg:justify-between cursor-pointer ${
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onOpenDiscourse(discourse);
+                    }
+                  }}
+                  className={`group flex flex-col gap-5 px-5 py-6 transition-colors duration-150 sm:px-7 lg:flex-row lg:items-center lg:justify-between cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#1E4D3B] ${
                     isPlayingAny ? "bg-[#F4EFE6]/80" : "hover:bg-[#FBF9F5]"
                   }`}
                 >

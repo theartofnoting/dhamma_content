@@ -55,7 +55,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
       walkAssetsDir(path.join(publicDir, 'assets'), publicDir, entries);
 
       const owner = (process.env.VITE_GITHUB_OWNER || 'theartofnoting').trim();
-      const repo = (process.env.VITE_GITHUB_REPO || 'dhamma_pro').trim();
+      const repo = (process.env.VITE_GITHUB_REPO || 'dhamma_content').trim();
       const manifest = buildCatalogFromEntries(entries, `${owner}/${repo}`);
 
       // 1. Static zero-hardcode assets manifest for GitHub Pages
@@ -138,6 +138,9 @@ export default defineConfig(() => {
       },
     },
     server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true as const,
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },

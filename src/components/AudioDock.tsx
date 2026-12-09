@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Download,
   Loader2,
   Pause,
   Play,
@@ -127,6 +126,8 @@ export function AudioDock({ track, seekRequest, onClose }: AudioDockProps) {
       <audio
         ref={audioRef}
         preload="metadata"
+        controlsList="nodownload"
+        onContextMenu={(e) => e.preventDefault()}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => {
           setDuration(e.currentTarget.duration);
@@ -242,22 +243,6 @@ export function AudioDock({ track, seekRequest, onClose }: AudioDockProps) {
               <Volume2 className="h-4 w-4" />
             )}
           </button>
-
-          <a
-            href={track.url}
-            download={track.filename}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E4E0D8] px-3 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFECE6] whitespace-nowrap"
-          >
-            <Download
-              className="h-3.5 w-3.5 text-[#1E4D3B]"
-              aria-hidden="true"
-            />
-            <span className="hidden sm:inline font-mono text-[11px]">
-              {track.filename.split(".").pop()?.toUpperCase() || "AUDIO"}
-            </span>
-          </a>
 
           <button
             type="button"
