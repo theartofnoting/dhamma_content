@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-09T06:56:07.699Z",
+  "updatedAt": "2026-12-09T06:56:50.240Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -50,9 +50,8 @@
     {
       "id": "aung-thu-kha-thantitharra",
       "lineageId": "aung-thu-kha",
-      "name": "Thantitharra",
+      "name": "Ven. Thantitharra",
       "honorific": "Sayadaw",
-      "monastery": "",
       "bio": {},
       "books": []
     }
