@@ -1,496 +1,484 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, Loader2, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Loader2 } from "lucide-react";
 import { UI_DICTIONARY, type SiteLocale } from "./data/i18n";
-import {
-  prepareTextForTts,
-  STYLE_PRESETS,
-  type LanguageTrack,
-  type LoadedLecture,
-  type TtsModelId,
-  type VoiceName,
+import type {
+  CatalogResponse,
+  DiscourseRecord,
+  LanguageKey,
+  LoadedTranscripts,
 } from "./data/lectures";
-import { loadGitHubDiscourses } from "./services/githubClient";
-import { synthesizeSpeech } from "./services/ttsClient";
-import { TopBar, type AppSection } from "./components/TopBar";
-import { ArchiveView } from "./components/ArchiveView";
-import { BilingualReader } from "./components/BilingualReader";
-import { CodeBlocksView } from "./components/CodeBlocksView";
-import { AudioStudioView } from "./components/AudioStudioView";
+import {
+  detectDefaultRepoTarget,
+  fetchArchiveStore,
+  fetchCatalog,
+  fetchDiscourseTranscripts,
+} from "./services/catalogClient";
+import type {
+  AdminSession,
+  ArchiveStoreData,
+  GitHubRepoTarget,
+  PublicSectionId,
+} from "./types/archive";
+import { updatePageSeo } from "./utils/seo";
+import { TopBar } from "./components/TopBar";
+import { HeroSection } from "./components/HeroSection";
+import {
+  ArchiveView,
+  getDiscourseDisplayTitle,
+  type AvailabilityFilter,
+} from "./components/ArchiveView";
+import {
+  BilingualReader,
+  localeToLangKey,
+  type ReadingMode,
+} from "./components/BilingualReader";
+import { LineageSection } from "./components/LineageSection";
+import { PracticeTipsSection } from "./components/PracticeTipsSection";
+import { EventsCalendarSection } from "./components/EventsCalendarSection";
+import { FormsEmbedSection } from "./components/FormsEmbedSection";
+import { Footer } from "./components/Footer";
+import { AdminPage } from "./components/AdminPage";
 import { AudioDock, type ActiveAudioTrack } from "./components/AudioDock";
-import { AddLectureModal } from "./components/AddLectureModal";
 
-interface CachedTrack extends ActiveAudioTrack {
-  voiceSignature: string;
-}
+const EMPTY_ARCHIVE: ArchiveStoreData = {
+  version: 2,
+  updatedAt: "",
+  lineages: [],
+  sayadaws: [],
+  discourseMeta: {},
+  tips: [],
+  events: [],
+  formTabs: [],
+};
 
 export default function App() {
-  // Localized website state matching theartofnoting/dhamma_content (vi / en / my)
   const [locale, setLocale] = useState<SiteLocale>("vi");
   const dict = UI_DICTIONARY[locale];
 
-  const [lectures, setLectures] = useState<LoadedLecture[]>([]);
-  const [syncSource, setSyncSource] = useState<
-    "github-live" | "fallback-manifest"
-  >("github-live");
-  const [isLoadingFiles, setIsLoadingFiles] = useState(true);
+  const [repoTarget, setRepoTarget] = useState<GitHubRepoTarget>(() =>
+    detectDefaultRepoTarget()
+  );
+  const [adminSession, setAdminSession] = useState<AdminSession>(() => ({
+    isAuthenticated: false,
+    token: "",
+    user: null,
+    repoTarget: detectDefaultRepoTarget(),
+    writableRepos: [],
+  }));
+  const [hasPendingAdminChanges, setHasPendingAdminChanges] = useState(false);
+
+  const [viewMode, setViewMode] = useState<"public" | "reader" | "admin">(
+    "public"
+  );
+  const [activeSection, setActiveSection] =
+    useState<PublicSectionId>("discourses");
+
+  const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
+  const [archive, setArchive] = useState<ArchiveStoreData>(EMPTY_ARCHIVE);
+  const [isLoadingInitial, setIsLoadingInitial] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [activeSection, setActiveSection] = useState<AppSection>("archive");
-  const [selectedLectureId, setSelectedLectureId] = useState<string>("001");
-  const [visibleLanguages, setVisibleLanguages] = useState<LanguageTrack[]>([
-    "eng",
+  // Article-first casual discovery filters (default: ALL discourses visible!)
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedLineageFilter, setSelectedLineageFilter] = useState("all");
+  const [selectedSayadawFilter, setSelectedSayadawFilter] = useState("all");
+  const [selectedTopicFilter, setSelectedTopicFilter] = useState("all");
+  const [availabilityFilter, setAvailabilityFilter] =
+    useState<AvailabilityFilter>("all");
+
+  // Active discourse & fixed reading language controls
+  const [activeDiscourseId, setActiveDiscourseId] = useState<string | null>(
+    null
+  );
+  const [readingMode, setReadingMode] = useState<ReadingMode>("single");
+  const [selectedSingleLang, setSelectedSingleLang] = useState<LanguageKey>(
+    localeToLangKey("vi")
+  );
+  const [parallelLangs, setParallelLangs] = useState<LanguageKey[]>([
     "viet",
+    "eng",
+    "burm",
   ]);
-  const [showImportModal, setShowImportModal] = useState(false);
 
-  // Gemini TTS Configuration (used for missing GitHub tracks & segment auditioning)
-  const [ttsModel, setTtsModel] = useState<TtsModelId>(
-    "gemini-3.8-flash-lite-tts"
-  );
-  const [voiceName, setVoiceName] = useState<VoiceName>("Charon");
-  const [stylePrompt, setStylePrompt] = useState<string>(
-    STYLE_PRESETS[0].prompt
+  const [activeFormTabId, setActiveFormTabId] = useState<string>("");
+
+  const [transcriptCache, setTranscriptCache] = useState<
+    Record<string, LoadedTranscripts>
+  >({});
+  const [loadingTranscriptId, setLoadingTranscriptId] = useState<string | null>(
+    null
   );
 
-  // Audio playback & synthesis state
-  const [audioCache, setAudioCache] = useState<Record<string, CachedTrack>>({});
   const [activeTrack, setActiveTrack] = useState<ActiveAudioTrack | null>(null);
   const [seekRequest, setSeekRequest] = useState<{
     seconds: number;
     nonce: number;
   } | null>(null);
-  const [generatingKey, setGeneratingKey] = useState<string | null>(null);
-  const [generatingLabel, setGeneratingLabel] = useState<string>("");
-  const [ttsError, setTtsError] = useState<string | null>(null);
 
-  // Batch synthesis state
-  const [batchRunningLang, setBatchRunningLang] =
-    useState<LanguageTrack | null>(null);
-  const [batchProgress, setBatchProgress] = useState<{
-    current: number;
-    total: number;
-  } | null>(null);
-  const batchAbortRef = useRef<AbortController | null>(null);
-  const cacheUrlsRef = useRef<string[]>([]);
+  const loadAllData = useCallback(
+    async (forceRefresh = false, targetOverride?: GitHubRepoTarget) => {
+      const target = targetOverride ?? repoTarget;
+      if (forceRefresh) {
+        setIsRefreshing(true);
+      } else {
+        setIsLoadingInitial(true);
+      }
+      setLoadError(null);
 
-  const fetchSeries = useCallback(async (forceRefresh = false) => {
-    if (forceRefresh) {
-      setIsRefreshing(true);
-    } else {
-      setIsLoadingFiles(true);
-    }
-    setLoadError(null);
+      try {
+        const [catalogData, archiveData] = await Promise.all([
+          fetchCatalog(
+            forceRefresh,
+            target,
+            adminSession.isAuthenticated ? adminSession.token : undefined
+          ),
+          fetchArchiveStore(target),
+        ]);
+        setCatalog(catalogData);
+        setArchive((prev) =>
+          hasPendingAdminChanges ? prev : archiveData
+        );
+        if (!activeFormTabId && archiveData.formTabs[0]) {
+          setActiveFormTabId(archiveData.formTabs[0].id);
+        }
 
-    try {
-      const result = await loadGitHubDiscourses(forceRefresh);
-      setLectures((prev) => {
-        const customOnes = prev.filter((item) => item.isCustom);
-        return [...result.lectures, ...customOnes];
-      });
-      setSyncSource(result.source);
-      setSelectedLectureId((current) =>
-        result.lectures.some((l) => l.id === current)
-          ? current
-          : result.lectures[0]?.id ?? "001"
-      );
-    } catch (err: unknown) {
-      setLoadError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load trilingual STT transcripts from GitHub."
-      );
-    } finally {
-      setIsLoadingFiles(false);
-      setIsRefreshing(false);
-    }
+        // Preload transcripts so full-text trilingual search & summaries work immediately
+        const flatDiscourses = catalogData.teachers.flatMap(
+          (t) => t.discourses
+        );
+        const loadedPairs = await Promise.all(
+          flatDiscourses.map(async (d) => {
+            const tr = await fetchDiscourseTranscripts(d, target);
+            return [d.id, tr] as const;
+          })
+        );
+        setTranscriptCache((prev) => {
+          const next = { ...prev };
+          for (const [id, tr] of loadedPairs) {
+            next[id] = tr;
+          }
+          return next;
+        });
+      } catch (err) {
+        setLoadError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load Vipassana Bhavana archive."
+        );
+      } finally {
+        setIsLoadingInitial(false);
+        setIsRefreshing(false);
+      }
+    },
+    [
+      activeFormTabId,
+      adminSession.isAuthenticated,
+      adminSession.token,
+      hasPendingAdminChanges,
+      repoTarget,
+    ]
+  );
+
+  useEffect(() => {
+    void loadAllData(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    void fetchSeries(false);
-  }, [fetchSeries]);
+  // Merge discovered discourses with optional Admin SEO metadata (keywords/lineage overrides)
+  const allDiscourses = useMemo<DiscourseRecord[]>(() => {
+    const rawList = catalog?.teachers.flatMap((t) => t.discourses) ?? [];
+    return rawList.map((d) => {
+      const meta = archive.discourseMeta[d.id];
+      if (!meta) return d;
+      return {
+        ...d,
+        lineage: meta.lineage || d.lineage,
+        sayadaw: meta.sayadaw || d.sayadaw,
+        keywords: meta.keywords ?? d.keywords,
+      };
+    });
+  }, [archive.discourseMeta, catalog]);
 
+  const activeDiscourse = useMemo(
+    () =>
+      activeDiscourseId
+        ? allDiscourses.find((d) => d.id === activeDiscourseId) ?? null
+        : null,
+    [activeDiscourseId, allDiscourses]
+  );
+
+  // Sync URL hash for static bookmarking & SEO deep-links (#admin, #discourse/<id>, #lineage, etc.)
   useEffect(() => {
-    return () => {
-      for (const url of cacheUrlsRef.current) {
-        URL.revokeObjectURL(url);
+    const syncFromHash = () => {
+      const hash = window.location.hash.replace(/^#/, "");
+      if (hash === "admin") {
+        setViewMode("admin");
+        return;
+      }
+      if (hash.startsWith("discourse/")) {
+        const id = decodeURIComponent(hash.slice("discourse/".length));
+        if (id) {
+          setActiveDiscourseId(id);
+          setViewMode("reader");
+        }
+        return;
+      }
+      const validSections: PublicSectionId[] = [
+        "discourses",
+        "lineage",
+        "tips",
+        "events",
+        "forms",
+      ];
+      if (validSections.includes(hash as PublicSectionId)) {
+        setViewMode("public");
+        setActiveSection(hash as PublicSectionId);
       }
     };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
   }, []);
 
-  const currentVoiceSignature = `${ttsModel}|${voiceName}|${stylePrompt.trim()}`;
+  // Ensure active discourse transcript is loaded if not yet cached
+  useEffect(() => {
+    if (!activeDiscourse || transcriptCache[activeDiscourse.id]) return;
+    let cancelled = false;
+    setLoadingTranscriptId(activeDiscourse.id);
+    fetchDiscourseTranscripts(activeDiscourse, repoTarget)
+      .then((tr) => {
+        if (!cancelled) {
+          setTranscriptCache((prev) => ({
+            ...prev,
+            [activeDiscourse.id]: tr,
+          }));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadingTranscriptId((curr) =>
+            curr === activeDiscourse.id ? null : curr
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeDiscourse, repoTarget, transcriptCache]);
 
-  const selectedLecture =
-    lectures.find((l) => l.id === selectedLectureId) ?? lectures[0] ?? null;
+  // Dynamic static SEO update whenever locale, discourse, or events change
+  useEffect(() => {
+    if (viewMode === "reader" && activeDiscourse) {
+      const tr = transcriptCache[activeDiscourse.id];
+      const { primary } = getDiscourseDisplayTitle(activeDiscourse, tr, locale);
+      const excerpt =
+        (locale === "vi"
+          ? tr?.previews.viet || tr?.previews.eng
+          : locale === "my"
+            ? tr?.previews.burm || tr?.previews.eng
+            : tr?.previews.eng || tr?.previews.viet) || dict.pageDescription;
+      updatePageSeo({
+        locale,
+        pageTitle: `${primary} — ${dict.brand}`,
+        pageDescription: excerpt.slice(0, 158),
+        discourse: activeDiscourse,
+        transcripts: tr,
+      });
+      return;
+    }
 
+    updatePageSeo({
+      locale,
+      pageTitle: dict.pageTitle,
+      pageDescription: dict.pageDescription,
+      events: archive.events,
+    });
+  }, [
+    activeDiscourse,
+    archive.events,
+    dict.brand,
+    dict.pageDescription,
+    dict.pageTitle,
+    locale,
+    transcriptCache,
+    viewMode,
+  ]);
+
+  // Changing website language immediately aligns the Reader's active single transcript language!
   const handleChangeLocale = useCallback((nextLocale: SiteLocale) => {
     setLocale(nextLocale);
-    // Align default parallel columns sensibly with locale
-    if (nextLocale === "my") {
-      setVisibleLanguages(["burm", "eng"]);
-    } else {
-      setVisibleLanguages(["eng", "viet"]);
-    }
+    setSelectedSingleLang(localeToLangKey(nextLocale));
   }, []);
 
-  const handleToggleLanguage = useCallback((lang: LanguageTrack) => {
-    setVisibleLanguages((prev) => {
-      if (prev.includes(lang)) {
-        if (prev.length === 1) return prev;
-        return prev.filter((l) => l !== lang);
+  const handleNavigateSection = useCallback((section: PublicSectionId) => {
+    setViewMode("public");
+    setActiveDiscourseId(null);
+    setActiveSection(section);
+    window.history.replaceState(null, "", `#${section}`);
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`${section}-section`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
-      return [...prev, lang];
     });
   }, []);
 
-  const synthesizeAndPlay = useCallback(
-    async (params: {
-      cacheKey: string;
-      lectureId: string;
-      text: string;
-      label: string;
-      downloadFilename: string;
-      forceRegenerate?: boolean;
-      autoPlay?: boolean;
-      signal?: AbortSignal;
-    }): Promise<CachedTrack | null> => {
-      const existing = audioCache[params.cacheKey];
-      if (
-        existing &&
-        !params.forceRegenerate &&
-        existing.voiceSignature === currentVoiceSignature
-      ) {
-        if (params.autoPlay !== false) {
-          setActiveTrack(existing);
-        }
-        return existing;
-      }
+  const handleOpenDiscourse = useCallback((discourse: DiscourseRecord) => {
+    setActiveDiscourseId(discourse.id);
+    setViewMode("reader");
+    window.history.replaceState(
+      null,
+      "",
+      `#discourse/${encodeURIComponent(discourse.id)}`
+    );
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
-      setTtsError(null);
-      setGeneratingKey(params.cacheKey);
-      setGeneratingLabel(params.downloadFilename);
+  const handleOpenAdmin = useCallback(() => {
+    setViewMode("admin");
+    window.history.replaceState(null, "", "#admin");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
-      try {
-        const cleanSpokenText = prepareTextForTts(params.text);
-        const result = await synthesizeSpeech({
-          text: cleanSpokenText,
-          model: ttsModel,
-          voiceName,
-          style: stylePrompt,
-          signal: params.signal,
-        });
+  const handlePlayAudio = useCallback(
+    (discourse: DiscourseRecord, lang: LanguageKey) => {
+      const audio = discourse.audioFiles[lang];
+      if (!audio) return;
 
-        cacheUrlsRef.current.push(result.url);
-
-        const track: CachedTrack = {
-          key: `${params.cacheKey}:${Date.now()}`,
-          lectureId: params.lectureId,
-          label: params.label,
-          subtitle: `${params.downloadFilename} · ${voiceName}`,
-          sourceKind: "gemini-tts",
-          downloadFilename: params.downloadFilename,
-          url: result.url,
-          blob: result.blob,
-          voiceSignature: currentVoiceSignature,
-        };
-
-        setAudioCache((prev) => ({
-          ...prev,
-          [params.cacheKey]: track,
-        }));
-
-        if (params.autoPlay !== false) {
-          setActiveTrack(track);
-        }
-        return track;
-      } catch (err: unknown) {
-        if (err instanceof DOMException && err.name === "AbortError") {
-          return null;
-        }
-        const message =
-          err instanceof Error
-            ? err.message
-            : "Speech synthesis failed. Please try again.";
-        setTtsError(message);
-        return null;
-      } finally {
-        setGeneratingKey((curr) => (curr === params.cacheKey ? null : curr));
-        setGeneratingLabel("");
-      }
-    },
-    [audioCache, currentVoiceSignature, stylePrompt, ttsModel, voiceName]
-  );
-
-  // Plays hosted GitHub WAV directly when available; otherwise synthesizes via Gemini TTS
-  const handlePlayTrack = useCallback(
-    (
-      lecture: LoadedLecture,
-      lang: LanguageTrack,
-      forceTtsRegenerate = false
-    ) => {
-      setSelectedLectureId(lecture.id);
-      const hosted = lecture.hostedAudio[lang];
+      const tr = transcriptCache[discourse.id];
       const label =
-        lang === "viet"
-          ? `${lecture.number}. ${lecture.titleViet}`
+        (lang === "viet"
+          ? tr?.titles.viet
           : lang === "burm"
-            ? lecture.titleBurm
-            : `${lecture.number}. ${lecture.titleEng}`;
+            ? tr?.titles.burm
+            : tr?.titles.eng) ||
+        `${discourse.number ? `${discourse.number}. ` : ""}${discourse.slugTitle}`;
 
-      if (hosted && !forceTtsRegenerate) {
-        setTtsError(null);
-        setActiveTrack({
-          key: `${lecture.id}:${lang}:hosted`,
-          lectureId: lecture.id,
-          label,
-          subtitle: hosted.filename,
-          sourceKind: "hosted-wav",
-          downloadFilename: hosted.filename,
-          url: hosted.url,
-        });
-        return;
-      }
-
-      const rawText =
+      const languageLabel =
         lang === "burm"
-          ? lecture.burmText
+          ? dict.audioBurm
           : lang === "eng"
-            ? lecture.engText
-            : lecture.vietText;
+            ? dict.audioEng
+            : dict.audioViet;
 
-      if (!rawText.trim()) {
-        setTtsError("This language transcript is empty.");
-        return;
-      }
-
-      void synthesizeAndPlay({
-        cacheKey: `${lecture.id}:${lang}`,
-        lectureId: lecture.id,
-        text: rawText,
+      setActiveTrack({
+        id: `${discourse.id}:${lang}`,
+        discourseId: discourse.id,
         label,
-        downloadFilename: `${lecture.baseFilename}_${lang}.wav`,
-        forceRegenerate: forceTtsRegenerate,
-        autoPlay: true,
+        languageLabel,
+        filename: audio.filename,
+        url: audio.url,
       });
     },
-    [synthesizeAndPlay]
+    [dict.audioBurm, dict.audioEng, dict.audioViet, transcriptCache]
   );
-
-  const handleSpeakParagraph = useCallback(
-    (
-      lecture: LoadedLecture,
-      lang: LanguageTrack,
-      paragraphIndex: number,
-      paragraphText: string
-    ) => {
-      const cacheKey = `${lecture.id}:${lang}:p${paragraphIndex}`;
-      const label = `${lecture.number}. ${
-        lang === "viet"
-          ? lecture.titleViet
-          : lang === "burm"
-            ? lecture.titleBurm
-            : lecture.titleEng
-      } — Segment ${paragraphIndex + 1}`;
-      const downloadFilename = `${lecture.baseFilename}_${lang}_s${String(
-        paragraphIndex + 1
-      ).padStart(2, "0")}.wav`;
-
-      void synthesizeAndPlay({
-        cacheKey,
-        lectureId: lecture.id,
-        text: paragraphText,
-        label,
-        downloadFilename,
-        autoPlay: true,
-      });
-    },
-    [synthesizeAndPlay]
-  );
-
-  const handleAuditionVoice = useCallback(
-    (lang: LanguageTrack) => {
-      const sampleText =
-        lang === "eng"
-          ? "Number 001. Ovada Katha. May all beings be happy and peaceful. Sadhu, sadhu, sadhu."
-          : "Số 001. Lời huấn thị Ovada Katha. Nguyện cho tất cả chúng sinh được an lạc, bình yên. Lành thay, lành thay, lành thay.";
-      void synthesizeAndPlay({
-        cacheKey: `audition:${lang}`,
-        lectureId: "audition",
-        text: sampleText,
-        label: `Voice Preview — ${voiceName} (${lang === "eng" ? "English" : "Vietnamese"})`,
-        downloadFilename: `voice_preview_${voiceName.toLowerCase()}_${lang}.wav`,
-        forceRegenerate: true,
-        autoPlay: true,
-      });
-    },
-    [synthesizeAndPlay, voiceName]
-  );
-
-  const handleStartBatchMissing = useCallback(
-    async (lang: LanguageTrack) => {
-      const targets = lectures.filter((l) => !l.hostedAudio[lang]);
-      if (targets.length === 0) return;
-
-      if (batchAbortRef.current) {
-        batchAbortRef.current.abort();
-      }
-      const controller = new AbortController();
-      batchAbortRef.current = controller;
-
-      setBatchRunningLang(lang);
-      setBatchProgress({ current: 0, total: targets.length });
-      setTtsError(null);
-
-      for (let i = 0; i < targets.length; i++) {
-        if (controller.signal.aborted) break;
-        const lecture = targets[i];
-        setBatchProgress({ current: i + 1, total: targets.length });
-        const text =
-          lang === "burm"
-            ? lecture.burmText
-            : lang === "eng"
-              ? lecture.engText
-              : lecture.vietText;
-        const label =
-          lang === "viet"
-            ? `${lecture.number}. ${lecture.titleViet}`
-            : `${lecture.number}. ${lecture.titleEng}`;
-        const result = await synthesizeAndPlay({
-          cacheKey: `${lecture.id}:${lang}`,
-          lectureId: lecture.id,
-          text,
-          label,
-          downloadFilename: `${lecture.baseFilename}_${lang}.wav`,
-          forceRegenerate: false,
-          autoPlay: i === 0,
-          signal: controller.signal,
-        });
-        if (!result && !controller.signal.aborted) {
-          break;
-        }
-      }
-
-      setBatchRunningLang(null);
-      setBatchProgress(null);
-      batchAbortRef.current = null;
-    },
-    [lectures, synthesizeAndPlay]
-  );
-
-  const handleCancelBatch = useCallback(() => {
-    batchAbortRef.current?.abort();
-    setBatchRunningLang(null);
-    setBatchProgress(null);
-  }, []);
-
-  const handleUpdateLectureText = useCallback(
-    (id: string, lang: LanguageTrack, nextText: string) => {
-      setLectures((prev) =>
-        prev.map((item) =>
-          item.id === id
-            ? lang === "burm"
-              ? { ...item, burmText: nextText }
-              : lang === "eng"
-                ? { ...item, engText: nextText }
-                : { ...item, vietText: nextText }
-            : item
-        )
-      );
-      const cacheKey = `${id}:${lang}`;
-      setAudioCache((prev) => {
-        if (!prev[cacheKey]) return prev;
-        const copy = { ...prev };
-        delete copy[cacheKey];
-        return copy;
-      });
-    },
-    []
-  );
-
-  const handleAddLecture = useCallback((newLecture: LoadedLecture) => {
-    setLectures((prev) => [...prev, newLecture]);
-    setSelectedLectureId(newLecture.id);
-    setActiveSection("reader");
-  }, []);
 
   const handleSeekAudio = useCallback(
     (seconds: number) => {
       if (
-        selectedLecture &&
-        (!activeTrack || activeTrack.lectureId !== selectedLecture.id)
+        activeDiscourse &&
+        (!activeTrack || activeTrack.discourseId !== activeDiscourse.id)
       ) {
-        // Auto-start preferred hosted track for this lecture before seeking
-        const preferred: LanguageTrack =
-          locale === "vi" && selectedLecture.hostedAudio.viet
-            ? "viet"
-            : selectedLecture.hostedAudio.eng
-              ? "eng"
-              : selectedLecture.hostedAudio.viet
-                ? "viet"
-                : "eng";
-        handlePlayTrack(selectedLecture, preferred);
+        const order: LanguageKey[] = [
+          selectedSingleLang,
+          localeToLangKey(locale),
+          "viet",
+          "eng",
+          "burm",
+        ];
+        const firstAvailable = order.find((l) =>
+          Boolean(activeDiscourse.audioFiles[l])
+        );
+        if (firstAvailable) {
+          handlePlayAudio(activeDiscourse, firstAvailable);
+        }
       }
       setSeekRequest({ seconds, nonce: Date.now() });
     },
-    [activeTrack, handlePlayTrack, locale, selectedLecture]
+    [activeDiscourse, activeTrack, handlePlayAudio, locale, selectedSingleLang]
   );
 
-  const nextLectureNumber = String(lectures.length + 1).padStart(3, "0");
+  const totalAudioCount = useMemo(
+    () =>
+      allDiscourses.reduce(
+        (sum, d) => sum + Object.keys(d.audioFiles).length,
+        0
+      ),
+    [allDiscourses]
+  );
 
-  const activeCachePrefix = activeTrack
-    ? activeTrack.key.split(":").slice(0, -1).join(":")
-    : null;
+  const totalLineageCount = useMemo(() => {
+    const names = new Set<string>(
+      archive.lineages.map((l) => l.name.toLowerCase())
+    );
+    for (const d of allDiscourses) {
+      if (d.lineage) names.add(d.lineage.toLowerCase());
+    }
+    return names.size;
+  }, [allDiscourses, archive.lineages]);
 
   return (
-    <div lang={locale} className="min-h-screen bg-[#F8F7F4] text-[#1C1917]">
+    <div lang={locale} className="min-h-screen bg-[#FBF9F5] text-[#1C1917]">
       <TopBar
         dict={dict}
-        activeSection={activeSection}
-        onSelectSection={setActiveSection}
-        onListenActive={() => {
-          if (!selectedLecture) return;
-          const preferredLang: LanguageTrack =
-            locale === "vi" && selectedLecture.hostedAudio.viet
-              ? "viet"
-              : selectedLecture.hostedAudio.eng
-                ? "eng"
-                : locale === "vi"
-                  ? "viet"
-                  : "eng";
-          handlePlayTrack(selectedLecture, preferredLang);
+        locale={locale}
+        activeSection={viewMode === "admin" ? "admin" : activeSection}
+        adminSession={adminSession}
+        hasPendingAdminChanges={hasPendingAdminChanges}
+        onChangeLocale={handleChangeLocale}
+        onNavigateSection={handleNavigateSection}
+        onOpenAdmin={handleOpenAdmin}
+        onLogoutAdmin={() => {
+          setAdminSession((prev) => ({
+            ...prev,
+            isAuthenticated: false,
+            token: "",
+            user: null,
+          }));
+          setHasPendingAdminChanges(false);
         }}
-        isGeneratingActive={generatingKey !== null}
       />
 
-      {/* Non-intrusive TTS or network notice */}
-      {ttsError && (
-        <div
-          role="alert"
-          className="mx-auto mt-4 max-w-[1360px] px-5 sm:px-8"
-        >
-          <div className="flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-900">
-            <div className="flex items-start gap-2.5">
-              <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-red-700"
-                aria-hidden="true"
-              />
-              <span>{ttsError}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setTtsError(null)}
-              aria-label="Dismiss error"
-              className="rounded p-0.5 text-red-700 hover:bg-red-100"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
-
       <main>
-        {isLoadingFiles ? (
-          <div className="mx-auto flex max-w-[1360px] flex-col items-center justify-center px-5 py-28 text-center">
+        {viewMode === "admin" ? (
+          <AdminPage
+            dict={dict}
+            locale={locale}
+            session={adminSession}
+            archive={archive}
+            hasPendingChanges={hasPendingAdminChanges}
+            onLoginSuccess={(nextSession) => {
+              setAdminSession(nextSession);
+              setRepoTarget(nextSession.repoTarget);
+            }}
+            onChangeRepoTarget={(nextTarget) => {
+              setRepoTarget(nextTarget);
+              setAdminSession((prev) => ({ ...prev, repoTarget: nextTarget }));
+              void loadAllData(true, nextTarget);
+            }}
+            onLogout={() => {
+              setAdminSession((prev) => ({
+                ...prev,
+                isAuthenticated: false,
+                token: "",
+                user: null,
+              }));
+              setHasPendingAdminChanges(false);
+              setViewMode("public");
+            }}
+            onUpdateArchive={(nextArchive) => {
+              setArchive(nextArchive);
+              setHasPendingAdminChanges(true);
+            }}
+            onMarkPublished={() => setHasPendingAdminChanges(false)}
+            onRefreshCatalog={() => loadAllData(true)}
+            onBackToSite={() => handleNavigateSection("discourses")}
+          />
+        ) : isLoadingInitial ? (
+          <div className="mx-auto flex max-w-[1320px] flex-col items-center justify-center px-5 py-28 text-center">
             <Loader2
               className="h-6 w-6 animate-spin text-[#1E4D3B]"
               aria-hidden="true"
@@ -500,106 +488,153 @@ export default function App() {
         ) : loadError ? (
           <div className="mx-auto max-w-xl px-5 py-24 text-center">
             <p className="font-serif text-2xl font-semibold text-[#1C1917]">
-              Unable to Sync Discourse Files
+              {loadError}
             </p>
-            <p className="mt-2 text-sm text-[#57534E]">{loadError}</p>
             <button
               type="button"
-              onClick={() => void fetchSeries(true)}
+              onClick={() => void loadAllData(true)}
               className="mt-5 rounded-lg bg-[#1E4D3B] px-4 py-2 text-xs font-medium text-white hover:bg-[#173D2E]"
             >
-              Retry Sync
+              {dict.retry}
             </button>
           </div>
-        ) : !selectedLecture ? null : activeSection === "archive" ? (
-          <ArchiveView
-            dict={dict}
-            locale={locale}
-            onChangeLocale={handleChangeLocale}
-            lectures={lectures}
-            selectedLectureId={selectedLecture.id}
-            syncSource={syncSource}
-            isRefreshing={isRefreshing}
-            onRefreshGithub={() => void fetchSeries(true)}
-            onSelectLecture={setSelectedLectureId}
-            onOpenReader={(id) => {
-              setSelectedLectureId(id);
-              setActiveSection("reader");
-            }}
-            onOpenCodeBlocks={(id) => {
-              setSelectedLectureId(id);
-              setActiveSection("code-blocks");
-            }}
-            onPlayTrack={(lecture, lang) => handlePlayTrack(lecture, lang)}
-            onOpenImportModal={() => setShowImportModal(true)}
-            audioCache={audioCache}
-            generatingKey={generatingKey}
-          />
-        ) : activeSection === "reader" ? (
+        ) : viewMode === "reader" && activeDiscourse ? (
           <BilingualReader
             dict={dict}
             locale={locale}
-            lectures={lectures}
-            lecture={selectedLecture}
-            visibleLanguages={visibleLanguages}
-            onToggleLanguage={handleToggleLanguage}
-            onSelectLecture={setSelectedLectureId}
-            onUpdateLectureText={handleUpdateLectureText}
-            onPlayTrack={(lecture, lang) => handlePlayTrack(lecture, lang)}
-            onSpeakParagraph={handleSpeakParagraph}
+            allDiscourses={allDiscourses}
+            discourse={activeDiscourse}
+            transcriptCache={transcriptCache}
+            transcripts={transcriptCache[activeDiscourse.id]}
+            isLoadingTranscript={loadingTranscriptId === activeDiscourse.id}
+            readingMode={readingMode}
+            selectedSingleLang={selectedSingleLang}
+            parallelLangs={parallelLangs}
+            onSelectSingleLanguage={(lang) => {
+              setSelectedSingleLang(lang);
+              setReadingMode("single");
+            }}
+            onSelectParallelMode={() => {
+              setReadingMode("parallel");
+            }}
+            onToggleParallelColumn={(lang) => {
+              setParallelLangs((prev) => {
+                if (prev.includes(lang)) {
+                  if (prev.length <= 2) return prev;
+                  return prev.filter((l) => l !== lang);
+                }
+                return [...prev, lang];
+              });
+            }}
+            onBackToIndex={() => handleNavigateSection("discourses")}
+            onSelectDiscourse={handleOpenDiscourse}
+            onPlayAudio={handlePlayAudio}
             onSeekAudio={handleSeekAudio}
-            activeAudioKey={activeCachePrefix}
-            hasActiveAudioForLecture={
-              activeTrack?.lectureId === selectedLecture.id
+            activeAudioId={activeTrack?.id ?? null}
+            hasActiveAudioForDiscourse={
+              activeTrack?.discourseId === activeDiscourse.id
             }
-            generatingKey={generatingKey}
-            audioCache={audioCache}
-          />
-        ) : activeSection === "code-blocks" ? (
-          <CodeBlocksView
-            lectures={lectures}
-            selectedLecture={selectedLecture}
-            onSelectLecture={setSelectedLectureId}
-            onPlayTrack={(lecture, lang) => handlePlayTrack(lecture, lang)}
-            generatingKey={generatingKey}
           />
         ) : (
-          <AudioStudioView
-            lectures={lectures}
-            model={ttsModel}
-            onChangeModel={setTtsModel}
-            voiceName={voiceName}
-            onChangeVoice={setVoiceName}
-            stylePrompt={stylePrompt}
-            onChangeStylePrompt={setStylePrompt}
-            audioCache={audioCache}
-            activeAudioKey={activeCachePrefix}
-            generatingKey={generatingKey}
-            batchRunningLang={batchRunningLang}
-            batchProgress={batchProgress}
-            onPlayOrGenerate={handlePlayTrack}
-            onStartBatchMissing={handleStartBatchMissing}
-            onCancelBatch={handleCancelBatch}
-            onAuditionVoice={handleAuditionVoice}
-          />
+          <>
+            <HeroSection
+              dict={dict}
+              locale={locale}
+              totalDiscourses={allDiscourses.length}
+              totalAudioFiles={totalAudioCount}
+              totalLineages={totalLineageCount}
+              totalEvents={archive.events.length}
+              quickQuery={searchQuery}
+              onChangeQuickQuery={setSearchQuery}
+              onJumpToDiscourses={() => handleNavigateSection("discourses")}
+              onJumpToSchedule={() => handleNavigateSection("events")}
+              onChangeLocale={handleChangeLocale}
+            />
+
+            {/* PRIORITY 1: Articles & Discourses immediately open for casual browsing */}
+            <ArchiveView
+              dict={dict}
+              locale={locale}
+              allDiscourses={allDiscourses}
+              transcriptCache={transcriptCache}
+              activeAudioId={activeTrack?.id ?? null}
+              isRefreshing={isRefreshing}
+              query={searchQuery}
+              onChangeQuery={setSearchQuery}
+              selectedLineage={selectedLineageFilter}
+              onSelectLineage={setSelectedLineageFilter}
+              selectedSayadaw={selectedSayadawFilter}
+              onSelectSayadaw={setSelectedSayadawFilter}
+              selectedTopic={selectedTopicFilter}
+              onSelectTopic={setSelectedTopicFilter}
+              availabilityFilter={availabilityFilter}
+              onChangeAvailabilityFilter={setAvailabilityFilter}
+              onRefresh={() => void loadAllData(true)}
+              onOpenDiscourse={handleOpenDiscourse}
+              onPlayAudio={handlePlayAudio}
+            />
+
+            {/* PRIORITY 2: Dòng thiền (Lineage) -> Sayadaw Profiles -> Books/Audio/Articles */}
+            <LineageSection
+              dict={dict}
+              locale={locale}
+              lineages={archive.lineages}
+              sayadaws={archive.sayadaws}
+              allDiscourses={allDiscourses}
+              transcriptCache={transcriptCache}
+              activeAudioId={activeTrack?.id ?? null}
+              onOpenDiscourse={handleOpenDiscourse}
+              onPlayAudio={handlePlayAudio}
+              onFilterBySayadaw={(linName, sayadawName) => {
+                setSelectedLineageFilter(linName || "all");
+                setSelectedSayadawFilter(sayadawName || "all");
+                handleNavigateSection("discourses");
+              }}
+            />
+
+            {/* PRIORITY 3: Sổ tay thực hành / Practice tips */}
+            <PracticeTipsSection
+              dict={dict}
+              locale={locale}
+              tips={archive.tips}
+            />
+
+            {/* PRIORITY 4: Lịch các hoạt động / Activities schedule & reminders */}
+            <EventsCalendarSection
+              dict={dict}
+              locale={locale}
+              events={archive.events}
+              onRegisterWithForm={(formId) => {
+                setActiveFormTabId(formId);
+                handleNavigateSection("forms");
+              }}
+            />
+
+            {/* PRIORITY 5: Biểu mẫu / Embedded Google Forms */}
+            <FormsEmbedSection
+              dict={dict}
+              formTabs={archive.formTabs}
+              activeTabId={activeFormTabId}
+              onSelectTab={setActiveFormTabId}
+            />
+
+            <Footer
+              dict={dict}
+              locale={locale}
+              repoDisplay={`${repoTarget.owner}/${repoTarget.repo}`}
+              onChangeLocale={handleChangeLocale}
+              onNavigateSection={handleNavigateSection}
+              onOpenAdmin={handleOpenAdmin}
+            />
+          </>
         )}
       </main>
 
       <AudioDock
         track={activeTrack}
         seekRequest={seekRequest}
-        isGenerating={generatingKey !== null}
-        generatingLabel={generatingLabel}
         onClose={() => setActiveTrack(null)}
       />
-
-      {showImportModal && (
-        <AddLectureModal
-          nextNumber={nextLectureNumber}
-          onClose={() => setShowImportModal(false)}
-          onAddLecture={handleAddLecture}
-        />
-      )}
     </div>
   );
 }

@@ -10,36 +10,26 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { downloadBlob, formatTimecode } from "../services/ttsClient";
+import { formatTimecode } from "../data/lectures";
 
 export interface ActiveAudioTrack {
-  key: string;
-  lectureId?: string;
+  id: string; // "<discourseId>:<lang>"
+  discourseId: string;
   label: string;
-  subtitle: string;
-  sourceKind: "hosted-wav" | "gemini-tts";
-  downloadFilename: string;
+  languageLabel: string;
+  filename: string;
   url: string;
-  blob?: Blob;
 }
 
 interface AudioDockProps {
   track: ActiveAudioTrack | null;
   seekRequest: { seconds: number; nonce: number } | null;
-  isGenerating: boolean;
-  generatingLabel: string;
   onClose: () => void;
 }
 
 const SPEED_OPTIONS = [0.85, 1, 1.15, 1.25];
 
-export function AudioDock({
-  track,
-  seekRequest,
-  isGenerating,
-  generatingLabel,
-  onClose,
-}: AudioDockProps) {
+export function AudioDock({ track, seekRequest, onClose }: AudioDockProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
@@ -68,9 +58,8 @@ export function AudioDock({
           setIsBuffering(false);
         });
     }
-  }, [track?.key, track?.url]);
+  }, [track?.id, track?.url]);
 
-  // Handle external seek requests from [mm:ss] timestamps in Parallel Reader
   useEffect(() => {
     if (!seekRequest || !audioRef.current || !track) return;
     const audio = audioRef.current;
@@ -96,13 +85,11 @@ export function AudioDock({
     }
   }, [isMuted]);
 
-  if (!track && !isGenerating) {
-    return null;
-  }
+  if (!track) return null;
 
   const togglePlay = () => {
     const audio = audioRef.current;
-    if (!audio || !track) return;
+    if (!audio) return;
     if (audio.paused) {
       audio.play().then(() => setIsPlaying(true)).catch(() => {});
     } else {
@@ -122,9 +109,8 @@ export function AudioDock({
   };
 
   const cycleSpeed = () => {
-    const currentIndex = SPEED_OPTIONS.indexOf(playbackRate);
-    const next = SPEED_OPTIONS[(currentIndex + 1) % SPEED_OPTIONS.length];
-    setPlaybackRate(next);
+    const idx = SPEED_OPTIONS.indexOf(playbackRate);
+    setPlaybackRate(SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length]);
   };
 
   const progressPct =
@@ -154,37 +140,15 @@ export function AudioDock({
         onPause={() => setIsPlaying(false)}
       />
 
-      <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-2.5 sm:px-8">
+      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-4 py-2.5 sm:px-8">
         {/* Track Info */}
         <div className="min-w-0 flex-1 sm:max-w-[320px]">
-          {isGenerating ? (
-            <div className="flex items-center gap-2.5">
-              <Loader2
-                className="h-4 w-4 shrink-0 animate-spin text-[#1E4D3B]"
-                aria-hidden="true"
-              />
-              <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-[#1C1917]">
-                  Generating speech with Gemini TTS
-                </p>
-                <p className="truncate font-mono text-[11px] text-[#78716C]">
-                  {generatingLabel}
-                </p>
-              </div>
-            </div>
-          ) : track ? (
-            <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-[#1C1917]">
-                {track.label}
-              </p>
-              <p className="truncate font-mono text-[11px] text-[#78716C]">
-                {track.sourceKind === "hosted-wav"
-                  ? "GitHub WAV"
-                  : "Gemini TTS"}{" "}
-                · {track.subtitle}
-              </p>
-            </div>
-          ) : null}
+          <p className="truncate text-xs font-semibold text-[#1C1917]">
+            {track.label}
+          </p>
+          <p className="truncate text-[11px] text-[#78716C]">
+            {track.languageLabel}
+          </p>
         </div>
 
         {/* Transport & Scrubber */}
@@ -192,9 +156,8 @@ export function AudioDock({
           <button
             type="button"
             onClick={() => skipBy(-10)}
-            disabled={!track || isGenerating}
             aria-label="Rewind 10 seconds"
-            className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[#57534E] transition-colors hover:bg-[#EFECE6] hover:text-[#1C1917] disabled:opacity-40"
+            className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[#57534E] transition-colors hover:bg-[#EFECE6] hover:text-[#1C1917]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -202,9 +165,8 @@ export function AudioDock({
           <button
             type="button"
             onClick={togglePlay}
-            disabled={!track || isGenerating}
-            aria-label={isPlaying ? "Pause narration" : "Play narration"}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E4D3B] text-white transition-colors hover:bg-[#173D2E] disabled:opacity-40"
+            aria-label={isPlaying ? "Pause audio" : "Play audio"}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E4D3B] text-white transition-colors hover:bg-[#173D2E]"
           >
             {isBuffering && isPlaying ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -218,9 +180,8 @@ export function AudioDock({
           <button
             type="button"
             onClick={() => skipBy(10)}
-            disabled={!track || isGenerating}
             aria-label="Forward 10 seconds"
-            className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[#57534E] transition-colors hover:bg-[#EFECE6] hover:text-[#1C1917] disabled:opacity-40"
+            className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[#57534E] transition-colors hover:bg-[#EFECE6] hover:text-[#1C1917]"
           >
             <RotateCw className="h-3.5 w-3.5" />
           </button>
@@ -235,7 +196,7 @@ export function AudioDock({
               max={duration || 100}
               step={0.1}
               value={currentTime}
-              disabled={!track || !duration}
+              disabled={!duration}
               aria-label="Seek audio position"
               onChange={(e) => {
                 const nextTime = Number(e.target.value);
@@ -256,14 +217,13 @@ export function AudioDock({
           </div>
         </div>
 
-        {/* Utility Actions */}
+        {/* Utility Controls */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={cycleSpeed}
-            disabled={!track}
-            title="Change playback speed"
-            className="hidden md:inline-flex h-8 items-center rounded-md border border-[#E4E0D8] px-2.5 font-mono text-[11px] tabular-nums text-[#57534E] transition-colors hover:border-[#C9C2B6] hover:text-[#1C1917] disabled:opacity-40 whitespace-nowrap"
+            title="Playback speed"
+            className="hidden md:inline-flex h-8 items-center rounded-md border border-[#E4E0D8] px-2.5 font-mono text-[11px] tabular-nums text-[#57534E] transition-colors hover:border-[#C9C2B6] hover:text-[#1C1917] whitespace-nowrap"
           >
             {playbackRate}x
           </button>
@@ -271,9 +231,8 @@ export function AudioDock({
           <button
             type="button"
             onClick={() => setIsMuted((m) => !m)}
-            disabled={!track}
             aria-label={isMuted ? "Unmute" : "Mute"}
-            className="hidden md:inline-flex h-8 w-8 items-center justify-center rounded-md text-[#57534E] transition-colors hover:bg-[#EFECE6] hover:text-[#1C1917] disabled:opacity-40"
+            className="hidden md:inline-flex h-8 w-8 items-center justify-center rounded-md text-[#57534E] transition-colors hover:bg-[#EFECE6] hover:text-[#1C1917]"
           >
             {isMuted ? (
               <VolumeX className="h-4 w-4" />
@@ -282,34 +241,21 @@ export function AudioDock({
             )}
           </button>
 
-          {track &&
-            (track.blob ? (
-              <button
-                type="button"
-                onClick={() => downloadBlob(track.blob!, track.downloadFilename)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E4E0D8] px-3 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFECE6] whitespace-nowrap"
-              >
-                <Download
-                  className="h-3.5 w-3.5 text-[#1E4D3B]"
-                  aria-hidden="true"
-                />
-                <span className="hidden sm:inline">WAV</span>
-              </button>
-            ) : (
-              <a
-                href={track.url}
-                download={track.downloadFilename}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E4E0D8] px-3 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFECE6] whitespace-nowrap"
-              >
-                <Download
-                  className="h-3.5 w-3.5 text-[#1E4D3B]"
-                  aria-hidden="true"
-                />
-                <span className="hidden sm:inline">WAV</span>
-              </a>
-            ))}
+          <a
+            href={track.url}
+            download={track.filename}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E4E0D8] px-3 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFECE6] whitespace-nowrap"
+          >
+            <Download
+              className="h-3.5 w-3.5 text-[#1E4D3B]"
+              aria-hidden="true"
+            />
+            <span className="hidden sm:inline font-mono text-[11px]">
+              {track.filename.split(".").pop()?.toUpperCase() || "AUDIO"}
+            </span>
+          </a>
 
           <button
             type="button"

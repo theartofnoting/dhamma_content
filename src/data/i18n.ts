@@ -2,130 +2,366 @@ export type SiteLocale = "vi" | "en" | "my";
 
 export interface UiDictionary {
   brand: string;
+  pageTitle: string;
+  pageDescription: string;
   navDiscourses: string;
-  navReader: string;
-  navCodeBlocks: string;
-  navStudio: string;
+  navLineage: string;
+  navTips: string;
+  navEvents: string;
+  navForms: string;
+  navAdmin: string;
   ctaListen: string;
-  ctaSynthesizing: string;
-  seriesKicker: string;
+  heroKicker: string;
   heroTitle: string;
   heroSubtitle: string;
-  refreshGithub: string;
-  importPair: string;
-  folderIndexTitle: string;
-  folderIndexSubtitle: string;
+  heroImageCaption: string;
+  heroBrowseDiscourses: string;
+  heroViewSchedule: string;
+  discoursesUnit: string;
+  audioReadyUnit: string;
+  lineagesUnit: string;
+  activitiesUnit: string;
+  syncAssets: string;
   searchPlaceholder: string;
-  hostedAudioLabel: string;
-  studioTtsLabel: string;
-  openParallelReader: string;
-  openCodeBlocks: string;
-  listenEng: string;
-  listenViet: string;
-  listenBurm: string;
+  allFilter: string;
+  filterAllLineages: string;
+  filterAllSayadaws: string;
+  filterHasViet: string;
+  filterHasEng: string;
+  filterHasBurm: string;
+  filterHasAudio: string;
+  clearFilters: string;
+  allDiscoursesBack: string;
+  readAndListen: string;
+  prevDiscourse: string;
+  nextDiscourse: string;
+  relatedDiscoursesTitle: string;
   langBurm: string;
   langEng: string;
   langViet: string;
-  editScripts: string;
-  doneEditing: string;
+  modeParallel: string;
+  audioBurm: string;
+  audioEng: string;
+  audioViet: string;
+  audioComingSoon: string;
+  audioSectionLabel: string;
+  readingSectionLabel: string;
+  fallbackLangNotice: string;
   loadingArchive: string;
+  loadingTranscript: string;
+  emptySearch: string;
+  emptyCatalog: string;
+  retry: string;
+  segmentsUnit: string;
+  playingNow: string;
+  downloadAudio: string;
+  transcriptComingSoon: string;
+  sayadawLabel: string;
+  lineageLabel: string;
+  unknownSayadaw: string;
+  booksLabel: string;
+  audioLabel: string;
+  articlesLabel: string;
+  viewAllBySayadaw: string;
+  noBooksYet: string;
+  lineageSectionSubtitle: string;
+  tipsSectionSubtitle: string;
+  eventsSectionSubtitle: string;
+  formsSectionSubtitle: string;
+  viewList: string;
+  viewCalendar: string;
+  downloadIcs: string;
+  addToGoogleCal: string;
+  registerNow: string;
+  noEventsYet: string;
+  openExternalForm: string;
+  formNotConfigured: string;
+  footerLicense: string;
+  footerAdminLink: string;
+  adminBannerSignedIn: string;
+  adminBannerOpen: string;
+  adminBannerPublish: string;
+  adminBannerLogout: string;
 }
 
 export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
   vi: {
     brand: "Vipassana Bhavana",
+    pageTitle: "Vipassana Bhavana — Pháp Thoại, Dòng Thiền & Sổ Tay Thực Hành",
+    pageDescription:
+      "Đọc và nghe Pháp thoại Theravāda ba ngôn ngữ (Việt, Anh, Miến Điện), khám phá Dòng thiền, Sổ tay thực hành, Lịch các hoạt động và Biểu mẫu.",
     navDiscourses: "Pháp thoại",
-    navReader: "Đọc song ngữ",
-    navCodeBlocks: "Khối văn bản",
-    navStudio: "Phòng thu TTS",
+    navLineage: "Dòng thiền",
+    navTips: "Sổ tay thực hành",
+    navEvents: "Lịch các hoạt động",
+    navForms: "Biểu mẫu",
+    navAdmin: "Quản trị",
     ctaListen: "Nghe Pháp thoại",
-    ctaSynthesizing: "Đang tạo giọng...",
-    seriesKicker: "Aung Thu Kha · Tập 03 · Ovāda Kathā",
-    heroTitle: "Kho Pháp Thoại Đa Ngữ",
+    heroKicker: "Thư viện Pháp bảo · Theravāda Vipassanā",
+    heroTitle: "Pháp Thoại & Sổ Tay Thực Hành Minh Sát",
     heroSubtitle:
-      "Đọc đối chiếu ba ngôn ngữ Miến Điện, Anh và Việt theo từng mốc thời gian từ thư mục STT, đồng thời nghe trực tiếp tệp âm thanh lưu trữ trên kho GitHub hoặc tạo giọng đọc bổ sung bằng Gemini TTS.",
-    refreshGithub: "Đồng bộ GitHub",
-    importPair: "Thêm bài giảng",
-    folderIndexTitle: "Danh mục Pháp thoại",
-    folderIndexSubtitle:
-      "Tự động kết nối các tệp văn bản STT (MY · EN · VI) và tệp âm thanh .wav từ kho lưu trữ.",
-    searchPlaceholder: "Tìm số bài, tiêu đề, ngày hoặc thuật ngữ...",
-    hostedAudioLabel: "WAV từ kho lưu trữ",
-    studioTtsLabel: "Tạo bằng Gemini TTS",
-    openParallelReader: "Đọc đối chiếu",
-    openCodeBlocks: "Khối mã",
-    listenEng: "Nghe tiếng Anh",
-    listenViet: "Nghe tiếng Việt",
-    listenBurm: "Nghe tiếng Miến",
+      "Đọc và lắng nghe Pháp thoại đối chiếu tiếng Việt, tiếng Anh và tiếng Miến Điện, tra cứu Dòng thiền, Sổ tay thực hành và Lịch các hoạt động cộng đồng.",
+    heroImageCaption:
+      "Kinh lá bối và các tập Tam Tạng Pāli trong ánh sáng ban mai.",
+    heroBrowseDiscourses: "Đọc Pháp thoại",
+    heroViewSchedule: "Lịch các hoạt động",
+    discoursesUnit: "pháp thoại",
+    audioReadyUnit: "pháp âm",
+    lineagesUnit: "dòng thiền",
+    activitiesUnit: "hoạt động",
+    syncAssets: "Làm mới",
+    searchPlaceholder: "Tìm tên bài, chủ đề, từ khóa Pāli, Thiền sư hoặc nội dung...",
+    allFilter: "Tất cả",
+    filterAllLineages: "Tất cả dòng thiền",
+    filterAllSayadaws: "Tất cả Thiền sư",
+    filterHasViet: "Có tiếng Việt",
+    filterHasEng: "Có tiếng Anh",
+    filterHasBurm: "Có tiếng Miến",
+    filterHasAudio: "Có pháp âm",
+    clearFilters: "Xóa bộ lọc",
+    allDiscoursesBack: "Tất cả Pháp thoại",
+    readAndListen: "Đọc & Nghe",
+    prevDiscourse: "Bài trước",
+    nextDiscourse: "Bài tiếp",
+    relatedDiscoursesTitle: "Pháp thoại liên quan",
     langBurm: "Miến Điện",
     langEng: "Tiếng Anh",
     langViet: "Tiếng Việt",
-    editScripts: "Chỉnh văn bản",
-    doneEditing: "Xong chỉnh sửa",
-    loadingArchive: "Đang đồng bộ Pháp thoại từ kho lưu trữ GitHub...",
+    modeParallel: "Đối chiếu",
+    audioBurm: "Pháp âm Miến Điện",
+    audioEng: "Pháp âm Tiếng Anh",
+    audioViet: "Pháp âm Tiếng Việt",
+    audioComingSoon: "Chưa có",
+    audioSectionLabel: "Nghe pháp âm",
+    readingSectionLabel: "Ngôn ngữ văn bản",
+    fallbackLangNotice:
+      "Bài này chưa có bản ghi theo ngôn ngữ bạn chọn — đang hiển thị ngôn ngữ hiện có.",
+    loadingArchive: "Đang tải thư viện Pháp thoại...",
+    loadingTranscript: "Đang tải văn bản...",
+    emptySearch: "Không tìm thấy Pháp thoại phù hợp với bộ lọc hiện tại.",
+    emptyCatalog: "Chưa có tệp Pháp thoại nào trong thư mục assets.",
+    retry: "Thử lại",
+    segmentsUnit: "đoạn",
+    playingNow: "Đang phát",
+    downloadAudio: "Tải về",
+    transcriptComingSoon:
+      "Văn bản cho bài Pháp thoại này đang được cập nhật. Bạn có thể lắng nghe pháp âm ở phía trên.",
+    sayadawLabel: "Thiền sư",
+    lineageLabel: "Dòng thiền",
+    unknownSayadaw: "Không có thông tin",
+    booksLabel: "Sách",
+    audioLabel: "Pháp âm",
+    articlesLabel: "Bài viết",
+    viewAllBySayadaw: "Xem tất cả Pháp thoại",
+    noBooksYet: "Chưa có sách đính kèm.",
+    lineageSectionSubtitle:
+      "Khám phá các dòng thiền Theravāda, hồ sơ các vị Thiền sư cùng sách, pháp âm và bài viết tương ứng.",
+    tipsSectionSubtitle:
+      "Những ghi chú ngắn gọn, thiết thực hỗ trợ hành giả giữ chánh niệm trong thiền ngồi, thiền đi và đời sống hằng ngày.",
+    eventsSectionSubtitle:
+      "Theo dõi khóa thiền, giờ hành thiền chung và pháp đàm; lưu nhắc hẹn trực tiếp vào lịch cá nhân.",
+    formsSectionSubtitle:
+      "Đăng ký khóa thiền, gửi câu hỏi hành thiền cho Thiền sư hoặc đăng ký hộ trì cộng đồng.",
+    viewList: "Danh sách",
+    viewCalendar: "Lịch tháng",
+    downloadIcs: "Tải nhắc hẹn (.ics)",
+    addToGoogleCal: "Google Calendar",
+    registerNow: "Đi tới Biểu mẫu",
+    noEventsYet: "Chưa có hoạt động nào được lên lịch.",
+    openExternalForm: "Mở biểu mẫu trong tab mới",
+    formNotConfigured:
+      "Biểu mẫu này chưa được gắn liên kết Google Form. Quản trị viên có thể cấu hình tại trang Quản trị.",
+    footerLicense: "Pháp thí miễn phí · CC BY-NC-SA 4.0",
+    footerAdminLink: "Trang Quản trị",
+    adminBannerSignedIn: "Đã đăng nhập Quản trị",
+    adminBannerOpen: "Mở Quản trị",
+    adminBannerPublish: "Lưu lên GitHub",
+    adminBannerLogout: "Đăng xuất",
   },
   en: {
     brand: "Vipassana Bhavana",
+    pageTitle: "Vipassana Bhavana — Discourses, Lineage & Practice Tips",
+    pageDescription:
+      "Read and listen to Theravāda Dhamma discourses in Vietnamese, English, and Burmese alongside practice tips, meditation lineages, and community activities.",
     navDiscourses: "Discourses",
-    navReader: "Parallel Reader",
-    navCodeBlocks: "Code Blocks",
-    navStudio: "Audio Studio",
-    ctaListen: "Listen Now",
-    ctaSynthesizing: "Synthesizing...",
-    seriesKicker: "Aung Thu Kha · Series 03 · Ovāda Kathā",
-    heroTitle: "Trilingual Dhamma Discourses",
+    navLineage: "Lineage",
+    navTips: "Practice tips",
+    navEvents: "Activities schedule",
+    navForms: "Forms",
+    navAdmin: "Admin",
+    ctaListen: "Listen",
+    heroKicker: "Dhamma Archive · Theravāda Vipassanā",
+    heroTitle: "Dhamma Discourses & Meditation Practice",
     heroSubtitle:
-      "Read Burmese, English, and Vietnamese transcripts aligned side-by-side by timestamp from the STT repository, play hosted GitHub WAV recordings directly, or synthesize missing tracks with Gemini TTS.",
-    refreshGithub: "Sync GitHub",
-    importPair: "Import Discourse",
-    folderIndexTitle: "Discourse Index",
-    folderIndexSubtitle:
-      "Automatically paired from content/media/Aung_Thu_Kha/03/STT transcripts and hosted .wav files.",
-    searchPlaceholder: "Search discourse number, title, date, or Pali term...",
-    hostedAudioLabel: "Hosted GitHub WAV",
-    studioTtsLabel: "Gemini TTS",
-    openParallelReader: "Parallel Reader",
-    openCodeBlocks: "Code Blocks",
-    listenEng: "Listen English",
-    listenViet: "Listen Vietnamese",
-    listenBurm: "Listen Burmese",
+      "Read and listen to Theravāda discourses across Vietnamese, English, and Burmese, explore meditation lineages, practice tips, and upcoming community activities.",
+    heroImageCaption:
+      "Palm-leaf manuscripts and bound Tipiṭaka study volumes in morning light.",
+    heroBrowseDiscourses: "Browse Discourses",
+    heroViewSchedule: "Activities Schedule",
+    discoursesUnit: "discourses",
+    audioReadyUnit: "recordings",
+    lineagesUnit: "lineages",
+    activitiesUnit: "activities",
+    syncAssets: "Refresh",
+    searchPlaceholder: "Search titles, topics, Pāli terms, Sayadaw, or passages...",
+    allFilter: "All",
+    filterAllLineages: "All lineages",
+    filterAllSayadaws: "All Sayadaws",
+    filterHasViet: "Vietnamese text",
+    filterHasEng: "English text",
+    filterHasBurm: "Burmese text",
+    filterHasAudio: "Audio ready",
+    clearFilters: "Clear filters",
+    allDiscoursesBack: "All Discourses",
+    readAndListen: "Read & Listen",
+    prevDiscourse: "Previous",
+    nextDiscourse: "Next",
+    relatedDiscoursesTitle: "Related Discourses",
     langBurm: "Burmese",
     langEng: "English",
     langViet: "Vietnamese",
-    editScripts: "Edit Scripts",
-    doneEditing: "Done Editing",
-    loadingArchive: "Syncing trilingual discourses from GitHub...",
+    modeParallel: "Parallel",
+    audioBurm: "Burmese Audio",
+    audioEng: "English Audio",
+    audioViet: "Vietnamese Audio",
+    audioComingSoon: "Forthcoming",
+    audioSectionLabel: "Listen by language",
+    readingSectionLabel: "Transcript language",
+    fallbackLangNotice:
+      "This discourse does not yet have a transcript in your selected language — showing an available language.",
+    loadingArchive: "Loading Dhamma archive...",
+    loadingTranscript: "Loading transcript...",
+    emptySearch: "No discourses match your current search or filters.",
+    emptyCatalog: "No discourse files were found in public/assets.",
+    retry: "Retry",
+    segmentsUnit: "segments",
+    playingNow: "Playing",
+    downloadAudio: "Download",
+    transcriptComingSoon:
+      "Transcripts for this discourse are forthcoming. You can listen to the available recording above.",
+    sayadawLabel: "Sayadaw",
+    lineageLabel: "Lineage",
+    unknownSayadaw: "Unknown",
+    booksLabel: "Books",
+    audioLabel: "Audio",
+    articlesLabel: "Articles",
+    viewAllBySayadaw: "View all discourses",
+    noBooksYet: "No books linked yet.",
+    lineageSectionSubtitle:
+      "Explore Theravāda meditation lineages, Sayadaw profiles, and direct links to their books, audio recordings, and articles.",
+    tipsSectionSubtitle:
+      "Concise, practical noting notes supporting sitting, walking, and daily-life mindfulness.",
+    eventsSectionSubtitle:
+      "Follow group sittings, retreats, and Dhamma talks; export reminders directly to your calendar.",
+    formsSectionSubtitle:
+      "Register for courses, submit practice questions for Sayadaws, or offer volunteer support.",
+    viewList: "List",
+    viewCalendar: "Month",
+    downloadIcs: "Download Reminder (.ics)",
+    addToGoogleCal: "Google Calendar",
+    registerNow: "Open Form",
+    noEventsYet: "No activities scheduled yet.",
+    openExternalForm: "Open form in new tab",
+    formNotConfigured:
+      "No Google Form link is attached to this tab yet. Sign in to the Admin page to embed one.",
+    footerLicense: "Offered freely · CC BY-NC-SA 4.0",
+    footerAdminLink: "Admin",
+    adminBannerSignedIn: "Signed in as Admin",
+    adminBannerOpen: "Open Admin",
+    adminBannerPublish: "Publish to GitHub",
+    adminBannerLogout: "Sign Out",
   },
   my: {
     brand: "Vipassana Bhavana",
+    pageTitle: "Vipassana Bhavana — တရားတော်များ၊ တရားအစဉ်အလာနှင့် ရှုမှတ်နည်းများ",
+    pageDescription:
+      "မြန်မာ၊ အင်္ဂလိပ်နှင့် ဗီယက်နမ် ဘာသာစကားသုံးမျိုးဖြင့် ထေရဝါဒ တရားတော်များ၊ ရှုမှတ်နည်းများနှင့် လှုပ်ရှားမှု အစီအစဉ်များ။",
     navDiscourses: "တရားတော်များ",
-    navReader: "ယှဉ်တွဲဖတ်ရန်",
-    navCodeBlocks: "စာသားကုဒ်",
-    navStudio: "အသံစတူဒီယို",
+    navLineage: "တရားအစဉ်အလာ",
+    navTips: "ရှုမှတ်နည်းများ",
+    navEvents: "လှုပ်ရှားမှု အစီအစဉ်",
+    navForms: "ဖောင်များ",
+    navAdmin: "စီမံခန့်ခွဲရန်",
     ctaListen: "တရားနာရန်",
-    ctaSynthesizing: "အသံဖန်တီးနေသည်...",
-    seriesKicker: "Aung Thu Kha · အတွဲ ၀၃ · ဩဝါဒကထာ",
-    heroTitle: "ဘာသာစကားသုံးမျိုး တရားတော်မှတ်တမ်း",
+    heroKicker: "ဓမ္မစာကြည့်တိုက် · ထေရဝါဒ ဝိပဿနာ",
+    heroTitle: "တရားတော်များနှင့် ဝိပဿနာ ရှုမှတ်နည်းများ",
     heroSubtitle:
-      "မြန်မာ၊ အင်္ဂလိပ်နှင့် ဗီယက်နမ် စာသားများကို အချိန်အမှတ်အသားအလိုက် ယှဉ်တွဲဖတ်ရှုပြီး GitHub မှ WAV အသံဖိုင်များကို တိုက်ရိုက်နားဆင်နိုင်ပါသည်။",
-    refreshGithub: "GitHub ချိတ်ဆက်ရန်",
-    importPair: "တရားအသစ်ထည့်ရန်",
-    folderIndexTitle: "တရားတော်စာရင်း",
-    folderIndexSubtitle:
-      "content/media/Aung_Thu_Kha/03/STT စာသားဖိုင်များနှင့် WAV အသံဖိုင်များကို အလိုအလျောက်တွဲဖက်ထားပါသည်။",
-    searchPlaceholder: "တရားနံပါတ်၊ ခေါင်းစဉ် သို့မဟုတ် နေ့စွဲရှာရန်...",
-    hostedAudioLabel: "GitHub WAV ဖိုင်",
-    studioTtsLabel: "Gemini TTS",
-    openParallelReader: "ယှဉ်တွဲဖတ်ရန်",
-    openCodeBlocks: "စာသားကုဒ်",
-    listenEng: "အင်္ဂလိပ်အသံ",
-    listenViet: "ဗီယက်နမ်အသံ",
-    listenBurm: "မြန်မာအသံ",
+      "မြန်မာ၊ အင်္ဂလိပ်နှင့် ဗီယက်နမ် တရားတော်များကို ဖတ်ရှုနားဆင်ပြီး တရားအစဉ်အလာ၊ ရှုမှတ်နည်းများနှင့် လှုပ်ရှားမှု အစီအစဉ်များကို လေ့လာနိုင်ပါသည်။",
+    heroImageCaption:
+      "နံနက်ခင်းအလင်းရောင်အောက်ရှိ ပေစာများနှင့် ပိဋကတ်တော် လေ့လာရေး စာအုပ်များ။",
+    heroBrowseDiscourses: "တရားတော်များ ဖတ်ရှုရန်",
+    heroViewSchedule: "လှုပ်ရှားမှု အစီအစဉ်",
+    discoursesUnit: "တရားတော်",
+    audioReadyUnit: "အသံတရား",
+    lineagesUnit: "တရားအစဉ်အလာ",
+    activitiesUnit: "အစီအစဉ်",
+    syncAssets: "ပြန်လည်ရယူရန်",
+    searchPlaceholder: "ခေါင်းစဉ်၊ ဆရာတော်၊ ပါဠိဝေါဟာရ သို့မဟုတ် စာသားရှာရန်...",
+    allFilter: "အားလုံး",
+    filterAllLineages: "တရားအစဉ်အလာ အားလုံး",
+    filterAllSayadaws: "ဆရာတော် အားလုံး",
+    filterHasViet: "ဗီယက်နမ် စာသား",
+    filterHasEng: "အင်္ဂလိပ် စာသား",
+    filterHasBurm: "မြန်မာ စာသား",
+    filterHasAudio: "အသံဖိုင်ရှိသည်",
+    clearFilters: "စစ်ထုတ်မှု ဖယ်ရှားရန်",
+    allDiscoursesBack: "တရားတော်အားလုံး",
+    readAndListen: "ဖတ်ရှုနားဆင်ရန်",
+    prevDiscourse: "ယခင်တရား",
+    nextDiscourse: "နောက်တရား",
+    relatedDiscoursesTitle: "ဆက်စပ် တရားတော်များ",
     langBurm: "မြန်မာ",
     langEng: "အင်္ဂလိပ်",
     langViet: "ဗီယက်နမ်",
-    editScripts: "စာသားပြင်ရန်",
-    doneEditing: "ပြင်ဆင်ပြီး",
-    loadingArchive: "GitHub မှ တရားတော်ဖိုင်များ ရယူနေသည်...",
+    modeParallel: "ယှဉ်တွဲဖတ်ရန်",
+    audioBurm: "မြန်မာ အသံတရား",
+    audioEng: "အင်္ဂလိပ် အသံတရား",
+    audioViet: "ဗီယက်နမ် အသံတရား",
+    audioComingSoon: "မရှိသေးပါ",
+    audioSectionLabel: "ဘာသာစကားအလိုက် နားဆင်ရန်",
+    readingSectionLabel: "ဖတ်ရှုမည့် ဘာသာစကား",
+    fallbackLangNotice:
+      "ရွေးချယ်ထားသော ဘာသာစကားဖြင့် စာသားမရှိသေးပါ — ရရှိနိုင်သော ဘာသာစကားကို ပြသထားပါသည်။",
+    loadingArchive: "တရားတော်စာရင်း ရယူနေသည်...",
+    loadingTranscript: "စာသားရယူနေသည်...",
+    emptySearch: "ရှာဖွေမှုနှင့် ကိုက်ညီသော တရားတော် မတွေ့ပါ။",
+    emptyCatalog: "public/assets တွင် တရားတော်ဖိုင်များ မတွေ့သေးပါ။",
+    retry: "ပြန်လည်ကြိုးစားရန်",
+    segmentsUnit: "အပိုင်း",
+    playingNow: "ဖွင့်နေသည်",
+    downloadAudio: "ဒေါင်းလုဒ်",
+    transcriptComingSoon:
+      "ဤတရားတော်အတွက် စာသားမှတ်တမ်း မတင်ရသေးပါ။ အထက်ပါ အသံတရားကို နားဆင်နိုင်ပါသည်။",
+    sayadawLabel: "ဆရာတော်",
+    lineageLabel: "တရားအစဉ်အလာ",
+    unknownSayadaw: "အချက်အလက် မရှိပါ",
+    booksLabel: "စာအုပ်",
+    audioLabel: "အသံတရား",
+    articlesLabel: "ဆောင်းပါး",
+    viewAllBySayadaw: "တရားတော်အားလုံး ကြည့်ရန်",
+    noBooksYet: "စာအုပ် မထည့်ရသေးပါ။",
+    lineageSectionSubtitle:
+      "ထေရဝါဒ တရားအစဉ်အလာများ၊ ဆရာတော်များ၏ အတ္ထုပ္ပတ္တိနှင့် စာအုပ်၊ အသံတရား၊ ဆောင်းပါးများကို လေ့လာနိုင်ပါသည်။",
+    tipsSectionSubtitle:
+      "ထိုင်မှတ်ခြင်း၊ စင်္ကြံလျှောက်ခြင်းနှင့် နေ့စဉ်ဘဝတွင် သတိမြဲစေရန် လက်တွေ့ရှုမှတ်နည်း လမ်းညွှန်များ။",
+    eventsSectionSubtitle:
+      "တရားစခန်းနှင့် အဖွဲ့လိုက် တရားထိုင်ခြင်း အစီအစဉ်များကို ကြည့်ရှုပြီး ပြက္ခဒိန်တွင် သတိပေးချက် သိမ်းဆည်းနိုင်ပါသည်။",
+    formsSectionSubtitle:
+      "တရားစခန်း စာရင်းသွင်းရန်၊ ဆရာတော်ထံ မေးခွန်းပေးပို့ရန်နှင့် ဓမ္မဝေယျာဝစ္စ ကုသိုလ်ပါဝင်ရန် ဖောင်များ။",
+    viewList: "စာရင်း",
+    viewCalendar: "လအလိုက်ပြက္ခဒိန်",
+    downloadIcs: "သတိပေးချက် (.ics)",
+    addToGoogleCal: "Google Calendar",
+    registerNow: "ဖောင်ဖြည့်ရန်",
+    noEventsYet: "လှုပ်ရှားမှု အစီအစဉ် မရှိသေးပါ။",
+    openExternalForm: "ဖောင်ကို တဘ်အသစ်တွင် ဖွင့်ရန်",
+    formNotConfigured:
+      "ဤဖောင်တွင် Google Form လင့်ခ် မထည့်ရသေးပါ။ စီမံခန့်ခွဲမှု စာမျက်နှာမှ ထည့်သွင်းနိုင်ပါသည်။",
+    footerLicense: "ဓမ္မဒါန · CC BY-NC-SA 4.0",
+    footerAdminLink: "စီမံခန့်ခွဲရန်",
+    adminBannerSignedIn: "စီမံခန့်ခွဲသူ ဝင်ရောက်ထားသည်",
+    adminBannerOpen: "စီမံခန့်ခွဲရန်",
+    adminBannerPublish: "GitHub သို့ တင်ရန်",
+    adminBannerLogout: "ထွက်ရန်",
   },
 };

@@ -1,365 +1,275 @@
 import {
   BookOpen,
-  Code2,
-  Download,
-  ExternalLink,
-  Loader2,
   Play,
-  Plus,
   RefreshCw,
   Search,
   Volume2,
+  VolumeX,
+  X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import {
   formatFileSize,
-  parseTranscriptSegments,
-  type LanguageTrack,
-  type LoadedLecture,
+  type DiscourseRecord,
+  type LanguageKey,
+  type LoadedTranscripts,
 } from "../data/lectures";
-import type { ActiveAudioTrack } from "./AudioDock";
-import { downloadBlob } from "../services/ttsClient";
+import { UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
+
+export type AvailabilityFilter = "all" | "viet" | "eng" | "burm" | "audio";
 
 interface ArchiveViewProps {
   dict: UiDictionary;
   locale: SiteLocale;
-  onChangeLocale: (locale: SiteLocale) => void;
-  lectures: LoadedLecture[];
-  selectedLectureId: string;
-  syncSource: "github-live" | "fallback-manifest";
+  allDiscourses: DiscourseRecord[];
+  transcriptCache: Record<string, LoadedTranscripts>;
+  activeAudioId: string | null;
   isRefreshing: boolean;
-  onRefreshGithub: () => void;
-  onSelectLecture: (id: string) => void;
-  onOpenReader: (id: string) => void;
-  onOpenCodeBlocks: (id: string) => void;
-  onPlayTrack: (lecture: LoadedLecture, lang: LanguageTrack) => void;
-  onOpenImportModal: () => void;
-  audioCache: Record<string, ActiveAudioTrack>;
-  generatingKey: string | null;
+  query: string;
+  onChangeQuery: (q: string) => void;
+  selectedLineage: string;
+  onSelectLineage: (lineage: string) => void;
+  selectedSayadaw: string;
+  onSelectSayadaw: (sayadaw: string) => void;
+  selectedTopic: string;
+  onSelectTopic: (topic: string) => void;
+  availabilityFilter: AvailabilityFilter;
+  onChangeAvailabilityFilter: (filter: AvailabilityFilter) => void;
+  onRefresh: () => void;
+  onOpenDiscourse: (discourse: DiscourseRecord) => void;
+  onPlayAudio: (discourse: DiscourseRecord, lang: LanguageKey) => void;
+}
+
+const LANG_KEYS: LanguageKey[] = ["burm", "eng", "viet"];
+
+export function getDiscourseDisplayTitle(
+  discourse: DiscourseRecord,
+  transcripts: LoadedTranscripts | undefined,
+  locale: SiteLocale
+): { primary: string; secondary: string } {
+  const titleViet = transcripts?.titles.viet;
+  const titleEng = transcripts?.titles.eng;
+  const titleBurm = transcripts?.titles.burm;
+
+  const fallback = discourse.number
+    ? `${discourse.number}. ${discourse.slugTitle}`
+    : discourse.slugTitle;
+
+  if (locale === "vi") {
+    return {
+      primary: titleViet || titleEng || titleBurm || fallback,
+      secondary: titleEng && titleEng !== titleViet ? titleEng : titleBurm || "",
+    };
+  }
+  if (locale === "my") {
+    return {
+      primary: titleBurm || titleEng || titleViet || fallback,
+      secondary: titleEng || titleViet || "",
+    };
+  }
+  return {
+    primary: titleEng || titleViet || titleBurm || fallback,
+    secondary: titleViet && titleViet !== titleEng ? titleViet : titleBurm || "",
+  };
 }
 
 export function ArchiveView({
   dict,
   locale,
-  onChangeLocale,
-  lectures,
-  selectedLectureId,
-  syncSource,
+  allDiscourses,
+  transcriptCache,
+  activeAudioId,
   isRefreshing,
-  onRefreshGithub,
-  onSelectLecture,
-  onOpenReader,
-  onOpenCodeBlocks,
-  onPlayTrack,
-  onOpenImportModal,
-  audioCache,
-  generatingKey,
+  query,
+  onChangeQuery,
+  selectedLineage,
+  onSelectLineage,
+  selectedSayadaw,
+  onSelectSayadaw,
+  selectedTopic,
+  onSelectTopic,
+  availabilityFilter,
+  onChangeAvailabilityFilter,
+  onRefresh,
+  onOpenDiscourse,
+  onPlayAudio,
 }: ArchiveViewProps) {
-  const [query, setQuery] = useState("");
-
-  const filteredLectures = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return lectures;
-    return lectures.filter(
-      (l) =>
-        l.number.toLowerCase().includes(q) ||
-        l.baseFilename.toLowerCase().includes(q) ||
-        l.titleEng.toLowerCase().includes(q) ||
-        l.titleViet.toLowerCase().includes(q) ||
-        l.titleBurm.toLowerCase().includes(q) ||
-        l.engText.toLowerCase().includes(q) ||
-        l.vietText.toLowerCase().includes(q) ||
-        l.burmText.toLowerCase().includes(q)
-    );
-  }, [lectures, query]);
-
-  const featuredLecture =
-    lectures.find((l) => l.id === selectedLectureId) ?? lectures[0];
-
-  const hostedAudioCount = useMemo(
+  const availableLineages = useMemo(
     () =>
-      lectures.reduce((sum, l) => {
-        let count = sum;
-        if (l.hostedAudio.burm) count += 1;
-        if (l.hostedAudio.eng) count += 1;
-        if (l.hostedAudio.viet) count += 1;
-        return count;
-      }, 0),
-    [lectures]
+      Array.from(new Set(allDiscourses.map((d) => d.lineage).filter(Boolean))).sort(
+        (a, b) => a.localeCompare(b)
+      ),
+    [allDiscourses]
   );
 
-  const featuredPreviewEng = featuredLecture
-    ? parseTranscriptSegments(featuredLecture.engText).segments[0]?.text ??
-      featuredLecture.engText
-    : "";
-  const featuredPreviewViet = featuredLecture
-    ? parseTranscriptSegments(featuredLecture.vietText).segments[0]?.text ??
-      featuredLecture.vietText
-    : "";
-  const featuredPreviewBurm = featuredLecture
-    ? parseTranscriptSegments(featuredLecture.burmText).segments[0]?.text ??
-      featuredLecture.burmText
-    : "";
+  const availableSayadaws = useMemo(
+    () =>
+      Array.from(new Set(allDiscourses.map((d) => d.sayadaw).filter(Boolean))).sort(
+        (a, b) => a.localeCompare(b)
+      ),
+    [allDiscourses]
+  );
+
+  const availableTopics = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const d of allDiscourses) {
+      for (const kw of d.keywords) {
+        const clean = kw.trim();
+        if (clean) counts.set(clean, (counts.get(clean) ?? 0) + 1);
+      }
+      if (d.slugTitle && /^[a-zA-Z\s]+$/.test(d.slugTitle) && d.slugTitle.length <= 28) {
+        counts.set(d.slugTitle, (counts.get(d.slugTitle) ?? 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([topic]) => topic);
+  }, [allDiscourses]);
+
+  const filteredDiscourses = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return allDiscourses.filter((d) => {
+      if (selectedLineage !== "all" && d.lineage !== selectedLineage) {
+        return false;
+      }
+      if (selectedSayadaw !== "all" && d.sayadaw !== selectedSayadaw) {
+        return false;
+      }
+      if (availabilityFilter === "viet" && !d.textFiles.viet) return false;
+      if (availabilityFilter === "eng" && !d.textFiles.eng) return false;
+      if (availabilityFilter === "burm" && !d.textFiles.burm) return false;
+      if (availabilityFilter === "audio" && Object.keys(d.audioFiles).length === 0) {
+        return false;
+      }
+
+      const tr = transcriptCache[d.id];
+      if (selectedTopic !== "all") {
+        const tLower = selectedTopic.toLowerCase();
+        const matchesTopic =
+          d.keywords.some((k) => k.toLowerCase() === tLower) ||
+          d.slugTitle.toLowerCase().includes(tLower) ||
+          (tr?.titles.eng ?? "").toLowerCase().includes(tLower) ||
+          (tr?.titles.viet ?? "").toLowerCase().includes(tLower);
+        if (!matchesTopic) return false;
+      }
+
+      if (!q) return true;
+      return (
+        d.number.toLowerCase().includes(q) ||
+        d.lineage.toLowerCase().includes(q) ||
+        d.sayadaw.toLowerCase().includes(q) ||
+        d.slugTitle.toLowerCase().includes(q) ||
+        d.dateRaw.toLowerCase().includes(q) ||
+        d.dateDisplayEng.toLowerCase().includes(q) ||
+        d.dateDisplayViet.toLowerCase().includes(q) ||
+        d.keywords.some((k) => k.toLowerCase().includes(q)) ||
+        (tr?.titles.burm ?? "").toLowerCase().includes(q) ||
+        (tr?.titles.eng ?? "").toLowerCase().includes(q) ||
+        (tr?.titles.viet ?? "").toLowerCase().includes(q) ||
+        (tr?.raw.burm ?? "").toLowerCase().includes(q) ||
+        (tr?.raw.eng ?? "").toLowerCase().includes(q) ||
+        (tr?.raw.viet ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [
+    allDiscourses,
+    availabilityFilter,
+    query,
+    selectedLineage,
+    selectedSayadaw,
+    selectedTopic,
+    transcriptCache,
+  ]);
+
+  const hasActiveFilters =
+    query.trim().length > 0 ||
+    selectedLineage !== "all" ||
+    selectedSayadaw !== "all" ||
+    selectedTopic !== "all" ||
+    availabilityFilter !== "all";
+
+  const clearAllFilters = () => {
+    onChangeQuery("");
+    onSelectLineage("all");
+    onSelectSayadaw("all");
+    onSelectTopic("all");
+    onChangeAvailabilityFilter("all");
+  };
+
+  const langShortLabel = (lang: LanguageKey) =>
+    lang === "burm" ? "MY" : lang === "eng" ? "EN" : "VI";
+
+  const langFullLabel = (lang: LanguageKey) =>
+    lang === "burm"
+      ? dict.langBurm
+      : lang === "eng"
+        ? dict.langEng
+        : dict.langViet;
+
+  const formatSayadawName = (name: string) =>
+    name === UNKNOWN_SAYADAW_KEY ? dict.unknownSayadaw : name;
+
+  const formatDiscourseDate = (d: DiscourseRecord) =>
+    locale === "vi"
+      ? d.dateDisplayViet
+      : locale === "my"
+        ? d.dateDisplayMy
+        : d.dateDisplayEng;
 
   return (
-    <div className="mx-auto max-w-[1360px] px-5 pb-28 pt-9 sm:px-8">
-      {/* Editorial Hero Header with Locale Switcher & GitHub Sync */}
-      <section className="border-b border-[#E4E0D8] pb-9">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
-            <p className="text-xs font-medium tracking-wider text-[#78716C]">
-              {dict.seriesKicker} ·{" "}
-              <span className="tabular-nums">{lectures.length}</span>{" "}
-              {locale === "vi" ? "bài giảng" : "discourses"} ·{" "}
-              <span className="tabular-nums">{hostedAudioCount}</span>{" "}
-              {dict.hostedAudioLabel}
-            </p>
-            <h1 className="mt-3 font-serif text-4xl font-semibold leading-[1.12] tracking-tight text-[#1C1917] sm:text-5xl">
-              {dict.heroTitle}
-            </h1>
-            <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#57534E]">
-              {dict.heroSubtitle}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            {/* Website Locale Switcher (VI / EN / MY matching dhamma_content) */}
-            <div
-              role="group"
-              aria-label="Website language"
-              className="inline-flex items-center gap-1 rounded-lg bg-[#EFECE6] p-1"
-            >
-              {(
-                [
-                  { id: "vi", label: "VI" },
-                  { id: "en", label: "EN" },
-                  { id: "my", label: "MY" },
-                ] as const
-              ).map((loc) => (
-                <button
-                  key={loc.id}
-                  type="button"
-                  onClick={() => onChangeLocale(loc.id)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                    locale === loc.id
-                      ? "bg-white text-[#1C1917] shadow-xs"
-                      : "text-[#57534E] hover:text-[#1C1917]"
-                  }`}
-                >
-                  {loc.label}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={onRefreshGithub}
-              disabled={isRefreshing}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6D0C5] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFECE6] disabled:opacity-50 whitespace-nowrap"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 text-[#1E4D3B] ${
-                  isRefreshing ? "animate-spin" : ""
-                }`}
-                aria-hidden="true"
-              />
-              <span>{dict.refreshGithub}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenImportModal}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6D0C5] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFECE6] whitespace-nowrap"
-            >
-              <Plus className="h-3.5 w-3.5 text-[#1E4D3B]" aria-hidden="true" />
-              <span>{dict.importPair}</span>
-            </button>
-          </div>
+    <section
+      id="discourses-section"
+      className="mx-auto max-w-[1320px] px-5 py-12 sm:px-8"
+    >
+      {/* Section Header */}
+      <div className="flex flex-col gap-4 border-b border-[#E5DFD3] pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-medium tracking-wider uppercase text-[#78716C]">
+            {dict.navDiscourses}
+            <span aria-hidden="true"> · </span>
+            <span className="tabular-nums">{filteredDiscourses.length}</span> /{" "}
+            <span className="tabular-nums">{allDiscourses.length}</span>{" "}
+            {dict.discoursesUnit}
+          </p>
+          <h2 className="mt-1.5 font-serif text-3xl font-semibold text-[#1C1917] sm:text-4xl">
+            {dict.navDiscourses}
+          </h2>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#78716C]">
-          <span>
-            Source:{" "}
-            <a
-              href="https://github.com/theartofnoting/dhamma_content/tree/main/content/media/Aung_Thu_Kha/03/STT"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 font-mono text-[11px] text-[#1E4D3B] hover:underline"
+        <div className="flex flex-wrap items-center gap-2.5">
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-xs text-[#57534E] hover:text-[#1C1917]"
             >
-              <span>theartofnoting/dhamma_content/content/media/Aung_Thu_Kha/03/STT</span>
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </a>
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            {syncSource === "github-live"
-              ? "Live GitHub Sync"
-              : "Manifest Fallback"}
-          </span>
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{dict.clearFilters}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-2 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#F4EFE6] disabled:opacity-50 whitespace-nowrap"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 text-[#1E4D3B] ${
+                isRefreshing ? "animate-spin" : ""
+              }`}
+              aria-hidden="true"
+            />
+            <span>{dict.syncAssets}</span>
+          </button>
         </div>
-      </section>
+      </div>
 
-      {/* Featured Active Discourse */}
-      {featuredLecture && (
-        <section className="mt-9 grid grid-cols-1 gap-8 border-b border-[#E4E0D8] pb-10 lg:grid-cols-12 lg:items-stretch">
-          <div className="lg:col-span-7 flex flex-col justify-between rounded-xl border border-[#E4E0D8] bg-white p-6 sm:p-8">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#78716C]">
-                <span className="font-mono tabular-nums text-[#1E4D3B] font-medium">
-                  No. {featuredLecture.number}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {locale === "vi"
-                    ? featuredLecture.dateDisplayViet
-                    : featuredLecture.dateDisplay}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>MY · EN · VI</span>
-              </div>
-
-              <h2 className="mt-3 font-serif text-3xl font-semibold text-[#1C1917]">
-                {locale === "vi"
-                  ? featuredLecture.titleViet
-                  : locale === "my"
-                    ? featuredLecture.titleBurm
-                    : featuredLecture.titleEng}
-              </h2>
-              <p className="mt-1 font-serif text-xl italic text-[#57534E]">
-                {locale === "vi"
-                  ? featuredLecture.titleEng
-                  : featuredLecture.titleViet}
-              </p>
-
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#57534E]">
-                {locale === "vi"
-                  ? featuredLecture.summaryViet
-                  : featuredLecture.summaryEng}
-              </p>
-
-              <p className="mt-5 font-mono text-xs text-[#78716C]">
-                STT/{featuredLecture.baseFilename}_{"{burm,eng,viet}"}.txt
-              </p>
-            </div>
-
-            <div className="mt-7 flex flex-wrap items-center gap-2.5 border-t border-[#EFECE6] pt-6">
-              <button
-                type="button"
-                onClick={() => onPlayTrack(featuredLecture, "eng")}
-                disabled={generatingKey === `${featuredLecture.id}:eng`}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#1E4D3B] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#173D2E] disabled:opacity-60 whitespace-nowrap"
-              >
-                {generatingKey === `${featuredLecture.id}:eng` ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                ) : (
-                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                <span>
-                  {dict.listenEng}
-                  {featuredLecture.hostedAudio.eng ? " · WAV" : " · TTS"}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onPlayTrack(featuredLecture, "viet")}
-                disabled={generatingKey === `${featuredLecture.id}:viet`}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#1E4D3B]/35 bg-[#1E4D3B]/5 px-4 py-2 text-xs font-medium text-[#1E4D3B] transition-colors hover:bg-[#1E4D3B]/10 disabled:opacity-60 whitespace-nowrap"
-              >
-                {generatingKey === `${featuredLecture.id}:viet` ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                ) : (
-                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                <span>
-                  {dict.listenViet}
-                  {featuredLecture.hostedAudio.viet ? " · WAV" : " · TTS"}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onOpenReader(featuredLecture.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E0D8] px-3.5 py-2 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFECE6] whitespace-nowrap"
-              >
-                <BookOpen className="h-3.5 w-3.5 text-[#57534E]" aria-hidden="true" />
-                <span>{dict.openParallelReader}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onOpenCodeBlocks(featuredLecture.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E0D8] px-3.5 py-2 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#EFECE6] whitespace-nowrap"
-              >
-                <Code2 className="h-3.5 w-3.5 text-[#57534E]" aria-hidden="true" />
-                <span>{dict.openCodeBlocks}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Right Trilingual Opening Excerpt */}
-          <div className="lg:col-span-5 flex flex-col justify-between rounded-xl border border-[#E4E0D8] bg-[#F3F0EA] p-6 sm:p-8">
-            <div>
-              <p className="text-xs font-medium text-[#78716C]">
-                [00:00] Trilingual Opening · {featuredLecture.baseFilename}
-              </p>
-
-              <div className="mt-4 space-y-3.5">
-                {featuredPreviewBurm && (
-                  <div>
-                    <p className="font-mono text-[11px] text-[#78716C]">
-                      Burmese (_burm.txt)
-                    </p>
-                    <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[#292524]">
-                      {featuredPreviewBurm}
-                    </p>
-                  </div>
-                )}
-
-                <div className="border-t border-[#E4E0D8] pt-3.5">
-                  <p className="font-mono text-[11px] text-[#78716C]">
-                    English (_eng.txt)
-                  </p>
-                  <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-[#292524]">
-                    {featuredPreviewEng}
-                  </p>
-                </div>
-
-                <div className="border-t border-[#E4E0D8] pt-3.5">
-                  <p className="font-mono text-[11px] text-[#78716C]">
-                    Vietnamese (_viet.txt)
-                  </p>
-                  <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-[#292524]">
-                    {featuredPreviewViet}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-5 border-t border-[#E4E0D8] pt-4 text-xs text-[#78716C]">
-              Key terms:{" "}
-              <span className="text-[#292524]">
-                {featuredLecture.keyTerms.join(" · ")}
-              </span>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Full Discourse Index */}
-      <section className="mt-10">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-serif text-2xl font-semibold text-[#1C1917]">
-              {dict.folderIndexTitle}
-            </h2>
-            <p className="mt-1 text-xs text-[#78716C]">
-              {dict.folderIndexSubtitle}
-            </p>
-          </div>
-
-          <div className="relative w-full sm:w-80">
+      {/* Seamless Casual Discovery Toolbar (All Discourses Visible by Default) */}
+      <div className="mt-6 space-y-3.5">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+          <div className="relative md:col-span-6">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#78716C]"
               aria-hidden="true"
@@ -367,172 +277,272 @@ export function ArchiveView({
             <input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => onChangeQuery(e.target.value)}
               placeholder={dict.searchPlaceholder}
-              aria-label="Search discourses"
-              className="w-full rounded-lg border border-[#E4E0D8] bg-white py-2 pl-9 pr-3 text-xs text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+              aria-label={dict.searchPlaceholder}
+              className="w-full rounded-lg border border-[#E5DFD3] bg-white py-2 pl-9 pr-3 text-xs text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
             />
           </div>
-        </div>
 
-        <div className="mt-6 overflow-hidden rounded-xl border border-[#E4E0D8] bg-white">
-          <div className="divide-y divide-[#EFECE6]">
-            {filteredLectures.length === 0 ? (
-              <div className="px-6 py-12 text-center text-sm text-[#78716C]">
-                No discourses match “{query}”.
-              </div>
-            ) : (
-              filteredLectures.map((lecture) => {
-                const isSelected = lecture.id === selectedLectureId;
-                const engKey = `${lecture.id}:eng`;
-                const vietKey = `${lecture.id}:viet`;
-                const engCached = audioCache[engKey];
-                const vietCached = audioCache[vietKey];
-                const hasEngWav = Boolean(lecture.hostedAudio.eng);
-                const hasVietWav = Boolean(lecture.hostedAudio.viet);
+          <div className="md:col-span-3">
+            <select
+              aria-label={dict.lineageLabel}
+              value={selectedLineage}
+              onChange={(e) => onSelectLineage(e.target.value)}
+              className="w-full rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-xs text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+            >
+              <option value="all">{dict.filterAllLineages}</option>
+              {availableLineages.map((lin) => (
+                <option key={lin} value={lin}>
+                  {lin}
+                </option>
+              ))}
+            </select>
+          </div>
 
-                return (
-                  <div
-                    key={lecture.id}
-                    onClick={() => onSelectLecture(lecture.id)}
-                    className={`group flex flex-col gap-4 px-5 py-5 transition-colors duration-150 sm:px-6 lg:flex-row lg:items-center lg:justify-between ${
-                      isSelected
-                        ? "bg-[#F5F2EB]"
-                        : "cursor-pointer hover:bg-[#FAF8F4]"
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-start gap-5">
-                      <span className="mt-0.5 font-mono text-sm font-medium tabular-nums text-[#78716C]">
-                        {lecture.number}
-                      </span>
-
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                          <h3 className="font-serif text-xl font-semibold text-[#1C1917]">
-                            {locale === "vi"
-                              ? lecture.titleViet
-                              : locale === "my"
-                                ? lecture.titleBurm
-                                : lecture.titleEng}
-                          </h3>
-                          <span className="font-serif text-base italic text-[#78716C]">
-                            {locale === "vi"
-                              ? lecture.titleEng
-                              : lecture.titleViet}
-                          </span>
-                        </div>
-
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#78716C]">
-                          <span>
-                            {locale === "vi"
-                              ? lecture.dateDisplayViet
-                              : lecture.dateDisplay}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>MY · EN · VI</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="tabular-nums">
-                            {hasEngWav
-                              ? `EN WAV (${formatFileSize(lecture.hostedAudio.eng!.size)})`
-                              : "EN TTS"}
-                            {" / "}
-                            {hasVietWav
-                              ? `VI WAV (${formatFileSize(lecture.hostedAudio.viet!.size)})`
-                              : "VI TTS"}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div
-                      className="flex flex-wrap items-center gap-2 pl-10 lg:pl-0 shrink-0"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => onPlayTrack(lecture, "eng")}
-                        disabled={generatingKey === engKey}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E0D8] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1917] transition-colors hover:border-[#1E4D3B] hover:text-[#1E4D3B] disabled:opacity-50 whitespace-nowrap"
-                      >
-                        {generatingKey === engKey ? (
-                          <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <Play className="h-3 w-3 text-[#1E4D3B]" aria-hidden="true" />
-                        )}
-                        <span>{hasEngWav ? "EN WAV" : "EN TTS"}</span>
-                      </button>
-
-                      {engCached?.blob && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            downloadBlob(
-                              engCached.blob!,
-                              engCached.downloadFilename
-                            )
-                          }
-                          aria-label={`Download ${lecture.baseFilename}_eng.wav`}
-                          title="Download English WAV"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#E4E0D8] bg-white text-[#1E4D3B] hover:bg-[#EFECE6]"
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => onPlayTrack(lecture, "viet")}
-                        disabled={generatingKey === vietKey}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E0D8] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1917] transition-colors hover:border-[#1E4D3B] hover:text-[#1E4D3B] disabled:opacity-50 whitespace-nowrap"
-                      >
-                        {generatingKey === vietKey ? (
-                          <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <Play className="h-3 w-3 text-[#1E4D3B]" aria-hidden="true" />
-                        )}
-                        <span>{hasVietWav ? "VI WAV" : "VI TTS"}</span>
-                      </button>
-
-                      {vietCached?.blob && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            downloadBlob(
-                              vietCached.blob!,
-                              vietCached.downloadFilename
-                            )
-                          }
-                          aria-label={`Download ${lecture.baseFilename}_viet.wav`}
-                          title="Download Vietnamese WAV"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#E4E0D8] bg-white text-[#1E4D3B] hover:bg-[#EFECE6]"
-                        >
-                          <Download className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => onOpenReader(lecture.id)}
-                        className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-[#57534E] transition-colors hover:bg-[#EFECE6] hover:text-[#1C1917] whitespace-nowrap"
-                      >
-                        {dict.openParallelReader}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => onOpenCodeBlocks(lecture.id)}
-                        className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-[#57534E] transition-colors hover:bg-[#EFECE6] hover:text-[#1C1917] whitespace-nowrap"
-                      >
-                        {dict.openCodeBlocks}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })
-            )}
+          <div className="md:col-span-3">
+            <select
+              aria-label={dict.sayadawLabel}
+              value={selectedSayadaw}
+              onChange={(e) => onSelectSayadaw(e.target.value)}
+              className="w-full rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-xs text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+            >
+              <option value="all">{dict.filterAllSayadaws}</option>
+              {availableSayadaws.map((s) => (
+                <option key={s} value={s}>
+                  {formatSayadawName(s)}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
-      </section>
-    </div>
+
+        {/* One-Click Language Availability & Topic Filters */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          {(
+            [
+              { id: "all", label: dict.allFilter },
+              { id: "viet", label: dict.filterHasViet },
+              { id: "eng", label: dict.filterHasEng },
+              { id: "burm", label: dict.filterHasBurm },
+              { id: "audio", label: dict.filterHasAudio },
+            ] as { id: AvailabilityFilter; label: string }[]
+          ).map((f) => {
+            const active = availabilityFilter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => onChangeAvailabilityFilter(f.id)}
+                className={`rounded-md border px-2.5 py-1 transition-colors whitespace-nowrap ${
+                  active
+                    ? "border-[#1E4D3B] bg-[#1E4D3B] text-white"
+                    : "border-[#E5DFD3] bg-white text-[#57534E] hover:border-[#1E4D3B]/40 hover:text-[#1C1917]"
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
+
+          {availableTopics.length > 0 && (
+            <span className="mx-1 text-[#D6CEBE]" aria-hidden="true">
+              |
+            </span>
+          )}
+
+          {availableTopics.map((topic) => {
+            const active = selectedTopic === topic;
+            return (
+              <button
+                key={topic}
+                type="button"
+                onClick={() => onSelectTopic(active ? "all" : topic)}
+                className={`rounded-md border px-2.5 py-1 transition-colors whitespace-nowrap ${
+                  active
+                    ? "border-[#1C1917] bg-[#1C1917] text-white"
+                    : "border-[#E5DFD3] bg-[#F4EFE6]/70 text-[#57534E] hover:text-[#1C1917]"
+                }`}
+              >
+                {topic}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Unified Discourse Feed */}
+      <div className="mt-6 overflow-hidden rounded-xl border border-[#E5DFD3] bg-white">
+        <div className="divide-y divide-[#EFEAE0]">
+          {allDiscourses.length === 0 ? (
+            <div className="px-6 py-14 text-center text-sm text-[#78716C]">
+              {dict.emptyCatalog}
+            </div>
+          ) : filteredDiscourses.length === 0 ? (
+            <div className="px-6 py-14 text-center">
+              <p className="text-sm text-[#78716C]">{dict.emptySearch}</p>
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="mt-4 rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#F4EFE6]"
+              >
+                {dict.clearFilters}
+              </button>
+            </div>
+          ) : (
+            filteredDiscourses.map((discourse) => {
+              const tr = transcriptCache[discourse.id];
+              const { primary, secondary } = getDiscourseDisplayTitle(
+                discourse,
+                tr,
+                locale
+              );
+              const availableScripts = LANG_KEYS.filter((l) =>
+                Boolean(discourse.textFiles[l])
+              ).map(langShortLabel);
+
+              const previewText =
+                locale === "vi"
+                  ? tr?.previews.viet || tr?.previews.eng || tr?.previews.burm
+                  : locale === "my"
+                    ? tr?.previews.burm || tr?.previews.eng || tr?.previews.viet
+                    : tr?.previews.eng || tr?.previews.viet || tr?.previews.burm;
+
+              const isPlayingAny = LANG_KEYS.some(
+                (l) => activeAudioId === `${discourse.id}:${l}`
+              );
+              const displayDate = formatDiscourseDate(discourse);
+
+              return (
+                <article
+                  key={discourse.id}
+                  onClick={() => onOpenDiscourse(discourse)}
+                  className={`group flex flex-col gap-5 px-5 py-6 transition-colors duration-150 sm:px-7 lg:flex-row lg:items-center lg:justify-between cursor-pointer ${
+                    isPlayingAny ? "bg-[#F4EFE6]/80" : "hover:bg-[#FBF9F5]"
+                  }`}
+                >
+                  <div className="flex min-w-0 items-start gap-5">
+                    <span className="mt-1 font-mono text-sm font-medium tabular-nums text-[#78716C] shrink-0">
+                      {discourse.number || "—"}
+                    </span>
+
+                    <div className="min-w-0">
+                      <h3 className="font-serif text-2xl font-semibold text-[#1C1917] group-hover:text-[#1E4D3B] transition-colors">
+                        {primary}
+                      </h3>
+                      {secondary && secondary !== primary && (
+                        <p className="mt-0.5 font-serif text-base italic text-[#57534E]">
+                          {secondary}
+                        </p>
+                      )}
+
+                      {previewText && (
+                        <p className="mt-2 line-clamp-2 max-w-2xl text-sm leading-relaxed text-[#57534E]">
+                          {previewText}
+                        </p>
+                      )}
+
+                      <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#78716C]">
+                        <span>{formatSayadawName(discourse.sayadaw)}</span>
+                        {discourse.lineage &&
+                          discourse.lineage !== discourse.sayadaw && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>{discourse.lineage}</span>
+                            </>
+                          )}
+                        {displayDate && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{displayDate}</span>
+                          </>
+                        )}
+                        {availableScripts.length > 0 && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono text-[11px]">
+                              {availableScripts.join(" · ")}
+                            </span>
+                          </>
+                        )}
+                        {tr && tr.rows.length > 0 && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="tabular-nums">
+                              {tr.rows.length} {dict.segmentsUnit}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Independent MY / EN / VI Audio Controls + Read Action */}
+                  <div
+                    className="flex flex-wrap items-center gap-2 pl-9 lg:pl-0 shrink-0"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {LANG_KEYS.map((lang) => {
+                      const audio = discourse.audioFiles[lang];
+                      const trackKey = `${discourse.id}:${lang}`;
+                      const isPlayingThis = activeAudioId === trackKey;
+
+                      if (!audio) {
+                        return (
+                          <span
+                            key={lang}
+                            title={`${langFullLabel(lang)}: ${dict.audioComingSoon}`}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-[#E5DFD3] px-2.5 py-1.5 text-xs text-[#A8A29E] whitespace-nowrap select-none"
+                          >
+                            <VolumeX className="h-3 w-3" aria-hidden="true" />
+                            <span>{langShortLabel(lang)}</span>
+                          </span>
+                        );
+                      }
+
+                      return (
+                        <button
+                          key={lang}
+                          type="button"
+                          onClick={() => onPlayAudio(discourse, lang)}
+                          title={`${langFullLabel(lang)}${audio.size > 0 ? ` (${formatFileSize(audio.size)})` : ""}`}
+                          className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                            isPlayingThis
+                              ? "border-[#1E4D3B] bg-[#1E4D3B] text-white"
+                              : "border-[#E5DFD3] bg-white text-[#1C1917] hover:border-[#1E4D3B] hover:text-[#1E4D3B]"
+                          }`}
+                        >
+                          {isPlayingThis ? (
+                            <Volume2 className="h-3 w-3" aria-hidden="true" />
+                          ) : (
+                            <Play
+                              className="h-3 w-3 text-[#1E4D3B]"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span>{langShortLabel(lang)}</span>
+                        </button>
+                      );
+                    })}
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenDiscourse(discourse)}
+                      className="inline-flex items-center gap-1.5 rounded-md bg-[#F4EFE6] px-3 py-1.5 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#E5DFD3] whitespace-nowrap"
+                    >
+                      <BookOpen
+                        className="h-3.5 w-3.5 text-[#1E4D3B]"
+                        aria-hidden="true"
+                      />
+                      <span>{dict.readAndListen}</span>
+                    </button>
+                  </div>
+                </article>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </section>
   );
 }

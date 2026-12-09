@@ -1,0 +1,131 @@
+import type { SiteLocale } from "../data/i18n";
+
+export type LocalizedText = Partial<Record<SiteLocale, string>> & { en?: string };
+
+export interface BookResource {
+  id: string;
+  title: string;
+  url: string;
+  language?: "burm" | "eng" | "viet" | "pali";
+  note?: string;
+}
+
+export interface LineageProfile {
+  id: string;
+  name: string;
+  description: LocalizedText;
+  coverImage?: string;
+}
+
+export interface SayadawProfile {
+  id: string;
+  lineageId: string;
+  name: string;
+  honorific?: string;
+  monastery?: string;
+  bio: LocalizedText;
+  portraitImage?: string;
+  books: BookResource[];
+}
+
+export interface DiscourseMetadataOverride {
+  keywords?: string[];
+  lineage?: string;
+  sayadaw?: string;
+  summary?: LocalizedText;
+}
+
+export type TipCategory = "Sitting" | "Walking" | "Daily Life" | "Mindfulness" | "Abhidhamma";
+
+export interface PracticeTip {
+  id: string;
+  category: TipCategory;
+  title: LocalizedText;
+  body: LocalizedText;
+}
+
+export type ActivityEventType =
+  | "Retreat Course"
+  | "Group Sitting"
+  | "Dhamma Talk"
+  | "Study Circle";
+
+export type ActivityEventStatus =
+  | "Registration Open"
+  | "Upcoming"
+  | "Completed";
+
+export interface ActivityEvent {
+  id: string;
+  title: string;
+  eventType: ActivityEventType;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  timeRange: string;
+  locationOrLink: string;
+  teacher: string;
+  status: ActivityEventStatus;
+  description: string;
+  linkedFormTabId?: string;
+}
+
+export interface GoogleFormTab {
+  id: string;
+  label: string;
+  description: string;
+  rawUrl: string;
+  embedUrl: string;
+  heightPx: number;
+}
+
+export interface ArchiveStoreData {
+  version: number;
+  updatedAt: string;
+  lineages: LineageProfile[];
+  sayadaws: SayadawProfile[];
+  discourseMeta: Record<string, DiscourseMetadataOverride>;
+  tips: PracticeTip[];
+  events: ActivityEvent[];
+  formTabs: GoogleFormTab[];
+}
+
+export type PublicSectionId =
+  | "discourses"
+  | "lineage"
+  | "tips"
+  | "events"
+  | "forms";
+
+export interface GitHubRepoTarget {
+  owner: string;
+  repo: string;
+  branch: string;
+}
+
+export interface GitHubAuthUser {
+  login: string;
+  name: string | null;
+  avatar_url: string;
+}
+
+export interface AdminSession {
+  isAuthenticated: boolean;
+  token: string;
+  user: GitHubAuthUser | null;
+  repoTarget: GitHubRepoTarget;
+  writableRepos: Array<{
+    fullName: string;
+    owner: string;
+    name: string;
+    defaultBranch: string;
+  }>;
+}
+
+export function pickLocalizedText(
+  text: LocalizedText | string | undefined,
+  locale: SiteLocale
+): string {
+  if (!text) return "";
+  if (typeof text === "string") return text;
+  return text[locale] || text.en || text.vi || text.my || "";
+}

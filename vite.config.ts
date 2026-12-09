@@ -2,28 +2,132 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import {
+  buildCatalogFromEntries,
+  encodeAssetPath,
+  type RawAssetEntry,
+} from './src/shared/catalog';
+
+function walkAssetsDir(dir: string, rootDir: string, entries: RawAssetEntry[]): void {
+  if (!fs.existsSync(dir)) return;
+  for (const dirent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, dirent.name);
+    if (dirent.isDirectory()) {
+      // Skip editorial images directory
+      if (dirent.name.toLowerCase() === 'images' && path.basename(dir) === 'assets') {
+        continue;
+      }
+      walkAssetsDir(fullPath, rootDir, entries);
+    } else if (dirent.isFile()) {
+      const relFromPublic = path.relative(rootDir, fullPath).split(path.sep).join('/');
+      const stat = fs.statSync(fullPath);
+      entries.push({
+        path: `public/${relFromPublic}`,
+        size: stat.size,
+        source: 'local',
+        url: `/${encodeAssetPath(relFromPublic)}`,
+      });
+    }
+  }
+}
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function generateStaticManifestAndSeoPlugin(): Plugin {
+  return {
+    name: 'generate-static-manifest-and-seo',
+    apply: 'build',
+    closeBundle(error?: Error): void {
+      if (error) return;
+      const publicDir = path.resolve(__dirname, 'public');
+      const distDir = path.resolve(__dirname, 'dist');
+      if (!fs.existsSync(distDir)) return;
+
+      const entries: RawAssetEntry[] = [];
+      walkAssetsDir(path.join(publicDir, 'assets'), publicDir, entries);
+
+      const owner = (process.env.VITE_GITHUB_OWNER || 'theartofnoting').trim();
+      const repo = (process.env.VITE_GITHUB_REPO || 'dhamma_pro').trim();
+      const manifest = buildCatalogFromEntries(entries, `${owner}/${repo}`);
+
+      // 1. Static zero-hardcode assets manifest for GitHub Pages
+      fs.writeFileSync(
+        path.join(distDir, 'assets-manifest.json'),
+        JSON.stringify(manifest, null, 2),
+        'utf-8'
+      );
+
+      // 2. Auto-generated static sitemap.xml & robots.txt for SEO crawlers
+      const siteBase = (
+        process.env.VITE_SITE_URL ||
+        `https://${owner}.github.io/${repo}`
+      ).replace(/\/+$/, '');
+      const today = new Date().toISOString().slice(0, 10);
+
+      const urls: Array<{ loc: string; priority: string }> = [
+        { loc: `${siteBase}/`, priority: '1.0' },
+        { loc: `${siteBase}/#discourses`, priority: '0.9' },
+        { loc: `${siteBase}/#lineage`, priority: '0.8' },
+        { loc: `${siteBase}/#tips`, priority: '0.7' },
+        { loc: `${siteBase}/#events`, priority: '0.7' },
+        { loc: `${siteBase}/#forms`, priority: '0.6' },
+      ];
+
+      for (const group of manifest.teachers) {
+        for (const d of group.discourses) {
+          urls.push({
+            loc: `${siteBase}/#discourse/${encodeURIComponent(d.id)}`,
+            priority: '0.8',
+          });
+        }
+      }
+
+      const sitemapXml = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        ...urls.map(
+          (u) =>
+            `  <url>\n    <loc>${escapeXml(u.loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`
+        ),
+        '</urlset>',
+        '',
+      ].join('\n');
+
+      fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+      fs.writeFileSync(
+        path.join(distDir, 'robots.txt'),
+        `User-agent: *\nAllow: /\n\nSitemap: ${siteBase}/sitemap.xml\n`,
+        'utf-8'
+      );
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
+    base: process.env.VITE_BASE_PATH || '/',
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      generateStaticManifestAndSeoPlugin(),
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
+          if (error) return;
           const distDir = path.resolve(__dirname, 'dist');
           const srcAssets = path.resolve(__dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
         },
       },
@@ -34,10 +138,7 @@ export default defineConfig(() => {
       },
     },
     server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };
