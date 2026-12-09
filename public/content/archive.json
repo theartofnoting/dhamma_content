@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-09T07:02:01.888Z",
+  "updatedAt": "2026-12-09T07:02:18.833Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
-      "name": "Aung Thu Kha",
+      "name": "Aung Thu Kha Tradition",
       "description": {
         "vi": "Các bài pháp thoại huấn thị (Ovāda Kathā) và hướng dẫn tu tập thiền Minh Sát (Vipassanā)",
         "my": "ထေရဝါဒ ဝိပဿနာ ကျင့်စဉ်နှင့် ဩဝါဒကထာ တရားတော်များ။"
@@ -95,7 +95,7 @@
   "discourseMeta": {
     "Aung Thu Kha::Aung Thu Kha::001": {
       "keywords": [],
-      "lineage": "Aung Thu Kha",
+      "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Unknown",
       "number": "3.001",
       "slugTitle": "Ovādakathā",
@@ -103,7 +103,7 @@
     },
     "Aung Thu Kha::Aung Thu Kha::003": {
       "keywords": [],
-      "lineage": "Aung Thu Kha",
+      "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Unknown",
       "number": "3.003",
       "slugTitle": "Ovādakathā",
@@ -111,14 +111,14 @@
     },
     "Aung Thu Kha::Aung Thu Kha::004": {
       "keywords": [],
-      "lineage": "Aung Thu Kha",
+      "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Unknown",
       "number": "3.004",
       "slugTitle": "Ovādakathā",
       "dateRaw": "20.7.2025"
     },
     "Aung Thu Kha::Aung Thu Kha::002": {
-      "lineage": "Aung Thu Kha",
+      "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Unknown",
       "number": "3.002",
       "slugTitle": "Ovādakathā",
@@ -126,7 +126,7 @@
       "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::006": {
-      "lineage": "Aung Thu Kha",
+      "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Unknown",
       "number": "3.006",
       "slugTitle": "Ovādakathā",
@@ -134,7 +134,7 @@
       "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::007": {
-      "lineage": "Aung Thu Kha",
+      "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Unknown",
       "number": "007",
       "slugTitle": "Ovada Katha",
@@ -142,7 +142,7 @@
       "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::009": {
-      "lineage": "Aung Thu Kha",
+      "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Unknown",
       "number": "009",
       "slugTitle": "Ovada Katha",
@@ -150,7 +150,7 @@
       "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::005": {
-      "lineage": "Aung Thu Kha",
+      "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Unknown",
       "number": "3.005",
       "slugTitle": "Ovādakathā",
@@ -158,7 +158,7 @@
       "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::008": {
-      "lineage": "Aung Thu Kha",
+      "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Unknown",
       "number": "008",
       "slugTitle": "Ovada Katha",
@@ -166,7 +166,7 @@
       "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::010": {
-      "lineage": "Aung Thu Kha",
+      "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Unknown",
       "number": "010",
       "slugTitle": "Ovada Katha",
@@ -174,7 +174,7 @@
       "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::011": {
-      "lineage": "Aung Thu Kha",
+      "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Unknown",
       "number": "3.011",
       "slugTitle": "Ovādakathā",
@@ -182,7 +182,7 @@
       "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::012": {
-      "lineage": "Aung Thu Kha",
+      "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Unknown",
       "number": "3.012",
       "slugTitle": "Ovādakathā",
