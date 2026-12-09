@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-09T05:57:13.153Z",
+  "updatedAt": "2026-12-09T06:52:58.630Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -120,6 +120,14 @@
       "number": "3.005",
       "slugTitle": "Ovādakathā",
       "dateRaw": "21.8.2025",
+      "keywords": []
+    },
+    "Aung Thu Kha::Aung Thu Kha::008": {
+      "lineage": "Aung Thu Kha",
+      "sayadaw": "Unknown",
+      "number": "008",
+      "slugTitle": "Ovada Katha",
+      "dateRaw": "21.12.2025",
       "keywords": []
     }
   },
