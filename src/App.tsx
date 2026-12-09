@@ -244,6 +244,18 @@ export default function App() {
       }
       relPath = relPath.replace(/^\/+|\/+$/g, "");
 
+      // Gracefully redirect legacy /dhamma_content/* URLs when served from custom domain root (/)
+      if (
+        (!basePath || basePath === "/") &&
+        (relPath === "dhamma_content" || relPath.startsWith("dhamma_content/"))
+      ) {
+        relPath = relPath === "dhamma_content" ? "" : relPath.slice("dhamma_content/".length);
+        const normalizedUrl = resolvePublicUrl(
+          `/${relPath}${window.location.hash}`
+        );
+        window.history.replaceState(null, "", normalizedUrl);
+      }
+
       if (relPath === "admin" || relPath.endsWith("/admin")) {
         setViewMode("admin");
         return;
