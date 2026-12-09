@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-09T07:00:37.365Z",
+  "updatedAt": "2026-12-09T07:01:08.902Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -34,6 +34,11 @@
     {
       "id": "lineage-mxfrzof2-rmk61p",
       "name": "Myay Zin",
+      "description": {}
+    },
+    {
+      "id": "lineage-mxfs4ply-1extbk",
+      "name": "Thae Inn Gu",
       "description": {}
     }
   ],
