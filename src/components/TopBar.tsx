@@ -11,6 +11,7 @@ interface TopBarProps {
   adminSession: AdminSession;
   hasPendingAdminChanges: boolean;
   onChangeLocale: (locale: SiteLocale) => void;
+  onGoHome: () => void;
   onNavigateSection: (section: PublicSectionId) => void;
   onOpenAdmin: () => void;
   onLogoutAdmin: () => void;
@@ -30,6 +31,7 @@ export function TopBar({
   adminSession,
   hasPendingAdminChanges,
   onChangeLocale,
+  onGoHome,
   onNavigateSection,
   onOpenAdmin,
   onLogoutAdmin,
@@ -47,6 +49,11 @@ export function TopBar({
   const handleSelectNav = (section: PublicSectionId) => {
     setMobileMenuOpen(false);
     onNavigateSection(section);
+  };
+
+  const handleBrandClick = () => {
+    setMobileMenuOpen(false);
+    onGoHome();
   };
 
   return (
@@ -95,11 +102,11 @@ export function TopBar({
         )}
 
         <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-8">
-          {/* Zone 1: Single-line calm serif brand wordmark */}
+          {/* Zone 1: Single-line calm serif brand wordmark -> returns to top of Home */}
           <button
             type="button"
-            onClick={() => handleSelectNav("discourses")}
-            className="font-serif text-xl font-medium tracking-tight text-[var(--text-primary)] sm:text-[22px] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+            onClick={handleBrandClick}
+            className="font-serif text-xl font-medium tracking-tight text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] sm:text-[22px] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
           >
             {dict.brand}
           </button>

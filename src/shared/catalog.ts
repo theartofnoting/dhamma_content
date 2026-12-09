@@ -393,9 +393,10 @@ export function buildCatalogFromEntries(
     const segments = afterAssets.split("/").filter(Boolean);
     if (segments.length < 2) continue;
 
-    // Ignore editorial images & hidden/readme files
+    // Ignore editorial images & uploaded static photo folders (e.g. aistudio)
     const topFolder = segments[0];
-    if (topFolder.toLowerCase() === "images") continue;
+    const topFolderLower = topFolder.toLowerCase();
+    if (topFolderLower === "images" || topFolderLower === "aistudio") continue;
 
     const filename = segments[segments.length - 1];
     if (

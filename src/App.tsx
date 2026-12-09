@@ -8,11 +8,6 @@ import type {
   LoadedTranscripts,
 } from "./data/lectures";
 import {
-  loadSavedTheme,
-  saveThemePreference,
-  type SiteThemeId,
-} from "./data/themes";
-import {
   detectDefaultRepoTarget,
   fetchArchiveStore,
   fetchCatalog,
@@ -71,12 +66,9 @@ export default function App() {
   const [locale, setLocale] = useState<SiteLocale>("vi");
   const dict = UI_DICTIONARY[locale];
 
-  const [theme, setTheme] = useState<SiteThemeId>(() => loadSavedTheme());
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    saveThemePreference(theme);
-  }, [theme]);
+  const [pendingScrollTarget, setPendingScrollTarget] = useState<
+    PublicSectionId | "top" | null
+  >(null);
 
   const [repoTarget, setRepoTarget] = useState<GitHubRepoTarget>(() =>
     detectDefaultRepoTarget()
@@ -400,20 +392,42 @@ export default function App() {
     setSelectedSingleLang(localeToLangKey(nextLocale));
   }, []);
 
+  const handleGoHome = useCallback(() => {
+    setViewMode("public");
+    setActiveDiscourseRef(null);
+    setActiveSection("discourses");
+    window.history.pushState(null, "", resolvePublicUrl("/"));
+    setPendingScrollTarget("top");
+  }, []);
+
   const handleNavigateSection = useCallback((section: PublicSectionId) => {
     setViewMode("public");
     setActiveDiscourseRef(null);
     setActiveSection(section);
     window.history.pushState(null, "", resolvePublicUrl(`/#${section}`));
-    requestAnimationFrame(() => {
-      const el = document.getElementById(`${section}-section`);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    });
+    setPendingScrollTarget(section);
   }, []);
+
+  // Perform smooth scroll after React finishes mounting the public view
+  useEffect(() => {
+    if (!pendingScrollTarget || viewMode !== "public") return;
+    let rafId = 0;
+    const target = pendingScrollTarget;
+    rafId = requestAnimationFrame(() => {
+      if (target === "top") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        const el = document.getElementById(`${target}-section`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+      setPendingScrollTarget(null);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [pendingScrollTarget, viewMode]);
 
   const handleOpenDiscourse = useCallback((discourse: DiscourseRecord) => {
     setActiveDiscourseRef(discourse.urlSlug);
@@ -555,6 +569,7 @@ export default function App() {
         adminSession={adminSession}
         hasPendingAdminChanges={hasPendingAdminChanges}
         onChangeLocale={handleChangeLocale}
+        onGoHome={handleGoHome}
         onNavigateSection={handleNavigateSection}
         onOpenAdmin={handleOpenAdmin}
         onLogoutAdmin={handleAdminLogout}
@@ -664,9 +679,6 @@ export default function App() {
           <>
             <HeroSection
               dict={dict}
-              locale={locale}
-              theme={theme}
-              onChangeTheme={setTheme}
               totalDiscourses={allDiscourses.length}
               totalAudioFiles={totalAudioCount}
               totalLineages={totalLineageCount}
@@ -674,6 +686,7 @@ export default function App() {
               quickQuery={searchQuery}
               onChangeQuickQuery={setSearchQuery}
               onJumpToDiscourses={() => handleNavigateSection("discourses")}
+              onJumpToLineage={() => handleNavigateSection("lineage")}
               onJumpToSchedule={() => handleNavigateSection("events")}
             />
 
@@ -747,8 +760,7 @@ export default function App() {
             <Footer
               dict={dict}
               locale={locale}
-              theme={theme}
-              onChangeTheme={setTheme}
+              onGoHome={handleGoHome}
               onChangeLocale={handleChangeLocale}
               onNavigateSection={handleNavigateSection}
               onOpenAdmin={handleOpenAdmin}

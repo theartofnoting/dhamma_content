@@ -151,4 +151,91 @@ describe("catalog discovery & metadata editing", () => {
     assert.equal(afterSay.d1.sayadaw, "New Teacher");
     assert.equal(afterSay.d2.sayadaw, "New Teacher");
   });
+
+  it("preserves all 12 Burmese mp3 recordings and 001-006 EN/VI wav recordings when merging local and GitHub entries", () => {
+    const burmeseFilenames = [
+      "(001) ဩဝါဒကထာ (21.9.2024).mp3",
+      "(002) ဩဝါဒကထာ (27.11.2024).mp3",
+      "(003) ဩဝါဒကထာ (4.4.2025).mp3",
+      "(004) ဩဝါဒကထာ (20.7.2025).mp3",
+      "(005) ဩဝါဒကထာ (21.8.2025).mp3",
+      "(006) ဩဝါဒကထာ (22.9.2025).mp3",
+      "(007) ဩဝါဒကထာ (20.11.2025).mp3",
+      "(008) ဩဝါဒကထာ (21.12.2025 am).mp3",
+      "(009) ဩဝါဒကထာ (24.1.2026 am).mp3",
+      "(010) ဩဝါဒကထာ (25.2.2026 am).mp3",
+      "(011) ဩဝါဒကထာ (23.6.2026 am).mp3",
+      "(012) ဩဝါဒကထာ (24.7.2026 am).mp3",
+    ];
+    const wavStems = [
+      "001_Ovada_Katha_21.9.2024",
+      "002_Ovada_Katha_27.11.2024",
+      "003_Ovada_Katha_4.4.2025",
+      "004_Ovada_Katha_20.7.2025",
+      "005_Ovada_Katha_21.8.2025",
+      "006_Ovada_Katha_22.9.2025",
+    ];
+
+    const entries = [
+      // Local text files (001-012)
+      ...Array.from({ length: 12 }, (_, idx) => {
+        const num = String(idx + 1).padStart(3, "0");
+        return {
+          path: `public/assets/text/Aung Thu Kha/${num}_Ovada_Katha_1.1.2025_viet.txt`,
+          source: "local" as const,
+          url: `/assets/text/Aung%20Thu%20Kha/${num}_Ovada_Katha_1.1.2025_viet.txt`,
+        };
+      }),
+      // GitHub-only Burmese audio files (001-012)
+      ...burmeseFilenames.map((name) => ({
+        path: `public/assets/audio/Aung Thu Kha/3_burmese/${name}`,
+        size: 42_000_000,
+        source: "github" as const,
+        url: `https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/audio/Aung%20Thu%20Kha/3_burmese/${encodeURIComponent(name)}`,
+      })),
+      // GitHub-only 001 EN/VI wav + local 002-006 EN/VI wav
+      ...wavStems.flatMap((stem, idx) => [
+        {
+          path: `public/assets/audio/Aung Thu Kha/3_eng/${stem}_eng.wav`,
+          size: idx === 0 ? 11_600_000 : 5_000_000,
+          source: idx === 0 ? ("github" as const) : ("local" as const),
+          url:
+            idx === 0
+              ? `https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/audio/Aung%20Thu%20Kha/3_eng/${stem}_eng.wav`
+              : `/assets/audio/Aung%20Thu%20Kha/3_eng/${stem}_eng.wav`,
+        },
+        {
+          path: `public/assets/audio/Aung Thu Kha/3_viet/${stem}_viet.wav`,
+          size: idx === 0 ? 11_000_000 : 5_000_000,
+          source: idx === 0 ? ("github" as const) : ("local" as const),
+          url:
+            idx === 0
+              ? `https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/audio/Aung%20Thu%20Kha/3_viet/${stem}_viet.wav`
+              : `/assets/audio/Aung%20Thu%20Kha/3_viet/${stem}_viet.wav`,
+        },
+      ]),
+      // Uploaded editorial photo inside public/assets/aistudio must be ignored
+      {
+        path: "public/assets/aistudio/939650762_122154095133110394_851284189023134808_n_34067edc.jpg",
+        source: "local" as const,
+        url: "/assets/aistudio/939650762_122154095133110394_851284189023134808_n_34067edc.jpg",
+      },
+    ];
+
+    const catalog = buildCatalogFromEntries(entries, "theartofnoting/dhamma_content");
+    assert.equal(catalog.source, "merged");
+    assert.equal(catalog.teachers.length, 1);
+    const discourses = catalog.teachers[0].discourses;
+    assert.equal(discourses.length, 12);
+
+    let totalAudio = 0;
+    for (const d of discourses) {
+      assert.ok(d.audioFiles.burm, `Expected Burmese audio for discourse ${d.number}`);
+      totalAudio += Object.keys(d.audioFiles).length;
+    }
+    assert.equal(totalAudio, 24);
+    assert.ok(discourses[0].audioFiles.burm, "Discourse 001 must have Burmese audio");
+    assert.ok(discourses[0].audioFiles.eng, "Discourse 001 must have English audio");
+    assert.ok(discourses[0].audioFiles.viet, "Discourse 001 must have Vietnamese audio");
+  });
 });

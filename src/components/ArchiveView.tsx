@@ -15,8 +15,15 @@ import {
   type LoadedTranscripts,
 } from "../data/lectures";
 import { UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
+import {
+  computeAvailabilityCounts,
+  extractFilterableTopics,
+  matchesAvailabilityFilter,
+  matchesDiscourseBaseFilters,
+  type AvailabilityFilter,
+} from "../utils/archiveFilters";
 
-export type AvailabilityFilter = "all" | "viet" | "eng" | "burm" | "audio";
+export type { AvailabilityFilter };
 
 interface ArchiveViewProps {
   dict: UiDictionary;
@@ -110,84 +117,45 @@ export function ArchiveView({
     [allDiscourses]
   );
 
-  const availableTopics = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const d of allDiscourses) {
-      for (const kw of d.keywords) {
-        const clean = kw.trim();
-        if (clean) counts.set(clean, (counts.get(clean) ?? 0) + 1);
-      }
-      if (
-        d.slugTitle &&
-        /^[a-zA-Z\s]+$/.test(d.slugTitle) &&
-        d.slugTitle.length <= 28
-      ) {
-        counts.set(d.slugTitle, (counts.get(d.slugTitle) ?? 0) + 1);
-      }
-    }
-    return Array.from(counts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 6)
-      .map(([topic]) => topic);
-  }, [allDiscourses]);
+  // Discourses matching search + lineage + sayadaw + topic (used to compute honest availability counts)
+  const baseMatchedDiscourses = useMemo(
+    () =>
+      allDiscourses.filter((d) =>
+        matchesDiscourseBaseFilters(d, transcriptCache[d.id], {
+          query,
+          selectedLineage,
+          selectedSayadaw,
+          selectedTopic,
+        })
+      ),
+    [
+      allDiscourses,
+      query,
+      selectedLineage,
+      selectedSayadaw,
+      selectedTopic,
+      transcriptCache,
+    ]
+  );
 
-  const filteredDiscourses = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return allDiscourses.filter((d) => {
-      if (selectedLineage !== "all" && d.lineage !== selectedLineage) {
-        return false;
-      }
-      if (selectedSayadaw !== "all" && d.sayadaw !== selectedSayadaw) {
-        return false;
-      }
-      if (availabilityFilter === "viet" && !d.textFiles.viet) return false;
-      if (availabilityFilter === "eng" && !d.textFiles.eng) return false;
-      if (availabilityFilter === "burm" && !d.textFiles.burm) return false;
-      if (
-        availabilityFilter === "audio" &&
-        Object.keys(d.audioFiles).length === 0
-      ) {
-        return false;
-      }
+  // Genuine admin-assigned keywords only (never auto-scrapes filename stems like "Ovada Katha")
+  const availableTopics = useMemo(
+    () => extractFilterableTopics(allDiscourses, 8),
+    [allDiscourses]
+  );
 
-      const tr = transcriptCache[d.id];
-      if (selectedTopic !== "all") {
-        const tLower = selectedTopic.toLowerCase();
-        const matchesTopic =
-          d.keywords.some((k) => k.toLowerCase() === tLower) ||
-          d.slugTitle.toLowerCase().includes(tLower) ||
-          (tr?.titles.eng ?? "").toLowerCase().includes(tLower) ||
-          (tr?.titles.viet ?? "").toLowerCase().includes(tLower);
-        if (!matchesTopic) return false;
-      }
+  const availabilityCounts = useMemo(
+    () => computeAvailabilityCounts(baseMatchedDiscourses),
+    [baseMatchedDiscourses]
+  );
 
-      if (!q) return true;
-      return (
-        d.number.toLowerCase().includes(q) ||
-        d.lineage.toLowerCase().includes(q) ||
-        d.sayadaw.toLowerCase().includes(q) ||
-        d.slugTitle.toLowerCase().includes(q) ||
-        d.dateRaw.toLowerCase().includes(q) ||
-        d.dateDisplayEng.toLowerCase().includes(q) ||
-        d.dateDisplayViet.toLowerCase().includes(q) ||
-        d.keywords.some((k) => k.toLowerCase().includes(q)) ||
-        (tr?.titles.burm ?? "").toLowerCase().includes(q) ||
-        (tr?.titles.eng ?? "").toLowerCase().includes(q) ||
-        (tr?.titles.viet ?? "").toLowerCase().includes(q) ||
-        (tr?.raw.burm ?? "").toLowerCase().includes(q) ||
-        (tr?.raw.eng ?? "").toLowerCase().includes(q) ||
-        (tr?.raw.viet ?? "").toLowerCase().includes(q)
-      );
-    });
-  }, [
-    allDiscourses,
-    availabilityFilter,
-    query,
-    selectedLineage,
-    selectedSayadaw,
-    selectedTopic,
-    transcriptCache,
-  ]);
+  const filteredDiscourses = useMemo(
+    () =>
+      baseMatchedDiscourses.filter((d) =>
+        matchesAvailabilityFilter(d, availabilityFilter)
+      ),
+    [availabilityFilter, baseMatchedDiscourses]
+  );
 
   const hasActiveFilters =
     query.trim().length > 0 ||
@@ -324,26 +292,34 @@ export function ArchiveView({
           <div className="flex flex-wrap items-center gap-2 text-[13px]">
             {(
               [
-                { id: "all", label: dict.allFilter },
-                { id: "viet", label: dict.filterHasViet },
-                { id: "eng", label: dict.filterHasEng },
-                { id: "burm", label: dict.filterHasBurm },
-                { id: "audio", label: dict.filterHasAudio },
-              ] as { id: AvailabilityFilter; label: string }[]
+                { id: "all", label: dict.allFilter, count: availabilityCounts.all },
+                { id: "viet", label: dict.filterHasViet, count: availabilityCounts.viet },
+                { id: "eng", label: dict.filterHasEng, count: availabilityCounts.eng },
+                { id: "burm", label: dict.filterHasBurm, count: availabilityCounts.burm },
+                { id: "audio", label: dict.filterHasAudio, count: availabilityCounts.audio },
+              ] as { id: AvailabilityFilter; label: string; count: number }[]
             ).map((f) => {
               const active = availabilityFilter === f.id;
               return (
                 <button
                   key={f.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => onChangeAvailabilityFilter(f.id)}
-                  className={`min-h-[36px] rounded-lg border px-3 py-1 font-medium transition-colors whitespace-nowrap ${
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1 font-medium transition-colors whitespace-nowrap ${
                     active
                       ? "border-[var(--accent)] bg-[var(--accent)] text-white"
                       : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                   }`}
                 >
-                  {f.label}
+                  <span>{f.label}</span>
+                  <span
+                    className={`font-mono text-[11px] tabular-nums ${
+                      active ? "text-white/80" : "text-[var(--text-muted)]"
+                    }`}
+                  >
+                    ({f.count})
+                  </span>
                 </button>
               );
             })}
@@ -357,20 +333,24 @@ export function ArchiveView({
               </span>
             )}
 
-            {availableTopics.map((topic) => {
+            {availableTopics.map(({ topic, count }) => {
               const active = selectedTopic === topic;
               return (
                 <button
                   key={topic}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => onSelectTopic(active ? "all" : topic)}
-                  className={`min-h-[36px] rounded-lg border px-3 py-1 font-medium transition-colors whitespace-nowrap ${
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1 font-medium transition-colors whitespace-nowrap ${
                     active
-                      ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-white"
-                      : "border-transparent bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                   }`}
                 >
-                  {topic}
+                  <span>{topic}</span>
+                  <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                    ({count})
+                  </span>
                 </button>
               );
             })}

@@ -62,14 +62,21 @@ export interface UiDictionary {
   booksLabel: string;
   audioLabel: string;
   articlesLabel: string;
+  hideDetails: string;
   viewAllBySayadaw: string;
   noBooksYet: string;
+  noTipsYet: string;
   lineageSectionSubtitle: string;
   tipsSectionSubtitle: string;
   eventsSectionSubtitle: string;
   formsSectionSubtitle: string;
   viewList: string;
   viewCalendar: string;
+  eventTypeRetreat: string;
+  eventTypeSitting: string;
+  eventTypeTalk: string;
+  eventTypeStudy: string;
+  weekdaysShort: [string, string, string, string, string, string, string];
   downloadIcs: string;
   addToGoogleCal: string;
   registerNow: string;
@@ -102,8 +109,8 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     heroSubtitle:
       "Đọc và lắng nghe Pháp thoại đối chiếu tiếng Việt, tiếng Anh và tiếng Miến Điện, tra cứu Dòng thiền, Sổ tay thực hành và Lịch các hoạt động cộng đồng.",
     heroImageCaption:
-      "Thiền đường mở đón ánh sáng ban mai bên hồ sen tĩnh lặng.",
-    heroBrowseDiscourses: "Đọc Pháp thoại",
+      "Lối đi kinh hành rợp bóng cây cọ bên mặt hồ tĩnh lặng tại thiền viện Myanmar.",
+    heroBrowseDiscourses: "Tìm kiếm pháp thoại",
     heroViewSchedule: "Lịch các hoạt động",
     discoursesUnit: "pháp thoại",
     audioReadyUnit: "pháp âm",
@@ -152,8 +159,10 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     booksLabel: "Sách",
     audioLabel: "Pháp âm",
     articlesLabel: "Bài viết",
+    hideDetails: "Thu gọn",
     viewAllBySayadaw: "Xem tất cả Pháp thoại",
     noBooksYet: "Chưa có sách đính kèm.",
+    noTipsYet: "Các ghi chú thực hành Minh Sát đang được biên soạn và sẽ sớm cập nhật.",
     lineageSectionSubtitle:
       "Khám phá các dòng thiền Theravāda, hồ sơ các vị Thiền sư cùng sách, pháp âm và bài viết tương ứng.",
     tipsSectionSubtitle:
@@ -164,6 +173,11 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
       "Đăng ký khóa thiền, gửi câu hỏi hành thiền cho Thiền sư hoặc đăng ký hộ trì cộng đồng.",
     viewList: "Danh sách",
     viewCalendar: "Lịch tháng",
+    eventTypeRetreat: "Khóa thiền",
+    eventTypeSitting: "Thiền nhóm",
+    eventTypeTalk: "Pháp thoại",
+    eventTypeStudy: "Học Pháp",
+    weekdaysShort: ["CN", "T2", "T3", "T4", "T5", "T6", "T7"],
     downloadIcs: "Tải nhắc hẹn (.ics)",
     addToGoogleCal: "Google Calendar",
     registerNow: "Đi tới Biểu mẫu",
@@ -195,8 +209,8 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     heroSubtitle:
       "Read and listen to Theravāda discourses across Vietnamese, English, and Burmese, explore meditation lineages, practice tips, and upcoming community activities.",
     heroImageCaption:
-      "Open sunlit meditation pavilion overlooking a still morning lotus pond.",
-    heroBrowseDiscourses: "Browse Discourses",
+      "A quiet palm-lined walking path beside the tranquil pond at a Myanmar Theravāda monastery.",
+    heroBrowseDiscourses: "Search Discourses",
     heroViewSchedule: "Activities Schedule",
     discoursesUnit: "discourses",
     audioReadyUnit: "recordings",
@@ -245,8 +259,10 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     booksLabel: "Books",
     audioLabel: "Audio",
     articlesLabel: "Articles",
+    hideDetails: "Hide",
     viewAllBySayadaw: "View all discourses",
     noBooksYet: "No books linked yet.",
+    noTipsYet: "Vipassanā practice notes are being prepared and will appear here soon.",
     lineageSectionSubtitle:
       "Explore Theravāda meditation lineages, Sayadaw profiles, and direct links to their books, audio recordings, and articles.",
     tipsSectionSubtitle:
@@ -257,6 +273,11 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
       "Register for courses, submit practice questions for Sayadaws, or offer volunteer support.",
     viewList: "List",
     viewCalendar: "Month",
+    eventTypeRetreat: "Retreat Course",
+    eventTypeSitting: "Group Sitting",
+    eventTypeTalk: "Dhamma Talk",
+    eventTypeStudy: "Study Circle",
+    weekdaysShort: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     downloadIcs: "Download Reminder (.ics)",
     addToGoogleCal: "Google Calendar",
     registerNow: "Open Form",
@@ -288,8 +309,8 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     heroSubtitle:
       "မြန်မာ၊ အင်္ဂလိပ်နှင့် ဗီယက်နမ် တရားတော်များကို ဖတ်ရှုနားဆင်ပြီး တရားအစဉ်အလာ၊ ရှုမှတ်နည်းများနှင့် လှုပ်ရှားမှု အစီအစဉ်များကို လေ့လာနိုင်ပါသည်။",
     heroImageCaption:
-      "ငြိမ်သက်သော ကြာကန်ဘေးရှိ နံနက်ခင်းနေရောင်ခြည် ဖြာကျနေသော တရားထိုင်ဆောင်။",
-    heroBrowseDiscourses: "တရားတော်များ ဖတ်ရှုရန်",
+      "မြန်မာနိုင်ငံ ထေရဝါဒ တရားရိပ်သာရှိ ရေကန်ဘေးမှ အေးချမ်းသော စင်္ကြံလမ်း။",
+    heroBrowseDiscourses: "တရားတော်များ ရှာဖွေရန်",
     heroViewSchedule: "လှုပ်ရှားမှု အစီအစဉ်",
     discoursesUnit: "တရားတော်",
     audioReadyUnit: "အသံတရား",
@@ -338,8 +359,10 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     booksLabel: "စာအုပ်",
     audioLabel: "အသံတရား",
     articlesLabel: "ဆောင်းပါး",
+    hideDetails: "ပိတ်ရန်",
     viewAllBySayadaw: "တရားတော်အားလုံး ကြည့်ရန်",
     noBooksYet: "စာအုပ် မထည့်ရသေးပါ။",
+    noTipsYet: "ဝိပဿနာ ရှုမှတ်နည်း လမ်းညွှန်များကို မကြာမီ ထည့်သွင်းဖော်ပြပါမည်။",
     lineageSectionSubtitle:
       "ထေရဝါဒ တရားအစဉ်အလာများ၊ ဆရာတော်များ၏ အတ္ထုပ္ပတ္တိနှင့် စာအုပ်၊ အသံတရား၊ ဆောင်းပါးများကို လေ့လာနိုင်ပါသည်။",
     tipsSectionSubtitle:
@@ -350,6 +373,11 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
       "တရားစခန်း စာရင်းသွင်းရန်၊ ဆရာတော်ထံ မေးခွန်းပေးပို့ရန်နှင့် ဓမ္မဝေယျာဝစ္စ ကုသိုလ်ပါဝင်ရန် ဖောင်များ။",
     viewList: "စာရင်း",
     viewCalendar: "လအလိုက်ပြက္ခဒိန်",
+    eventTypeRetreat: "တရားစခန်း",
+    eventTypeSitting: "အဖွဲ့လိုက် တရားထိုင်ခြင်း",
+    eventTypeTalk: "တရားဟောပွဲ",
+    eventTypeStudy: "ဓမ္မလေ့လာရေး",
+    weekdaysShort: ["နွေ", "လာ", "ဂါ", "ဟူး", "တေး", "ကြာ", "နေ"],
     downloadIcs: "သတိပေးချက် (.ics)",
     addToGoogleCal: "Google Calendar",
     registerNow: "ဖောင်ဖြည့်ရန်",

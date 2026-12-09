@@ -7,9 +7,9 @@ import {
   Volume2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import morningCourtyardImg from "../assets/images/lineage_morning_courtyard_1796797168061.jpg";
-import quietStudyImg from "../assets/images/lineage_quiet_study_1796797167794.jpg";
-import stillLotusImg from "../assets/images/lineage_still_lotus_1796797169512.jpg";
+import lineageBodhiSkyImg from "../assets/images/lineage_bodhi_sky_1796803542077.jpg";
+import lineageLotusMinimalImg from "../assets/images/lineage_lotus_minimal_1796803541643.jpg";
+import lineageStupaMistImg from "../assets/images/lineage_stupa_mist_1796803545097.jpg";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import type {
   DiscourseRecord,
@@ -40,9 +40,9 @@ interface LineageSectionProps {
 }
 
 const DAYLIGHT_LINEAGE_IMAGES = [
-  morningCourtyardImg,
-  stillLotusImg,
-  quietStudyImg,
+  lineageLotusMinimalImg,
+  lineageBodhiSkyImg,
+  lineageStupaMistImg,
 ];
 
 /**
@@ -238,19 +238,59 @@ export function LineageSection({
             const bioText = pickLocalizedText(sayadaw.bio, locale);
             const portrait = resolveDaylightPortrait(sayadaw.portraitImage, idx);
 
+            const fullSayadawTitle = (() => {
+              const hon = (sayadaw.honorific || "").trim();
+              if (!hon || sayadaw.name === UNKNOWN_SAYADAW_KEY) {
+                return displayName;
+              }
+              const honWords = hon.split(/\s+/);
+              const nameWords = displayName.trim().split(/\s+/);
+              const lastHon = honWords[honWords.length - 1]?.toLowerCase();
+              const firstName = nameWords[0]?.toLowerCase();
+              if (lastHon && firstName && lastHon === firstName) {
+                return `${honWords.slice(0, -1).join(" ")} ${displayName}`.trim();
+              }
+              if (
+                displayName.toLowerCase().startsWith(hon.toLowerCase())
+              ) {
+                return displayName;
+              }
+              return `${hon} ${displayName}`;
+            })();
+
+            const handlePrimaryCardAction = () => {
+              if (matchedDiscourses.length > 0) {
+                onFilterBySayadaw(sayadaw.lineageName, sayadaw.name);
+              } else {
+                setExpandedSayadawId(isExpanded ? null : sayadaw.id);
+              }
+            };
+
+            const cardActionLabel =
+              matchedDiscourses.length > 0
+                ? `${dict.viewAllBySayadaw}: ${fullSayadawTitle}`
+                : `${fullSayadawTitle} — ${dict.booksLabel} · ${dict.audioLabel} · ${dict.articlesLabel}`;
+
             return (
               <article
                 key={sayadaw.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+                className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] transition-colors hover:border-[var(--border-strong)]"
               >
                 <div className="grid flex-1 grid-cols-1 sm:grid-cols-12">
-                  <div className="min-h-[196px] bg-[var(--bg-surface)] sm:col-span-4">
+                  <button
+                    type="button"
+                    onClick={handlePrimaryCardAction}
+                    aria-label={cardActionLabel}
+                    title={cardActionLabel}
+                    className="group/photo relative min-h-[196px] overflow-hidden bg-[var(--bg-surface)] text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] sm:col-span-4"
+                  >
                     <img
                       src={portrait}
-                      alt={displayName}
-                      className="h-52 w-full object-cover sm:h-full"
+                      alt={fullSayadawTitle}
+                      referrerPolicy="no-referrer"
+                      className="h-52 w-full object-cover transition-transform duration-300 ease-out group-hover/photo:scale-[1.03] sm:h-full"
                     />
-                  </div>
+                  </button>
                   <div className="flex flex-col justify-between p-6 sm:col-span-8">
                     <div>
                       <p className="text-xs text-[var(--text-muted)]">
@@ -261,10 +301,13 @@ export function LineageSection({
                           )}
                       </p>
                       <h3 className="mt-1 font-serif text-2xl font-medium text-[var(--text-primary)]">
-                        {sayadaw.honorific &&
-                        sayadaw.name !== UNKNOWN_SAYADAW_KEY
-                          ? `${sayadaw.honorific} ${displayName}`
-                          : displayName}
+                        <button
+                          type="button"
+                          onClick={handlePrimaryCardAction}
+                          className="text-left transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                        >
+                          {fullSayadawTitle}
+                        </button>
                       </h3>
                       {bioText && (
                         <p className="mt-2.5 text-sm leading-[1.7] text-[var(--text-secondary)]">
@@ -291,13 +334,14 @@ export function LineageSection({
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
+                          aria-expanded={isExpanded}
                           onClick={() =>
                             setExpandedSayadawId(isExpanded ? null : sayadaw.id)
                           }
                           className="font-medium text-[var(--accent)] hover:underline underline-offset-4"
                         >
                           {isExpanded
-                            ? "Hide"
+                            ? dict.hideDetails
                             : `${dict.booksLabel} · ${dict.audioLabel} · ${dict.articlesLabel}`}
                         </button>
                         {matchedDiscourses.length > 0 && (
@@ -309,7 +353,7 @@ export function LineageSection({
                                 sayadaw.name
                               )
                             }
-                            className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                            className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
                           >
                             <span>{dict.viewAllBySayadaw}</span>
                             <ArrowRight className="h-3 w-3" aria-hidden="true" />

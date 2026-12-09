@@ -43,6 +43,17 @@ export function EventsCalendarSection({
   const [selectedType, setSelectedType] = useState<ActivityEventType | "All">(
     "All"
   );
+  const [selectedCalendarEventId, setSelectedCalendarEventId] = useState<
+    string | null
+  >(null);
+
+  const eventTypeLabel = (type: ActivityEventType | "All") => {
+    if (type === "All") return dict.allFilter;
+    if (type === "Retreat Course") return dict.eventTypeRetreat;
+    if (type === "Group Sitting") return dict.eventTypeSitting;
+    if (type === "Dhamma Talk") return dict.eventTypeTalk;
+    return dict.eventTypeStudy;
+  };
 
   const initialDate = useMemo(() => {
     const first = events[0]?.startDate;
@@ -145,14 +156,15 @@ export function EventsCalendarSection({
             <button
               key={type}
               type="button"
+              aria-pressed={selectedType === type}
               onClick={() => setSelectedType(type)}
               className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
                 selectedType === type
-                  ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-white"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               }`}
             >
-              {type === "All" ? dict.allFilter : type}
+              {eventTypeLabel(type)}
             </button>
           ))}
         </div>
@@ -177,7 +189,7 @@ export function EventsCalendarSection({
                         ? ` – ${ev.endDate}`
                         : ""}
                       <span aria-hidden="true"> · </span>
-                      <span>{ev.eventType}</span>
+                      <span>{eventTypeLabel(ev.eventType)}</span>
                       <span aria-hidden="true"> · </span>
                       <span className="font-medium text-[var(--accent)]">
                         {ev.status}
@@ -283,7 +295,7 @@ export function EventsCalendarSection({
             </div>
 
             <div className="grid grid-cols-7 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] text-center font-mono text-[11px] text-[var(--text-muted)]">
-              {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+              {dict.weekdaysShort.map((d) => (
                 <div key={d} className="py-2">
                   {d}
                 </div>
@@ -316,22 +328,91 @@ export function EventsCalendarSection({
                       {cell.dayNumber}
                     </p>
                     <div className="mt-1 space-y-1">
-                      {dayEvents.map((ev) => (
-                        <button
-                          key={ev.id}
-                          type="button"
-                          onClick={() => downloadEventIcs(ev)}
-                          title={`${ev.title} — ${dict.downloadIcs}`}
-                          className="block w-full truncate rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-left text-[11px] font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
-                        >
-                          {ev.title}
-                        </button>
-                      ))}
+                      {dayEvents.map((ev) => {
+                        const isSelected = selectedCalendarEventId === ev.id;
+                        return (
+                          <button
+                            key={ev.id}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() =>
+                              setSelectedCalendarEventId(
+                                isSelected ? null : ev.id
+                              )
+                            }
+                            className={`block w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] font-medium transition-colors ${
+                              isSelected
+                                ? "bg-[var(--accent)] text-white"
+                                : "bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
+                            }`}
+                          >
+                            {ev.title}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 );
               })}
             </div>
+
+            {selectedCalendarEventId &&
+              (() => {
+                const activeEv = filteredEvents.find(
+                  (e) => e.id === selectedCalendarEventId
+                );
+                if (!activeEv) return null;
+                return (
+                  <div className="flex flex-col gap-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs text-[var(--text-muted)]">
+                        {activeEv.startDate}
+                        {activeEv.timeRange ? ` · ${activeEv.timeRange}` : ""}
+                        {" · "}
+                        {eventTypeLabel(activeEv.eventType)}
+                      </p>
+                      <h4 className="mt-1 font-serif text-lg font-medium text-[var(--text-primary)]">
+                        {activeEv.title}
+                      </h4>
+                      {activeEv.description && (
+                        <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                          {activeEv.description}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => downloadEventIcs(activeEv)}
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface)] whitespace-nowrap"
+                      >
+                        <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        <span>{dict.downloadIcs}</span>
+                      </button>
+                      <a
+                        href={buildGoogleCalendarUrl(activeEv)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface)] whitespace-nowrap"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        <span>{dict.addToGoogleCal}</span>
+                      </a>
+                      {activeEv.linkedFormTabId && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onRegisterWithForm(activeEv.linkedFormTabId!)
+                          }
+                          className="inline-flex min-h-[36px] items-center rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[var(--accent-hover)] whitespace-nowrap"
+                        >
+                          {dict.registerNow}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
           </div>
         )}
       </div>

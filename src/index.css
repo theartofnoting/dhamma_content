@@ -7,56 +7,24 @@
 }
 
 /* ==========================================================================
-   Three Luminous Daylight Sanctuary Templates (Zero Warm-Yellow / Dark Cliché)
+   Sương Trúc (Bamboo Dew) — Refined Theravāda Daylight Sanctuary Palette
+   60% crisp pure white · 30% morning bamboo mist & hairline ink · 10% forest jade
    ========================================================================== */
 
-:root,
-[data-theme="mist"] {
+:root {
   --bg-canvas: #ffffff;
-  --bg-surface: #f4f8fa;
-  --bg-subtle: #eaf1f5;
-  --bg-header: rgba(255, 255, 255, 0.94);
-  --border-subtle: #e2eaf0;
-  --border-strong: #c8d6e0;
-  --text-primary: #14202b;
-  --text-secondary: #4a5c6d;
-  --text-muted: #768899;
-  --accent: #1b627b;
-  --accent-hover: #134c61;
-  --accent-soft: #e9f3f7;
-  --accent-border: rgba(27, 98, 123, 0.28);
-}
-
-[data-theme="lotus"] {
-  --bg-canvas: #ffffff;
-  --bg-surface: #f6f7fb;
-  --bg-subtle: #eceff7;
-  --bg-header: rgba(255, 255, 255, 0.94);
-  --border-subtle: #e4e7f0;
-  --border-strong: #ccd1e3;
-  --text-primary: #1a1f31;
-  --text-secondary: #515870;
-  --text-muted: #7c839b;
-  --accent: #3b5288;
-  --accent-hover: #2d406d;
-  --accent-soft: #edf1fa;
-  --accent-border: rgba(59, 82, 136, 0.28);
-}
-
-[data-theme="dew"] {
-  --bg-canvas: #ffffff;
-  --bg-surface: #f3f8f6;
-  --bg-subtle: #e6f2ed;
-  --bg-header: rgba(255, 255, 255, 0.94);
-  --border-subtle: #dcebe4;
-  --border-strong: #c1dad0;
-  --text-primary: #15241e;
-  --text-secondary: #4a6058;
-  --text-muted: #728880;
-  --accent: #1f6e5b;
-  --accent-hover: #165747;
-  --accent-soft: #e8f5f1;
-  --accent-border: rgba(31, 110, 91, 0.28);
+  --bg-surface: #f4f8f6;
+  --bg-subtle: #e9f2ee;
+  --bg-header: rgba(255, 255, 255, 0.96);
+  --border-subtle: #dce8e2;
+  --border-strong: #bdd3c9;
+  --text-primary: #14221d;
+  --text-secondary: #485d55;
+  --text-muted: #6e847b;
+  --accent: #1b6452;
+  --accent-hover: #134e40;
+  --accent-soft: #e9f4f0;
+  --accent-border: rgba(27, 100, 82, 0.28);
 }
 
 @layer base {
@@ -65,6 +33,8 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
@@ -81,6 +51,12 @@
   h2,
   h3 {
     text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled) {
+    cursor: pointer;
   }
 }
 

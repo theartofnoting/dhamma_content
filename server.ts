@@ -306,7 +306,11 @@ function scanLocalAssets(dir: string, entries: RawAssetEntry[]): void {
   for (const dirent of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, dirent.name);
     if (dirent.isDirectory()) {
-      if (dirent.name.toLowerCase() === "images" && dir === ASSETS_ROOT) {
+      const dirLower = dirent.name.toLowerCase();
+      if (
+        (dirLower === "images" || dirLower === "aistudio") &&
+        dir === ASSETS_ROOT
+      ) {
         continue;
       }
       scanLocalAssets(fullPath, entries);
@@ -362,7 +366,8 @@ async function fetchGitHubTreeEntries(
         (node) =>
           node.type === "blob" &&
           node.path.startsWith("public/assets/") &&
-          !node.path.startsWith("public/assets/images/")
+          !node.path.startsWith("public/assets/images/") &&
+          !node.path.startsWith("public/assets/aistudio/")
       )
       .map((node) => ({
         path: node.path,
@@ -392,10 +397,15 @@ async function getDiscoveredCatalog(
   const localEntries: RawAssetEntry[] = [];
   scanLocalAssets(ASSETS_ROOT, localEntries);
 
-  const shouldFetchGitHub = forceRefresh || localEntries.length === 0;
-  const githubEntries = shouldFetchGitHub
-    ? await fetchGitHubTreeEntries(owner, repo, branch, forceRefresh)
-    : [];
+  // Always merge live GitHub repository tree (cached for CACHE_TTL_MS unless
+  // forceRefresh=true) with local disk files so large audio assets (>10MB)
+  // hosted on GitHub (such as 3_burmese/*.mp3 and 001 EN/VI .wav) are never dropped.
+  const githubEntries = await fetchGitHubTreeEntries(
+    owner,
+    repo,
+    branch,
+    forceRefresh
+  );
 
   return buildCatalogFromEntries(
     [...localEntries, ...githubEntries],

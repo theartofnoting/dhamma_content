@@ -1,14 +1,12 @@
-import { ArrowDown, Calendar, Search } from "lucide-react";
-import heroSanctuaryImg from "../assets/images/hero_daylight_sanctuary_1796797165498.jpg";
-import type { SiteLocale, UiDictionary } from "../data/i18n";
-import type { SiteThemeId } from "../data/themes";
-import { ThemeSwitcher } from "./ThemeSwitcher";
+import { Calendar, Search } from "lucide-react";
+import type { UiDictionary } from "../data/i18n";
+import { resolvePublicUrl } from "../services/catalogClient";
+
+const MYANMAR_MONASTERY_HERO_IMAGE =
+  "/assets/aistudio/939650762_122154095133110394_851284189023134808_n_34067edc.jpg";
 
 interface HeroSectionProps {
   dict: UiDictionary;
-  locale: SiteLocale;
-  theme: SiteThemeId;
-  onChangeTheme: (theme: SiteThemeId) => void;
   totalDiscourses: number;
   totalAudioFiles: number;
   totalLineages: number;
@@ -16,14 +14,12 @@ interface HeroSectionProps {
   quickQuery: string;
   onChangeQuickQuery: (val: string) => void;
   onJumpToDiscourses: () => void;
+  onJumpToLineage: () => void;
   onJumpToSchedule: () => void;
 }
 
 export function HeroSection({
   dict,
-  locale,
-  theme,
-  onChangeTheme,
   totalDiscourses,
   totalAudioFiles,
   totalLineages,
@@ -31,119 +27,129 @@ export function HeroSection({
   quickQuery,
   onChangeQuickQuery,
   onJumpToDiscourses,
+  onJumpToLineage,
   onJumpToSchedule,
 }: HeroSectionProps) {
   return (
-    <section className="bg-gradient-to-b from-[var(--bg-surface)] via-[var(--bg-canvas)] to-[var(--bg-canvas)] transition-colors duration-300">
-      <div className="mx-auto max-w-[1240px] px-4 pb-10 pt-9 sm:px-8 sm:pb-14 sm:pt-14">
-        {/* Open, Centered Serene Literary Opening — Zero Eyebrows, Generous Whitespace */}
-        <div className="mx-auto max-w-[760px] text-center">
+    <section className="bg-gradient-to-b from-[var(--bg-surface)] via-[var(--bg-canvas)] to-[var(--bg-canvas)]">
+      <div className="mx-auto max-w-[1240px] px-4 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-16">
+        {/* Serene Editorial Opening — Polished Sương Trúc, Zero Clutter */}
+        <div className="mx-auto max-w-[780px] text-center">
           <h1 className="font-serif text-[32px] font-medium leading-[1.2] tracking-[-0.015em] text-[var(--text-primary)] sm:text-[46px]">
             {dict.heroTitle}
           </h1>
 
-          <p className="mx-auto mt-4 max-w-[600px] text-[15px] leading-[1.75] text-[var(--text-secondary)] sm:text-base">
+          <p className="mx-auto mt-4 max-w-[610px] text-[15px] leading-[1.75] text-[var(--text-secondary)] sm:text-base">
             {dict.heroSubtitle}
           </p>
 
-          {/* Clean, Uncluttered Search & Quiet Secondary Action */}
+          {/* Refined Unified Search Bar + Purposeful Action Controls */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               onJumpToDiscourses();
             }}
-            className="mx-auto mt-7 flex max-w-[640px] flex-col gap-2.5 sm:flex-row sm:items-center"
+            className="mx-auto mt-8 flex max-w-[680px] flex-col gap-2.5 sm:flex-row sm:items-center"
           >
-            <div className="relative flex-1">
-              <Search
-                className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={quickQuery}
-                onChange={(e) => onChangeQuickQuery(e.target.value)}
-                placeholder={dict.searchPlaceholder}
-                aria-label={dict.searchPlaceholder}
-                className="min-h-[48px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] py-2.5 pl-11 pr-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none"
-              />
-            </div>
-
-            <div className="flex items-center justify-center gap-2 shrink-0">
-              <button
-                type="submit"
-                className="inline-flex min-h-[48px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
-              >
-                <span>{dict.heroBrowseDiscourses}</span>
-                <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={onJumpToSchedule}
-                className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] whitespace-nowrap"
-              >
-                <Calendar
-                  className="h-3.5 w-3.5 text-[var(--accent)]"
+            <div className="flex flex-1 flex-col gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-1.5 transition-colors focus-within:border-[var(--accent)] sm:flex-row sm:items-center sm:gap-0 sm:p-1">
+              <div className="flex flex-1 items-center">
+                <Search
+                  className="ml-2.5 h-4 w-4 shrink-0 text-[var(--text-muted)] sm:ml-3"
                   aria-hidden="true"
                 />
-                <span>{dict.heroViewSchedule}</span>
+                <input
+                  type="search"
+                  value={quickQuery}
+                  onChange={(e) => onChangeQuickQuery(e.target.value)}
+                  placeholder={dict.searchPlaceholder}
+                  aria-label={dict.searchPlaceholder}
+                  className="min-h-[42px] w-full bg-transparent px-3 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none sm:min-h-[40px]"
+                />
+              </div>
+              <button
+                type="submit"
+                className="inline-flex min-h-[42px] w-full shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)] whitespace-nowrap sm:min-h-[40px] sm:w-auto"
+              >
+                {dict.heroBrowseDiscourses}
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={onJumpToSchedule}
+              className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)] whitespace-nowrap"
+            >
+              <Calendar
+                className="h-4 w-4 text-[var(--accent)]"
+                aria-hidden="true"
+              />
+              <span>{dict.heroViewSchedule}</span>
+            </button>
           </form>
 
-          {/* Quiet Inline Archive Summary */}
-          <p className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]">
-            <span className="tabular-nums">
+          {/* Quiet Clickable Inline Archive Summary */}
+          <nav
+            aria-label="Archive summary"
+            className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]"
+          >
+            <button
+              type="button"
+              onClick={onJumpToDiscourses}
+              className="tabular-nums transition-colors hover:text-[var(--accent)] hover:underline underline-offset-4"
+            >
               <strong className="font-medium text-[var(--text-secondary)]">
                 {totalDiscourses}
               </strong>{" "}
               {dict.discoursesUnit}
-            </span>
+            </button>
             <span aria-hidden="true">·</span>
-            <span className="tabular-nums">
+            <button
+              type="button"
+              onClick={onJumpToDiscourses}
+              className="tabular-nums transition-colors hover:text-[var(--accent)] hover:underline underline-offset-4"
+            >
               <strong className="font-medium text-[var(--text-secondary)]">
                 {totalAudioFiles}
               </strong>{" "}
               {dict.audioReadyUnit}
-            </span>
+            </button>
             <span aria-hidden="true">·</span>
-            <span className="tabular-nums">
+            <button
+              type="button"
+              onClick={onJumpToLineage}
+              className="tabular-nums transition-colors hover:text-[var(--accent)] hover:underline underline-offset-4"
+            >
               <strong className="font-medium text-[var(--text-secondary)]">
                 {totalLineages}
               </strong>{" "}
               {dict.lineagesUnit}
-            </span>
+            </button>
             {totalEvents > 0 && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="tabular-nums">
+                <button
+                  type="button"
+                  onClick={onJumpToSchedule}
+                  className="tabular-nums transition-colors hover:text-[var(--accent)] hover:underline underline-offset-4"
+                >
                   <strong className="font-medium text-[var(--text-secondary)]">
                     {totalEvents}
                   </strong>{" "}
                   {dict.activitiesUnit}
-                </span>
+                </button>
               </>
             )}
-          </p>
-
-          {/* 3 Live Luminous Daylight Template Samples — Immediately Visible Above the Fold */}
-          <div className="mt-5 flex justify-center">
-            <ThemeSwitcher
-              locale={locale}
-              theme={theme}
-              onChangeTheme={onChangeTheme}
-              compact
-            />
-          </div>
+          </nav>
         </div>
 
-        {/* Bright Sunlit Daylight Sanctuary Visual */}
-        <figure className="mt-7 sm:mt-9">
+        {/* Authentic Myanmar Theravāda Monastery Palm-Lined Lakeside Pathway */}
+        <figure className="mt-9 sm:mt-11">
           <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
             <img
-              src={heroSanctuaryImg}
+              src={resolvePublicUrl(MYANMAR_MONASTERY_HERO_IMAGE)}
               alt={dict.heroImageCaption}
-              className="aspect-[16/9] max-h-[420px] w-full object-cover object-center"
+              referrerPolicy="no-referrer"
+              className="aspect-[16/9] max-h-[440px] w-full object-cover object-[center_68%]"
             />
           </div>
           <figcaption className="mt-3 text-center font-serif text-xs italic text-[var(--text-muted)] sm:text-left">

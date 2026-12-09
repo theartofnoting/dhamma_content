@@ -155,7 +155,8 @@ async function fetchGitHubCatalogDirect(
         (node) =>
           node.type === "blob" &&
           node.path.startsWith("public/assets/") &&
-          !node.path.startsWith("public/assets/images/")
+          !node.path.startsWith("public/assets/images/") &&
+          !node.path.startsWith("public/assets/aistudio/")
       )
       .map((node) => ({
         path: node.path,
@@ -240,11 +241,15 @@ export async function fetchCatalog(
     // Continue to GitHub tree fallback
   }
 
-  const shouldQueryGitHub =
-    forceRefresh || Boolean(authToken) || localEntries.length === 0;
-  const githubEntries = shouldQueryGitHub
-    ? await fetchGitHubCatalogDirect(target, authToken, forceRefresh || Boolean(authToken))
-    : [];
+  // Always merge live GitHub repository tree with build-time manifest so large
+  // audio files hosted on GitHub (e.g. 3_burmese/*.mp3 and 001 EN/VI .wav) are
+  // never dropped even if a build environment lacked those binaries. Falls back
+  // gracefully to localEntries if GitHub API is offline or rate-limited.
+  const githubEntries = await fetchGitHubCatalogDirect(
+    target,
+    authToken,
+    forceRefresh || Boolean(authToken)
+  );
   const merged = buildCatalogFromEntries(
     [...localEntries, ...githubEntries],
     `${target.owner}/${target.repo}`

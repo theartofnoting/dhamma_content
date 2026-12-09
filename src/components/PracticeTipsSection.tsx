@@ -79,26 +79,32 @@ export function PracticeTipsSection({
           )}
         </div>
 
-        <div className="mt-9 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {filteredTips.map((tip) => (
-            <article
-              key={tip.id}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 p-6 sm:p-7"
-            >
-              <div>
-                <p className="text-xs font-medium text-[var(--accent)]">
-                  {tip.category}
-                </p>
-                <h3 className="mt-2 font-serif text-xl font-medium leading-snug text-[var(--text-primary)]">
-                  {pickLocalizedText(tip.title, locale)}
-                </h3>
-                <p className="mt-3 text-sm leading-[1.8] text-[var(--text-secondary)]">
-                  {pickLocalizedText(tip.body, locale)}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
+        {filteredTips.length === 0 ? (
+          <div className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 px-6 py-12 text-center text-sm text-[var(--text-muted)]">
+            {dict.noTipsYet}
+          </div>
+        ) : (
+          <div className="mt-9 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {filteredTips.map((tip) => (
+              <article
+                key={tip.id}
+                className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 p-6 sm:p-7"
+              >
+                <div>
+                  <p className="text-xs font-medium text-[var(--accent)]">
+                    {tip.category}
+                  </p>
+                  <h3 className="mt-2 font-serif text-xl font-medium leading-snug text-[var(--text-primary)]">
+                    {pickLocalizedText(tip.title, locale)}
+                  </h3>
+                  <p className="mt-3 text-sm leading-[1.8] text-[var(--text-secondary)]">
+                    {pickLocalizedText(tip.body, locale)}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

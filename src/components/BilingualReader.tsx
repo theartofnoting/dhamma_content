@@ -553,23 +553,27 @@ export function BilingualReader({
               if (!seg) return null;
               return (
                 <div key={row.key}>
-                  {row.timestamp && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (row.seconds !== null) onSeekAudio(row.seconds);
-                      }}
-                      title={
-                        hasActiveAudioForDiscourse
-                          ? `Seek audio to ${row.timestamp}`
-                          : row.timestamp
-                      }
-                      className="mb-1.5 inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
-                    >
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{row.timestamp}</span>
-                    </button>
-                  )}
+                  {row.timestamp &&
+                    (availableAudioLangs.length > 0 && row.seconds !== null ? (
+                      <button
+                        type="button"
+                        onClick={() => onSeekAudio(row.seconds!)}
+                        title={
+                          hasActiveAudioForDiscourse
+                            ? `Seek audio to ${row.timestamp}`
+                            : `${dict.ctaListen} (${row.timestamp})`
+                        }
+                        className="mb-1.5 inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+                      >
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{row.timestamp}</span>
+                      </button>
+                    ) : (
+                      <span className="mb-1.5 inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{row.timestamp}</span>
+                      </span>
+                    ))}
                   <p
                     lang={htmlLang(resolvedSingleLang)}
                     className={`${singleProseClass} text-[var(--text-primary)]`}
@@ -616,21 +620,27 @@ export function BilingualReader({
                   {row.timestamp && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (row.seconds !== null) onSeekAudio(row.seconds);
-                        }}
-                        title={
-                          hasActiveAudioForDiscourse
-                            ? `Seek audio to ${row.timestamp}`
-                            : row.timestamp
-                        }
-                        className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
-                      >
-                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{row.timestamp}</span>
-                      </button>
+                      {availableAudioLangs.length > 0 &&
+                      row.seconds !== null ? (
+                        <button
+                          type="button"
+                          onClick={() => onSeekAudio(row.seconds!)}
+                          title={
+                            hasActiveAudioForDiscourse
+                              ? `Seek audio to ${row.timestamp}`
+                              : `${dict.ctaListen} (${row.timestamp})`
+                          }
+                          className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+                        >
+                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{row.timestamp}</span>
+                        </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[var(--text-muted)]">
+                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{row.timestamp}</span>
+                        </span>
+                      )}
                     </>
                   )}
                 </div>
