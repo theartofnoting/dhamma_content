@@ -231,6 +231,7 @@ export function LineageSection({
                     <img
                       src={portrait}
                       alt={displayName}
+                      referrerPolicy="no-referrer"
                       className="h-48 w-full object-cover sm:h-full"
                     />
                   </div>
@@ -324,7 +325,7 @@ export function LineageSection({
                                 <a
                                   href={book.url}
                                   target="_blank"
-                                  rel="noreferrer"
+                                  rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E4D3B] hover:underline"
                                 >
                                   <span>{book.title}</span>
@@ -378,7 +379,13 @@ export function LineageSection({
                                     [{code}]
                                   </span>
                                   <span className="line-clamp-1">
-                                    {discourse.number || ""} {discourse.slugTitle}
+                                    {
+                                      getDiscourseDisplayTitle(
+                                        discourse,
+                                        transcriptCache[discourse.id],
+                                        locale
+                                      ).primary
+                                    }
                                   </span>
                                 </button>
                               </li>

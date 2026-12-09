@@ -56,3 +56,12 @@ input[type="range"].audio-scrubber:hover::-webkit-slider-thumb {
     animation-duration: 0.01ms !important;
   }
 }
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

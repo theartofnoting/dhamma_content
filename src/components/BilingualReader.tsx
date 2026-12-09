@@ -5,11 +5,12 @@ import {
   Clock,
   Columns3,
   Loader2,
+  Minus,
   Play,
+  Plus,
   Volume2,
-  VolumeX,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import {
   formatFileSize,
@@ -21,6 +22,7 @@ import { UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
 import { getDiscourseDisplayTitle } from "./ArchiveView";
 
 export type ReadingMode = "single" | "parallel";
+type ReadingTextScale = "compact" | "comfort" | "large";
 
 interface BilingualReaderProps {
   dict: UiDictionary;
@@ -45,6 +47,7 @@ interface BilingualReaderProps {
 }
 
 const ALL_LANGS: LanguageKey[] = ["viet", "eng", "burm"];
+const TEXT_SCALES: ReadingTextScale[] = ["compact", "comfort", "large"];
 
 export function localeToLangKey(locale: SiteLocale): LanguageKey {
   if (locale === "vi") return "viet";
@@ -73,6 +76,8 @@ export function BilingualReader({
   activeAudioId,
   hasActiveAudioForDiscourse,
 }: BilingualReaderProps) {
+  const [textScale, setTextScale] = useState<ReadingTextScale>("comfort");
+
   const currentIdx = allDiscourses.findIndex((d) => d.id === discourse.id);
   const prevDiscourse = currentIdx > 0 ? allDiscourses[currentIdx - 1] : null;
   const nextDiscourse =
@@ -91,6 +96,16 @@ export function BilingualReader({
     [discourse.textFiles, orderedLangs]
   );
 
+  const availableAudioLangs = useMemo(
+    () => orderedLangs.filter((l) => Boolean(discourse.audioFiles[l])),
+    [discourse.audioFiles, orderedLangs]
+  );
+
+  const missingAudioLangs = useMemo(
+    () => orderedLangs.filter((l) => !discourse.audioFiles[l]),
+    [discourse.audioFiles, orderedLangs]
+  );
+
   // Determine exact active single language (guaranteed to exist if any text file exists)
   const resolvedSingleLang: LanguageKey | null = useMemo(() => {
     if (availableTextLangs.length === 0) return null;
@@ -107,7 +122,7 @@ export function BilingualReader({
     resolvedSingleLang !== null &&
     resolvedSingleLang !== selectedSingleLang;
 
-  // In Parallel mode, keep only languages that actually have text files (no empty dead columns)
+  // In Parallel mode, keep only languages that actually have text files
   const effectiveParallelLangs = useMemo(() => {
     if (availableTextLangs.length < 2) return availableTextLangs;
     const active = availableTextLangs.filter((l) => parallelLangs.includes(l));
@@ -116,7 +131,11 @@ export function BilingualReader({
 
   const isParallelActive =
     readingMode === "parallel" && effectiveParallelLangs.length >= 2;
-  const colCount = isParallelActive ? effectiveParallelLangs.length : resolvedSingleLang ? 1 : 0;
+  const colCount = isParallelActive
+    ? effectiveParallelLangs.length
+    : resolvedSingleLang
+      ? 1
+      : 0;
 
   const relatedDiscourses = useMemo(() => {
     const others = allDiscourses.filter((d) => d.id !== discourse.id);
@@ -180,90 +199,119 @@ export function BilingualReader({
 
   const rows = transcripts?.rows ?? [];
 
+  const singleProseClass =
+    textScale === "compact"
+      ? "text-[15.5px] leading-[1.82]"
+      : textScale === "large"
+        ? "text-[19.5px] leading-[1.92]"
+        : "text-[17px] leading-[1.88]";
+
+  const parallelProseClass =
+    textScale === "compact"
+      ? "text-[14.5px] leading-[1.78]"
+      : textScale === "large"
+        ? "text-[17.5px] leading-[1.88]"
+        : "text-[16px] leading-[1.84]";
+
+  const scaleIdx = TEXT_SCALES.indexOf(textScale);
+
   return (
     <div
-      className={`mx-auto px-5 pb-32 pt-7 sm:px-8 ${
-        colCount === 3 ? "max-w-[1440px]" : "max-w-[1320px]"
+      className={`mx-auto pb-28 pt-4 sm:px-8 sm:pb-32 sm:pt-7 ${
+        colCount === 3 ? "max-w-[1440px]" : "max-w-[1200px]"
       }`}
     >
-      {/* Back to Index + Prev/Next Discourse Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5DFD3] pb-5">
+      {/* Clean, Uncramped Back + Discourse Selector + Prev/Next Bar */}
+      <div className="flex items-center justify-between gap-3 border-b border-[#E5DFD3] px-4 pb-4 sm:px-0">
         <button
           type="button"
           onClick={onBackToIndex}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#57534E] transition-colors hover:text-[#1C1917] whitespace-nowrap"
+          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#44403C] transition-colors hover:text-[#1E4D3B] whitespace-nowrap shrink-0"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>{dict.allDiscoursesBack}</span>
         </button>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto">
-          {allDiscourses.map((item) => {
-            const isActive = item.id === discourse.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectDiscourse(item)}
-                className={`rounded-md px-2.5 py-1 font-mono text-xs tabular-nums transition-colors whitespace-nowrap shrink-0 ${
-                  isActive
-                    ? "bg-[#1C1917] text-white"
-                    : "text-[#57534E] hover:bg-[#EFEAE0] hover:text-[#1C1917]"
-                }`}
-              >
-                {item.number || item.slugTitle.slice(0, 12)}
-              </button>
-            );
-          })}
-        </div>
+        {/* Compact discourse jump dropdown (works cleanly on mobile & desktop without button clutter) */}
+        {allDiscourses.length > 1 && (
+          <div className="hidden md:block max-w-xs flex-1">
+            <select
+              aria-label="Jump to discourse"
+              value={discourse.id}
+              onChange={(e) => {
+                const found = allDiscourses.find((d) => d.id === e.target.value);
+                if (found) onSelectDiscourse(found);
+              }}
+              className="w-full rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-xs font-medium text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+            >
+              {allDiscourses.map((item) => {
+                const { primary } = getDiscourseDisplayTitle(
+                  item,
+                  transcriptCache[item.id],
+                  locale
+                );
+                return (
+                  <option key={item.id} value={item.id}>
+                    {item.number ? `${item.number} · ` : ""}
+                    {primary}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+        )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             disabled={!prevDiscourse}
             onClick={() => prevDiscourse && onSelectDiscourse(prevDiscourse)}
-            className="inline-flex items-center gap-1 rounded-md border border-[#E5DFD3] bg-white px-2.5 py-1.5 text-xs text-[#57534E] transition-colors hover:text-[#1C1917] disabled:opacity-40 whitespace-nowrap"
+            aria-label={dict.prevDiscourse}
+            className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-xs font-medium text-[#44403C] transition-colors hover:border-[#1E4D3B]/40 hover:text-[#1C1917] disabled:opacity-35 whitespace-nowrap"
           >
-            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{dict.prevDiscourse}</span>
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">{dict.prevDiscourse}</span>
           </button>
           <button
             type="button"
             disabled={!nextDiscourse}
             onClick={() => nextDiscourse && onSelectDiscourse(nextDiscourse)}
-            className="inline-flex items-center gap-1 rounded-md border border-[#E5DFD3] bg-white px-2.5 py-1.5 text-xs text-[#57534E] transition-colors hover:text-[#1C1917] disabled:opacity-40 whitespace-nowrap"
+            aria-label={dict.nextDiscourse}
+            className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-xs font-medium text-[#44403C] transition-colors hover:border-[#1E4D3B]/40 hover:text-[#1C1917] disabled:opacity-35 whitespace-nowrap"
           >
-            <span>{dict.nextDiscourse}</span>
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">{dict.nextDiscourse}</span>
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {/* Editorial Discourse Header */}
-      <header className="mt-8 border-b border-[#E5DFD3] pb-8">
-        <p className="text-xs text-[#78716C]">
-          <span>{displaySayadaw}</span>
+      <header className="mt-5 px-4 pb-5 sm:mt-8 sm:border-b sm:border-[#E5DFD3] sm:px-0 sm:pb-8">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#78716C]">
+          <span className="font-medium text-[#44403C]">{displaySayadaw}</span>
           {discourse.lineage && discourse.lineage !== discourse.sayadaw && (
             <>
-              <span aria-hidden="true"> · </span>
+              <span aria-hidden="true">·</span>
               <span>{discourse.lineage}</span>
             </>
           )}
           {discourse.number && (
             <>
-              <span aria-hidden="true"> · </span>
-              <span className="font-mono tabular-nums">No. {discourse.number}</span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">
+                No. {discourse.number}
+              </span>
             </>
           )}
           {displayDate && (
             <>
-              <span aria-hidden="true"> · </span>
+              <span aria-hidden="true">·</span>
               <span>{displayDate}</span>
             </>
           )}
           {rows.length > 0 && (
             <>
-              <span aria-hidden="true"> · </span>
+              <span aria-hidden="true">·</span>
               <span className="tabular-nums">
                 {rows.length} {dict.segmentsUnit}
               </span>
@@ -271,81 +319,120 @@ export function BilingualReader({
           )}
         </p>
 
-        <h1 className="mt-2 font-serif text-3xl font-semibold text-[#1C1917] sm:text-4xl">
+        <h1 className="mt-2 font-serif text-[26px] font-semibold leading-[1.2] text-[#1C1917] sm:mt-2.5 sm:text-4xl">
           {primaryTitle}
         </h1>
         {secondaryTitle && secondaryTitle !== primaryTitle && (
-          <p className="mt-1 font-serif text-xl italic text-[#57534E]">
+          <p className="mt-1 font-serif text-base italic leading-snug text-[#57534E] sm:mt-1.5 sm:text-xl">
             {secondaryTitle}
           </p>
         )}
 
-        {/* Independent Audio Strip + Explicit Single/Parallel Transcript Controls */}
-        <div className="mt-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          {/* Independent Audio Buttons */}
-          <div>
-            <p className="mb-2 text-xs font-medium text-[#78716C]">
-              {dict.audioSectionLabel}
-            </p>
-            <div className="flex flex-wrap items-center gap-2.5">
-              {orderedLangs.map((lang) => {
-                const audio = discourse.audioFiles[lang];
-                const trackId = `${discourse.id}:${lang}`;
-                const isPlayingThis = activeAudioId === trackId;
+        {/* Streamlined Audio + Reading Mode + Text-Size Controls */}
+        <div className="mt-4 flex flex-col gap-4 sm:mt-6 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
+          {/* Audio strip: only render prominent Play buttons for available recordings */}
+          <div className="space-y-1.5">
+            {availableAudioLangs.length > 0 ? (
+              <>
+                <p className="text-xs font-medium text-[#78716C]">
+                  {dict.audioSectionLabel}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {availableAudioLangs.map((lang) => {
+                    const audio = discourse.audioFiles[lang]!;
+                    const trackId = `${discourse.id}:${lang}`;
+                    const isPlayingThis = activeAudioId === trackId;
 
-                if (!audio) {
-                  return (
-                    <div
-                      key={lang}
-                      className="inline-flex items-center gap-2 rounded-lg border border-dashed border-[#DDD7CC] bg-[#FAF8F4] px-3.5 py-2 text-xs text-[#A8A29E] whitespace-nowrap"
-                    >
-                      <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>
-                        {audioButtonLabel(lang)} · {dict.audioComingSoon}
-                      </span>
-                    </div>
-                  );
-                }
-
-                return (
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => onPlayAudio(discourse, lang)}
-                    className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
-                      isPlayingThis
-                        ? "bg-[#1E4D3B] text-white"
-                        : "border border-[#1E4D3B]/35 bg-white text-[#1E4D3B] hover:bg-[#1E4D3B]/5"
-                    }`}
-                  >
-                    {isPlayingThis ? (
-                      <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <Play
-                        className="h-3.5 w-3.5 translate-x-[0.5px]"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span>
-                      {audioButtonLabel(lang)}
-                      {audio.size > 0 && ` · ${formatFileSize(audio.size)}`}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                    return (
+                      <button
+                        key={lang}
+                        type="button"
+                        onClick={() => onPlayAudio(discourse, lang)}
+                        className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors whitespace-nowrap sm:min-h-[42px] sm:gap-2 sm:px-3.5 ${
+                          isPlayingThis
+                            ? "bg-[#1E4D3B] text-white"
+                            : "border border-[#1E4D3B]/35 bg-white text-[#1E4D3B] hover:bg-[#1E4D3B]/5"
+                        }`}
+                      >
+                        {isPlayingThis ? (
+                          <Volume2 className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <Play
+                            className="h-3.5 w-3.5 translate-x-[0.5px]"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="sm:hidden">{langLabel(lang)}</span>
+                        <span className="hidden sm:inline">
+                          {audioButtonLabel(lang)}
+                          {audio.size > 0 && ` · ${formatFileSize(audio.size)}`}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {missingAudioLangs.length > 0 && (
+                  <p className="text-xs text-[#78716C]">
+                    {dict.audioComingSoon}:{" "}
+                    {missingAudioLangs.map((l) => langLabel(l)).join(", ")}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="text-xs text-[#78716C]">
+                {dict.audioSectionLabel}: {dict.audioComingSoon}
+              </p>
+            )}
           </div>
 
-          {/* Explicit Transcript Language Selector (Zero Inverted Toggle Trap) */}
+          {/* Reading Language + Parallel + Reading Size Controls */}
           {availableTextLangs.length > 0 && (
-            <div className="flex flex-col items-start lg:items-end gap-2">
-              <p className="text-xs font-medium text-[#78716C]">
-                {dict.readingSectionLabel}
-              </p>
+            <div className="flex flex-col items-start gap-2.5 lg:items-end">
+              <div className="flex w-full flex-wrap items-center justify-between gap-2 lg:w-auto lg:justify-end">
+                <p className="text-xs font-medium text-[#78716C]">
+                  {dict.readingSectionLabel}
+                </p>
+
+                {/* Comfortable Text-Size Adjuster (A- / A+) */}
+                <div
+                  role="group"
+                  aria-label="Text size"
+                  className="inline-flex items-center rounded-lg border border-[#E5DFD3] bg-white p-0.5"
+                >
+                  <button
+                    type="button"
+                    aria-label="Decrease text size"
+                    disabled={scaleIdx === 0}
+                    onClick={() =>
+                      setTextScale(TEXT_SCALES[Math.max(0, scaleIdx - 1)])
+                    }
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#44403C] hover:bg-[#F4EFE6] disabled:opacity-35"
+                  >
+                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <span className="px-1.5 font-serif text-xs font-semibold text-[#44403C] select-none">
+                    Aa
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Increase text size"
+                    disabled={scaleIdx === TEXT_SCALES.length - 1}
+                    onClick={() =>
+                      setTextScale(
+                        TEXT_SCALES[Math.min(TEXT_SCALES.length - 1, scaleIdx + 1)]
+                      )
+                    }
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#44403C] hover:bg-[#F4EFE6] disabled:opacity-35"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
               <div
                 role="tablist"
                 aria-label={dict.readingSectionLabel}
-                className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-[#EFEAE0] p-1"
+                className="flex w-full flex-wrap items-center gap-1 rounded-lg bg-[#EFEAE0] p-1 sm:inline-flex sm:w-auto"
               >
                 {availableTextLangs.map((lang) => {
                   const isActiveSingle =
@@ -357,10 +444,10 @@ export function BilingualReader({
                       role="tab"
                       aria-selected={isActiveSingle}
                       onClick={() => onSelectSingleLanguage(lang)}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                      className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap sm:flex-initial ${
                         isActiveSingle
                           ? "bg-[#1E4D3B] text-white"
-                          : "text-[#57534E] hover:bg-white/70 hover:text-[#1C1917]"
+                          : "text-[#44403C] hover:bg-white/70 hover:text-[#1C1917]"
                       }`}
                     >
                       <span
@@ -381,10 +468,10 @@ export function BilingualReader({
                     role="tab"
                     aria-selected={isParallelActive}
                     onClick={onSelectParallelMode}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap sm:flex-initial ${
                       isParallelActive
                         ? "bg-[#1C1917] text-white"
-                        : "text-[#57534E] hover:bg-white/70 hover:text-[#1C1917]"
+                        : "text-[#44403C] hover:bg-white/70 hover:text-[#1C1917]"
                     }`}
                   >
                     <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -397,7 +484,7 @@ export function BilingualReader({
 
               {/* Optional Per-Column Toggle when viewing 3-language Parallel Mode */}
               {isParallelActive && availableTextLangs.length === 3 && (
-                <div className="flex items-center gap-2 text-[11px] text-[#78716C]">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[#57534E]">
                   {availableTextLangs.map((lang) => {
                     const checked = effectiveParallelLangs.includes(lang);
                     const disabled =
@@ -405,8 +492,10 @@ export function BilingualReader({
                     return (
                       <label
                         key={lang}
-                        className={`inline-flex items-center gap-1 select-none ${
-                          disabled ? "opacity-60" : "cursor-pointer hover:text-[#1C1917]"
+                        className={`inline-flex min-h-[32px] items-center gap-1.5 select-none ${
+                          disabled
+                            ? "opacity-60"
+                            : "cursor-pointer hover:text-[#1C1917]"
                         }`}
                       >
                         <input
@@ -414,7 +503,7 @@ export function BilingualReader({
                           checked={checked}
                           disabled={disabled}
                           onChange={() => onToggleParallelColumn(lang)}
-                          className="accent-[#1E4D3B]"
+                          className="h-4 w-4 accent-[#1E4D3B]"
                         />
                         <span>{langLabel(lang)}</span>
                       </label>
@@ -433,31 +522,32 @@ export function BilingualReader({
         )}
       </header>
 
-      {/* Manuscript Reading Canvas */}
+      {/* Manuscript Reading Canvas — edge-to-edge breathable sheet on mobile, curated 65–72ch column on desktop */}
       {isLoadingTranscript && rows.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
           <Loader2
             className="h-5 w-5 animate-spin text-[#1E4D3B]"
             aria-hidden="true"
           />
-          <p className="mt-3 text-xs text-[#78716C]">{dict.loadingTranscript}</p>
+          <p className="mt-3 text-sm text-[#78716C]">{dict.loadingTranscript}</p>
         </div>
       ) : colCount === 0 || rows.length === 0 ? (
-        <div className="mx-auto mt-10 max-w-2xl rounded-xl border border-[#E5DFD3] bg-white px-8 py-14 text-center">
+        <div className="mx-4 mt-8 max-w-2xl rounded-xl border border-[#E5DFD3] bg-white px-6 py-14 text-center sm:mx-auto sm:mt-10 sm:px-8">
           <p className="text-sm leading-relaxed text-[#57534E]">
             {dict.transcriptComingSoon}
           </p>
         </div>
       ) : !isParallelActive && resolvedSingleLang ? (
-        /* Single-Language Monograph Mode (strictly renders ONLY resolvedSingleLang) */
-        <article className="mx-auto mt-10 max-w-2xl rounded-xl border border-[#E5DFD3] bg-white px-7 py-10 sm:px-12 sm:py-12">
-          <p className="text-xs font-medium tracking-wide uppercase text-[#78716C]">
-            {langLabel(resolvedSingleLang)}{" "}
+        /* Single-Language Monograph Mode */
+        <article className="mx-auto border-y border-[#E5DFD3] bg-white px-5 py-8 sm:mt-10 sm:max-w-[720px] sm:rounded-xl sm:border sm:px-12 sm:py-12">
+          <p className="text-xs font-medium tracking-wider uppercase text-[#78716C]">
+            {langLabel(resolvedSingleLang)}
+            <span aria-hidden="true"> · </span>
             <span className="font-mono text-[11px] text-[#A8A29E]">
-              · {langCode(resolvedSingleLang)}
+              {langCode(resolvedSingleLang)}
             </span>
           </p>
-          <div className="mt-6 space-y-6">
+          <div className="mt-6 space-y-6 sm:space-y-7">
             {rows.map((row) => {
               const seg = row[resolvedSingleLang];
               if (!seg) return null;
@@ -469,15 +559,20 @@ export function BilingualReader({
                       onClick={() => {
                         if (row.seconds !== null) onSeekAudio(row.seconds);
                       }}
-                      className="mb-1.5 inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-[#78716C] hover:text-[#1E4D3B]"
+                      title={
+                        hasActiveAudioForDiscourse
+                          ? `Seek audio to ${row.timestamp}`
+                          : row.timestamp
+                      }
+                      className="mb-1.5 inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-[#78716C] transition-colors hover:text-[#1E4D3B]"
                     >
-                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{row.timestamp}</span>
                     </button>
                   )}
                   <p
                     lang={htmlLang(resolvedSingleLang)}
-                    className="text-base leading-[1.85] text-[#1C1917]"
+                    className={`${singleProseClass} text-[#1C1917]`}
                   >
                     {seg.text}
                   </p>
@@ -488,9 +583,9 @@ export function BilingualReader({
         </article>
       ) : (
         /* Adaptive 2-Column or 3-Column Parallel Timestamp-Aligned Reader */
-        <div className="mt-8 overflow-hidden rounded-xl border border-[#E5DFD3] bg-white">
+        <div className="border-y border-[#E5DFD3] bg-white sm:mt-8 sm:overflow-hidden sm:rounded-xl sm:border">
           <div
-            className={`hidden border-b border-[#E5DFD3] bg-[#FAF9F6] px-6 py-3 lg:grid ${
+            className={`hidden border-b border-[#E5DFD3] bg-[#FAF9F6] px-6 py-3.5 lg:grid ${
               effectiveParallelLangs.length === 3
                 ? "lg:grid-cols-3"
                 : "lg:grid-cols-2"
@@ -499,12 +594,12 @@ export function BilingualReader({
             {effectiveParallelLangs.map((lang, idx) => (
               <p
                 key={lang}
-                className={`text-xs font-medium text-[#57534E] ${
+                className={`text-xs font-semibold text-[#44403C] ${
                   idx > 0 ? "lg:pl-7" : ""
                 }`}
               >
                 {langLabel(lang)}{" "}
-                <span className="font-mono text-[11px] text-[#A8A29E]">
+                <span className="font-mono text-[11px] font-normal text-[#A8A29E]">
                   · {langCode(lang)}
                 </span>
               </p>
@@ -513,8 +608,8 @@ export function BilingualReader({
 
           <div className="divide-y divide-[#EFEAE0]">
             {rows.map((row, rowIdx) => (
-              <div key={row.key} className="px-6 py-5">
-                <div className="mb-3 flex items-center gap-2.5 text-[11px] text-[#78716C]">
+              <div key={row.key} className="px-5 py-6 sm:px-6">
+                <div className="mb-3.5 flex items-center gap-2.5 text-xs text-[#78716C]">
                   <span className="font-mono tabular-nums text-[#A8A29E]">
                     {String(rowIdx + 1).padStart(2, "0")}
                   </span>
@@ -531,9 +626,9 @@ export function BilingualReader({
                             ? `Seek audio to ${row.timestamp}`
                             : row.timestamp
                         }
-                        className="inline-flex items-center gap-1 font-mono tabular-nums text-[#57534E] transition-colors hover:text-[#1E4D3B]"
+                        className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[#57534E] transition-colors hover:text-[#1E4D3B]"
                       >
-                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{row.timestamp}</span>
                       </button>
                     </>
@@ -562,16 +657,12 @@ export function BilingualReader({
                             : ""
                         }`}
                       >
-                        <p className="mb-1 text-[11px] font-medium text-[#A8A29E] lg:hidden">
+                        <p className="mb-1.5 text-xs font-semibold text-[#78716C] lg:hidden">
                           {langLabel(lang)}
                         </p>
                         <p
                           lang={htmlLang(lang)}
-                          className={`leading-[1.82] text-[#1C1917] ${
-                            effectiveParallelLangs.length === 3
-                              ? "text-[14.5px]"
-                              : "text-[15px]"
-                          }`}
+                          className={`${parallelProseClass} text-[#1C1917]`}
                         >
                           {seg?.text ?? (
                             <span className="italic text-[#A8A29E]">—</span>
@@ -587,9 +678,9 @@ export function BilingualReader({
         </div>
       )}
 
-      {/* Related Discourses Strip for Seamless Casual Exploration */}
+      {/* Related Discourses Strip */}
       {relatedDiscourses.length > 0 && (
-        <section className="mt-14 border-t border-[#E5DFD3] pt-9">
+        <section className="mt-12 border-t border-[#E5DFD3] px-4 pt-9 sm:mt-14 sm:px-0">
           <h2 className="font-serif text-2xl font-semibold text-[#1C1917]">
             {dict.relatedDiscoursesTitle}
           </h2>
@@ -610,7 +701,7 @@ export function BilingualReader({
                   onClick={() => onSelectDiscourse(rel)}
                   className="rounded-xl border border-[#E5DFD3] bg-white p-5 text-left transition-colors hover:border-[#1E4D3B]/50 hover:bg-[#FAF8F4]"
                 >
-                  <p className="font-mono text-[11px] tabular-nums text-[#78716C]">
+                  <p className="font-mono text-xs tabular-nums text-[#78716C]">
                     {rel.number || "—"} ·{" "}
                     {rel.sayadaw === UNKNOWN_SAYADAW_KEY
                       ? dict.unknownSayadaw

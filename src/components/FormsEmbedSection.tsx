@@ -82,7 +82,7 @@ export function FormsEmbedSection({
                 <a
                   href={validated.cleanRawUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6CEBE] bg-white px-3 py-1.5 text-xs font-medium text-[#1E4D3B] hover:bg-[#F4EFE6] whitespace-nowrap"
                 >
                   <span>{dict.openExternalForm}</span>

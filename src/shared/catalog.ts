@@ -25,6 +25,7 @@ export interface DiscourseRecord {
   number: string;
   baseFilename: string;
   slugTitle: string;
+  customTitle?: { vi?: string; en?: string; my?: string };
   dateRaw: string;
   dateDisplayEng: string;
   dateDisplayViet: string;
@@ -103,11 +104,13 @@ export function sanitizePathSegment(
     .replace(/\.{2,}/g, " ")
     .replace(/[\u0000-\u001f\u007f]/g, "")
     .replace(/^\.+/, "")
-    .replace(/\s+/g, allowSpaces ? " " : "_")
-    .trim();
+    .trim()
+    .replace(/\s+/g, allowSpaces ? " " : "_");
 
   if (!cleaned) return fallback;
-  return allowSpaces ? cleaned : cleaned.replace(/_+/g, "_");
+  if (allowSpaces) return cleaned;
+  const trimmedUnderscores = cleaned.replace(/_+/g, "_").replace(/^_+|_+$/g, "");
+  return trimmedUnderscores || fallback;
 }
 
 /**
@@ -475,3 +478,103 @@ export function buildCatalogFromEntries(
 
   return { source, repo, teachers };
 }
+
+export interface DiscourseMetaLike {
+  number?: string;
+  slugTitle?: string;
+  dateRaw?: string;
+  title?: { vi?: string; en?: string; my?: string };
+  keywords?: string[];
+  lineage?: string;
+  sayadaw?: string;
+}
+
+/**
+ * Merges a discovered DiscourseRecord with optional Admin metadata overrides.
+ * Allows editing number, title/slugTitle, localized display titles, dateRaw,
+ * lineage, sayadaw, and keywords cleanly without hardcoding.
+ */
+export function mergeDiscourseWithMeta(
+  discourse: DiscourseRecord,
+  meta: DiscourseMetaLike | undefined
+): DiscourseRecord {
+  if (!meta) return discourse;
+
+  const nextDateRaw = meta.dateRaw !== undefined ? meta.dateRaw : discourse.dateRaw;
+  const parsedDate =
+    meta.dateRaw !== undefined
+      ? parseDateRaw(nextDateRaw)
+      : {
+          eng: discourse.dateDisplayEng,
+          viet: discourse.dateDisplayViet,
+          my: discourse.dateDisplayMy,
+        };
+
+  const nextSayadaw = meta.sayadaw || discourse.sayadaw;
+
+  return {
+    ...discourse,
+    lineage: meta.lineage || discourse.lineage,
+    sayadaw: nextSayadaw,
+    teacher: nextSayadaw,
+    number: meta.number !== undefined ? meta.number : discourse.number,
+    slugTitle: meta.slugTitle || discourse.slugTitle,
+    customTitle: meta.title ?? discourse.customTitle,
+    dateRaw: nextDateRaw,
+    dateDisplayEng: parsedDate.eng,
+    dateDisplayViet: parsedDate.viet,
+    dateDisplayMy: parsedDate.my,
+    keywords: meta.keywords ?? discourse.keywords,
+  };
+}
+
+/**
+ * Updates discourseMeta entries whenever a Lineage is renamed so discourses
+ * remain linked to the renamed lineage cleanly.
+ */
+export function cascadeLineageRename<T extends { lineage?: string }>(
+  discourseMeta: Record<string, T>,
+  oldName: string,
+  newName: string
+): Record<string, T> {
+  const oldLower = oldName.trim().toLowerCase();
+  const cleanNew = newName.trim();
+  if (!oldLower || !cleanNew || oldLower === cleanNew.toLowerCase()) {
+    return discourseMeta;
+  }
+  const next: Record<string, T> = {};
+  for (const [id, meta] of Object.entries(discourseMeta)) {
+    if (meta.lineage && meta.lineage.trim().toLowerCase() === oldLower) {
+      next[id] = { ...meta, lineage: cleanNew };
+    } else {
+      next[id] = meta;
+    }
+  }
+  return next;
+}
+
+/**
+ * Updates discourseMeta entries whenever a Sayadaw is renamed so discourses
+ * remain linked to the renamed Sayadaw cleanly.
+ */
+export function cascadeSayadawRename<T extends { sayadaw?: string }>(
+  discourseMeta: Record<string, T>,
+  oldName: string,
+  newName: string
+): Record<string, T> {
+  const oldLower = oldName.trim().toLowerCase();
+  const cleanNew = newName.trim();
+  if (!oldLower || !cleanNew || oldLower === cleanNew.toLowerCase()) {
+    return discourseMeta;
+  }
+  const next: Record<string, T> = {};
+  for (const [id, meta] of Object.entries(discourseMeta)) {
+    if (meta.sayadaw && meta.sayadaw.trim().toLowerCase() === oldLower) {
+      next[id] = { ...meta, sayadaw: cleanNew };
+    } else {
+      next[id] = meta;
+    }
+  }
+  return next;
+}
+

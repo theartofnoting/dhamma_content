@@ -48,9 +48,9 @@ export function getDiscourseDisplayTitle(
   transcripts: LoadedTranscripts | undefined,
   locale: SiteLocale
 ): { primary: string; secondary: string } {
-  const titleViet = transcripts?.titles.viet;
-  const titleEng = transcripts?.titles.eng;
-  const titleBurm = transcripts?.titles.burm;
+  const titleViet = discourse.customTitle?.vi || transcripts?.titles.viet;
+  const titleEng = discourse.customTitle?.en || transcripts?.titles.eng;
+  const titleBurm = discourse.customTitle?.my || transcripts?.titles.burm;
 
   const fallback = discourse.number
     ? `${discourse.number}. ${discourse.slugTitle}`
@@ -271,7 +271,7 @@ export function ArchiveView({
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="relative md:col-span-6">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#78716C]"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]"
               aria-hidden="true"
             />
             <input
@@ -280,7 +280,7 @@ export function ArchiveView({
               onChange={(e) => onChangeQuery(e.target.value)}
               placeholder={dict.searchPlaceholder}
               aria-label={dict.searchPlaceholder}
-              className="w-full rounded-lg border border-[#E5DFD3] bg-white py-2 pl-9 pr-3 text-xs text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
+              className="w-full rounded-lg border border-[#E5DFD3] bg-white py-2.5 pl-10 pr-3.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#1E4D3B] focus:outline-none"
             />
           </div>
 
@@ -289,7 +289,7 @@ export function ArchiveView({
               aria-label={dict.lineageLabel}
               value={selectedLineage}
               onChange={(e) => onSelectLineage(e.target.value)}
-              className="w-full rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-xs text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+              className="w-full rounded-lg border border-[#E5DFD3] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
             >
               <option value="all">{dict.filterAllLineages}</option>
               {availableLineages.map((lin) => (
@@ -305,7 +305,7 @@ export function ArchiveView({
               aria-label={dict.sayadawLabel}
               value={selectedSayadaw}
               onChange={(e) => onSelectSayadaw(e.target.value)}
-              className="w-full rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-xs text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
+              className="w-full rounded-lg border border-[#E5DFD3] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] focus:border-[#1E4D3B] focus:outline-none"
             >
               <option value="all">{dict.filterAllSayadaws}</option>
               {availableSayadaws.map((s) => (
@@ -318,7 +318,7 @@ export function ArchiveView({
         </div>
 
         {/* One-Click Language Availability & Topic Filters */}
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-[13px]">
           {(
             [
               { id: "all", label: dict.allFilter },
@@ -334,10 +334,10 @@ export function ArchiveView({
                 key={f.id}
                 type="button"
                 onClick={() => onChangeAvailabilityFilter(f.id)}
-                className={`rounded-md border px-2.5 py-1 transition-colors whitespace-nowrap ${
+                className={`min-h-[38px] rounded-md border px-3 py-1.5 font-medium transition-colors whitespace-nowrap ${
                   active
                     ? "border-[#1E4D3B] bg-[#1E4D3B] text-white"
-                    : "border-[#E5DFD3] bg-white text-[#57534E] hover:border-[#1E4D3B]/40 hover:text-[#1C1917]"
+                    : "border-[#E5DFD3] bg-white text-[#44403C] hover:border-[#1E4D3B]/40 hover:text-[#1C1917]"
                 }`}
               >
                 {f.label}
@@ -358,10 +358,10 @@ export function ArchiveView({
                 key={topic}
                 type="button"
                 onClick={() => onSelectTopic(active ? "all" : topic)}
-                className={`rounded-md border px-2.5 py-1 transition-colors whitespace-nowrap ${
+                className={`min-h-[38px] rounded-md border px-3 py-1.5 font-medium transition-colors whitespace-nowrap ${
                   active
                     ? "border-[#1C1917] bg-[#1C1917] text-white"
-                    : "border-[#E5DFD3] bg-[#F4EFE6]/70 text-[#57534E] hover:text-[#1C1917]"
+                    : "border-[#E5DFD3] bg-[#F4EFE6]/70 text-[#44403C] hover:text-[#1C1917]"
                 }`}
               >
                 {topic}
@@ -384,7 +384,7 @@ export function ArchiveView({
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="mt-4 rounded-lg border border-[#D6CEBE] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#F4EFE6]"
+                className="mt-4 rounded-lg border border-[#D6CEBE] bg-white px-4 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#F4EFE6]"
               >
                 {dict.clearFilters}
               </button>
@@ -416,30 +416,25 @@ export function ArchiveView({
               return (
                 <article
                   key={discourse.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => onOpenDiscourse(discourse)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onOpenDiscourse(discourse);
-                    }
-                  }}
-                  className={`group flex flex-col gap-5 px-5 py-6 transition-colors duration-150 sm:px-7 lg:flex-row lg:items-center lg:justify-between cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#1E4D3B] ${
+                  className={`group flex flex-col gap-4 px-4 py-5 transition-colors duration-150 sm:px-7 sm:py-6 lg:flex-row lg:items-center lg:justify-between ${
                     isPlayingAny ? "bg-[#F4EFE6]/80" : "hover:bg-[#FBF9F5]"
                   }`}
                 >
-                  <div className="flex min-w-0 items-start gap-5">
+                  <button
+                    type="button"
+                    onClick={() => onOpenDiscourse(discourse)}
+                    className="flex min-w-0 flex-1 items-start gap-3.5 text-left sm:gap-5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E4D3B]"
+                  >
                     <span className="mt-1 font-mono text-sm font-medium tabular-nums text-[#78716C] shrink-0">
                       {discourse.number || "—"}
                     </span>
 
                     <div className="min-w-0">
-                      <h3 className="font-serif text-2xl font-semibold text-[#1C1917] group-hover:text-[#1E4D3B] transition-colors">
+                      <h3 className="font-serif text-[22px] font-semibold leading-snug text-[#1C1917] group-hover:text-[#1E4D3B] transition-colors sm:text-2xl">
                         {primary}
                       </h3>
                       {secondary && secondary !== primary && (
-                        <p className="mt-0.5 font-serif text-base italic text-[#57534E]">
+                        <p className="mt-0.5 font-serif text-[15px] italic text-[#57534E]">
                           {secondary}
                         </p>
                       )}
@@ -450,8 +445,10 @@ export function ArchiveView({
                         </p>
                       )}
 
-                      <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#78716C]">
-                        <span>{formatSayadawName(discourse.sayadaw)}</span>
+                      <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#78716C]">
+                        <span className="font-medium text-[#57534E]">
+                          {formatSayadawName(discourse.sayadaw)}
+                        </span>
                         {discourse.lineage &&
                           discourse.lineage !== discourse.sayadaw && (
                             <>
@@ -468,7 +465,7 @@ export function ArchiveView({
                         {availableScripts.length > 0 && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="font-mono text-[11px]">
+                            <span className="font-mono text-xs">
                               {availableScripts.join(" · ")}
                             </span>
                           </>
@@ -483,13 +480,10 @@ export function ArchiveView({
                         )}
                       </div>
                     </div>
-                  </div>
+                  </button>
 
                   {/* Independent MY / EN / VI Audio Controls + Read Action */}
-                  <div
-                    className="flex flex-wrap items-center gap-2 pl-9 lg:pl-0 shrink-0"
-                    onClick={(e) => e.stopPropagation()}
-                  >
+                  <div className="flex flex-wrap items-center gap-2 pl-8 sm:pl-10 lg:pl-0 shrink-0">
                     {LANG_KEYS.map((lang) => {
                       const audio = discourse.audioFiles[lang];
                       const trackKey = `${discourse.id}:${lang}`;
@@ -500,7 +494,7 @@ export function ArchiveView({
                           <span
                             key={lang}
                             title={`${langFullLabel(lang)}: ${dict.audioComingSoon}`}
-                            className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-[#E5DFD3] px-2.5 py-1.5 text-xs text-[#A8A29E] whitespace-nowrap select-none"
+                            className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-dashed border-[#E5DFD3] px-2.5 py-1.5 text-xs text-[#A8A29E] whitespace-nowrap select-none"
                           >
                             <VolumeX className="h-3 w-3" aria-hidden="true" />
                             <span>{langShortLabel(lang)}</span>
@@ -514,17 +508,17 @@ export function ArchiveView({
                           type="button"
                           onClick={() => onPlayAudio(discourse, lang)}
                           title={`${langFullLabel(lang)}${audio.size > 0 ? ` (${formatFileSize(audio.size)})` : ""}`}
-                          className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                          className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                             isPlayingThis
                               ? "border-[#1E4D3B] bg-[#1E4D3B] text-white"
                               : "border-[#E5DFD3] bg-white text-[#1C1917] hover:border-[#1E4D3B] hover:text-[#1E4D3B]"
                           }`}
                         >
                           {isPlayingThis ? (
-                            <Volume2 className="h-3 w-3" aria-hidden="true" />
+                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                           ) : (
                             <Play
-                              className="h-3 w-3 text-[#1E4D3B]"
+                              className="h-3.5 w-3.5 text-[#1E4D3B]"
                               aria-hidden="true"
                             />
                           )}
@@ -536,7 +530,7 @@ export function ArchiveView({
                     <button
                       type="button"
                       onClick={() => onOpenDiscourse(discourse)}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[#F4EFE6] px-3 py-1.5 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#E5DFD3] whitespace-nowrap"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-[#F4EFE6] px-3.5 py-1.5 text-xs font-semibold text-[#1C1917] transition-colors hover:bg-[#E5DFD3] whitespace-nowrap"
                     >
                       <BookOpen
                         className="h-3.5 w-3.5 text-[#1E4D3B]"

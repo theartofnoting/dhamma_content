@@ -192,7 +192,8 @@ export async function fetchCatalog(
 }
 
 export async function fetchArchiveStore(
-  repoTarget?: GitHubRepoTarget
+  repoTarget?: GitHubRepoTarget,
+  authToken?: string
 ): Promise<ArchiveStoreData> {
   const fallback: ArchiveStoreData = {
     version: 2,
@@ -205,9 +206,24 @@ export async function fetchArchiveStore(
     formTabs: [],
   };
 
+  // When authenticated with GitHub, read live archive.json directly via GitHub API
+  // so Admin never overwrites newer commits with a stale CDN/Pages cached file.
+  if (authToken && repoTarget) {
+    try {
+      const { fetchArchiveStoreFromGitHub } = await import("./githubAdmin");
+      const liveArchive = await fetchArchiveStoreFromGitHub({
+        token: authToken,
+        target: repoTarget,
+      });
+      if (liveArchive) return liveArchive;
+    } catch {
+      // Fall through to local/raw fetch
+    }
+  }
+
   try {
     const res = await fetch(resolvePublicUrl("/content/archive.json"), {
-      cache: "no-cache",
+      cache: "no-store",
     });
     if (res.ok) {
       const data = (await res.json()) as Partial<ArchiveStoreData>;
@@ -228,8 +244,8 @@ export async function fetchArchiveStore(
 
   if (repoTarget) {
     try {
-      const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(repoTarget.owner)}/${encodeURIComponent(repoTarget.repo)}/${encodeURIComponent(repoTarget.branch)}/public/content/archive.json`;
-      const res = await fetch(rawUrl);
+      const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(repoTarget.owner)}/${encodeURIComponent(repoTarget.repo)}/${encodeURIComponent(repoTarget.branch)}/public/content/archive.json?_ts=${Date.now()}`;
+      const res = await fetch(rawUrl, { cache: "no-store" });
       if (res.ok) {
         const data = (await res.json()) as Partial<ArchiveStoreData>;
         return {

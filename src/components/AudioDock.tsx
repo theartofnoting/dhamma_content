@@ -143,7 +143,15 @@ export function AudioDock({ track, seekRequest, onClose }: AudioDockProps) {
         onPause={() => setIsPlaying(false)}
       />
 
-      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-4 py-2.5 sm:px-8">
+      {/* Mobile thin top progress bar */}
+      <div className="h-1 w-full bg-[#EFECE6] sm:hidden">
+        <div
+          className="h-full bg-[#1E4D3B] transition-[width] duration-150"
+          style={{ width: `${progressPct}%` }}
+        />
+      </div>
+
+      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-2 sm:gap-4 sm:py-2.5 sm:px-8">
         {/* Track Info */}
         <div className="min-w-0 flex-1 sm:max-w-[320px]">
           <p className="truncate text-xs font-semibold text-[#1C1917]">
@@ -151,11 +159,15 @@ export function AudioDock({ track, seekRequest, onClose }: AudioDockProps) {
           </p>
           <p className="truncate text-[11px] text-[#78716C]">
             {track.languageLabel}
+            <span className="sm:hidden font-mono tabular-nums">
+              {" "}
+              · {formatTimecode(currentTime)}/{formatTimecode(duration)}
+            </span>
           </p>
         </div>
 
         {/* Transport & Scrubber */}
-        <div className="flex flex-1 items-center justify-center gap-3 sm:max-w-[540px]">
+        <div className="flex items-center justify-center gap-2 sm:flex-1 sm:gap-3 sm:max-w-[540px]">
           <button
             type="button"
             onClick={() => skipBy(-10)}
@@ -169,7 +181,7 @@ export function AudioDock({ track, seekRequest, onClose }: AudioDockProps) {
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? "Pause audio" : "Play audio"}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E4D3B] text-white transition-colors hover:bg-[#173D2E]"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1E4D3B] text-white transition-colors hover:bg-[#173D2E]"
           >
             {isBuffering && isPlaying ? (
               <Loader2 className="h-4 w-4 animate-spin" />

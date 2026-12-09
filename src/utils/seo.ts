@@ -8,7 +8,6 @@ const BASE_KEYWORDS = [
   "Thiền Minh Sát",
   "Theravada",
   "Dhamma discourses",
-  "Ovada Katha",
   "Dòng thiền",
   "Sổ tay thực hành",
   "Satipatthana",
@@ -46,7 +45,7 @@ function upsertJsonLd(data: Record<string, unknown>): void {
     script.type = "application/ld+json";
     document.head.appendChild(script);
   }
-  script.textContent = JSON.stringify(data);
+  script.textContent = JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 export function updatePageSeo(params: {

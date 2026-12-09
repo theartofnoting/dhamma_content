@@ -14,6 +14,8 @@ import {
   fetchDiscourseTranscripts,
   resolvePublicUrl,
 } from "./services/catalogClient";
+import { resetGitHubAdminCaches } from "./services/githubAdmin";
+import { mergeDiscourseWithMeta } from "./shared/catalog";
 import type {
   AdminSession,
   ArchiveStoreData,
@@ -119,8 +121,19 @@ export default function App() {
   } | null>(null);
 
   const loadAllData = useCallback(
-    async (forceRefresh = false, targetOverride?: GitHubRepoTarget) => {
+    async (
+      forceRefresh = false,
+      targetOverride?: GitHubRepoTarget,
+      githubTokenOverride?: string,
+      ignorePendingGuard = false
+    ) => {
       const target = targetOverride ?? repoTarget;
+      const ghToken =
+        githubTokenOverride ??
+        (adminSession.isAuthenticated && adminSession.authMode === "github"
+          ? adminSession.token
+          : undefined);
+
       if (forceRefresh) {
         setIsRefreshing(true);
       } else {
@@ -130,18 +143,12 @@ export default function App() {
 
       try {
         const [catalogData, archiveData] = await Promise.all([
-          fetchCatalog(
-            forceRefresh,
-            target,
-            adminSession.isAuthenticated && adminSession.authMode === "github"
-              ? adminSession.token
-              : undefined
-          ),
-          fetchArchiveStore(target),
+          fetchCatalog(forceRefresh, target, ghToken),
+          fetchArchiveStore(target, ghToken),
         ]);
         setCatalog(catalogData);
         setArchive((prev) =>
-          hasPendingAdminChanges ? prev : archiveData
+          hasPendingAdminChanges && !ignorePendingGuard ? prev : archiveData
         );
         if (!activeFormTabId && archiveData.formTabs[0]) {
           setActiveFormTabId(archiveData.formTabs[0].id);
@@ -190,19 +197,12 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Merge discovered discourses with optional Admin SEO metadata (keywords/lineage overrides)
+  // Merge discovered discourses with all editable Admin metadata overrides
   const allDiscourses = useMemo<DiscourseRecord[]>(() => {
     const rawList = catalog?.teachers.flatMap((t) => t.discourses) ?? [];
-    return rawList.map((d) => {
-      const meta = archive.discourseMeta[d.id];
-      if (!meta) return d;
-      return {
-        ...d,
-        lineage: meta.lineage || d.lineage,
-        sayadaw: meta.sayadaw || d.sayadaw,
-        keywords: meta.keywords ?? d.keywords,
-      };
-    });
+    return rawList.map((d) =>
+      mergeDiscourseWithMeta(d, archive.discourseMeta[d.id])
+    );
   }, [archive.discourseMeta, catalog]);
 
   const activeDiscourse = useMemo(
@@ -380,12 +380,21 @@ export default function App() {
       if (!audio) return;
 
       const tr = transcriptCache[discourse.id];
-      const label =
-        (lang === "viet"
+      const customForLang =
+        lang === "viet"
+          ? discourse.customTitle?.vi
+          : lang === "burm"
+            ? discourse.customTitle?.my
+            : discourse.customTitle?.en;
+      const transcriptTitle =
+        lang === "viet"
           ? tr?.titles.viet
           : lang === "burm"
             ? tr?.titles.burm
-            : tr?.titles.eng) ||
+            : tr?.titles.eng;
+      const label =
+        customForLang?.trim() ||
+        transcriptTitle ||
         `${discourse.number ? `${discourse.number}. ` : ""}${discourse.slugTitle}`;
 
       const languageLabel =
@@ -451,28 +460,32 @@ export default function App() {
     return names.size;
   }, [allDiscourses, archive.lineages]);
 
+  const handleAdminLogout = useCallback(() => {
+    resetGitHubAdminCaches();
+    setAdminSession((prev) => ({
+      ...prev,
+      isAuthenticated: false,
+      authMode: null,
+      token: "",
+      githubToken: undefined,
+      user: null,
+    }));
+    setHasPendingAdminChanges(false);
+  }, []);
+
   return (
     <div lang={locale} className="min-h-screen bg-[#FBF9F5] text-[#1C1917]">
       <TopBar
         dict={dict}
         locale={locale}
+        viewMode={viewMode}
         activeSection={viewMode === "admin" ? "admin" : activeSection}
         adminSession={adminSession}
         hasPendingAdminChanges={hasPendingAdminChanges}
         onChangeLocale={handleChangeLocale}
         onNavigateSection={handleNavigateSection}
         onOpenAdmin={handleOpenAdmin}
-        onLogoutAdmin={() => {
-          setAdminSession((prev) => ({
-            ...prev,
-            isAuthenticated: false,
-            authMode: null,
-            token: "",
-            githubToken: undefined,
-            user: null,
-          }));
-          setHasPendingAdminChanges(false);
-        }}
+        onLogoutAdmin={handleAdminLogout}
       />
 
       <main>
@@ -488,22 +501,22 @@ export default function App() {
             onLoginSuccess={(nextSession) => {
               setAdminSession(nextSession);
               setRepoTarget(nextSession.repoTarget);
+              if (nextSession.authMode === "github" && nextSession.token) {
+                void loadAllData(
+                  true,
+                  nextSession.repoTarget,
+                  nextSession.token,
+                  true
+                );
+              }
             }}
             onChangeRepoTarget={(nextTarget) => {
               setRepoTarget(nextTarget);
               setAdminSession((prev) => ({ ...prev, repoTarget: nextTarget }));
-              void loadAllData(true, nextTarget);
+              void loadAllData(true, nextTarget, undefined, true);
             }}
             onLogout={() => {
-              setAdminSession((prev) => ({
-                ...prev,
-                isAuthenticated: false,
-                authMode: null,
-                token: "",
-                githubToken: undefined,
-                user: null,
-              }));
-              setHasPendingAdminChanges(false);
+              handleAdminLogout();
               handleNavigateSection("discourses");
             }}
             onUpdateArchive={(nextArchive, markPending = true) => {
@@ -511,7 +524,7 @@ export default function App() {
               if (markPending) setHasPendingAdminChanges(true);
             }}
             onMarkPublished={() => setHasPendingAdminChanges(false)}
-            onRefreshCatalog={() => loadAllData(true)}
+            onRefreshCatalog={() => loadAllData(true, undefined, undefined, true)}
             onBackToSite={() => handleNavigateSection("discourses")}
           />
         ) : isLoadingInitial ? (

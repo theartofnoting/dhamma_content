@@ -29,13 +29,22 @@ export interface SayadawProfile {
 }
 
 export interface DiscourseMetadataOverride {
+  number?: string;
+  slugTitle?: string;
+  dateRaw?: string;
+  title?: LocalizedText;
   keywords?: string[];
   lineage?: string;
   sayadaw?: string;
   summary?: LocalizedText;
 }
 
-export type TipCategory = "Sitting" | "Walking" | "Daily Life" | "Mindfulness" | "Abhidhamma";
+export type TipCategory =
+  | "Sitting"
+  | "Walking"
+  | "Daily Life"
+  | "Mindfulness"
+  | "Abhidhamma";
 
 export interface PracticeTip {
   id: string;

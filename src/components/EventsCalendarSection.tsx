@@ -212,7 +212,7 @@ export function EventsCalendarSection({
                             <a
                               href={ev.locationOrLink}
                               target="_blank"
-                              rel="noreferrer"
+                              rel="noopener noreferrer"
                               className="text-[#1E4D3B] hover:underline"
                             >
                               Online Session Link
@@ -239,7 +239,7 @@ export function EventsCalendarSection({
                     <a
                       href={buildGoogleCalendarUrl(ev)}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6CEBE] bg-white px-3 py-2 text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#F4EFE6] whitespace-nowrap"
                     >
                       <ExternalLink className="h-3.5 w-3.5 text-[#1E4D3B]" />

@@ -1,10 +1,12 @@
-import { ShieldCheck } from "lucide-react";
+import { Menu, ShieldCheck, X } from "lucide-react";
+import { useState } from "react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import type { AdminSession, PublicSectionId } from "../types/archive";
 
 interface TopBarProps {
   dict: UiDictionary;
   locale: SiteLocale;
+  viewMode: "public" | "reader" | "admin";
   activeSection: PublicSectionId | "admin";
   adminSession: AdminSession;
   hasPendingAdminChanges: boolean;
@@ -23,6 +25,7 @@ const LOCALE_OPTIONS: { id: SiteLocale; short: string; native: string }[] = [
 export function TopBar({
   dict,
   locale,
+  viewMode,
   activeSection,
   adminSession,
   hasPendingAdminChanges,
@@ -31,6 +34,8 @@ export function TopBar({
   onOpenAdmin,
   onLogoutAdmin,
 }: TopBarProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   const navItems: { id: PublicSectionId; label: string }[] = [
     { id: "discourses", label: dict.navDiscourses },
     { id: "lineage", label: dict.navLineage },
@@ -39,142 +44,214 @@ export function TopBar({
     { id: "forms", label: dict.navForms },
   ];
 
+  const handleSelectNav = (section: PublicSectionId) => {
+    setMobileMenuOpen(false);
+    onNavigateSection(section);
+  };
+
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E5DFD3] bg-[#FBF9F5]/95 backdrop-blur-sm">
-      {adminSession.isAuthenticated && (
-        <div className="border-b border-[#E5DFD3] bg-[#1E4D3B] text-white">
-          <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-5 py-2 text-xs sm:px-8">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>
-                {dict.adminBannerSignedIn}
-                {adminSession.user?.login && (
-                  <>
-                    :{" "}
-                    <span className="font-mono">
-                      @{adminSession.user.login}
-                    </span>
-                  </>
-                )}
-              </span>
-              {hasPendingAdminChanges && (
-                <span className="rounded bg-white/15 px-2 py-0.5 font-mono text-[11px]">
-                  Unpublished edits
+    <>
+      <header className="sticky top-0 z-30 border-b border-[#E5DFD3] bg-[#FBF9F5]/95 backdrop-blur-md">
+        {adminSession.isAuthenticated && viewMode !== "admin" && (
+          <div className="border-b border-[#173D2E] bg-[#1E4D3B] text-white">
+            <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-1.5 text-xs sm:px-8">
+              <div className="flex min-w-0 items-center gap-2 truncate">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">
+                  {dict.adminBannerSignedIn}
+                  {adminSession.user?.login && (
+                    <>
+                      {" "}
+                      <span className="font-mono opacity-90">
+                        @{adminSession.user.login}
+                      </span>
+                    </>
+                  )}
                 </span>
-              )}
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={onOpenAdmin}
-                className="underline decoration-white/60 underline-offset-4 hover:decoration-white"
-              >
-                {dict.adminBannerOpen}
-              </button>
-              <button
-                type="button"
-                onClick={onLogoutAdmin}
-                className="text-white/80 hover:text-white"
-              >
-                {dict.adminBannerLogout}
-              </button>
+                {hasPendingAdminChanges && (
+                  <span className="hidden sm:inline font-mono text-[11px] text-[#FDE68A]">
+                    · Unpublished edits
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-4 shrink-0">
+                <button
+                  type="button"
+                  onClick={onOpenAdmin}
+                  className="font-medium underline decoration-white/60 underline-offset-4 hover:decoration-white whitespace-nowrap"
+                >
+                  {dict.adminBannerOpen}
+                </button>
+                <button
+                  type="button"
+                  onClick={onLogoutAdmin}
+                  className="text-white/80 hover:text-white whitespace-nowrap"
+                >
+                  {dict.adminBannerLogout}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8">
-        {/* Zone 1: Brand wordmark */}
-        <button
-          type="button"
-          onClick={() => onNavigateSection("discourses")}
-          className="font-serif text-2xl font-semibold tracking-tight text-[#1C1917] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E4D3B]"
-        >
-          {dict.brand}
-        </button>
+        <div className="mx-auto flex h-14 max-w-[1320px] items-center justify-between gap-4 px-4 sm:h-16 sm:gap-8 sm:px-8">
+          {/* Zone 1: Single-line editorial Brand wordmark */}
+          <button
+            type="button"
+            onClick={() => handleSelectNav("discourses")}
+            className="font-serif text-xl font-semibold tracking-tight text-[#1C1917] sm:text-2xl whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E4D3B]"
+          >
+            {dict.brand}
+          </button>
 
-        {/* Zone 2: Clean 5-link primary navigation */}
-        <nav
-          aria-label="Primary"
-          className="hidden lg:flex items-center gap-6 text-sm font-medium"
-        >
-          {navItems.map((item) => {
-            const isActive = activeSection === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onNavigateSection(item.id)}
-                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E4D3B] ${
-                  isActive
-                    ? "text-[#1C1917]"
-                    : "text-[#57534E] hover:text-[#1C1917]"
-                }`}
-              >
-                {item.label}
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[21px] h-[2px] bg-[#1E4D3B]"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
+          {/* Zone 2: Clear, high-contrast 5-link primary navigation (desktop) */}
+          <nav
+            aria-label="Primary"
+            className="hidden lg:flex h-full items-center gap-7"
+          >
+            {navItems.map((item) => {
+              const isActive =
+                viewMode === "public" && activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => handleSelectNav(item.id)}
+                  className={`relative inline-flex h-full items-center text-[15px] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1E4D3B] ${
+                    isActive
+                      ? "font-semibold text-[#1E4D3B]"
+                      : "font-medium text-[#292524] hover:text-[#1E4D3B]"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-t-full bg-[#1E4D3B]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
 
-        {/* Zone 3: Explicit Trilingual Website Switcher (Tiếng Việt / English / မြန်မာ) */}
-        <div
-          role="group"
-          aria-label="Website language"
-          className="inline-flex items-center rounded-lg border border-[#E5DFD3] bg-[#F4EFE6] p-0.5 shrink-0"
-        >
-          {LOCALE_OPTIONS.map((item) => {
-            const isActive = locale === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => onChangeLocale(item.id)}
-                title={item.native}
-                className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  isActive
-                    ? "bg-[#1E4D3B] text-white"
-                    : "text-[#57534E] hover:text-[#1C1917]"
-                }`}
-              >
-                <span className="hidden sm:inline">{item.native}</span>
-                <span className="sm:hidden font-mono">{item.short}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Mobile horizontal navigation strip */}
-      <nav
-        aria-label="Mobile navigation"
-        className="flex lg:hidden items-center gap-5 overflow-x-auto border-t border-[#E5DFD3]/80 px-5 py-2.5 text-xs font-medium"
-      >
-        {navItems.map((item) => {
-          const isActive = activeSection === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onNavigateSection(item.id)}
-              className={`whitespace-nowrap shrink-0 py-0.5 transition-colors ${
-                isActive
-                  ? "text-[#1E4D3B] font-semibold"
-                  : "text-[#57534E] hover:text-[#1C1917]"
-              }`}
+          {/* Zone 3: Language Switcher + Mobile Menu Trigger */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div
+              role="group"
+              aria-label="Website language"
+              className="inline-flex items-center rounded-lg border border-[#DCD4C6] bg-[#F4EFE6] p-0.5"
             >
-              {item.label}
+              {LOCALE_OPTIONS.map((item) => {
+                const isActive = locale === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => onChangeLocale(item.id)}
+                    title={item.native}
+                    className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                      isActive
+                        ? "bg-[#1E4D3B] text-white"
+                        : "text-[#44403C] hover:text-[#1C1917]"
+                    }`}
+                  >
+                    <span className="hidden sm:inline">{item.native}</span>
+                    <span className="sm:hidden font-mono">{item.short}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileMenuOpen}
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#E5DFD3] bg-white text-[#1C1917] transition-colors hover:bg-[#F4EFE6] lg:hidden"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              )}
             </button>
-          );
-        })}
-      </nav>
-    </header>
+          </div>
+        </div>
+
+        {/* Mobile Navigation Drawer */}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile menu"
+            className="border-t border-[#E5DFD3] bg-[#FBF9F5] px-4 py-3 shadow-sm lg:hidden"
+          >
+            <div className="flex flex-col divide-y divide-[#EFEAE0]">
+              {navItems.map((item) => {
+                const isActive =
+                  viewMode === "public" && activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => handleSelectNav(item.id)}
+                    className={`flex min-h-[48px] w-full items-center justify-between px-2 text-left text-base transition-colors ${
+                      isActive
+                        ? "font-semibold text-[#1E4D3B]"
+                        : "font-medium text-[#1C1917] hover:text-[#1E4D3B]"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="h-2 w-2 rounded-full bg-[#1E4D3B]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        )}
+      </header>
+
+      {/* Non-sticky legible section tabs on mobile/tablet (public browse view only — stays out of the way when reading!) */}
+      {viewMode === "public" && (
+        <nav
+          aria-label="Section tabs"
+          className="border-b border-[#E5DFD3] bg-white lg:hidden"
+        >
+          <div className="flex items-center gap-1 overflow-x-auto px-3 sm:px-6 no-scrollbar">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => handleSelectNav(item.id)}
+                  className={`relative inline-flex min-h-[46px] items-center px-3.5 text-[15px] whitespace-nowrap shrink-0 transition-colors ${
+                    isActive
+                      ? "font-semibold text-[#1E4D3B]"
+                      : "font-medium text-[#44403C] hover:text-[#1C1917]"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-2 bottom-0 h-[2.5px] rounded-t-full bg-[#1E4D3B]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+    </>
   );
 }

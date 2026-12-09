@@ -1,70 +1,5 @@
 import type { ActivityEvent } from "../types/archive";
-
-/**
- * Strictly validates and normalizes Google Forms URLs for safe iframe embedding.
- * Rejects javascript:, data:, or any non-Google Forms host.
- */
-export function normalizeGoogleFormUrl(rawInput: string): {
-  valid: boolean;
-  embedUrl: string;
-  cleanRawUrl: string;
-  error?: string;
-} {
-  const trimmed = rawInput.trim();
-  if (!trimmed) {
-    return { valid: true, embedUrl: "", cleanRawUrl: "" };
-  }
-
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== "https:") {
-      return {
-        valid: false,
-        embedUrl: "",
-        cleanRawUrl: trimmed,
-        error: "Only HTTPS Google Forms links are permitted.",
-      };
-    }
-
-    const host = parsed.hostname.toLowerCase();
-    const isGoogleFormHost =
-      host === "docs.google.com" && parsed.pathname.startsWith("/forms/");
-
-    if (!isGoogleFormHost) {
-      return {
-        valid: false,
-        embedUrl: "",
-        cleanRawUrl: trimmed,
-        error:
-          "Please paste a full https://docs.google.com/forms/... URL (short forms.gle links cannot be embedded directly).",
-      };
-    }
-
-    const embedParsed = new URL(parsed.toString());
-    embedParsed.searchParams.set("embedded", "true");
-    return {
-      valid: true,
-      embedUrl: embedParsed.toString(),
-      cleanRawUrl: parsed.toString(),
-    };
-  } catch {
-    return {
-      valid: false,
-      embedUrl: "",
-      cleanRawUrl: trimmed,
-      error: "Please enter a valid https://docs.google.com/forms/... URL.",
-    };
-  }
-}
-
-export function isSafeHttpUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url.trim());
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
-  } catch {
-    return false;
-  }
-}
+export { isSafeHttpUrl, normalizeGoogleFormUrl } from "../shared/validation";
 
 function escapeIcsText(str: string): string {
   return str
@@ -219,3 +154,24 @@ export function slugifyId(input: string): string {
       .replace(/^-+|-+$/g, "") || `item-${Date.now()}`
   );
 }
+
+export function createId(prefix: string): string {
+  const random = Math.random().toString(36).slice(2, 8);
+  return `${prefix}-${Date.now().toString(36)}-${random}`;
+}
+
+export function parseKeywordsInput(raw: string): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const part of raw.split(/[,;\n]+/)) {
+    const clean = part.trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(clean);
+    }
+  }
+  return result;
+}
+

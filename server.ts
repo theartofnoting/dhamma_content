@@ -10,6 +10,10 @@ import {
   type CatalogResponse,
   type RawAssetEntry,
 } from "./src/shared/catalog.ts";
+import {
+  validateAndSanitizeArchivePayload,
+  validateSafeAssetRelativePath,
+} from "./src/shared/validation.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,15 +34,14 @@ const DEFAULT_GITHUB_BRANCH = (
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
+const MAX_TREE_CACHE_ENTRIES = 24;
+const MAX_TEXT_CACHE_ENTRIES = 200;
+const MAX_PASSWORD_LENGTH = 256;
+const MAX_FILES_PER_REQUEST = 12;
+const MAX_SINGLE_FILE_BYTES = 12 * 1024 * 1024;
+const AUTH_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const AUTH_RATE_LIMIT_MAX_ATTEMPTS = 10;
 const SAFE_REPO_SEGMENT = /^[a-zA-Z0-9._-]{1,100}$/;
-const ALLOWED_ASSET_EXTENSIONS = new Set([
-  ".txt",
-  ".mp3",
-  ".m4a",
-  ".wav",
-  ".ogg",
-  ".opus",
-]);
 
 const SESSION_SIGNING_SECRET =
   process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString("hex");
@@ -48,11 +51,59 @@ const githubTreeCache = new Map<
   { fetchedAt: number; entries: RawAssetEntry[] }
 >();
 const remoteTextCache = new Map<string, { fetchedAt: number; text: string }>();
+const authAttemptsByIp = new Map<string, number[]>();
 
 interface StoredCredentials {
   salt: string;
   hash: string;
   createdAt: string;
+}
+
+function setBoundedCache<K, V>(map: Map<K, V>, key: K, value: V, maxSize: number): void {
+  if (map.has(key)) {
+    map.delete(key);
+  } else if (map.size >= maxSize) {
+    const oldestKey = map.keys().next().value;
+    if (oldestKey !== undefined) {
+      map.delete(oldestKey);
+    }
+  }
+  map.set(key, value);
+}
+
+function getClientIp(req: Request): string {
+  const fwd = req.headers["x-forwarded-for"];
+  if (typeof fwd === "string" && fwd.trim()) {
+    return fwd.split(",")[0].trim();
+  }
+  return req.socket.remoteAddress || "unknown";
+}
+
+function checkAuthRateLimit(req: Request, res: Response): boolean {
+  const ip = getClientIp(req);
+  const now = Date.now();
+  const windowStart = now - AUTH_RATE_LIMIT_WINDOW_MS;
+  const recent = (authAttemptsByIp.get(ip) ?? []).filter((ts) => ts > windowStart);
+
+  if (recent.length >= AUTH_RATE_LIMIT_MAX_ATTEMPTS) {
+    const retryAfterSec = Math.max(
+      1,
+      Math.ceil((recent[0] + AUTH_RATE_LIMIT_WINDOW_MS - now) / 1000)
+    );
+    res.setHeader("Retry-After", String(retryAfterSec));
+    res.status(429).json({
+      error: "Too many sign-in attempts. Please wait a few minutes and try again.",
+    });
+    return false;
+  }
+
+  recent.push(now);
+  setBoundedCache(authAttemptsByIp, ip, recent, 1000);
+  return true;
+}
+
+function clearAuthRateLimit(req: Request): void {
+  authAttemptsByIp.delete(getClientIp(req));
 }
 
 function getEnvAdminPasscode(): string {
@@ -83,7 +134,9 @@ function readStoredCredentials(): StoredCredentials | null {
 }
 
 function hashPasswordWithSalt(password: string, saltHex: string): string {
-  return crypto.scryptSync(password, Buffer.from(saltHex, "hex"), 64).toString("hex");
+  return crypto
+    .scryptSync(password, Buffer.from(saltHex, "hex"), 64)
+    .toString("hex");
 }
 
 function verifyPasswordConstantTime(candidate: string, expected: string): boolean {
@@ -152,11 +205,14 @@ function verifyAdminToken(token: string): boolean {
   }
 }
 
-function requireAdminAuth(req: Request, res: Response, next: NextFunction): void {
+function extractBearerToken(req: Request): string {
   const authHeader = req.headers.authorization || "";
   const match = authHeader.match(/^Bearer\s+(.+)$/i);
-  const token = match ? match[1].trim() : "";
+  return match ? match[1].trim() : "";
+}
 
+function requireAdminAuth(req: Request, res: Response, next: NextFunction): void {
+  const token = extractBearerToken(req);
   if (!token || !verifyAdminToken(token)) {
     res.status(401).json({ error: "Admin authentication required." });
     return;
@@ -165,41 +221,84 @@ function requireAdminAuth(req: Request, res: Response, next: NextFunction): void
 }
 
 function resolveSafeAssetPath(rawPath: string): string | null {
-  const clean = rawPath.replace(/^\/+/, "").trim();
-  if (
-    !clean.startsWith("public/assets/") ||
-    clean.includes("..") ||
-    clean.includes("\\") ||
-    clean.includes("\0")
-  ) {
-    return null;
-  }
-  const ext = path.extname(clean).toLowerCase();
-  if (!ALLOWED_ASSET_EXTENSIONS.has(ext)) {
-    return null;
-  }
+  const clean = validateSafeAssetRelativePath(rawPath);
+  if (!clean) return null;
+
   const relativeToPublic = clean.slice("public/".length);
   const resolved = path.resolve(PUBLIC_DIR, relativeToPublic);
   if (!resolved.startsWith(ASSETS_ROOT + path.sep)) {
     return null;
   }
+
+  // Symlink confinement check on nearest existing ancestor inside ASSETS_ROOT
+  try {
+    const realAssetsRoot = fs.existsSync(ASSETS_ROOT)
+      ? fs.realpathSync(ASSETS_ROOT)
+      : ASSETS_ROOT;
+    let cursor = path.dirname(resolved);
+    while (cursor.length >= ASSETS_ROOT.length && !fs.existsSync(cursor)) {
+      const parent = path.dirname(cursor);
+      if (parent === cursor) break;
+      cursor = parent;
+    }
+    if (fs.existsSync(cursor)) {
+      const realCursor = fs.realpathSync(cursor);
+      if (
+        realCursor !== realAssetsRoot &&
+        !realCursor.startsWith(realAssetsRoot + path.sep)
+      ) {
+        return null;
+      }
+    }
+  } catch {
+    return null;
+  }
+
   return resolved;
 }
 
-function resolveSafeRepoParams(query: Record<string, unknown>): {
+/**
+ * Unauthenticated callers are always pinned to the configured default repository
+ * to prevent open proxy abuse and cache exhaustion. Authenticated admins may
+ * inspect an alternate validated repository target.
+ */
+function resolveSafeRepoParams(req: Request): {
   owner: string;
   repo: string;
   branch: string;
 } {
+  const defaults = {
+    owner: DEFAULT_GITHUB_OWNER,
+    repo: DEFAULT_GITHUB_REPO,
+    branch: DEFAULT_GITHUB_BRANCH,
+  };
+
+  const token = extractBearerToken(req);
+  if (!token || !verifyAdminToken(token)) {
+    return defaults;
+  }
+
+  const query = req.query as Record<string, unknown>;
   const rawOwner = typeof query.owner === "string" ? query.owner.trim() : "";
   const rawRepo = typeof query.repo === "string" ? query.repo.trim() : "";
   const rawBranch = typeof query.branch === "string" ? query.branch.trim() : "";
 
   return {
-    owner: SAFE_REPO_SEGMENT.test(rawOwner) ? rawOwner : DEFAULT_GITHUB_OWNER,
-    repo: SAFE_REPO_SEGMENT.test(rawRepo) ? rawRepo : DEFAULT_GITHUB_REPO,
-    branch: SAFE_REPO_SEGMENT.test(rawBranch) ? rawBranch : DEFAULT_GITHUB_BRANCH,
+    owner: SAFE_REPO_SEGMENT.test(rawOwner) ? rawOwner : defaults.owner,
+    repo: SAFE_REPO_SEGMENT.test(rawRepo) ? rawRepo : defaults.repo,
+    branch: SAFE_REPO_SEGMENT.test(rawBranch) ? rawBranch : defaults.branch,
   };
+}
+
+function writeFileAtomically(filePath: string, content: string): void {
+  const dir = path.dirname(filePath);
+  fs.mkdirSync(dir, { recursive: true });
+  const tempPath = path.join(
+    dir,
+    `.${path.basename(filePath)}.${crypto.randomBytes(6).toString("hex")}.tmp`
+  );
+  fs.writeFileSync(tempPath, content, "utf-8");
+  fs.renameSync(tempPath, filePath);
 }
 
 function scanLocalAssets(dir: string, entries: RawAssetEntry[]): void {
@@ -242,6 +341,7 @@ async function fetchGitHubTreeEntries(
   try {
     const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
     const response = await fetch(url, {
+      signal: AbortSignal.timeout(10000),
       headers: {
         Accept: "application/vnd.github+json",
         "User-Agent": "vipassana-bhavana-archive",
@@ -271,7 +371,12 @@ async function fetchGitHubTreeEntries(
         url: `${rawBase}/${encodeAssetPath(node.path)}`,
       }));
 
-    githubTreeCache.set(cacheKey, { fetchedAt: Date.now(), entries });
+    setBoundedCache(
+      githubTreeCache,
+      cacheKey,
+      { fetchedAt: Date.now(), entries },
+      MAX_TREE_CACHE_ENTRIES
+    );
     return entries;
   } catch {
     return cached?.entries ?? [];
@@ -300,14 +405,32 @@ async function getDiscoveredCatalog(
 
 async function createServer() {
   const app = express();
+  app.disable("x-powered-by");
+
+  // Security headers (omits X-Frame-Options so AI Studio iframe preview works cleanly)
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader(
+      "Permissions-Policy",
+      "camera=(), microphone=(), geolocation=()"
+    );
+    next();
+  });
+
   app.use(express.json({ limit: "15mb" }));
 
   // --- Public Catalog & Transcripts ---
   app.get("/api/catalog", async (req, res) => {
     try {
       const forceRefresh = req.query.refresh === "1";
-      const { owner, repo, branch } = resolveSafeRepoParams(req.query);
-      const catalog = await getDiscoveredCatalog(owner, repo, branch, forceRefresh);
+      const { owner, repo, branch } = resolveSafeRepoParams(req);
+      const catalog = await getDiscoveredCatalog(
+        owner,
+        repo,
+        branch,
+        forceRefresh
+      );
       res.setHeader("Cache-Control", "no-store");
       res.json(catalog);
     } catch (error) {
@@ -320,33 +443,28 @@ async function createServer() {
     const rawPath =
       typeof req.query.path === "string" ? req.query.path.trim() : "";
     const forceRefresh = req.query.refresh === "1";
-    const { owner, repo, branch } = resolveSafeRepoParams(req.query);
+    const { owner, repo, branch } = resolveSafeRepoParams(req);
 
-    if (
-      !rawPath.startsWith("public/assets/") ||
-      !rawPath.toLowerCase().endsWith(".txt") ||
-      rawPath.includes("..") ||
-      rawPath.includes("\\")
-    ) {
+    const safeRelPath = validateSafeAssetRelativePath(rawPath);
+    if (!safeRelPath || !safeRelPath.toLowerCase().endsWith(".txt")) {
       res.status(400).json({ error: "Invalid transcript path." });
       return;
     }
 
-    const relativeToPublic = rawPath.slice("public/".length);
-    const resolvedLocal = path.resolve(PUBLIC_DIR, relativeToPublic);
-
+    const resolvedLocal = resolveSafeAssetPath(safeRelPath);
     if (
-      resolvedLocal.startsWith(ASSETS_ROOT + path.sep) &&
+      resolvedLocal &&
       fs.existsSync(resolvedLocal) &&
       fs.statSync(resolvedLocal).isFile()
     ) {
       const text = fs.readFileSync(resolvedLocal, "utf-8");
+      res.setHeader("Cache-Control", "no-store");
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       res.send(text);
       return;
     }
 
-    const cacheKey = `${owner}/${repo}@${branch}:${rawPath}`;
+    const cacheKey = `${owner}/${repo}@${branch}:${safeRelPath}`;
     const cached = remoteTextCache.get(cacheKey);
     if (!forceRefresh && cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
@@ -356,7 +474,8 @@ async function createServer() {
 
     try {
       const rawBase = `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branch)}`;
-      const upstream = await fetch(`${rawBase}/${encodeAssetPath(rawPath)}`, {
+      const upstream = await fetch(`${rawBase}/${encodeAssetPath(safeRelPath)}`, {
+        signal: AbortSignal.timeout(10000),
         headers: { "User-Agent": "vipassana-bhavana-archive" },
       });
       if (!upstream.ok) {
@@ -366,7 +485,12 @@ async function createServer() {
         return;
       }
       const text = await upstream.text();
-      remoteTextCache.set(cacheKey, { fetchedAt: Date.now(), text });
+      setBoundedCache(
+        remoteTextCache,
+        cacheKey,
+        { fetchedAt: Date.now(), text },
+        MAX_TEXT_CACHE_ENTRIES
+      );
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       res.send(text);
     } catch {
@@ -387,6 +511,8 @@ async function createServer() {
   });
 
   app.post("/api/admin/setup", (req, res) => {
+    if (!checkAuthRateLimit(req, res)) return;
+
     const envPasscode = getEnvAdminPasscode();
     if (envPasscode.length > 0 || readStoredCredentials()) {
       res.status(409).json({
@@ -397,9 +523,9 @@ async function createServer() {
 
     const password =
       typeof req.body?.password === "string" ? req.body.password : "";
-    if (password.trim().length < 8) {
+    if (password.trim().length < 8 || password.length > MAX_PASSWORD_LENGTH) {
       res.status(400).json({
-        error: "Please choose an admin password of at least 8 characters.",
+        error: "Please choose an admin password between 8 and 256 characters.",
       });
       return;
     }
@@ -418,7 +544,9 @@ async function createServer() {
         mode: 0o600,
         flag: "wx",
       });
+      clearAuthRateLimit(req);
       const token = signAdminToken();
+      res.setHeader("Cache-Control", "no-store");
       res.json({ token });
     } catch {
       res.status(409).json({
@@ -428,10 +556,12 @@ async function createServer() {
   });
 
   app.post("/api/admin/login", (req, res) => {
+    if (!checkAuthRateLimit(req, res)) return;
+
     const password =
       typeof req.body?.password === "string" ? req.body.password : "";
-    if (!password) {
-      res.status(400).json({ error: "Please enter your admin password." });
+    if (!password || password.length > MAX_PASSWORD_LENGTH) {
+      res.status(400).json({ error: "Please enter a valid admin password." });
       return;
     }
 
@@ -441,6 +571,8 @@ async function createServer() {
         res.status(401).json({ error: "Invalid admin password." });
         return;
       }
+      clearAuthRateLimit(req);
+      res.setHeader("Cache-Control", "no-store");
       res.json({ token: signAdminToken() });
       return;
     }
@@ -458,42 +590,27 @@ async function createServer() {
       return;
     }
 
+    clearAuthRateLimit(req);
+    res.setHeader("Cache-Control", "no-store");
     res.json({ token: signAdminToken() });
   });
 
   app.put("/api/admin/archive", requireAdminAuth, (req, res) => {
-    const payload = req.body?.archive;
-    if (
-      !payload ||
-      typeof payload !== "object" ||
-      !Array.isArray(payload.lineages) ||
-      !Array.isArray(payload.sayadaws) ||
-      !Array.isArray(payload.tips) ||
-      !Array.isArray(payload.events) ||
-      !Array.isArray(payload.formTabs)
-    ) {
-      res.status(400).json({ error: "Invalid archive payload structure." });
+    const validated = validateAndSanitizeArchivePayload(req.body?.archive);
+    if (!validated.valid || !validated.archive) {
+      res.status(400).json({
+        error: validated.error || "Invalid archive payload structure.",
+      });
       return;
     }
 
-    const nextArchive = {
-      ...payload,
-      version: typeof payload.version === "number" ? payload.version : 2,
-      updatedAt: new Date().toISOString(),
-      discourseMeta:
-        payload.discourseMeta && typeof payload.discourseMeta === "object"
-          ? payload.discourseMeta
-          : {},
-    };
-
     try {
-      fs.mkdirSync(path.dirname(ARCHIVE_FILE), { recursive: true });
-      fs.writeFileSync(
+      writeFileAtomically(
         ARCHIVE_FILE,
-        JSON.stringify(nextArchive, null, 2) + "\n",
-        "utf-8"
+        JSON.stringify(validated.archive, null, 2) + "\n"
       );
-      res.json({ ok: true, updatedAt: nextArchive.updatedAt });
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ ok: true, updatedAt: validated.archive.updatedAt });
     } catch (error) {
       console.error("Archive save error:", error);
       res.status(500).json({ error: "Unable to save archive content." });
@@ -502,8 +619,10 @@ async function createServer() {
 
   app.put("/api/admin/discourse", requireAdminAuth, (req, res) => {
     const files = Array.isArray(req.body?.files) ? req.body.files : [];
-    if (files.length === 0) {
-      res.status(400).json({ error: "No discourse files provided." });
+    if (files.length === 0 || files.length > MAX_FILES_PER_REQUEST) {
+      res.status(400).json({
+        error: `Provide between 1 and ${MAX_FILES_PER_REQUEST} discourse files.`,
+      });
       return;
     }
 
@@ -522,11 +641,22 @@ async function createServer() {
 
         fs.mkdirSync(path.dirname(resolved), { recursive: true });
         if (typeof item.text === "string") {
+          if (Buffer.byteLength(item.text, "utf-8") > MAX_SINGLE_FILE_BYTES) {
+            res.status(413).json({ error: `Text file exceeds size limit: ${item.path}` });
+            return;
+          }
           fs.writeFileSync(resolved, item.text, "utf-8");
         } else if (typeof item.base64 === "string") {
-          fs.writeFileSync(resolved, Buffer.from(item.base64, "base64"));
+          const buf = Buffer.from(item.base64, "base64");
+          if (buf.byteLength === 0 || buf.byteLength > MAX_SINGLE_FILE_BYTES) {
+            res.status(413).json({ error: `Audio file exceeds size limit: ${item.path}` });
+            return;
+          }
+          fs.writeFileSync(resolved, buf);
         } else {
-          res.status(400).json({ error: `Missing file content for ${item.path}` });
+          res
+            .status(400)
+            .json({ error: `Missing file content for ${item.path}` });
           return;
         }
         writtenPaths.push(item.path);
@@ -534,6 +664,7 @@ async function createServer() {
 
       githubTreeCache.clear();
       remoteTextCache.clear();
+      res.setHeader("Cache-Control", "no-store");
       res.json({ ok: true, writtenPaths });
     } catch (error) {
       console.error("Discourse save error:", error);
@@ -543,8 +674,10 @@ async function createServer() {
 
   app.delete("/api/admin/discourse", requireAdminAuth, (req, res) => {
     const paths = Array.isArray(req.body?.paths) ? req.body.paths : [];
-    if (paths.length === 0) {
-      res.status(400).json({ error: "No file paths provided." });
+    if (paths.length === 0 || paths.length > MAX_FILES_PER_REQUEST) {
+      res.status(400).json({
+        error: `Provide between 1 and ${MAX_FILES_PER_REQUEST} file paths.`,
+      });
       return;
     }
 
@@ -564,6 +697,7 @@ async function createServer() {
       }
       githubTreeCache.clear();
       remoteTextCache.clear();
+      res.setHeader("Cache-Control", "no-store");
       res.json({ ok: true, deletedPaths });
     } catch (error) {
       console.error("Discourse delete error:", error);

@@ -13,6 +13,43 @@ export interface WritableRepoSummary {
 }
 
 /**
+ * In-memory cache of the latest committed blob SHA per (owner/repo/branch/path)
+ * so rapid consecutive edits never depend on a stale browser GET cache.
+ */
+const knownFileShas = new Map<string, string>();
+
+/**
+ * Promise queue that serializes repository writes so two quick edits
+ * never race and produce a 409 SHA mismatch against the same file.
+ */
+let writeQueue: Promise<unknown> = Promise.resolve();
+
+function enqueueGitHubWrite<T>(task: () => Promise<T>): Promise<T> {
+  const next = writeQueue.then(task, task);
+  writeQueue = next.then(
+    () => undefined,
+    () => undefined
+  );
+  return next;
+}
+
+export function resetGitHubAdminCaches(): void {
+  knownFileShas.clear();
+  writeQueue = Promise.resolve();
+}
+
+function shaCacheKey(target: GitHubRepoTarget, cleanPath: string): string {
+  return `${target.owner}/${target.repo}@${target.branch}:${cleanPath}`.toLowerCase();
+}
+
+function encodeRepoPath(cleanPath: string): string {
+  return cleanPath
+    .split("/")
+    .map((s) => encodeURIComponent(s))
+    .join("/");
+}
+
+/**
  * Verifies a GitHub Personal Access Token directly against the GitHub API
  * and lists repositories the authenticated user can push to (including the target repo).
  * Token is never persisted to localStorage or sessionStorage.
@@ -34,7 +71,10 @@ export async function verifyGitHubToken(
     Accept: "application/vnd.github+json",
   };
 
-  const userRes = await fetch("https://api.github.com/user", { headers });
+  const userRes = await fetch("https://api.github.com/user", {
+    headers,
+    cache: "no-store",
+  });
   if (!userRes.ok) {
     throw new Error(
       userRes.status === 401
@@ -51,7 +91,7 @@ export async function verifyGitHubToken(
 
   const reposRes = await fetch(
     "https://api.github.com/user/repos?per_page=100&sort=updated",
-    { headers }
+    { headers, cache: "no-store" }
   );
 
   let writableRepos: WritableRepoSummary[] = [];
@@ -85,7 +125,7 @@ export async function verifyGitHubToken(
   ) {
     const directRes = await fetch(
       `https://api.github.com/repos/${encodeURIComponent(preferredTarget.owner)}/${encodeURIComponent(preferredTarget.repo)}`,
-      { headers }
+      { headers, cache: "no-store" }
     );
     if (directRes.ok) {
       const repoData = (await directRes.json()) as {
@@ -126,6 +166,7 @@ function assertSafeRepoPath(filePath: string): string {
     !cleanPath ||
     cleanPath.includes("..") ||
     cleanPath.includes("\\") ||
+    cleanPath.includes("\0") ||
     !(
       cleanPath.startsWith("public/assets/") ||
       cleanPath === "public/content/archive.json" ||
@@ -138,7 +179,86 @@ function assertSafeRepoPath(filePath: string): string {
 }
 
 /**
+ * Fetches the current live blob SHA for a file directly from GitHub,
+ * bypassing browser HTTP caching (`cache: "no-store"` + unique query param).
+ */
+async function fetchLiveFileSha(params: {
+  token: string;
+  target: GitHubRepoTarget;
+  cleanPath: string;
+}): Promise<string | undefined> {
+  const { token, target, cleanPath } = params;
+  const encodedPath = encodeRepoPath(cleanPath);
+  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(target.branch)}&_ts=${Date.now()}`;
+
+  const res = await fetch(apiUrl, {
+    cache: "no-store",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+    },
+  });
+
+  if (res.status === 404) {
+    return undefined;
+  }
+  if (!res.ok) {
+    return undefined;
+  }
+  const existing = (await res.json()) as { sha?: string };
+  return existing.sha;
+}
+
+/**
+ * Fetches the fresh, uncached `public/content/archive.json` directly from the GitHub API
+ * so Admin edits always start from the real latest branch commit (not a stale CDN copy).
+ */
+export async function fetchArchiveStoreFromGitHub(params: {
+  token: string;
+  target: GitHubRepoTarget;
+}): Promise<ArchiveStoreData | null> {
+  const { token, target } = params;
+  const cleanPath = "public/content/archive.json";
+  const encodedPath = encodeRepoPath(cleanPath);
+  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(target.branch)}&_ts=${Date.now()}`;
+
+  const res = await fetch(apiUrl, {
+    cache: "no-store",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+    },
+  });
+
+  if (!res.ok) return null;
+  const payload = (await res.json()) as { content?: string; sha?: string };
+  if (payload.sha) {
+    knownFileShas.set(shaCacheKey(target, cleanPath), payload.sha);
+  }
+  if (!payload.content) return null;
+
+  const cleanedB64 = payload.content.replace(/\s+/g, "");
+  const binary = atob(cleanedB64);
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  const jsonText = new TextDecoder().decode(bytes);
+  const parsed = JSON.parse(jsonText) as Partial<ArchiveStoreData>;
+
+  return {
+    version: typeof parsed.version === "number" ? parsed.version : 2,
+    updatedAt: parsed.updatedAt || new Date().toISOString(),
+    lineages: Array.isArray(parsed.lineages) ? parsed.lineages : [],
+    sayadaws: Array.isArray(parsed.sayadaws) ? parsed.sayadaws : [],
+    discourseMeta: parsed.discourseMeta ?? {},
+    tips: Array.isArray(parsed.tips) ? parsed.tips : [],
+    events: Array.isArray(parsed.events) ? parsed.events : [],
+    formTabs: Array.isArray(parsed.formTabs) ? parsed.formTabs : [],
+  };
+}
+
+/**
  * Commits or updates a single file in the target GitHub repository using the Contents API.
+ * Uses a serialized write queue, cache-busted SHA lookups, SHA tracking from responses,
+ * and automatic retry on HTTP 409 SHA conflict so rapid edits never fail with stale-SHA errors.
  */
 export async function commitFileToGitHub(params: {
   token: string;
@@ -146,61 +266,76 @@ export async function commitFileToGitHub(params: {
   filePath: string;
   base64Content: string;
   commitMessage: string;
-}): Promise<{ htmlUrl: string }> {
-  const { token, target, filePath, base64Content, commitMessage } = params;
-  const cleanPath = assertSafeRepoPath(filePath);
+}): Promise<{ htmlUrl: string; sha?: string }> {
+  return enqueueGitHubWrite(async () => {
+    const { token, target, filePath, base64Content, commitMessage } = params;
+    const cleanPath = assertSafeRepoPath(filePath);
+    const cacheKey = shaCacheKey(target, cleanPath);
 
-  const encodedPath = cleanPath
-    .split("/")
-    .map((s) => encodeURIComponent(s))
-    .join("/");
-
-  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.repo)}/contents/${encodedPath}`;
-  const headers = {
-    Authorization: `Bearer ${token}`,
-    Accept: "application/vnd.github+json",
-    "Content-Type": "application/json",
-  };
-
-  let existingSha: string | undefined;
-  const checkRes = await fetch(
-    `${apiUrl}?ref=${encodeURIComponent(target.branch)}`,
-    { headers }
-  );
-  if (checkRes.ok) {
-    const existing = (await checkRes.json()) as { sha?: string };
-    existingSha = existing.sha;
-  }
-
-  const putRes = await fetch(apiUrl, {
-    method: "PUT",
-    headers,
-    body: JSON.stringify({
-      message: commitMessage,
-      content: base64Content,
-      branch: target.branch,
-      ...(existingSha ? { sha: existingSha } : {}),
-    }),
-  });
-
-  if (!putRes.ok) {
-    const errBody = (await putRes.json().catch(() => ({}))) as {
-      message?: string;
+    const encodedPath = encodeRepoPath(cleanPath);
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.repo)}/contents/${encodedPath}`;
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
     };
-    throw new Error(
-      errBody.message || `GitHub commit failed (HTTP ${putRes.status}).`
-    );
-  }
 
-  const result = (await putRes.json()) as {
-    content?: { html_url?: string };
-  };
+    // Always prefer our freshly tracked SHA or fetch uncached live SHA
+    let currentSha =
+      knownFileShas.get(cacheKey) ??
+      (await fetchLiveFileSha({ token, target, cleanPath }));
 
-  return {
-    htmlUrl:
-      result.content?.html_url ||
-      `https://github.com/${target.owner}/${target.repo}/blob/${target.branch}/${cleanPath}`,
-  };
+    const maxAttempts = 3;
+    let lastError = "GitHub commit failed.";
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        cache: "no-store",
+        headers,
+        body: JSON.stringify({
+          message: commitMessage,
+          content: base64Content,
+          branch: target.branch,
+          ...(currentSha ? { sha: currentSha } : {}),
+        }),
+      });
+
+      if (putRes.ok) {
+        const result = (await putRes.json()) as {
+          content?: { html_url?: string; sha?: string };
+        };
+        if (result.content?.sha) {
+          knownFileShas.set(cacheKey, result.content.sha);
+        }
+        return {
+          htmlUrl:
+            result.content?.html_url ||
+            `https://github.com/${target.owner}/${target.repo}/blob/${target.branch}/${cleanPath}`,
+          sha: result.content?.sha,
+        };
+      }
+
+      const errBody = (await putRes.json().catch(() => ({}))) as {
+        message?: string;
+      };
+      lastError = errBody.message || `GitHub commit failed (HTTP ${putRes.status}).`;
+
+      // Auto-recover from 409 Conflict (stale SHA) or 422 missing/wrong SHA
+      if (
+        (putRes.status === 409 || putRes.status === 422) &&
+        attempt < maxAttempts - 1
+      ) {
+        knownFileShas.delete(cacheKey);
+        currentSha = await fetchLiveFileSha({ token, target, cleanPath });
+        continue;
+      }
+
+      throw new Error(lastError);
+    }
+
+    throw new Error(lastError);
+  });
 }
 
 /**
@@ -212,53 +347,58 @@ export async function deleteFileFromGitHub(params: {
   filePath: string;
   commitMessage: string;
 }): Promise<void> {
-  const { token, target, filePath, commitMessage } = params;
-  const cleanPath = assertSafeRepoPath(filePath);
-  if (!cleanPath.startsWith("public/assets/")) {
-    throw new Error("Only asset files may be deleted.");
-  }
+  return enqueueGitHubWrite(async () => {
+    const { token, target, filePath, commitMessage } = params;
+    const cleanPath = assertSafeRepoPath(filePath);
+    if (!cleanPath.startsWith("public/assets/")) {
+      throw new Error("Only asset files may be deleted.");
+    }
 
-  const encodedPath = cleanPath
-    .split("/")
-    .map((s) => encodeURIComponent(s))
-    .join("/");
-
-  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.repo)}/contents/${encodedPath}`;
-  const headers = {
-    Authorization: `Bearer ${token}`,
-    Accept: "application/vnd.github+json",
-    "Content-Type": "application/json",
-  };
-
-  const checkRes = await fetch(
-    `${apiUrl}?ref=${encodeURIComponent(target.branch)}`,
-    { headers }
-  );
-  if (!checkRes.ok) {
-    if (checkRes.status === 404) return;
-    throw new Error(`Unable to inspect file for deletion (HTTP ${checkRes.status}).`);
-  }
-  const existing = (await checkRes.json()) as { sha?: string };
-  if (!existing.sha) return;
-
-  const delRes = await fetch(apiUrl, {
-    method: "DELETE",
-    headers,
-    body: JSON.stringify({
-      message: commitMessage,
-      sha: existing.sha,
-      branch: target.branch,
-    }),
-  });
-
-  if (!delRes.ok) {
-    const errBody = (await delRes.json().catch(() => ({}))) as {
-      message?: string;
+    const cacheKey = shaCacheKey(target, cleanPath);
+    const encodedPath = encodeRepoPath(cleanPath);
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.repo)}/contents/${encodedPath}`;
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
     };
-    throw new Error(
-      errBody.message || `GitHub delete failed (HTTP ${delRes.status}).`
-    );
-  }
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const liveSha = await fetchLiveFileSha({ token, target, cleanPath });
+      if (!liveSha) {
+        knownFileShas.delete(cacheKey);
+        return;
+      }
+
+      const delRes = await fetch(apiUrl, {
+        method: "DELETE",
+        cache: "no-store",
+        headers,
+        body: JSON.stringify({
+          message: commitMessage,
+          sha: liveSha,
+          branch: target.branch,
+        }),
+      });
+
+      if (delRes.ok || delRes.status === 404) {
+        knownFileShas.delete(cacheKey);
+        return;
+      }
+
+      if (delRes.status === 409 && attempt === 0) {
+        knownFileShas.delete(cacheKey);
+        continue;
+      }
+
+      const errBody = (await delRes.json().catch(() => ({}))) as {
+        message?: string;
+      };
+      throw new Error(
+        errBody.message || `GitHub delete failed (HTTP ${delRes.status}).`
+      );
+    }
+  });
 }
 
 export async function publishArchiveStoreToGitHub(params: {
