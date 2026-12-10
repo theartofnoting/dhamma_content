@@ -9,11 +9,11 @@ Mọi thay đổi trong tương lai **bắt buộc phải đọc và tuân thủ
 ## 1. Quy Chế Bảo Vệ Dữ Liệu (Non-Negotiable Safeguards)
 
 1. **Tuyệt đối không tự ý xóa hoặc ghi đè tài nguyên dữ liệu người dùng**:
-   - Không bao giờ xóa, đổi tên hoặc ghi đè các tệp trong `public/assets/audio/**`, `public/assets/text/**`, `public/assets/aistudio/**`, hoặc `public/content/archive.json` nếu không có yêu cầu và sự đồng ý rõ ràng từ chủ sở hữu.
+   - Không bao giờ xóa, đổi tên hoặc ghi đè các tệp trong `public/assets/discourses/audio/**`, `public/assets/discourses/text/**`, `public/assets/aistudio/**`, hoặc `public/content/archive.json` nếu không có yêu cầu và sự đồng ý rõ ràng từ chủ sở hữu.
 2. **Bảo toàn tệp dung lượng lớn từ GitHub (`> 10 MB`)**:
-   - Các bản ghi âm gốc (đặc biệt thư mục tiếng Miến `public/assets/audio/Aung Thu Kha/3_burmese/*.mp3` ~40–49 MB và các bản thu `001` tiếng Anh/Việt trong `3_eng/`, `3_viet/` ~11 MB) được lưu trên nhánh `main` của GitHub repository.
+   - Các bản ghi âm gốc (đặc biệt thư mục tiếng Miến `public/assets/discourses/audio/Aung Thu Kha/3_burmese/*.mp3` ~40–49 MB và các bản thu `001` tiếng Anh/Việt trong `3_eng/`, `3_viet/` ~11 MB) được lưu trên nhánh `main` của GitHub repository.
    - Hệ thống khám phá danh mục (`server.ts` và `src/services/catalogClient.ts`) **luôn luôn phải hợp nhất (merge)** danh sách tệp cục bộ với cây thư mục trực tiếp từ GitHub repository để **không bao giờ làm rơi/ẩn** các tệp âm thanh lớn khi chạy ở môi trường chỉ đồng bộ tệp nhỏ.
-   - Lưu ý khi đồng bộ ngược lên GitHub: Không bao giờ xóa hay ghi đè thư mục `public/assets/audio/` từ bản sao thiếu tệp lớn.
+   - Lưu ý khi đồng bộ ngược lên GitHub: Không bao giờ xóa hay ghi đè thư mục `public/assets/discourses/audio/` từ bản sao thiếu tệp lớn.
 3. **Không tự ý thay đổi cấu trúc trang hoặc thiết kế đã được thống nhất**:
    - Bất kỳ thay đổi nào liên quan đến bố cục trang, cấu trúc định tuyến URL, bảng màu chủ đạo, ngôn ngữ hiển thị, hoặc cấu trúc dữ liệu đều phải hỏi và nhận sự đồng ý của chủ sở hữu trước khi thực hiện.
    - Mọi quyết định mới được thống nhất phải được ghi bổ sung vào Mục 2 bên dưới kèm ngày cập nhật.

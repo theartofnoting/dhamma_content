@@ -26,14 +26,14 @@ function makeDiscourse(overrides: Partial<DiscourseRecord> = {}): DiscourseRecor
     textFiles: overrides.textFiles ?? {
       viet: {
         filename: "001_viet.txt",
-        url: "/assets/text/001_viet.txt",
-        path: "public/assets/text/001_viet.txt",
+        url: "/assets/discourses/text/001_viet.txt",
+        path: "public/assets/discourses/text/001_viet.txt",
         source: "local",
       },
       eng: {
         filename: "001_eng.txt",
-        url: "/assets/text/001_eng.txt",
-        path: "public/assets/text/001_eng.txt",
+        url: "/assets/discourses/text/001_eng.txt",
+        path: "public/assets/discourses/text/001_eng.txt",
         source: "local",
       },
     },

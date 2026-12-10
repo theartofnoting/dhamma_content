@@ -198,7 +198,7 @@ export function sanitizePathSegment(
 
 /**
  * Builds the canonical Admin upload path:
- * public/assets/[Lineage_name]/[Sayadaw_name]_[filename]_[language].[ext]
+ * public/assets/discourses/{text,audio}/[Lineage_name]/[Sayadaw_name]_[filename]_[language].[ext]
  */
 export function buildLineageAssetPath(params: {
   lineageName: string;
@@ -223,7 +223,8 @@ export function buildLineageAssetPath(params: {
     fallback: "Discourse",
   });
   const ext = params.extension.replace(/^\.+/, "").toLowerCase();
-  return `public/assets/${lineage}/${sayadaw}_${stem}_${params.lang}.${ext}`;
+  const kind = ext === "txt" ? "text" : "audio";
+  return `public/assets/discourses/${kind}/${lineage}/${sayadaw}_${stem}_${params.lang}.${ext}`;
 }
 
 export function parseDateRaw(dateRaw: string): {
@@ -371,9 +372,8 @@ function extractLineageAndSayadawFromDirectPath(
 
 /**
  * Pure zero-hardcode dual-pattern catalog builder.
- * Supports BOTH:
- * 1) Existing folders: public/assets/{text,audio}/<Teacher>/...
- * 2) Canonical Lineage+Sayadaw uploads: public/assets/<Lineage_name>/<Sayadaw_name>_<filename>_<lang>.<ext>
+ * Supports legacy typed folders, moved typed folders under `discourses`, and
+ * canonical Lineage+Sayadaw uploads.
  */
 export function buildCatalogFromEntries(
   entries: RawAssetEntry[],
@@ -421,6 +421,15 @@ export function buildCatalogFromEntries(
       lineage = segments[1];
       sayadaw = segments[1];
       subfolders = segments.slice(2, -1);
+    } else if (
+      topFolderLower === "discourses" &&
+      (segments[1]?.toLowerCase() === "text" ||
+        segments[1]?.toLowerCase() === "audio") &&
+      segments.length >= 4
+    ) {
+      kind = segments[1].toLowerCase() as "text" | "audio";
+      lineage = segments[2];
+      subfolders = segments.slice(3, -1);
     } else {
       lineage = topFolder;
       subfolders = segments.slice(1, -1);

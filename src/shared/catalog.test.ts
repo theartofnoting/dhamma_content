@@ -32,7 +32,17 @@ describe("catalog discovery & metadata editing", () => {
     });
     assert.equal(
       p,
-      "public/assets/Mahasi Tradition/Sayadaw_U_Pandita_001_Mindfulness_10.5.2025_eng.txt"
+      "public/assets/discourses/text/Mahasi Tradition/Sayadaw_U_Pandita_001_Mindfulness_10.5.2025_eng.txt"
+    );
+    assert.equal(
+      buildLineageAssetPath({
+        lineageName: "Mahasi Tradition",
+        sayadawName: "Sayadaw U Pandita",
+        baseFilename: "001_Mindfulness_10.5.2025",
+        lang: "eng",
+        extension: ".MP3",
+      }),
+      "public/assets/discourses/audio/Mahasi Tradition/Sayadaw_U_Pandita_001_Mindfulness_10.5.2025_eng.mp3"
     );
   });
 
@@ -40,14 +50,19 @@ describe("catalog discovery & metadata editing", () => {
     const catalog = buildCatalogFromEntries(
       [
         {
-          path: "public/assets/text/Teacher A/004_Talk_20.7.2025_eng.txt",
+          path: "public/assets/discourses/text/Teacher A/004_Talk_20.7.2025_eng.txt",
           source: "local",
-          url: "/assets/text/Teacher%20A/004_Talk_20.7.2025_eng.txt",
+          url: "/assets/discourses/text/Teacher%20A/004_Talk_20.7.2025_eng.txt",
         },
         {
-          path: "public/assets/text/Teacher A/004_Talk_20.7.2025_viet.txt",
+          path: "public/assets/discourses/text/Teacher A/004_Talk_20.7.2025_viet.txt",
           source: "local",
-          url: "/assets/text/Teacher%20A/004_Talk_20.7.2025_viet.txt",
+          url: "/assets/discourses/text/Teacher%20A/004_Talk_20.7.2025_viet.txt",
+        },
+        {
+          path: "public/assets/text/Teacher A/004_Talk_20.7.2025_burm.txt",
+          source: "local",
+          url: "/assets/text/Teacher%20A/004_Talk_20.7.2025_burm.txt",
         },
         {
           path: "public/assets/Lineage B/TeacherB_002_Guide_1.2.2026_eng.m4a",
@@ -68,6 +83,7 @@ describe("catalog discovery & metadata editing", () => {
     assert.equal(d1.urlSlug, "teacher-a/004");
     assert.ok(d1.textFiles.eng);
     assert.ok(d1.textFiles.viet);
+    assert.ok(d1.textFiles.burm);
 
     const d2 = catalog.teachers.find((t) => t.name === "Lineage B")?.discourses[0];
     assert.ok(d2);
@@ -81,9 +97,9 @@ describe("catalog discovery & metadata editing", () => {
     const catalog = buildCatalogFromEntries(
       [
         {
-          path: "public/assets/text/Aung Thu Kha/001_Ovada_Katha_21.9.2024_eng.txt",
+          path: "public/assets/discourses/text/Aung Thu Kha/001_Ovada_Katha_21.9.2024_eng.txt",
           source: "local",
-          url: "/assets/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_eng.txt",
+          url: "/assets/discourses/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_eng.txt",
         },
       ],
       "owner/repo"
@@ -181,37 +197,37 @@ describe("catalog discovery & metadata editing", () => {
       ...Array.from({ length: 12 }, (_, idx) => {
         const num = String(idx + 1).padStart(3, "0");
         return {
-          path: `public/assets/text/Aung Thu Kha/${num}_Ovada_Katha_1.1.2025_viet.txt`,
+          path: `public/assets/discourses/text/Aung Thu Kha/${num}_Ovada_Katha_1.1.2025_viet.txt`,
           source: "local" as const,
-          url: `/assets/text/Aung%20Thu%20Kha/${num}_Ovada_Katha_1.1.2025_viet.txt`,
+          url: `/assets/discourses/text/Aung%20Thu%20Kha/${num}_Ovada_Katha_1.1.2025_viet.txt`,
         };
       }),
       // GitHub-only Burmese audio files (001-012)
       ...burmeseFilenames.map((name) => ({
-        path: `public/assets/audio/Aung Thu Kha/3_burmese/${name}`,
+        path: `public/assets/discourses/audio/Aung Thu Kha/3_burmese/${name}`,
         size: 42_000_000,
         source: "github" as const,
-        url: `https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/audio/Aung%20Thu%20Kha/3_burmese/${encodeURIComponent(name)}`,
+        url: `https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/discourses/audio/Aung%20Thu%20Kha/3_burmese/${encodeURIComponent(name)}`,
       })),
       // GitHub-only 001 EN/VI wav + local 002-006 EN/VI wav
       ...wavStems.flatMap((stem, idx) => [
         {
-          path: `public/assets/audio/Aung Thu Kha/3_eng/${stem}_eng.wav`,
+          path: `public/assets/discourses/audio/Aung Thu Kha/3_eng/${stem}_eng.wav`,
           size: idx === 0 ? 11_600_000 : 5_000_000,
           source: idx === 0 ? ("github" as const) : ("local" as const),
           url:
             idx === 0
-              ? `https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/audio/Aung%20Thu%20Kha/3_eng/${stem}_eng.wav`
-              : `/assets/audio/Aung%20Thu%20Kha/3_eng/${stem}_eng.wav`,
+              ? `https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/discourses/audio/Aung%20Thu%20Kha/3_eng/${stem}_eng.wav`
+              : `/assets/discourses/audio/Aung%20Thu%20Kha/3_eng/${stem}_eng.wav`,
         },
         {
-          path: `public/assets/audio/Aung Thu Kha/3_viet/${stem}_viet.wav`,
+          path: `public/assets/discourses/audio/Aung Thu Kha/3_viet/${stem}_viet.wav`,
           size: idx === 0 ? 11_000_000 : 5_000_000,
           source: idx === 0 ? ("github" as const) : ("local" as const),
           url:
             idx === 0
-              ? `https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/audio/Aung%20Thu%20Kha/3_viet/${stem}_viet.wav`
-              : `/assets/audio/Aung%20Thu%20Kha/3_viet/${stem}_viet.wav`,
+              ? `https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/discourses/audio/Aung%20Thu%20Kha/3_viet/${stem}_viet.wav`
+              : `/assets/discourses/audio/Aung%20Thu%20Kha/3_viet/${stem}_viet.wav`,
         },
       ]),
       // Uploaded editorial photo inside public/assets/aistudio must be ignored

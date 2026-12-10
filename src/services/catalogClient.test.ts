@@ -8,12 +8,12 @@ import {
 
 test("resolvePublicUrlWithBase is 100% idempotent with GitHub Pages base path (/dhamma_content/)", () => {
   const base = "/dhamma_content/";
-  const raw = "/assets/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_viet.txt";
+  const raw = "/assets/discourses/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_viet.txt";
 
   const once = resolvePublicUrlWithBase(raw, base);
   assert.equal(
     once,
-    "/dhamma_content/assets/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_viet.txt"
+    "/dhamma_content/assets/discourses/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_viet.txt"
   );
 
   // Calling a second time MUST NOT produce /dhamma_content/dhamma_content/...
@@ -21,7 +21,7 @@ test("resolvePublicUrlWithBase is 100% idempotent with GitHub Pages base path (/
   assert.equal(twice, once);
 
   // Absolute URLs pass through untouched
-  const abs = "https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_viet.txt";
+  const abs = "https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/discourses/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_viet.txt";
   assert.equal(resolvePublicUrlWithBase(abs, base), abs);
 
   // Root base "/" keeps single leading slash
@@ -53,10 +53,10 @@ test("isValidTranscriptText rejects SPA HTML 404 fallback pages and accepts real
 test("buildRawGitHubUrl encodes spaces in folder paths accurately", () => {
   const url = buildRawGitHubUrl(
     { owner: "theartofnoting", repo: "dhamma_content", branch: "main" },
-    "public/assets/text/Aung Thu Kha/001_Ovada_Katha_21.9.2024_viet.txt"
+    "public/assets/discourses/text/Aung Thu Kha/001_Ovada_Katha_21.9.2024_viet.txt"
   );
   assert.equal(
     url,
-    "https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_viet.txt"
+    "https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/discourses/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_viet.txt"
   );
 });
