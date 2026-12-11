@@ -82,9 +82,18 @@ export function parseTranscript(rawText: string): ParsedTranscript {
       continue;
     }
 
-    if (i === 0 && segments.length === 0) {
+    if (
+      !headerTitle &&
+      segments.length === 0 &&
+      /^#+\s*[^\n]+\.(txt|md|srt|vtt)$/i.test(line)
+    ) {
+      continue;
+    }
+
+    if (!headerTitle && segments.length === 0) {
       headerTitle = line
-        .replace(/^Title\s*\([^)]+\)\s*:\s*/i, "")
+        .replace(/^#+\s*/, "")
+        .replace(/^Title\s*(?:\([^)]+\))?\s*:\s*/i, "")
         .trim();
       continue;
     }

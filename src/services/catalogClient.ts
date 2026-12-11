@@ -61,6 +61,48 @@ export function buildRawGitHubUrl(
 }
 
 /**
+ * Resolves a Visual Guide asset URL (image or PDF) into an ordered list of
+ * candidate URLs: `[localPublicUrl, rawGitHubFallbackUrl]`.
+ *
+ * When an admin uploads an image/PDF directly to GitHub (via PAT mode), the
+ * file exists immediately on `raw.githubusercontent.com` even before GitHub
+ * Pages finishes rebuilding or in local previews. Falling back seamlessly
+ * prevents broken image icons across all environments.
+ */
+export function resolveVisualAssetCandidates(
+  rawUrl: string,
+  repoTarget?: GitHubRepoTarget,
+  baseUrl: string = BASE_URL
+): string[] {
+  const trimmed = (rawUrl ?? "").trim();
+  if (!trimmed) return [];
+  if (/^(https?:|data:|blob:)/i.test(trimmed)) {
+    return [trimmed];
+  }
+
+  const normalized = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  const primary = resolvePublicUrlWithBase(normalized, baseUrl);
+  const candidates = [primary];
+
+  // Strip any leading Vite base path if present so we recover `/assets/...`
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  const withoutBase =
+    cleanBase && cleanBase !== "/" && normalized.startsWith(`${cleanBase}/`)
+      ? normalized.slice(cleanBase.length)
+      : normalized;
+
+  if (withoutBase.startsWith("/assets/")) {
+    const target = repoTarget ?? detectDefaultRepoTarget();
+    const rawFallback = buildRawGitHubUrl(target, `public${withoutBase}`, false);
+    if (!candidates.includes(rawFallback)) {
+      candidates.push(rawFallback);
+    }
+  }
+
+  return candidates;
+}
+
+/**
  * Rejects SPA HTML 404 fallback pages (like GitHub Pages `404.html` / `index.html`)
  * so broken HTTP responses are never mistakenly treated as transcript content.
  */
@@ -267,7 +309,9 @@ export async function fetchArchiveStore(
     lineages: [],
     sayadaws: [],
     discourseMeta: {},
+    practiceMeta: {},
     tips: [],
+    visualGuides: [],
     events: [],
     formTabs: [],
   };
@@ -281,7 +325,17 @@ export async function fetchArchiveStore(
         token: authToken,
         target: repoTarget,
       });
-      if (liveArchive) return liveArchive;
+      if (liveArchive) {
+        return {
+          ...fallback,
+          ...liveArchive,
+          discourseMeta: liveArchive.discourseMeta ?? {},
+          practiceMeta: liveArchive.practiceMeta ?? {},
+          visualGuides: Array.isArray(liveArchive.visualGuides)
+            ? liveArchive.visualGuides
+            : [],
+        };
+      }
     } catch {
       // Fall through to local/raw fetch
     }
@@ -301,7 +355,11 @@ export async function fetchArchiveStore(
           lineages: Array.isArray(data.lineages) ? data.lineages : [],
           sayadaws: Array.isArray(data.sayadaws) ? data.sayadaws : [],
           discourseMeta: data.discourseMeta ?? {},
+          practiceMeta: data.practiceMeta ?? {},
           tips: Array.isArray(data.tips) ? data.tips : [],
+          visualGuides: Array.isArray(data.visualGuides)
+            ? data.visualGuides
+            : [],
           events: Array.isArray(data.events) ? data.events : [],
           formTabs: Array.isArray(data.formTabs) ? data.formTabs : [],
         };
@@ -323,7 +381,11 @@ export async function fetchArchiveStore(
           lineages: Array.isArray(data.lineages) ? data.lineages : [],
           sayadaws: Array.isArray(data.sayadaws) ? data.sayadaws : [],
           discourseMeta: data.discourseMeta ?? {},
+          practiceMeta: data.practiceMeta ?? {},
           tips: Array.isArray(data.tips) ? data.tips : [],
+          visualGuides: Array.isArray(data.visualGuides)
+            ? data.visualGuides
+            : [],
           events: Array.isArray(data.events) ? data.events : [],
           formTabs: Array.isArray(data.formTabs) ? data.formTabs : [],
         };

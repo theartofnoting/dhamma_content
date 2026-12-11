@@ -10,7 +10,18 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
-import type { ActivityEvent, ActivityEventType } from "../types/archive";
+import {
+  getSayadawsForLineage,
+  matchesTaxonomyFilter,
+  resolveLineageLabel,
+  resolveSayadawLabel,
+} from "../shared/taxonomy";
+import type {
+  ActivityEvent,
+  ActivityEventType,
+  LineageProfile,
+  SayadawProfile,
+} from "../types/archive";
 import {
   buildGoogleCalendarUrl,
   buildMonthGrid,
@@ -21,7 +32,11 @@ import {
 interface EventsCalendarSectionProps {
   dict: UiDictionary;
   locale: SiteLocale;
+  lineages: LineageProfile[];
+  sayadaws: SayadawProfile[];
   events: ActivityEvent[];
+  initialLineageId?: string;
+  initialSayadawId?: string;
   onRegisterWithForm: (formTabId: string) => void;
 }
 
@@ -36,16 +51,32 @@ const EVENT_TYPES: Array<ActivityEventType | "All"> = [
 export function EventsCalendarSection({
   dict,
   locale,
+  lineages,
+  sayadaws,
   events,
+  initialLineageId = "all",
+  initialSayadawId = "all",
   onRegisterWithForm,
 }: EventsCalendarSectionProps) {
   const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
   const [selectedType, setSelectedType] = useState<ActivityEventType | "All">(
     "All"
   );
+  const [selectedLineageId, setSelectedLineageId] = useState(initialLineageId);
+  const [selectedSayadawId, setSelectedSayadawId] = useState(initialSayadawId);
   const [selectedCalendarEventId, setSelectedCalendarEventId] = useState<
     string | null
   >(null);
+
+  useEffect(() => {
+    setSelectedLineageId(initialLineageId);
+    setSelectedSayadawId(initialSayadawId);
+  }, [initialLineageId, initialSayadawId]);
+
+  const sayadawOptions = useMemo(
+    () => getSayadawsForLineage(sayadaws, selectedLineageId),
+    [sayadaws, selectedLineageId]
+  );
 
   const eventTypeLabel = (type: ActivityEventType | "All") => {
     if (type === "All") return dict.allFilter;
@@ -77,13 +108,31 @@ export function EventsCalendarSection({
 
   const filteredEvents = useMemo(
     () =>
-      (selectedType === "All"
-        ? events
-        : events.filter((e) => e.eventType === selectedType)
-      )
+      events
+        .filter((e) => {
+          if (selectedType !== "All" && e.eventType !== selectedType) {
+            return false;
+          }
+          return matchesTaxonomyFilter({
+            itemLineageId: e.lineageId,
+            itemSayadawId: e.sayadawId,
+            itemSayadawName: e.teacher,
+            selectedLineageId,
+            selectedSayadawId,
+            lineages,
+            sayadaws,
+          });
+        })
         .slice()
         .sort((a, b) => a.startDate.localeCompare(b.startDate)),
-    [events, selectedType]
+    [
+      events,
+      lineages,
+      sayadaws,
+      selectedLineageId,
+      selectedSayadawId,
+      selectedType,
+    ]
   );
 
   const monthCells = useMemo(
@@ -150,7 +199,7 @@ export function EventsCalendarSection({
           </div>
         </div>
 
-        {/* Event Type Filters */}
+        {/* Event Type + Shared Lineage & Sayadaw Filters */}
         <div className="mt-6 flex flex-wrap items-center gap-2">
           {EVENT_TYPES.map((type) => (
             <button
@@ -158,7 +207,7 @@ export function EventsCalendarSection({
               type="button"
               aria-pressed={selectedType === type}
               onClick={() => setSelectedType(type)}
-              className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors ${
+              className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                 selectedType === type
                   ? "border-[var(--accent)] bg-[var(--accent)] text-white"
                   : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
@@ -167,6 +216,41 @@ export function EventsCalendarSection({
               {eventTypeLabel(type)}
             </button>
           ))}
+
+          {lineages.length > 0 && (
+            <select
+              aria-label={dict.filterAllLineages}
+              value={selectedLineageId}
+              onChange={(e) => {
+                setSelectedLineageId(e.target.value);
+                setSelectedSayadawId("all");
+              }}
+              className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+            >
+              <option value="all">{dict.filterAllLineages}</option>
+              {lineages.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          )}
+
+          {sayadawOptions.length > 0 && (
+            <select
+              aria-label={dict.filterAllSayadaws}
+              value={selectedSayadawId}
+              onChange={(e) => setSelectedSayadawId(e.target.value)}
+              className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+            >
+              <option value="all">{dict.filterAllSayadaws}</option>
+              {sayadawOptions.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         {filteredEvents.length === 0 ? (
@@ -177,6 +261,15 @@ export function EventsCalendarSection({
           <div className="mt-7 divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
             {filteredEvents.map((ev) => {
               const isLinkLocation = isSafeHttpUrl(ev.locationOrLink);
+              const evLineageName = resolveLineageLabel(
+                lineages,
+                ev.lineageId
+              );
+              const evTeacherName = resolveSayadawLabel(
+                sayadaws,
+                ev.sayadawId,
+                ev.teacher
+              );
               return (
                 <article
                   key={ev.id}
@@ -190,6 +283,12 @@ export function EventsCalendarSection({
                         : ""}
                       <span aria-hidden="true"> · </span>
                       <span>{eventTypeLabel(ev.eventType)}</span>
+                      {evLineageName && (
+                        <>
+                          <span aria-hidden="true"> · </span>
+                          <span>{evLineageName}</span>
+                        </>
+                      )}
                       <span aria-hidden="true"> · </span>
                       <span className="font-medium text-[var(--accent)]">
                         {ev.status}
@@ -211,9 +310,9 @@ export function EventsCalendarSection({
                           <span>{ev.timeRange}</span>
                         </span>
                       )}
-                      {ev.teacher && (
+                      {evTeacherName && (
                         <span>
-                          {dict.sayadawLabel}: <strong>{ev.teacher}</strong>
+                          {dict.sayadawLabel}: <strong>{evTeacherName}</strong>
                         </span>
                       )}
                       {ev.locationOrLink && (

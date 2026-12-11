@@ -34,6 +34,8 @@ export interface DiscourseMetadataOverride {
   dateRaw?: string;
   title?: LocalizedText;
   keywords?: string[];
+  lineageId?: string;
+  sayadawId?: string;
   lineage?: string;
   sayadaw?: string;
   summary?: LocalizedText;
@@ -49,8 +51,31 @@ export type TipCategory =
 export interface PracticeTip {
   id: string;
   category: TipCategory;
+  lineageId?: string;
+  sayadawId?: string;
   title: LocalizedText;
   body: LocalizedText;
+}
+
+export type VisualGuideKind = "infographic" | "comic";
+
+export interface VisualGuidePanel {
+  id: string;
+  imageUrl: string;
+  imageUrlByLocale?: LocalizedText;
+  caption?: LocalizedText;
+}
+
+export interface VisualGuide {
+  id: string;
+  kind: VisualGuideKind;
+  title: LocalizedText;
+  summary?: LocalizedText;
+  lineageId?: string;
+  sayadawId?: string;
+  linkedRecordId?: string;
+  pdfUrl?: string;
+  panels: VisualGuidePanel[];
 }
 
 export type ActivityEventType =
@@ -72,6 +97,8 @@ export interface ActivityEvent {
   endDate: string; // YYYY-MM-DD
   timeRange: string;
   locationOrLink: string;
+  lineageId?: string;
+  sayadawId?: string;
   teacher: string;
   status: ActivityEventStatus;
   description: string;
@@ -82,6 +109,8 @@ export interface GoogleFormTab {
   id: string;
   label: string;
   description: string;
+  lineageId?: string;
+  sayadawId?: string;
   rawUrl: string;
   embedUrl: string;
   heightPx: number;
@@ -93,7 +122,9 @@ export interface ArchiveStoreData {
   lineages: LineageProfile[];
   sayadaws: SayadawProfile[];
   discourseMeta: Record<string, DiscourseMetadataOverride>;
+  practiceMeta?: Record<string, DiscourseMetadataOverride>;
   tips: PracticeTip[];
+  visualGuides?: VisualGuide[];
   events: ActivityEvent[];
   formTabs: GoogleFormTab[];
 }
@@ -104,6 +135,8 @@ export type PublicSectionId =
   | "tips"
   | "events"
   | "forms";
+
+export type PublicPageId = "home" | PublicSectionId;
 
 export interface GitHubRepoTarget {
   owner: string;

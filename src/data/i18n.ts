@@ -89,6 +89,46 @@ export interface UiDictionary {
   adminBannerOpen: string;
   adminBannerPublish: string;
   adminBannerLogout: string;
+  homeDirectoryTitle: string;
+  homeDirectorySubtitle: string;
+  homeLatestTitle: string;
+  homeViewAllDiscourses: string;
+  homeShortcutDiscoursesDesc: string;
+  homeShortcutLineageDesc: string;
+  homeShortcutTipsDesc: string;
+  homeShortcutEventsDesc: string;
+  homeShortcutFormsDesc: string;
+  homeOpenSection: string;
+  practiceGuidesUnit: string;
+  allPracticeBack: string;
+  relatedPracticeTitle: string;
+  practiceNotesHeading: string;
+  practiceEmptyCatalog: string;
+  formsUnit: string;
+  paginationPrev: string;
+  paginationNext: string;
+  paginationShowing: string;
+  paginationPageOf: string;
+  backToTop: string;
+  practiceTabGuides: string;
+  practiceTabVisuals: string;
+  visualKindInfographic: string;
+  visualKindComic: string;
+  visualOpenViewer: string;
+  visualSummaryLabel: string;
+  visualEmptyGallery: string;
+  visualDownloadImage: string;
+  visualDownloadPdf: string;
+  visualImageUnavailable: string;
+  visualZoomIn: string;
+  visualZoomOut: string;
+  visualZoomReset: string;
+  visualClose: string;
+  visualPanelUnit: string;
+  generalLineageLabel: string;
+  viewPracticeBySayadaw: string;
+  viewEventsByLineage: string;
+  viewFormsByLineage: string;
 }
 
 export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
@@ -191,6 +231,54 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     adminBannerOpen: "Mở Quản trị",
     adminBannerPublish: "Lưu lên GitHub",
     adminBannerLogout: "Đăng xuất",
+    homeDirectoryTitle: "Khám phá Thư viện Pháp bảo",
+    homeDirectorySubtitle:
+      "Chọn trực tiếp từng chuyên mục độc lập để đọc Pháp thoại, tìm hiểu Dòng thiền, tra cứu Sổ tay thực hành hoặc theo dõi Lịch sinh hoạt.",
+    homeLatestTitle: "Pháp thoại gần đây",
+    homeViewAllDiscourses: "Xem tất cả Pháp thoại",
+    homeShortcutDiscoursesDesc:
+      "Đọc và nghe Pháp thoại ba ngôn ngữ Việt, Anh, Miến kèm đối chiếu từng đoạn.",
+    homeShortcutLineageDesc:
+      "Hồ sơ các dòng thiền Theravāda, vị Thiền sư cùng sách và pháp âm liên quan.",
+    homeShortcutTipsDesc:
+      "Hướng dẫn thực hành Minh Sát ba ngôn ngữ kèm pháp âm hướng dẫn thiền.",
+    homeShortcutEventsDesc:
+      "Khóa thiền, giờ hành thiền nhóm và pháp đàm kèm nhắc hẹn lịch cá nhân.",
+    homeShortcutFormsDesc:
+      "Đăng ký khóa thiền, gửi câu hỏi hành thiền và tham gia hộ trì cộng đồng.",
+    homeOpenSection: "Mở mục",
+    practiceGuidesUnit: "bài hướng dẫn",
+    allPracticeBack: "Quay lại Sổ tay thực hành",
+    relatedPracticeTitle: "Hướng dẫn thực hành liên quan",
+    practiceNotesHeading: "Ghi chú thực hành nhanh",
+    practiceEmptyCatalog:
+      "Chưa có bài hướng dẫn thực hành nào trong thư mục assets/practice.",
+    formsUnit: "biểu mẫu",
+    paginationPrev: "Trước",
+    paginationNext: "Sau",
+    paginationShowing: "Hiển thị",
+    paginationPageOf: "Trang",
+    backToTop: "Lên đầu trang",
+    practiceTabGuides: "Bài đọc & Pháp âm",
+    practiceTabVisuals: "Minh họa & Truyện ngắn",
+    visualKindInfographic: "Infographic",
+    visualKindComic: "Truyện ngắn minh họa",
+    visualOpenViewer: "Xem minh họa",
+    visualSummaryLabel: "Tóm tắt trực quan",
+    visualEmptyGallery:
+      "Chưa có hình minh họa hoặc truyện ngắn nào phù hợp. Quản trị viên có thể thêm trực tiếp trong mục Quản trị → Sổ tay thực hành.",
+    visualDownloadImage: "Tải ảnh",
+    visualDownloadPdf: "Tải bản PDF",
+    visualImageUnavailable: "Đang đồng bộ hình minh họa",
+    visualZoomIn: "Phóng to",
+    visualZoomOut: "Thu nhỏ",
+    visualZoomReset: "Vừa màn hình",
+    visualClose: "Đóng",
+    visualPanelUnit: "khung",
+    generalLineageLabel: "Chung · Mọi dòng thiền",
+    viewPracticeBySayadaw: "Sổ tay thực hành",
+    viewEventsByLineage: "Lịch hoạt động",
+    viewFormsByLineage: "Biểu mẫu",
   },
   en: {
     brand: "Vipassana Bhavana",
@@ -291,6 +379,54 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     adminBannerOpen: "Open Admin",
     adminBannerPublish: "Publish to GitHub",
     adminBannerLogout: "Sign Out",
+    homeDirectoryTitle: "Explore the Dhamma Library",
+    homeDirectorySubtitle:
+      "Open each dedicated section directly to read discourses, study meditation lineages, follow practice guides, or browse upcoming activities.",
+    homeLatestTitle: "Recent Discourses",
+    homeViewAllDiscourses: "View all Discourses",
+    homeShortcutDiscoursesDesc:
+      "Read and listen to Theravāda discourses across Vietnamese, English, and Burmese.",
+    homeShortcutLineageDesc:
+      "Profiles of Theravāda meditation lineages, Sayadaws, books, and recordings.",
+    homeShortcutTipsDesc:
+      "Trilingual Vipassanā practice instructions with guided English, Vietnamese, and Burmese audio.",
+    homeShortcutEventsDesc:
+      "Retreats, group sittings, and Dhamma talks with calendar reminder export.",
+    homeShortcutFormsDesc:
+      "Course registration, practice questions for Sayadaws, and community support forms.",
+    homeOpenSection: "Open section",
+    practiceGuidesUnit: "practice guides",
+    allPracticeBack: "Back to Practice Tips",
+    relatedPracticeTitle: "Related Practice Guides",
+    practiceNotesHeading: "Quick Practice Notes",
+    practiceEmptyCatalog:
+      "No practice guide files were found in public/assets/practice.",
+    formsUnit: "forms",
+    paginationPrev: "Previous",
+    paginationNext: "Next",
+    paginationShowing: "Showing",
+    paginationPageOf: "Page",
+    backToTop: "Back to top",
+    practiceTabGuides: "Text & Audio Guides",
+    practiceTabVisuals: "Infographics & Comics",
+    visualKindInfographic: "Infographic",
+    visualKindComic: "Short Comic",
+    visualOpenViewer: "View illustration",
+    visualSummaryLabel: "Visual Summary",
+    visualEmptyGallery:
+      "No infographics or short comics match this filter yet. Admins can add visual guides under Admin → Practice Guides.",
+    visualDownloadImage: "Download",
+    visualDownloadPdf: "Download PDF",
+    visualImageUnavailable: "Illustration syncing",
+    visualZoomIn: "Zoom in",
+    visualZoomOut: "Zoom out",
+    visualZoomReset: "Fit to screen",
+    visualClose: "Close",
+    visualPanelUnit: "panels",
+    generalLineageLabel: "General · All Lineages",
+    viewPracticeBySayadaw: "Practice Guides",
+    viewEventsByLineage: "Activities",
+    viewFormsByLineage: "Forms",
   },
   my: {
     brand: "Vipassana Bhavana",
@@ -391,5 +527,53 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     adminBannerOpen: "စီမံခန့်ခွဲရန်",
     adminBannerPublish: "GitHub သို့ တင်ရန်",
     adminBannerLogout: "ထွက်ရန်",
+    homeDirectoryTitle: "ဓမ္မစာကြည့်တိုက် ကဏ္ဍများ",
+    homeDirectorySubtitle:
+      "တရားတော်များ၊ တရားအစဉ်အလာ၊ ရှုမှတ်နည်း လမ်းညွှန်များနှင့် လှုပ်ရှားမှု အစီအစဉ်များကို ကဏ္ဍအလိုက် တိုက်ရိုက်ဖွင့်လှစ် လေ့လာနိုင်ပါသည်။",
+    homeLatestTitle: "မကြာသေးမီ တရားတော်များ",
+    homeViewAllDiscourses: "တရားတော်အားလုံး ကြည့်ရန်",
+    homeShortcutDiscoursesDesc:
+      "မြန်မာ၊ အင်္ဂလိပ်နှင့် ဗီယက်နမ် ဘာသာစကားသုံးမျိုးဖြင့် တရားတော်များ ဖတ်ရှုနားဆင်ရန်။",
+    homeShortcutLineageDesc:
+      "ထေရဝါဒ တရားအစဉ်အလာများနှင့် ဆရာတော်ကြီးများ၏ အတ္ထုပ္ပတ္တိနှင့် စာအုပ်များ။",
+    homeShortcutTipsDesc:
+      "ဘာသာစကားသုံးမျိုးဖြင့် ဝိပဿနာ အလုပ်ပေးတရားနှင့် အသံလမ်းညွှန်များ။",
+    homeShortcutEventsDesc:
+      "တရားစခန်းနှင့် အဖွဲ့လိုက် တရားထိုင်ခြင်း အစီအစဉ်များနှင့် ပြက္ခဒိန်သတိပေးချက်။",
+    homeShortcutFormsDesc:
+      "တရားစခန်း စာရင်းသွင်းရန်နှင့် ဓမ္မမေးခွန်းများ ပေးပို့ရန် ဖောင်များ။",
+    homeOpenSection: "ဖွင့်ရန်",
+    practiceGuidesUnit: "ရှုမှတ်နည်း လမ်းညွှန်",
+    allPracticeBack: "ရှုမှတ်နည်းများသို့ ပြန်သွားရန်",
+    relatedPracticeTitle: "ဆက်စပ် ရှုမှတ်နည်း လမ်းညွှန်များ",
+    practiceNotesHeading: "ရှုမှတ်နည်း မှတ်စုတိုများ",
+    practiceEmptyCatalog:
+      "public/assets/practice တွင် ရှုမှတ်နည်း လမ်းညွှန်ဖိုင်များ မတွေ့သေးပါ။",
+    formsUnit: "ဖောင်",
+    paginationPrev: "ယခင်",
+    paginationNext: "နောက်",
+    paginationShowing: "ပြသနေသည်",
+    paginationPageOf: "စာမျက်နှာ",
+    backToTop: "အပေါ်သို့",
+    practiceTabGuides: "စာသားနှင့် အသံလမ်းညွှန်",
+    practiceTabVisuals: "ပုံပြလမ်းညွှန်နှင့် ရုပ်ပြတို",
+    visualKindInfographic: "ပုံပြလမ်းညွှန်",
+    visualKindComic: "ရုပ်ပြတို",
+    visualOpenViewer: "ပုံကြည့်ရန်",
+    visualSummaryLabel: "ပုံပြအကျဉ်းချုပ်",
+    visualEmptyGallery:
+      "ပုံပြလမ်းညွှန် သို့မဟုတ် ရုပ်ပြတို မရှိသေးပါ။ စီမံခန့်ခွဲမှု စာမျက်နှာမှ ထည့်သွင်းနိုင်ပါသည်။",
+    visualDownloadImage: "ပုံသိမ်းရန်",
+    visualDownloadPdf: "PDF ဒေါင်းလုဒ်",
+    visualImageUnavailable: "ပုံရယူနေသည်",
+    visualZoomIn: "ချဲ့ကြည့်ရန်",
+    visualZoomOut: "ချုံ့ကြည့်ရန်",
+    visualZoomReset: "ပုံမှန်အရွယ်",
+    visualClose: "ပိတ်ရန်",
+    visualPanelUnit: "ကွက်",
+    generalLineageLabel: "အထွေထွေ · အစဉ်အလာအားလုံး",
+    viewPracticeBySayadaw: "ရှုမှတ်နည်း",
+    viewEventsByLineage: "အစီအစဉ်",
+    viewFormsByLineage: "ဖောင်များ",
   },
 };

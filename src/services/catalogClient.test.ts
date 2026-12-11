@@ -4,6 +4,7 @@ import {
   buildRawGitHubUrl,
   isValidTranscriptText,
   resolvePublicUrlWithBase,
+  resolveVisualAssetCandidates,
 } from "./catalogClient";
 
 test("resolvePublicUrlWithBase is 100% idempotent with GitHub Pages base path (/dhamma_content/)", () => {
@@ -59,4 +60,48 @@ test("buildRawGitHubUrl encodes spaces in folder paths accurately", () => {
     url,
     "https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/discourses/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_viet.txt"
   );
+});
+
+test("resolveVisualAssetCandidates produces local URL followed by raw GitHub fallback", () => {
+  const target = {
+    owner: "theartofnoting",
+    repo: "dhamma_content",
+    branch: "main",
+  };
+
+  assert.deepEqual(
+    resolveVisualAssetCandidates(
+      "/assets/practice/visuals/vipassana_summary.png",
+      target,
+      "/"
+    ),
+    [
+      "/assets/practice/visuals/vipassana_summary.png",
+      "https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/practice/visuals/vipassana_summary.png",
+    ]
+  );
+
+  // Handles GitHub Pages base path cleanly without doubling or breaking raw fallback
+  assert.deepEqual(
+    resolveVisualAssetCandidates(
+      "/assets/practice/visuals/comic_01.pdf",
+      target,
+      "/dhamma_content/"
+    ),
+    [
+      "/dhamma_content/assets/practice/visuals/comic_01.pdf",
+      "https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/practice/visuals/comic_01.pdf",
+    ]
+  );
+
+  // External https:// and blob: URLs return a single candidate unchanged
+  assert.deepEqual(
+    resolveVisualAssetCandidates("https://example.org/poster.webp", target, "/"),
+    ["https://example.org/poster.webp"]
+  );
+  assert.deepEqual(
+    resolveVisualAssetCandidates("blob:http://localhost:3000/abc-123", target, "/"),
+    ["blob:http://localhost:3000/abc-123"]
+  );
+  assert.deepEqual(resolveVisualAssetCandidates("   ", target, "/"), []);
 });

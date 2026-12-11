@@ -23,11 +23,12 @@ import type {
   AdminSession,
   ArchiveStoreData,
   GitHubRepoTarget,
+  PublicPageId,
   PublicSectionId,
 } from "./types/archive";
 import { updatePageSeo } from "./utils/seo";
 import { TopBar } from "./components/TopBar";
-import { HeroSection } from "./components/HeroSection";
+import { HomeOverview } from "./components/HomeOverview";
 import {
   ArchiveView,
   getDiscourseDisplayTitle,
@@ -45,6 +46,7 @@ import { FormsEmbedSection } from "./components/FormsEmbedSection";
 import { Footer } from "./components/Footer";
 import { AdminPage } from "./components/AdminPage";
 import { AudioDock, type ActiveAudioTrack } from "./components/AudioDock";
+import { BackToTopButton } from "./components/BackToTopButton";
 
 const EMPTY_ARCHIVE: ArchiveStoreData = {
   version: 2,
@@ -52,7 +54,9 @@ const EMPTY_ARCHIVE: ArchiveStoreData = {
   lineages: [],
   sayadaws: [],
   discourseMeta: {},
+  practiceMeta: {},
   tips: [],
+  visualGuides: [],
   events: [],
   formTabs: [],
 };
@@ -62,13 +66,11 @@ function hasAnyTranscriptContent(tr: LoadedTranscripts | undefined): boolean {
   return Boolean(tr.raw.viet || tr.raw.eng || tr.raw.burm);
 }
 
+type AppViewMode = "public" | "discourse-reader" | "practice-reader" | "admin";
+
 export default function App() {
   const [locale, setLocale] = useState<SiteLocale>("vi");
   const dict = UI_DICTIONARY[locale];
-
-  const [pendingScrollTarget, setPendingScrollTarget] = useState<
-    PublicSectionId | "top" | null
-  >(null);
 
   const [repoTarget, setRepoTarget] = useState<GitHubRepoTarget>(() =>
     detectDefaultRepoTarget()
@@ -83,11 +85,8 @@ export default function App() {
   }));
   const [hasPendingAdminChanges, setHasPendingAdminChanges] = useState(false);
 
-  const [viewMode, setViewMode] = useState<"public" | "reader" | "admin">(
-    "public"
-  );
-  const [activeSection, setActiveSection] =
-    useState<PublicSectionId>("discourses");
+  const [viewMode, setViewMode] = useState<AppViewMode>("public");
+  const [activePage, setActivePage] = useState<PublicPageId>("home");
 
   const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
   const [archive, setArchive] = useState<ArchiveStoreData>(EMPTY_ARCHIVE);
@@ -95,7 +94,7 @@ export default function App() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Article-first casual discovery filters (default: ALL discourses visible!)
+  // Discourse discovery filters
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLineageFilter, setSelectedLineageFilter] = useState("all");
   const [selectedSayadawFilter, setSelectedSayadawFilter] = useState("all");
@@ -103,8 +102,19 @@ export default function App() {
   const [availabilityFilter, setAvailabilityFilter] =
     useState<AvailabilityFilter>("all");
 
-  // Active discourse & clean slug / legacy ID routing ref
+  // Cross-page Lineage/Sayadaw filter handoffs (Practice, Events, Forms)
+  const [practiceLineageFilter, setPracticeLineageFilter] = useState("all");
+  const [practiceSayadawFilter, setPracticeSayadawFilter] = useState("all");
+  const [eventsLineageIdFilter, setEventsLineageIdFilter] = useState("all");
+  const [eventsSayadawIdFilter, setEventsSayadawIdFilter] = useState("all");
+  const [formsLineageIdFilter, setFormsLineageIdFilter] = useState("all");
+  const [formsSayadawIdFilter, setFormsSayadawIdFilter] = useState("all");
+
+  // Active reader refs (clean slugs or legacy IDs)
   const [activeDiscourseRef, setActiveDiscourseRef] = useState<string | null>(
+    null
+  );
+  const [activePracticeRef, setActivePracticeRef] = useState<string | null>(
     null
   );
   const [readingMode, setReadingMode] = useState<ReadingMode>("single");
@@ -166,12 +176,10 @@ export default function App() {
           setActiveFormTabId(archiveData.formTabs[0].id);
         }
 
-        // Preload transcripts with resilient local -> API -> raw GitHub / GitHub Contents fallback
-        const flatDiscourses = catalogData.teachers.flatMap(
-          (t) => t.discourses
-        );
+        // Preload transcripts for both Discourses and Practice Guides
+        const flatRecords = catalogData.teachers.flatMap((t) => t.discourses);
         const loadedPairs = await Promise.all(
-          flatDiscourses.map(async (d) => {
+          flatRecords.map(async (d) => {
             const tr = await fetchDiscourseTranscripts(
               d,
               target,
@@ -184,7 +192,6 @@ export default function App() {
         setTranscriptCache((prev) => {
           const next = { ...prev };
           for (const [id, tr] of loadedPairs) {
-            // Never clobber valid already-loaded transcripts with an empty transient failure
             if (hasAnyTranscriptContent(tr) || !hasAnyTranscriptContent(prev[id])) {
               next[id] = tr;
             }
@@ -217,15 +224,25 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Merge discovered discourses with all editable Admin metadata overrides (and recompute clean urlSlug)
+  // Strict separation: Discourses (assets/discourses/**) vs Practice Guides (assets/practice/**)
   const allDiscourses = useMemo<DiscourseRecord[]>(() => {
-    const rawList = catalog?.teachers.flatMap((t) => t.discourses) ?? [];
+    const rawList = (catalog?.teachers.flatMap((t) => t.discourses) ?? []).filter(
+      (d) => d.collection !== "practice"
+    );
     return rawList.map((d) =>
       mergeDiscourseWithMeta(d, archive.discourseMeta[d.id])
     );
   }, [archive.discourseMeta, catalog]);
 
-  // Resolves BOTH clean short slugs ("aung-thu-kha/3-001") and legacy IDs ("Aung Thu Kha::Aung Thu Kha::001")
+  const allPracticeGuides = useMemo<DiscourseRecord[]>(() => {
+    const rawList = (catalog?.teachers.flatMap((t) => t.discourses) ?? []).filter(
+      (d) => d.collection === "practice"
+    );
+    return rawList.map((d) =>
+      mergeDiscourseWithMeta(d, archive.practiceMeta?.[d.id])
+    );
+  }, [archive.practiceMeta, catalog]);
+
   const activeDiscourse = useMemo(
     () =>
       activeDiscourseRef
@@ -234,7 +251,22 @@ export default function App() {
     [activeDiscourseRef, allDiscourses]
   );
 
-  // Sync both URL pathname (/admin, /dhamma_content/admin) and hash (#admin, #discourse/aung-thu-kha/3-001, #lineage, etc.)
+  const activePracticeGuide = useMemo(
+    () =>
+      activePracticeRef
+        ? findDiscourseByUrlParam(allPracticeGuides, activePracticeRef)
+        : null,
+    [activePracticeRef, allPracticeGuides]
+  );
+
+  const activeReaderRecord =
+    viewMode === "discourse-reader"
+      ? activeDiscourse
+      : viewMode === "practice-reader"
+        ? activePracticeGuide
+        : null;
+
+  // Sync URL pathname & hash for multi-page routing, Discourse Reader, Practice Reader, and Admin
   useEffect(() => {
     const syncFromLocation = () => {
       const basePath = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
@@ -249,7 +281,10 @@ export default function App() {
         (!basePath || basePath === "/") &&
         (relPath === "dhamma_content" || relPath.startsWith("dhamma_content/"))
       ) {
-        relPath = relPath === "dhamma_content" ? "" : relPath.slice("dhamma_content/".length);
+        relPath =
+          relPath === "dhamma_content"
+            ? ""
+            : relPath.slice("dhamma_content/".length);
         const normalizedUrl = resolvePublicUrl(
           `/${relPath}${window.location.hash}`
         );
@@ -264,7 +299,17 @@ export default function App() {
         const ref = relPath.slice("discourse/".length);
         if (ref) {
           setActiveDiscourseRef(ref);
-          setViewMode("reader");
+          setActivePage("discourses");
+          setViewMode("discourse-reader");
+          return;
+        }
+      }
+      if (relPath.startsWith("practice/")) {
+        const ref = relPath.slice("practice/".length);
+        if (ref) {
+          setActivePracticeRef(ref);
+          setActivePage("tips");
+          setViewMode("practice-reader");
           return;
         }
       }
@@ -278,8 +323,23 @@ export default function App() {
         const ref = hash.slice("discourse/".length);
         if (ref) {
           setActiveDiscourseRef(ref);
-          setViewMode("reader");
+          setActivePage("discourses");
+          setViewMode("discourse-reader");
         }
+        return;
+      }
+      if (hash.startsWith("practice/")) {
+        const ref = hash.slice("practice/".length);
+        if (ref) {
+          setActivePracticeRef(ref);
+          setActivePage("tips");
+          setViewMode("practice-reader");
+        }
+        return;
+      }
+      if (hash === "practice") {
+        setViewMode("public");
+        setActivePage("tips");
         return;
       }
       const validSections: PublicSectionId[] = [
@@ -291,10 +351,12 @@ export default function App() {
       ];
       if (validSections.includes(hash as PublicSectionId)) {
         setViewMode("public");
-        setActiveSection(hash as PublicSectionId);
+        setActivePage(hash as PublicSectionId);
         return;
       }
+
       setViewMode("public");
+      setActivePage("home");
     };
     syncFromLocation();
     window.addEventListener("hashchange", syncFromLocation);
@@ -305,24 +367,34 @@ export default function App() {
     };
   }, []);
 
-  // Automatically upgrade legacy encoded discourse URLs in the address bar to the clean short slug
+  // Automatically normalize legacy encoded URLs to clean short slugs
   useEffect(() => {
-    if (viewMode !== "reader" || !activeDiscourse) return;
-    const expectedHash = `#discourse/${activeDiscourse.urlSlug}`;
-    if (window.location.hash !== expectedHash) {
-      window.history.replaceState(
-        null,
-        "",
-        resolvePublicUrl(`/${expectedHash}`)
-      );
+    if (viewMode === "discourse-reader" && activeDiscourse) {
+      const expectedHash = `#discourse/${activeDiscourse.urlSlug}`;
+      if (window.location.hash !== expectedHash) {
+        window.history.replaceState(
+          null,
+          "",
+          resolvePublicUrl(`/${expectedHash}`)
+        );
+      }
+    } else if (viewMode === "practice-reader" && activePracticeGuide) {
+      const expectedHash = `#practice/${activePracticeGuide.urlSlug}`;
+      if (window.location.hash !== expectedHash) {
+        window.history.replaceState(
+          null,
+          "",
+          resolvePublicUrl(`/${expectedHash}`)
+        );
+      }
     }
-  }, [activeDiscourse, activeDiscourseRef, viewMode]);
+  }, [activeDiscourse, activePracticeGuide, viewMode]);
 
-  // Ensure active discourse transcript is loaded if missing or empty in cache
+  // On-demand transcript hydration when opening any Discourse or Practice Reader
   useEffect(() => {
-    if (!activeDiscourse) return;
-    const existing = transcriptCache[activeDiscourse.id];
-    const hasFiles = Object.keys(activeDiscourse.textFiles).length > 0;
+    if (!activeReaderRecord) return;
+    const existing = transcriptCache[activeReaderRecord.id];
+    const hasFiles = Object.keys(activeReaderRecord.textFiles).length > 0;
     if (!hasFiles || hasAnyTranscriptContent(existing)) return;
 
     let cancelled = false;
@@ -331,20 +403,20 @@ export default function App() {
         ? adminSession.token
         : undefined;
 
-    setLoadingTranscriptId(activeDiscourse.id);
-    fetchDiscourseTranscripts(activeDiscourse, repoTarget, ghToken)
+    setLoadingTranscriptId(activeReaderRecord.id);
+    fetchDiscourseTranscripts(activeReaderRecord, repoTarget, ghToken)
       .then((tr) => {
         if (!cancelled && hasAnyTranscriptContent(tr)) {
           setTranscriptCache((prev) => ({
             ...prev,
-            [activeDiscourse.id]: tr,
+            [activeReaderRecord.id]: tr,
           }));
         }
       })
       .finally(() => {
         if (!cancelled) {
           setLoadingTranscriptId((curr) =>
-            curr === activeDiscourse.id ? null : curr
+            curr === activeReaderRecord.id ? null : curr
           );
         }
       });
@@ -352,7 +424,7 @@ export default function App() {
       cancelled = true;
     };
   }, [
-    activeDiscourse,
+    activeReaderRecord,
     adminSession.authMode,
     adminSession.isAuthenticated,
     adminSession.token,
@@ -360,11 +432,15 @@ export default function App() {
     transcriptCache,
   ]);
 
-  // Dynamic static SEO update whenever locale, discourse, or events change
+  // Dynamic SEO updates across all dedicated pages and readers
   useEffect(() => {
-    if (viewMode === "reader" && activeDiscourse) {
-      const tr = transcriptCache[activeDiscourse.id];
-      const { primary } = getDiscourseDisplayTitle(activeDiscourse, tr, locale);
+    if (activeReaderRecord) {
+      const tr = transcriptCache[activeReaderRecord.id];
+      const { primary } = getDiscourseDisplayTitle(
+        activeReaderRecord,
+        tr,
+        locale
+      );
       const excerpt =
         (locale === "vi"
           ? tr?.previews.viet || tr?.previews.eng
@@ -375,22 +451,44 @@ export default function App() {
         locale,
         pageTitle: `${primary} — ${dict.brand}`,
         pageDescription: excerpt.slice(0, 158),
-        discourse: activeDiscourse,
+        discourse: activeReaderRecord,
         transcripts: tr,
       });
       return;
     }
 
+    const sectionTitleMap: Record<PublicSectionId, string> = {
+      discourses: `${dict.navDiscourses} — ${dict.brand}`,
+      lineage: `${dict.navLineage} — ${dict.brand}`,
+      tips: `${dict.navTips} — ${dict.brand}`,
+      events: `${dict.navEvents} — ${dict.brand}`,
+      forms: `${dict.navForms} — ${dict.brand}`,
+    };
+
+    const pageTitle =
+      viewMode === "admin"
+        ? `${dict.navAdmin} — ${dict.brand}`
+        : activePage === "home"
+          ? dict.pageTitle
+          : sectionTitleMap[activePage];
+
     updatePageSeo({
       locale,
-      pageTitle: dict.pageTitle,
+      pageTitle,
       pageDescription: dict.pageDescription,
       events: archive.events,
     });
   }, [
-    activeDiscourse,
+    activePage,
+    activeReaderRecord,
     archive.events,
     dict.brand,
+    dict.navAdmin,
+    dict.navDiscourses,
+    dict.navEvents,
+    dict.navForms,
+    dict.navLineage,
+    dict.navTips,
     dict.pageDescription,
     dict.pageTitle,
     locale,
@@ -398,7 +496,6 @@ export default function App() {
     viewMode,
   ]);
 
-  // Changing website language immediately aligns the Reader's active single transcript language!
   const handleChangeLocale = useCallback((nextLocale: SiteLocale) => {
     setLocale(nextLocale);
     setSelectedSingleLang(localeToLangKey(nextLocale));
@@ -407,55 +504,51 @@ export default function App() {
   const handleGoHome = useCallback(() => {
     setViewMode("public");
     setActiveDiscourseRef(null);
-    setActiveSection("discourses");
+    setActivePracticeRef(null);
+    setActivePage("home");
     window.history.pushState(null, "", resolvePublicUrl("/"));
-    setPendingScrollTarget("top");
+    window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
   const handleNavigateSection = useCallback((section: PublicSectionId) => {
     setViewMode("public");
     setActiveDiscourseRef(null);
-    setActiveSection(section);
+    setActivePracticeRef(null);
+    setActivePage(section);
     window.history.pushState(null, "", resolvePublicUrl(`/#${section}`));
-    setPendingScrollTarget(section);
+    window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
-
-  // Perform smooth scroll after React finishes mounting the public view
-  useEffect(() => {
-    if (!pendingScrollTarget || viewMode !== "public") return;
-    let rafId = 0;
-    const target = pendingScrollTarget;
-    rafId = requestAnimationFrame(() => {
-      if (target === "top") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        const el = document.getElementById(`${target}-section`);
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-      }
-      setPendingScrollTarget(null);
-    });
-    return () => cancelAnimationFrame(rafId);
-  }, [pendingScrollTarget, viewMode]);
 
   const handleOpenDiscourse = useCallback((discourse: DiscourseRecord) => {
     setActiveDiscourseRef(discourse.urlSlug);
-    setViewMode("reader");
+    setActivePracticeRef(null);
+    setActivePage("discourses");
+    setViewMode("discourse-reader");
     window.history.pushState(
       null,
       "",
       resolvePublicUrl(`/#discourse/${discourse.urlSlug}`)
     );
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  const handleOpenPractice = useCallback((guide: DiscourseRecord) => {
+    setActivePracticeRef(guide.urlSlug);
+    setActiveDiscourseRef(null);
+    setActivePage("tips");
+    setViewMode("practice-reader");
+    window.history.pushState(
+      null,
+      "",
+      resolvePublicUrl(`/#practice/${guide.urlSlug}`)
+    );
+    window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
   const handleOpenAdmin = useCallback(() => {
     setViewMode("admin");
     window.history.pushState(null, "", resolvePublicUrl("/admin"));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
   const handlePlayAudio = useCallback(
@@ -503,8 +596,8 @@ export default function App() {
   const handleSeekAudio = useCallback(
     (seconds: number) => {
       if (
-        activeDiscourse &&
-        (!activeTrack || activeTrack.discourseId !== activeDiscourse.id)
+        activeReaderRecord &&
+        (!activeTrack || activeTrack.discourseId !== activeReaderRecord.id)
       ) {
         const order: LanguageKey[] = [
           selectedSingleLang,
@@ -514,15 +607,15 @@ export default function App() {
           "burm",
         ];
         const firstAvailable = order.find((l) =>
-          Boolean(activeDiscourse.audioFiles[l])
+          Boolean(activeReaderRecord.audioFiles[l])
         );
         if (firstAvailable) {
-          handlePlayAudio(activeDiscourse, firstAvailable);
+          handlePlayAudio(activeReaderRecord, firstAvailable);
         }
       }
       setSeekRequest({ seconds, nonce: Date.now() });
     },
-    [activeDiscourse, activeTrack, handlePlayAudio, locale, selectedSingleLang]
+    [activeReaderRecord, activeTrack, handlePlayAudio, locale, selectedSingleLang]
   );
 
   const totalAudioCount = useMemo(
@@ -568,16 +661,32 @@ export default function App() {
     []
   );
 
+  const topBarViewMode: "public" | "reader" | "admin" =
+    viewMode === "admin"
+      ? "admin"
+      : viewMode === "public"
+        ? "public"
+        : "reader";
+
+  const topBarActiveSection: PublicPageId | "admin" =
+    viewMode === "admin"
+      ? "admin"
+      : viewMode === "discourse-reader"
+        ? "discourses"
+        : viewMode === "practice-reader"
+          ? "tips"
+          : activePage;
+
   return (
     <div
       lang={locale}
-      className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-200"
+      className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-200"
     >
       <TopBar
         dict={dict}
         locale={locale}
-        viewMode={viewMode}
-        activeSection={viewMode === "admin" ? "admin" : activeSection}
+        viewMode={topBarViewMode}
+        activeSection={topBarActiveSection}
         adminSession={adminSession}
         hasPendingAdminChanges={hasPendingAdminChanges}
         onChangeLocale={handleChangeLocale}
@@ -587,7 +696,7 @@ export default function App() {
         onLogoutAdmin={handleAdminLogout}
       />
 
-      <main>
+      <main className="flex-1">
         {viewMode === "admin" ? (
           <AdminPage
             dict={dict}
@@ -595,6 +704,7 @@ export default function App() {
             session={adminSession}
             archive={archive}
             allDiscourses={allDiscourses}
+            allPracticeGuides={allPracticeGuides}
             transcriptCache={transcriptCache}
             hasPendingChanges={hasPendingAdminChanges}
             onLoginSuccess={(nextSession) => {
@@ -616,7 +726,7 @@ export default function App() {
             }}
             onLogout={() => {
               handleAdminLogout();
-              handleNavigateSection("discourses");
+              handleGoHome();
             }}
             onUpdateArchive={(nextArchive, markPending = true) => {
               setArchive(nextArchive);
@@ -625,7 +735,7 @@ export default function App() {
             onMarkPublished={() => setHasPendingAdminChanges(false)}
             onRefreshCatalog={() => loadAllData(true, undefined, undefined, true)}
             onHydrateTranscript={handleHydrateTranscript}
-            onBackToSite={() => handleNavigateSection("discourses")}
+            onBackToSite={handleGoHome}
           />
         ) : isLoadingInitial ? (
           <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-center px-5 py-28 text-center">
@@ -650,7 +760,7 @@ export default function App() {
               {dict.retry}
             </button>
           </div>
-        ) : viewMode === "reader" && activeDiscourse ? (
+        ) : viewMode === "discourse-reader" && activeDiscourse ? (
           <BilingualReader
             dict={dict}
             locale={locale}
@@ -666,9 +776,7 @@ export default function App() {
               setSelectedSingleLang(lang);
               setReadingMode("single");
             }}
-            onSelectParallelMode={() => {
-              setReadingMode("parallel");
-            }}
+            onSelectParallelMode={() => setReadingMode("parallel")}
             onToggleParallelColumn={(lang) => {
               setParallelLangs((prev) => {
                 if (prev.includes(lang)) {
@@ -686,100 +794,198 @@ export default function App() {
             hasActiveAudioForDiscourse={
               activeTrack?.discourseId === activeDiscourse.id
             }
+            linkedVisualGuides={(archive.visualGuides ?? []).filter(
+              (vg) => vg.linkedRecordId === activeDiscourse.id
+            )}
+            repoTarget={repoTarget}
+          />
+        ) : viewMode === "practice-reader" && activePracticeGuide ? (
+          <BilingualReader
+            dict={dict}
+            locale={locale}
+            allDiscourses={allPracticeGuides}
+            discourse={activePracticeGuide}
+            transcriptCache={transcriptCache}
+            transcripts={transcriptCache[activePracticeGuide.id]}
+            isLoadingTranscript={loadingTranscriptId === activePracticeGuide.id}
+            readingMode={readingMode}
+            selectedSingleLang={selectedSingleLang}
+            parallelLangs={parallelLangs}
+            onSelectSingleLanguage={(lang) => {
+              setSelectedSingleLang(lang);
+              setReadingMode("single");
+            }}
+            onSelectParallelMode={() => setReadingMode("parallel")}
+            onToggleParallelColumn={(lang) => {
+              setParallelLangs((prev) => {
+                if (prev.includes(lang)) {
+                  if (prev.length <= 2) return prev;
+                  return prev.filter((l) => l !== lang);
+                }
+                return [...prev, lang];
+              });
+            }}
+            onBackToIndex={() => handleNavigateSection("tips")}
+            onSelectDiscourse={handleOpenPractice}
+            onPlayAudio={handlePlayAudio}
+            onSeekAudio={handleSeekAudio}
+            activeAudioId={activeTrack?.id ?? null}
+            hasActiveAudioForDiscourse={
+              activeTrack?.discourseId === activePracticeGuide.id
+            }
+            backLabel={dict.allPracticeBack}
+            relatedTitle={dict.relatedPracticeTitle}
+            jumpSelectLabel="Jump to practice guide"
+            linkedVisualGuides={(archive.visualGuides ?? []).filter(
+              (vg) => vg.linkedRecordId === activePracticeGuide.id
+            )}
+            repoTarget={repoTarget}
+          />
+        ) : activePage === "home" ? (
+          <HomeOverview
+            dict={dict}
+            locale={locale}
+            allDiscourses={allDiscourses}
+            allPracticeGuidesCount={
+              allPracticeGuides.length +
+              (archive.visualGuides?.length ?? 0) +
+              archive.tips.length
+            }
+            totalAudioFiles={totalAudioCount}
+            totalLineages={totalLineageCount}
+            totalEvents={archive.events.length}
+            totalForms={archive.formTabs.length}
+            transcriptCache={transcriptCache}
+            activeAudioId={activeTrack?.id ?? null}
+            quickQuery={searchQuery}
+            onChangeQuickQuery={setSearchQuery}
+            onNavigateSection={handleNavigateSection}
+            onOpenDiscourse={handleOpenDiscourse}
+            onPlayAudio={handlePlayAudio}
+          />
+        ) : activePage === "discourses" ? (
+          <ArchiveView
+            dict={dict}
+            locale={locale}
+            allDiscourses={allDiscourses}
+            transcriptCache={transcriptCache}
+            activeAudioId={activeTrack?.id ?? null}
+            isRefreshing={isRefreshing}
+            query={searchQuery}
+            onChangeQuery={setSearchQuery}
+            selectedLineage={selectedLineageFilter}
+            onSelectLineage={setSelectedLineageFilter}
+            selectedSayadaw={selectedSayadawFilter}
+            onSelectSayadaw={setSelectedSayadawFilter}
+            selectedTopic={selectedTopicFilter}
+            onSelectTopic={setSelectedTopicFilter}
+            availabilityFilter={availabilityFilter}
+            onChangeAvailabilityFilter={setAvailabilityFilter}
+            onRefresh={() => void loadAllData(true)}
+            onOpenDiscourse={handleOpenDiscourse}
+            onPlayAudio={handlePlayAudio}
+            pageSize={10}
+            isStandalonePage
+          />
+        ) : activePage === "lineage" ? (
+          <LineageSection
+            dict={dict}
+            locale={locale}
+            lineages={archive.lineages}
+            sayadaws={archive.sayadaws}
+            allDiscourses={allDiscourses}
+            allPracticeGuides={allPracticeGuides}
+            events={archive.events}
+            formTabs={archive.formTabs}
+            transcriptCache={transcriptCache}
+            activeAudioId={activeTrack?.id ?? null}
+            onOpenDiscourse={handleOpenDiscourse}
+            onPlayAudio={handlePlayAudio}
+            onFilterBySayadaw={(linName, sayadawName) => {
+              setSelectedLineageFilter(linName || "all");
+              setSelectedSayadawFilter(sayadawName || "all");
+              handleNavigateSection("discourses");
+            }}
+            onFilterPracticeBySayadaw={(linName, sayadawName) => {
+              setPracticeLineageFilter(linName || "all");
+              setPracticeSayadawFilter(sayadawName || "all");
+              handleNavigateSection("tips");
+            }}
+            onFilterEventsByLineage={(linId, sayId) => {
+              setEventsLineageIdFilter(linId || "all");
+              setEventsSayadawIdFilter(sayId || "all");
+              handleNavigateSection("events");
+            }}
+            onFilterFormsByLineage={(linId, sayId) => {
+              setFormsLineageIdFilter(linId || "all");
+              setFormsSayadawIdFilter(sayId || "all");
+              handleNavigateSection("forms");
+            }}
+          />
+        ) : activePage === "tips" ? (
+          <PracticeTipsSection
+            dict={dict}
+            locale={locale}
+            lineages={archive.lineages}
+            sayadaws={archive.sayadaws}
+            practiceGuides={allPracticeGuides}
+            tips={archive.tips}
+            visualGuides={archive.visualGuides ?? []}
+            transcriptCache={transcriptCache}
+            activeAudioId={activeTrack?.id ?? null}
+            isRefreshing={isRefreshing}
+            initialLineageFilter={practiceLineageFilter}
+            initialSayadawFilter={practiceSayadawFilter}
+            repoTarget={repoTarget}
+            onRefresh={() => void loadAllData(true)}
+            onOpenPractice={handleOpenPractice}
+            onPlayAudio={handlePlayAudio}
+          />
+        ) : activePage === "events" ? (
+          <EventsCalendarSection
+            dict={dict}
+            locale={locale}
+            lineages={archive.lineages}
+            sayadaws={archive.sayadaws}
+            events={archive.events}
+            initialLineageId={eventsLineageIdFilter}
+            initialSayadawId={eventsSayadawIdFilter}
+            onRegisterWithForm={(formId) => {
+              setActiveFormTabId(formId);
+              handleNavigateSection("forms");
+            }}
           />
         ) : (
-          <>
-            <HeroSection
-              dict={dict}
-              totalDiscourses={allDiscourses.length}
-              totalAudioFiles={totalAudioCount}
-              totalLineages={totalLineageCount}
-              totalEvents={archive.events.length}
-              quickQuery={searchQuery}
-              onChangeQuickQuery={setSearchQuery}
-              onJumpToDiscourses={() => handleNavigateSection("discourses")}
-              onJumpToLineage={() => handleNavigateSection("lineage")}
-              onJumpToSchedule={() => handleNavigateSection("events")}
-            />
-
-            {/* PRIORITY 1: Articles & Discourses immediately open for serene reading */}
-            <ArchiveView
-              dict={dict}
-              locale={locale}
-              allDiscourses={allDiscourses}
-              transcriptCache={transcriptCache}
-              activeAudioId={activeTrack?.id ?? null}
-              isRefreshing={isRefreshing}
-              query={searchQuery}
-              onChangeQuery={setSearchQuery}
-              selectedLineage={selectedLineageFilter}
-              onSelectLineage={setSelectedLineageFilter}
-              selectedSayadaw={selectedSayadawFilter}
-              onSelectSayadaw={setSelectedSayadawFilter}
-              selectedTopic={selectedTopicFilter}
-              onSelectTopic={setSelectedTopicFilter}
-              availabilityFilter={availabilityFilter}
-              onChangeAvailabilityFilter={setAvailabilityFilter}
-              onRefresh={() => void loadAllData(true)}
-              onOpenDiscourse={handleOpenDiscourse}
-              onPlayAudio={handlePlayAudio}
-            />
-
-            {/* PRIORITY 2: Dòng thiền (Lineage) -> Sayadaw Profiles -> Books/Audio/Articles */}
-            <LineageSection
-              dict={dict}
-              locale={locale}
-              lineages={archive.lineages}
-              sayadaws={archive.sayadaws}
-              allDiscourses={allDiscourses}
-              transcriptCache={transcriptCache}
-              activeAudioId={activeTrack?.id ?? null}
-              onOpenDiscourse={handleOpenDiscourse}
-              onPlayAudio={handlePlayAudio}
-              onFilterBySayadaw={(linName, sayadawName) => {
-                setSelectedLineageFilter(linName || "all");
-                setSelectedSayadawFilter(sayadawName || "all");
-                handleNavigateSection("discourses");
-              }}
-            />
-
-            {/* PRIORITY 3: Sổ tay thực hành / Practice tips */}
-            <PracticeTipsSection
-              dict={dict}
-              locale={locale}
-              tips={archive.tips}
-            />
-
-            {/* PRIORITY 4: Lịch các hoạt động / Activities schedule & reminders */}
-            <EventsCalendarSection
-              dict={dict}
-              locale={locale}
-              events={archive.events}
-              onRegisterWithForm={(formId) => {
-                setActiveFormTabId(formId);
-                handleNavigateSection("forms");
-              }}
-            />
-
-            {/* PRIORITY 5: Biểu mẫu / Embedded Google Forms */}
-            <FormsEmbedSection
-              dict={dict}
-              formTabs={archive.formTabs}
-              activeTabId={activeFormTabId}
-              onSelectTab={setActiveFormTabId}
-            />
-
-            <Footer
-              dict={dict}
-              locale={locale}
-              onGoHome={handleGoHome}
-              onChangeLocale={handleChangeLocale}
-              onNavigateSection={handleNavigateSection}
-              onOpenAdmin={handleOpenAdmin}
-            />
-          </>
+          <FormsEmbedSection
+            dict={dict}
+            lineages={archive.lineages}
+            sayadaws={archive.sayadaws}
+            formTabs={archive.formTabs}
+            activeTabId={activeFormTabId}
+            initialLineageId={formsLineageIdFilter}
+            initialSayadawId={formsSayadawIdFilter}
+            onSelectTab={setActiveFormTabId}
+          />
         )}
       </main>
+
+      {viewMode !== "admin" && !isLoadingInitial && !loadError && (
+        <Footer
+          dict={dict}
+          locale={locale}
+          onGoHome={handleGoHome}
+          onChangeLocale={handleChangeLocale}
+          onNavigateSection={handleNavigateSection}
+          onOpenAdmin={handleOpenAdmin}
+        />
+      )}
+
+      {viewMode !== "admin" && (
+        <BackToTopButton
+          label={dict.backToTop}
+          hasAudioDock={Boolean(activeTrack)}
+        />
+      )}
 
       <AudioDock
         track={activeTrack}

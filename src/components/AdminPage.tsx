@@ -35,6 +35,7 @@ interface AdminPageProps {
   session: AdminSession;
   archive: ArchiveStoreData;
   allDiscourses: DiscourseRecord[];
+  allPracticeGuides: DiscourseRecord[];
   transcriptCache: Record<string, LoadedTranscripts>;
   hasPendingChanges: boolean;
   onLoginSuccess: (session: AdminSession) => void;
@@ -54,6 +55,7 @@ export function AdminPage({
   session,
   archive,
   allDiscourses,
+  allPracticeGuides,
   transcriptCache,
   onLoginSuccess,
   onChangeRepoTarget,
@@ -145,8 +147,11 @@ export function AdminPage({
     },
     {
       id: "tips",
-      label: "Practice Tips",
-      count: archive.tips.length,
+      label: "Practice Guides",
+      count:
+        allPracticeGuides.length +
+        (archive.visualGuides?.length ?? 0) +
+        archive.tips.length,
       icon: Compass,
     },
     {
@@ -379,14 +384,22 @@ export function AdminPage({
             <AdminLineageTab
               archive={archive}
               allDiscourses={allDiscourses}
+              allPracticeGuides={allPracticeGuides}
               onPersistArchive={persistArchive}
               onNotify={notify}
             />
           )}
           {activeTab === "tips" && (
             <AdminTipsTab
+              locale={locale}
+              session={session}
               archive={archive}
+              allDiscourses={allDiscourses}
+              allPracticeGuides={allPracticeGuides}
+              transcriptCache={transcriptCache}
               onPersistArchive={persistArchive}
+              onRefreshCatalog={onRefreshCatalog}
+              onHydrateTranscript={onHydrateTranscript}
               onNotify={notify}
             />
           )}

@@ -1,8 +1,13 @@
 import { Edit3, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import {
+  resolveLineageLabel,
+  resolveSayadawLabel,
+} from "../../shared/taxonomy";
 import { normalizeGoogleFormUrl } from "../../shared/validation";
 import type { ArchiveStoreData, GoogleFormTab } from "../../types/archive";
 import { createId } from "../../utils/helpers";
+import { TaxonomyPicker } from "./TaxonomyPicker";
 
 interface AdminFormsTabProps {
   archive: ArchiveStoreData;
@@ -28,6 +33,8 @@ export function AdminFormsTab({
     description: "",
     rawUrl: "",
     heightPx: 720,
+    lineageId: "",
+    sayadawId: "",
   });
 
   const openNew = () => {
@@ -37,6 +44,8 @@ export function AdminFormsTab({
       description: "",
       rawUrl: "",
       heightPx: 720,
+      lineageId: "",
+      sayadawId: "",
     });
   };
 
@@ -47,6 +56,8 @@ export function AdminFormsTab({
       description: tab.description,
       rawUrl: tab.rawUrl,
       heightPx: tab.heightPx || 720,
+      lineageId: tab.lineageId || "",
+      sayadawId: tab.sayadawId || "",
     });
   };
 
@@ -81,6 +92,8 @@ export function AdminFormsTab({
         rawUrl: check.cleanRawUrl,
         embedUrl: check.embedUrl,
         heightPx: safeHeight,
+        lineageId: form.lineageId || undefined,
+        sayadawId: form.sayadawId || undefined,
       };
 
       const nextFormTabs = existing
@@ -211,6 +224,19 @@ export function AdminFormsTab({
             </div>
           </div>
 
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <TaxonomyPicker
+              idPrefix="formtab"
+              lineages={archive.lineages}
+              sayadaws={archive.sayadaws}
+              lineageId={form.lineageId}
+              sayadawId={form.sayadawId}
+              onChange={({ lineageId, sayadawId }) =>
+                setForm((p) => ({ ...p, lineageId, sayadawId }))
+              }
+            />
+          </div>
+
           <div>
             <label
               htmlFor="form-tab-url"
@@ -306,19 +332,27 @@ export function AdminFormsTab({
             No Google Form tabs configured yet.
           </p>
         ) : (
-          archive.formTabs.map((tab) => (
-            <div
-              key={tab.id}
-              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-            >
-              <div className="min-w-0">
-                <p className="font-serif text-lg font-semibold text-[var(--text-primary)]">
-                  {tab.label}
-                </p>
-                <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
-                  {tab.rawUrl || "No Google Form link attached yet"}
-                </p>
-              </div>
+          archive.formTabs.map((tab) => {
+            const linName = resolveLineageLabel(archive.lineages, tab.lineageId);
+            const sayName = resolveSayadawLabel(archive.sayadaws, tab.sayadawId);
+            return (
+              <div
+                key={tab.id}
+                className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+              >
+                <div className="min-w-0">
+                  {(linName || sayName) && (
+                    <p className="text-xs text-[var(--accent)]">
+                      {[linName, sayName].filter(Boolean).join(" · ")}
+                    </p>
+                  )}
+                  <p className="font-serif text-lg font-semibold text-[var(--text-primary)]">
+                    {tab.label}
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
+                    {tab.rawUrl || "No Google Form link attached yet"}
+                  </p>
+                </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
@@ -337,8 +371,9 @@ export function AdminFormsTab({
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
-            </div>
-          ))
+              </div>
+            );
+          })
         )}
       </div>
     </div>

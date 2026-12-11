@@ -9,10 +9,7 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { DiscourseRecord } from "../../data/lectures";
-import {
-  cascadeLineageRename,
-  cascadeSayadawRename,
-} from "../../shared/catalog";
+import { cascadeTaxonomyRenameInArchive } from "../../shared/taxonomy";
 import { isSafeHttpUrl } from "../../shared/validation";
 import type {
   ArchiveStoreData,
@@ -25,6 +22,7 @@ import { createId } from "../../utils/helpers";
 interface AdminLineageTabProps {
   archive: ArchiveStoreData;
   allDiscourses: DiscourseRecord[];
+  allPracticeGuides: DiscourseRecord[];
   onPersistArchive: (
     nextArchive: ArchiveStoreData,
     commitMessage: string
@@ -35,6 +33,7 @@ interface AdminLineageTabProps {
 export function AdminLineageTab({
   archive,
   allDiscourses,
+  allPracticeGuides,
   onPersistArchive,
   onNotify,
 }: AdminLineageTabProps) {
@@ -122,36 +121,31 @@ export function AdminLineageTab({
         ? archive.lineages.map((l) => (l.id === existing.id ? nextItem : l))
         : [...archive.lineages, nextItem];
 
-      let nextDiscourseMeta = archive.discourseMeta;
-      if (
+      const cascaded =
         existing &&
         existing.name.trim().toLowerCase() !== cleanName.toLowerCase()
-      ) {
-        nextDiscourseMeta = cascadeLineageRename(
-          nextDiscourseMeta,
-          existing.name,
-          cleanName
-        );
-        // Also cascade to auto-discovered discourses that had no explicit override yet
-        const oldLower = existing.name.trim().toLowerCase();
-        for (const d of allDiscourses) {
-          if (d.lineage.trim().toLowerCase() === oldLower) {
-            nextDiscourseMeta = {
-              ...nextDiscourseMeta,
-              [d.id]: {
-                ...nextDiscourseMeta[d.id],
-                lineage: cleanName,
-              },
+          ? cascadeTaxonomyRenameInArchive({
+              archive,
+              kind: "lineage",
+              entityId: existing.id,
+              oldName: existing.name,
+              newName: cleanName,
+              allDiscourses,
+              allPracticeGuides,
+            })
+          : {
+              discourseMeta: archive.discourseMeta,
+              practiceMeta: archive.practiceMeta ?? {},
+              events: archive.events,
             };
-          }
-        }
-      }
 
       await onPersistArchive(
         {
           ...archive,
           lineages: nextLineages,
-          discourseMeta: nextDiscourseMeta,
+          discourseMeta: cascaded.discourseMeta,
+          practiceMeta: cascaded.practiceMeta,
+          events: cascaded.events,
         },
         `${existing ? "Update" : "Add"} lineage: ${cleanName}`
       );
@@ -282,35 +276,31 @@ export function AdminLineageTab({
         ? archive.sayadaws.map((s) => (s.id === existing.id ? nextItem : s))
         : [...archive.sayadaws, nextItem];
 
-      let nextDiscourseMeta = archive.discourseMeta;
-      if (
+      const cascaded =
         existing &&
         existing.name.trim().toLowerCase() !== cleanName.toLowerCase()
-      ) {
-        nextDiscourseMeta = cascadeSayadawRename(
-          nextDiscourseMeta,
-          existing.name,
-          cleanName
-        );
-        const oldLower = existing.name.trim().toLowerCase();
-        for (const d of allDiscourses) {
-          if (d.sayadaw.trim().toLowerCase() === oldLower) {
-            nextDiscourseMeta = {
-              ...nextDiscourseMeta,
-              [d.id]: {
-                ...nextDiscourseMeta[d.id],
-                sayadaw: cleanName,
-              },
+          ? cascadeTaxonomyRenameInArchive({
+              archive,
+              kind: "sayadaw",
+              entityId: existing.id,
+              oldName: existing.name,
+              newName: cleanName,
+              allDiscourses,
+              allPracticeGuides,
+            })
+          : {
+              discourseMeta: archive.discourseMeta,
+              practiceMeta: archive.practiceMeta ?? {},
+              events: archive.events,
             };
-          }
-        }
-      }
 
       await onPersistArchive(
         {
           ...archive,
           sayadaws: nextSayadaws,
-          discourseMeta: nextDiscourseMeta,
+          discourseMeta: cascaded.discourseMeta,
+          practiceMeta: cascaded.practiceMeta,
+          events: cascaded.events,
         },
         `${existing ? "Update" : "Add"} Sayadaw: ${cleanName}`
       );
@@ -359,7 +349,8 @@ export function AdminLineageTab({
               Lineages ({archive.lineages.length})
             </h2>
             <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
-              Renaming a lineage automatically updates linked discourses.
+              Shared master catalog across Discourses, Practice Guides, Visual
+              Guides, Activities, and Forms. Renaming cascades automatically.
             </p>
           </div>
           <button
@@ -592,8 +583,8 @@ export function AdminLineageTab({
               Sayadaws &amp; Dhamma Books ({archive.sayadaws.length})
             </h2>
             <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
-              Changing a Sayadaw's name automatically updates linked discourses
-              and commits safely without SHA conflicts.
+              Changing a Sayadaw&apos;s name automatically updates linked
+              discourses, practice guides, and scheduled activities.
             </p>
           </div>
           <button

@@ -7,7 +7,7 @@ interface TopBarProps {
   dict: UiDictionary;
   locale: SiteLocale;
   viewMode: "public" | "reader" | "admin";
-  activeSection: PublicSectionId | "admin";
+  activeSection: PublicSectionId | "home" | "admin";
   adminSession: AdminSession;
   hasPendingAdminChanges: boolean;
   onChangeLocale: (locale: SiteLocale) => void;
@@ -102,9 +102,10 @@ export function TopBar({
         )}
 
         <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-8">
-          {/* Zone 1: Single-line calm serif brand wordmark -> returns to top of Home */}
+          {/* Zone 1: Single-line calm serif brand wordmark -> returns to Home overview */}
           <button
             type="button"
+            aria-current={activeSection === "home" ? "page" : undefined}
             onClick={handleBrandClick}
             className="font-serif text-xl font-medium tracking-tight text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] sm:text-[22px] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
           >
@@ -118,7 +119,7 @@ export function TopBar({
           >
             {navItems.map((item) => {
               const isActive =
-                viewMode === "public" && activeSection === item.id;
+                viewMode !== "admin" && activeSection === item.id;
               return (
                 <button
                   key={item.id}
@@ -201,7 +202,7 @@ export function TopBar({
             <div className="flex flex-col divide-y divide-[var(--border-subtle)]">
               {navItems.map((item) => {
                 const isActive =
-                  viewMode === "public" && activeSection === item.id;
+                  viewMode !== "admin" && activeSection === item.id;
                 return (
                   <button
                     key={item.id}
@@ -215,12 +216,6 @@ export function TopBar({
                     }`}
                   >
                     <span>{item.label}</span>
-                    {isActive && (
-                      <span
-                        aria-hidden="true"
-                        className="h-2 w-2 rounded-full bg-[var(--accent)]"
-                      />
-                    )}
                   </button>
                 );
               })}
@@ -229,8 +224,8 @@ export function TopBar({
         )}
       </header>
 
-      {/* Non-sticky legible section tabs on mobile/tablet (public browse view only) */}
-      {viewMode === "public" && (
+      {/* Non-sticky legible section tabs on mobile/tablet across public pages & readers */}
+      {viewMode !== "admin" && (
         <nav
           aria-label="Section tabs"
           className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] lg:hidden"

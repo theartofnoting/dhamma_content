@@ -1,4 +1,4 @@
-import { Calendar, Search } from "lucide-react";
+import { Compass, Search } from "lucide-react";
 import type { UiDictionary } from "../data/i18n";
 import { resolvePublicUrl } from "../services/catalogClient";
 
@@ -15,6 +15,7 @@ interface HeroSectionProps {
   onChangeQuickQuery: (val: string) => void;
   onJumpToDiscourses: () => void;
   onJumpToLineage: () => void;
+  onJumpToPractice: () => void;
   onJumpToSchedule: () => void;
 }
 
@@ -28,6 +29,7 @@ export function HeroSection({
   onChangeQuickQuery,
   onJumpToDiscourses,
   onJumpToLineage,
+  onJumpToPractice,
   onJumpToSchedule,
 }: HeroSectionProps) {
   return (
@@ -76,14 +78,14 @@ export function HeroSection({
 
             <button
               type="button"
-              onClick={onJumpToSchedule}
-              className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)] whitespace-nowrap"
+              onClick={onJumpToPractice}
+              className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--accent-border)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)] whitespace-nowrap"
             >
-              <Calendar
+              <Compass
                 className="h-4 w-4 text-[var(--accent)]"
                 aria-hidden="true"
               />
-              <span>{dict.heroViewSchedule}</span>
+              <span>{dict.navTips}</span>
             </button>
           </form>
 

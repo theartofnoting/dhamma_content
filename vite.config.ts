@@ -63,15 +63,19 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
 
       // Read optional archive.json overrides so sitemap.xml emits clean final slugs
       let discourseMetaMap: Record<string, DiscourseMetaLike> = {};
+      let practiceMetaMap: Record<string, DiscourseMetaLike> = {};
       const archivePath = path.join(publicDir, 'content', 'archive.json');
       if (fs.existsSync(archivePath)) {
         try {
           const parsed = JSON.parse(fs.readFileSync(archivePath, 'utf-8')) as {
             discourseMeta?: Record<string, DiscourseMetaLike>;
+            practiceMeta?: Record<string, DiscourseMetaLike>;
           };
           discourseMetaMap = parsed.discourseMeta ?? {};
+          practiceMetaMap = parsed.practiceMeta ?? {};
         } catch {
           discourseMetaMap = {};
+          practiceMetaMap = {};
         }
       }
 
@@ -93,16 +97,20 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         { loc: `${siteBase}/`, priority: '1.0' },
         { loc: `${siteBase}/#discourses`, priority: '0.9' },
         { loc: `${siteBase}/#lineage`, priority: '0.8' },
-        { loc: `${siteBase}/#tips`, priority: '0.7' },
+        { loc: `${siteBase}/#tips`, priority: '0.8' },
         { loc: `${siteBase}/#events`, priority: '0.7' },
         { loc: `${siteBase}/#forms`, priority: '0.6' },
       ];
 
       for (const group of manifest.teachers) {
         for (const d of group.discourses) {
-          const merged = mergeDiscourseWithMeta(d, discourseMetaMap[d.id]);
+          const isPractice = d.collection === 'practice';
+          const metaOverride = isPractice
+            ? practiceMetaMap[d.id]
+            : discourseMetaMap[d.id];
+          const merged = mergeDiscourseWithMeta(d, metaOverride);
           urls.push({
-            loc: `${siteBase}/#discourse/${merged.urlSlug}`,
+            loc: `${siteBase}/#${isPractice ? 'practice' : 'discourse'}/${merged.urlSlug}`,
             priority: '0.8',
           });
         }

@@ -18,8 +18,11 @@ import type {
 } from "../data/lectures";
 import { resolvePublicUrl } from "../services/catalogClient";
 import { UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
+import { matchesTaxonomyFilter } from "../shared/taxonomy";
 import {
   pickLocalizedText,
+  type ActivityEvent,
+  type GoogleFormTab,
   type LineageProfile,
   type SayadawProfile,
 } from "../types/archive";
@@ -32,11 +35,17 @@ interface LineageSectionProps {
   lineages: LineageProfile[];
   sayadaws: SayadawProfile[];
   allDiscourses: DiscourseRecord[];
+  allPracticeGuides?: DiscourseRecord[];
+  events?: ActivityEvent[];
+  formTabs?: GoogleFormTab[];
   transcriptCache: Record<string, LoadedTranscripts>;
   activeAudioId: string | null;
   onOpenDiscourse: (d: DiscourseRecord) => void;
   onPlayAudio: (d: DiscourseRecord, lang: LanguageKey) => void;
   onFilterBySayadaw: (lineageName: string, sayadawName: string) => void;
+  onFilterPracticeBySayadaw?: (lineageName: string, sayadawName: string) => void;
+  onFilterEventsByLineage?: (lineageId: string, sayadawId: string) => void;
+  onFilterFormsByLineage?: (lineageId: string, sayadawId: string) => void;
 }
 
 const DAYLIGHT_LINEAGE_IMAGES = [
@@ -73,11 +82,17 @@ export function LineageSection({
   lineages,
   sayadaws,
   allDiscourses,
+  allPracticeGuides = [],
+  events = [],
+  formTabs = [],
   transcriptCache,
   activeAudioId,
   onOpenDiscourse,
   onPlayAudio,
   onFilterBySayadaw,
+  onFilterPracticeBySayadaw,
+  onFilterEventsByLineage,
+  onFilterFormsByLineage,
 }: LineageSectionProps) {
   const [selectedLineageId, setSelectedLineageId] = useState<string>("all");
   const [expandedSayadawId, setExpandedSayadawId] = useState<string | null>(
@@ -224,6 +239,33 @@ export function LineageSection({
                 (!sayadaw.lineageName ||
                   d.lineage.toLowerCase() === sayadaw.lineageName.toLowerCase())
             );
+            const matchedPracticeGuides = allPracticeGuides.filter(
+              (g) =>
+                g.sayadaw.toLowerCase() === sayadaw.name.toLowerCase() &&
+                (!sayadaw.lineageName ||
+                  g.lineage.toLowerCase() === sayadaw.lineageName.toLowerCase())
+            );
+            const matchedEvents = events.filter((ev) =>
+              matchesTaxonomyFilter({
+                itemLineageId: ev.lineageId,
+                itemSayadawId: ev.sayadawId,
+                itemSayadawName: ev.teacher,
+                selectedLineageId: sayadaw.lineageId || "all",
+                selectedSayadawId: sayadaw.id,
+                lineages,
+                sayadaws,
+              })
+            );
+            const matchedForms = formTabs.filter((ft) =>
+              matchesTaxonomyFilter({
+                itemLineageId: ft.lineageId,
+                itemSayadawId: ft.sayadawId,
+                selectedLineageId: sayadaw.lineageId || "all",
+                selectedSayadawId: sayadaw.id,
+                lineages,
+                sayadaws,
+              })
+            );
             const audioItems = matchedDiscourses.flatMap((d) =>
               (["viet", "eng", "burm"] as LanguageKey[])
                 .filter((lang) => Boolean(d.audioFiles[lang]))
@@ -331,7 +373,7 @@ export function LineageSection({
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3">
                         <button
                           type="button"
                           aria-expanded={isExpanded}
@@ -357,6 +399,56 @@ export function LineageSection({
                           >
                             <span>{dict.viewAllBySayadaw}</span>
                             <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                          </button>
+                        )}
+                        {matchedPracticeGuides.length > 0 &&
+                          onFilterPracticeBySayadaw && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onFilterPracticeBySayadaw(
+                                  sayadaw.lineageName,
+                                  sayadaw.name
+                                )
+                              }
+                              className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+                            >
+                              <span>
+                                {dict.viewPracticeBySayadaw} (
+                                {matchedPracticeGuides.length})
+                              </span>
+                            </button>
+                          )}
+                        {matchedEvents.length > 0 && onFilterEventsByLineage && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onFilterEventsByLineage(
+                                sayadaw.lineageId,
+                                sayadaw.id
+                              )
+                            }
+                            className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+                          >
+                            <span>
+                              {dict.viewEventsByLineage} ({matchedEvents.length})
+                            </span>
+                          </button>
+                        )}
+                        {matchedForms.length > 0 && onFilterFormsByLineage && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onFilterFormsByLineage(
+                                sayadaw.lineageId,
+                                sayadaw.id
+                              )
+                            }
+                            className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+                          >
+                            <span>
+                              {dict.viewFormsByLineage} ({matchedForms.length})
+                            </span>
                           </button>
                         )}
                       </div>

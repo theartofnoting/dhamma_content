@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import {
   commitFileToGitHub,
+  fetchArchiveStoreFromGitHub,
   publishArchiveStoreToGitHub,
   resetGitHubAdminCaches,
 } from "./githubAdmin.ts";
@@ -135,5 +136,58 @@ describe("githubAdmin SHA conflict recovery & write serialization", () => {
     ]);
 
     assert.deepEqual(usedPutShas, ["sha-initial", "sha-after-1"]);
+  });
+
+  it("preserves practiceMeta (including Sayadaw and Lineage edits) when loading archive.json from GitHub", async () => {
+    const mockArchive = {
+      version: 2,
+      updatedAt: "2026-12-10T00:00:00.000Z",
+      lineages: [{ id: "lin-1", name: "Aung Thu Kha Tradition", description: {} }],
+      sayadaws: [
+        {
+          id: "say-1",
+          lineageId: "lin-1",
+          name: "Ven. Thantitharra",
+          bio: {},
+          books: [],
+        },
+      ],
+      discourseMeta: {},
+      practiceMeta: {
+        "practice::Ang Thu Kha::Unknown::001": {
+          lineage: "Aung Thu Kha Tradition",
+          sayadaw: "Ven. Thantitharra",
+          number: "001",
+          slugTitle: "Aloke Pay Tayar",
+        },
+      },
+      tips: [],
+      events: [],
+      formTabs: [],
+    };
+    const encoded = Buffer.from(JSON.stringify(mockArchive), "utf8").toString(
+      "base64"
+    );
+
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ sha: "sha-practice", content: encoded }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      })) as typeof fetch;
+
+    const loaded = await fetchArchiveStoreFromGitHub({
+      token: "test-token",
+      target: { owner: "org", repo: "repo", branch: "main" },
+    });
+
+    assert.ok(loaded);
+    assert.equal(
+      loaded.practiceMeta?.["practice::Ang Thu Kha::Unknown::001"]?.sayadaw,
+      "Ven. Thantitharra"
+    );
+    assert.equal(
+      loaded.practiceMeta?.["practice::Ang Thu Kha::Unknown::001"]?.lineage,
+      "Aung Thu Kha Tradition"
+    );
   });
 });

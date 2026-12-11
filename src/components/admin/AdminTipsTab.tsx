@@ -1,11 +1,21 @@
 import { Edit3, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import type { SiteLocale } from "../../data/i18n";
+import type { DiscourseRecord, LoadedTranscripts } from "../../data/lectures";
+import {
+  resolveLineageLabel,
+  resolveSayadawLabel,
+} from "../../shared/taxonomy";
 import type {
+  AdminSession,
   ArchiveStoreData,
   PracticeTip,
   TipCategory,
 } from "../../types/archive";
 import { createId } from "../../utils/helpers";
+import { AdminDiscoursesTab } from "./AdminDiscoursesTab";
+import { AdminVisualGuidesSection } from "./AdminVisualGuidesSection";
+import { TaxonomyPicker } from "./TaxonomyPicker";
 
 const TIP_CATEGORIES: TipCategory[] = [
   "Sitting",
@@ -16,17 +26,31 @@ const TIP_CATEGORIES: TipCategory[] = [
 ];
 
 interface AdminTipsTabProps {
+  locale: SiteLocale;
+  session: AdminSession;
   archive: ArchiveStoreData;
+  allDiscourses: DiscourseRecord[];
+  allPracticeGuides: DiscourseRecord[];
+  transcriptCache: Record<string, LoadedTranscripts>;
   onPersistArchive: (
     nextArchive: ArchiveStoreData,
     commitMessage: string
   ) => Promise<void>;
+  onRefreshCatalog: () => Promise<void>;
+  onHydrateTranscript: (discourseId: string, loaded: LoadedTranscripts) => void;
   onNotify: (kind: "success" | "error", message: string) => void;
 }
 
 export function AdminTipsTab({
+  locale,
+  session,
   archive,
+  allDiscourses,
+  allPracticeGuides,
+  transcriptCache,
   onPersistArchive,
+  onRefreshCatalog,
+  onHydrateTranscript,
   onNotify,
 }: AdminTipsTabProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -34,6 +58,8 @@ export function AdminTipsTab({
   const [confirmDelete, setConfirmDelete] = useState<PracticeTip | null>(null);
   const [form, setForm] = useState({
     category: "Sitting" as TipCategory,
+    lineageId: "",
+    sayadawId: "",
     titleVi: "",
     titleEn: "",
     titleMy: "",
@@ -46,6 +72,8 @@ export function AdminTipsTab({
     setEditingId("new");
     setForm({
       category: "Sitting",
+      lineageId: "",
+      sayadawId: "",
       titleVi: "",
       titleEn: "",
       titleMy: "",
@@ -59,6 +87,8 @@ export function AdminTipsTab({
     setEditingId(tip.id);
     setForm({
       category: tip.category,
+      lineageId: tip.lineageId || "",
+      sayadawId: tip.sayadawId || "",
       titleVi: tip.title.vi || "",
       titleEn: tip.title.en || "",
       titleMy: tip.title.my || "",
@@ -85,6 +115,8 @@ export function AdminTipsTab({
       const nextItem: PracticeTip = {
         id: existing ? existing.id : createId("tip"),
         category: form.category,
+        lineageId: form.lineageId || undefined,
+        sayadawId: form.sayadawId || undefined,
         title: {
           vi: form.titleVi.trim() || undefined,
           en: form.titleEn.trim() || undefined,
@@ -139,36 +171,64 @@ export function AdminTipsTab({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
-            Practice Tips ({archive.tips.length})
-          </h2>
-          <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
-            Trilingual meditation reminders for sitting, walking, and daily
-            mindfulness.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={openNew}
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>Add Tip</span>
-        </button>
-      </div>
+    <div className="space-y-10">
+      {/* Primary Trilingual Practice Guides Manager (assets/practice/**) */}
+      <AdminDiscoursesTab
+        collection="practice"
+        locale={locale}
+        session={session}
+        archive={archive}
+        allDiscourses={allPracticeGuides}
+        transcriptCache={transcriptCache}
+        onPersistArchive={onPersistArchive}
+        onRefreshCatalog={onRefreshCatalog}
+        onHydrateTranscript={onHydrateTranscript}
+        onNotify={onNotify}
+      />
 
-      {editingId && (
-        <form
-          onSubmit={handleSave}
-          className="rounded-xl border border-[var(--accent)]/30 bg-white p-5 sm:p-6 space-y-5"
-        >
-          <div className="flex items-center justify-between">
-            <h3 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-              {editingId === "new" ? "New Practice Tip" : "Edit Practice Tip"}
-            </h3>
+      {/* Visual Guides Manager (Infographics & Short Comics) */}
+      <AdminVisualGuidesSection
+        locale={locale}
+        session={session}
+        archive={archive}
+        allDiscourses={allDiscourses}
+        allPracticeGuides={allPracticeGuides}
+        transcriptCache={transcriptCache}
+        onPersistArchive={onPersistArchive}
+        onNotify={onNotify}
+      />
+
+      {/* Secondary Quick Practice Notes (archive.tips) */}
+      <div className="space-y-5 border-t border-[var(--border-subtle)] pt-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">
+              Quick Practice Notes ({archive.tips.length})
+            </h2>
+            <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+              Short trilingual reminders displayed below the main Practice Guides
+              list.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={openNew}
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add Quick Note</span>
+          </button>
+        </div>
+
+        {editingId && (
+          <form
+            onSubmit={handleSave}
+            className="rounded-xl border border-[var(--accent)]/30 bg-white p-5 sm:p-6 space-y-5"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
+                {editingId === "new" ? "New Practice Note" : "Edit Practice Note"}
+              </h3>
             <button
               type="button"
               onClick={() => setEditingId(null)}
@@ -179,30 +239,42 @@ export function AdminTipsTab({
             </button>
           </div>
 
-          <div className="max-w-xs">
-            <label
-              htmlFor="tip-category"
-              className="block text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]"
-            >
-              Category
-            </label>
-            <select
-              id="tip-category"
-              value={form.category}
-              onChange={(e) =>
-                setForm((p) => ({
-                  ...p,
-                  category: e.target.value as TipCategory,
-                }))
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label
+                htmlFor="tip-category"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
+              >
+                Category
+              </label>
+              <select
+                id="tip-category"
+                value={form.category}
+                onChange={(e) =>
+                  setForm((p) => ({
+                    ...p,
+                    category: e.target.value as TipCategory,
+                  }))
+                }
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+              >
+                {TIP_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <TaxonomyPicker
+              idPrefix="tip"
+              lineages={archive.lineages}
+              sayadaws={archive.sayadaws}
+              lineageId={form.lineageId}
+              sayadawId={form.sayadawId}
+              onChange={({ lineageId, sayadawId }) =>
+                setForm((p) => ({ ...p, lineageId, sayadawId }))
               }
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-            >
-              {TIP_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -369,22 +441,29 @@ export function AdminTipsTab({
             No practice tips added yet.
           </p>
         ) : (
-          archive.tips.map((tip) => (
-            <div
-              key={tip.id}
-              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-            >
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
-                  {tip.category}
-                </p>
-                <p className="mt-0.5 font-serif text-lg font-semibold text-[var(--text-primary)]">
-                  {tip.title.vi || tip.title.en || tip.title.my || "Untitled"}
-                </p>
-                <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-secondary)]">
-                  {tip.body.vi || tip.body.en || tip.body.my}
-                </p>
-              </div>
+          archive.tips.map((tip) => {
+            const linName = resolveLineageLabel(archive.lineages, tip.lineageId);
+            const sayName = resolveSayadawLabel(archive.sayadaws, tip.sayadawId);
+            return (
+              <div
+                key={tip.id}
+                className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs text-[var(--text-muted)]">
+                    <span className="font-semibold uppercase tracking-wide text-[var(--accent)]">
+                      {tip.category}
+                    </span>
+                    {linName && ` · ${linName}`}
+                    {sayName && ` · ${sayName}`}
+                  </p>
+                  <p className="mt-0.5 font-serif text-lg font-semibold text-[var(--text-primary)]">
+                    {tip.title.vi || tip.title.en || tip.title.my || "Untitled"}
+                  </p>
+                  <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-secondary)]">
+                    {tip.body.vi || tip.body.en || tip.body.my}
+                  </p>
+                </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
@@ -403,9 +482,11 @@ export function AdminTipsTab({
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
-            </div>
-          ))
+              </div>
+            );
+          })
         )}
+      </div>
       </div>
     </div>
   );

@@ -1,5 +1,10 @@
 import { Edit3, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import {
+  findSayadawIdByName,
+  resolveLineageLabel,
+  resolveSayadawLabel,
+} from "../../shared/taxonomy";
 import type {
   ActivityEvent,
   ActivityEventStatus,
@@ -7,6 +12,7 @@ import type {
   ArchiveStoreData,
 } from "../../types/archive";
 import { createId } from "../../utils/helpers";
+import { TaxonomyPicker } from "./TaxonomyPicker";
 
 const EVENT_TYPES: ActivityEventType[] = [
   "Retreat Course",
@@ -48,6 +54,8 @@ export function AdminEventsTab({
     endDate: "",
     timeRange: "",
     locationOrLink: "",
+    lineageId: "",
+    sayadawId: "",
     teacher: "",
     status: "Upcoming" as ActivityEventStatus,
     description: "",
@@ -64,6 +72,8 @@ export function AdminEventsTab({
       endDate: today,
       timeRange: "",
       locationOrLink: "",
+      lineageId: "",
+      sayadawId: "",
       teacher: "",
       status: "Upcoming",
       description: "",
@@ -73,6 +83,11 @@ export function AdminEventsTab({
 
   const openEdit = (ev: ActivityEvent) => {
     setEditingId(ev.id);
+    const resolvedSayadawId =
+      ev.sayadawId || findSayadawIdByName(archive.sayadaws, ev.teacher) || "";
+    const linkedSayadaw = archive.sayadaws.find(
+      (s) => s.id === resolvedSayadawId
+    );
     setForm({
       title: ev.title,
       eventType: ev.eventType,
@@ -80,6 +95,8 @@ export function AdminEventsTab({
       endDate: ev.endDate,
       timeRange: ev.timeRange,
       locationOrLink: ev.locationOrLink,
+      lineageId: ev.lineageId || linkedSayadaw?.lineageId || "",
+      sayadawId: resolvedSayadawId,
       teacher: ev.teacher,
       status: ev.status,
       description: ev.description,
@@ -106,6 +123,10 @@ export function AdminEventsTab({
     setIsSaving(true);
     try {
       const existing = archive.events.find((ev) => ev.id === editingId);
+      const resolvedTeacher =
+        form.teacher.trim() ||
+        resolveSayadawLabel(archive.sayadaws, form.sayadawId);
+
       const nextItem: ActivityEvent = {
         id: existing ? existing.id : createId("event"),
         title: cleanTitle,
@@ -114,7 +135,9 @@ export function AdminEventsTab({
         endDate: form.endDate,
         timeRange: form.timeRange.trim(),
         locationOrLink: form.locationOrLink.trim(),
-        teacher: form.teacher.trim(),
+        lineageId: form.lineageId || undefined,
+        sayadawId: form.sayadawId || undefined,
+        teacher: resolvedTeacher,
         status: form.status,
         description: form.description.trim(),
         linkedFormTabId: form.linkedFormTabId || undefined,
@@ -312,12 +335,28 @@ export function AdminEventsTab({
               />
             </div>
 
+            <TaxonomyPicker
+              idPrefix="event"
+              lineages={archive.lineages}
+              sayadaws={archive.sayadaws}
+              lineageId={form.lineageId}
+              sayadawId={form.sayadawId}
+              onChange={({ lineageId, sayadawId, sayadawName }) =>
+                setForm((p) => ({
+                  ...p,
+                  lineageId,
+                  sayadawId,
+                  teacher: sayadawName || (sayadawId ? p.teacher : ""),
+                }))
+              }
+            />
+
             <div>
               <label
                 htmlFor="event-teacher"
-                className="block text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]"
+                className="block text-xs font-medium text-[var(--text-secondary)]"
               >
-                Guiding Teacher
+                Guiding Teacher (display override)
               </label>
               <input
                 id="event-teacher"
@@ -326,7 +365,7 @@ export function AdminEventsTab({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, teacher: e.target.value }))
                 }
-                placeholder="Optional teacher name"
+                placeholder="Auto-filled from Sayadaw or custom"
                 className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
@@ -479,24 +518,33 @@ export function AdminEventsTab({
             No activities scheduled yet.
           </p>
         ) : (
-          archive.events.map((ev) => (
-            <div
-              key={ev.id}
-              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-            >
-              <div>
-                <p className="text-xs text-[var(--text-muted)]">
-                  <span className="font-semibold text-[var(--accent)]">
-                    {ev.eventType}
-                  </span>{" "}
-                  · <span className="font-mono">{ev.startDate}</span>
-                  {ev.endDate !== ev.startDate ? ` → ${ev.endDate}` : ""} ·{" "}
-                  <span>{ev.status}</span>
-                </p>
-                <p className="mt-0.5 font-serif text-lg font-semibold text-[var(--text-primary)]">
-                  {ev.title}
-                </p>
-              </div>
+          archive.events.map((ev) => {
+            const linName = resolveLineageLabel(archive.lineages, ev.lineageId);
+            const sayName = resolveSayadawLabel(
+              archive.sayadaws,
+              ev.sayadawId,
+              ev.teacher
+            );
+            return (
+              <div
+                key={ev.id}
+                className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+              >
+                <div>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    <span className="font-semibold text-[var(--accent)]">
+                      {ev.eventType}
+                    </span>{" "}
+                    · <span className="font-mono">{ev.startDate}</span>
+                    {ev.endDate !== ev.startDate ? ` → ${ev.endDate}` : ""} ·{" "}
+                    <span>{ev.status}</span>
+                    {linName && ` · ${linName}`}
+                    {sayName && ` · ${sayName}`}
+                  </p>
+                  <p className="mt-0.5 font-serif text-lg font-semibold text-[var(--text-primary)]">
+                    {ev.title}
+                  </p>
+                </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
@@ -515,8 +563,9 @@ export function AdminEventsTab({
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
-            </div>
-          ))
+              </div>
+            );
+          })
         )}
       </div>
     </div>

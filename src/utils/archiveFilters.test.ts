@@ -11,6 +11,7 @@ import {
 function makeDiscourse(overrides: Partial<DiscourseRecord> = {}): DiscourseRecord {
   return {
     id: overrides.id ?? "Aung Thu Kha::Aung Thu Kha::001",
+    collection: overrides.collection ?? "discourses",
     urlSlug: overrides.urlSlug ?? "aung-thu-kha/3-001",
     lineage: overrides.lineage ?? "Aung Thu Kha Tradition",
     sayadaw: overrides.sayadaw ?? "Ven. Thantitharra",

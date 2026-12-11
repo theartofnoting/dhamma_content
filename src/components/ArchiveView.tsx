@@ -6,7 +6,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import {
   formatFileSize,
@@ -22,6 +22,8 @@ import {
   matchesDiscourseBaseFilters,
   type AvailabilityFilter,
 } from "../utils/archiveFilters";
+import { paginateItems } from "../utils/pagination";
+import { PaginationBar } from "./PaginationBar";
 
 export type { AvailabilityFilter };
 
@@ -45,6 +47,13 @@ interface ArchiveViewProps {
   onRefresh: () => void;
   onOpenDiscourse: (discourse: DiscourseRecord) => void;
   onPlayAudio: (discourse: DiscourseRecord, lang: LanguageKey) => void;
+  sectionId?: string;
+  heading?: string;
+  subtitle?: string;
+  unitLabel?: string;
+  emptyCatalogLabel?: string;
+  pageSize?: number;
+  isStandalonePage?: boolean;
 }
 
 const LANG_KEYS: LanguageKey[] = ["burm", "eng", "viet"];
@@ -100,7 +109,16 @@ export function ArchiveView({
   onRefresh,
   onOpenDiscourse,
   onPlayAudio,
+  sectionId = "discourses-section",
+  heading,
+  subtitle,
+  unitLabel,
+  emptyCatalogLabel,
+  pageSize = 10,
+  isStandalonePage = false,
 }: ArchiveViewProps) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const listTopRef = useRef<HTMLDivElement | null>(null);
   const availableLineages = useMemo(
     () =>
       Array.from(
@@ -157,6 +175,23 @@ export function ArchiveView({
     [availabilityFilter, baseMatchedDiscourses]
   );
 
+  // Reset to page 1 whenever search or filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [query, selectedLineage, selectedSayadaw, selectedTopic, availabilityFilter]);
+
+  const pagination = useMemo(
+    () => paginateItems(filteredDiscourses, currentPage, pageSize),
+    [currentPage, filteredDiscourses, pageSize]
+  );
+
+  const handlePageChange = (nextPage: number) => {
+    setCurrentPage(nextPage);
+    requestAnimationFrame(() => {
+      listTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
   const hasActiveFilters =
     query.trim().length > 0 ||
     selectedLineage !== "all" ||
@@ -192,22 +227,41 @@ export function ArchiveView({
         ? d.dateDisplayMy
         : d.dateDisplayEng;
 
+  const effectiveHeading = heading ?? dict.navDiscourses;
+  const effectiveUnitLabel = unitLabel ?? dict.discoursesUnit;
+  const effectiveEmptyCatalog = emptyCatalogLabel ?? dict.emptyCatalog;
+
   return (
     <section
-      id="discourses-section"
-      className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-14 sm:py-16"
+      id={sectionId}
+      className={`${
+        isStandalonePage ? "py-10 sm:py-14" : "border-t border-[var(--border-subtle)] py-14 sm:py-16"
+      } bg-[var(--bg-canvas)]`}
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
         {/* Clean Natural-Case Section Header — No All-Caps Eyebrows */}
         <div className="flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[36px]">
-              {dict.navDiscourses}
-            </h2>
-            <span className="text-sm tabular-nums text-[var(--text-muted)]">
-              {filteredDiscourses.length} / {allDiscourses.length}{" "}
-              {dict.discoursesUnit}
-            </span>
+          <div className="max-w-2xl">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              {isStandalonePage ? (
+                <h1 className="font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[38px]">
+                  {effectiveHeading}
+                </h1>
+              ) : (
+                <h2 className="font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[36px]">
+                  {effectiveHeading}
+                </h2>
+              )}
+              <span className="text-sm tabular-nums text-[var(--text-muted)]">
+                {filteredDiscourses.length} / {allDiscourses.length}{" "}
+                {effectiveUnitLabel}
+              </span>
+            </div>
+            {subtitle && (
+              <p className="mt-2 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
+                {subtitle}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -358,10 +412,10 @@ export function ArchiveView({
         </div>
 
         {/* Open, Airy Editorial Reading List (No Heavy Card Box!) */}
-        <div className="divide-y divide-[var(--border-subtle)]">
+        <div ref={listTopRef} className="scroll-mt-24 divide-y divide-[var(--border-subtle)]">
           {allDiscourses.length === 0 ? (
             <div className="px-4 py-16 text-center text-sm text-[var(--text-muted)]">
-              {dict.emptyCatalog}
+              {effectiveEmptyCatalog}
             </div>
           ) : filteredDiscourses.length === 0 ? (
             <div className="px-4 py-16 text-center">
@@ -377,7 +431,7 @@ export function ArchiveView({
               </button>
             </div>
           ) : (
-            filteredDiscourses.map((discourse) => {
+            pagination.items.map((discourse) => {
               const tr = transcriptCache[discourse.id];
               const { primary, secondary } = getDiscourseDisplayTitle(
                 discourse,
@@ -524,6 +578,17 @@ export function ArchiveView({
             })
           )}
         </div>
+
+        <PaginationBar
+          dict={dict}
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          startIndex={pagination.startIndex}
+          endIndex={pagination.endIndex}
+          unitLabel={effectiveUnitLabel}
+          onPageChange={handlePageChange}
+        />
       </div>
     </section>
   );

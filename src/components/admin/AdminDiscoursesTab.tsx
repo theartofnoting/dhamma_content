@@ -33,7 +33,12 @@ import {
   buildDiscourseUrlSlug,
   buildLineageAssetPath,
   sanitizePathSegment,
+  type ContentCollection,
 } from "../../shared/catalog";
+import {
+  findLineageIdByName,
+  findSayadawIdByName,
+} from "../../shared/taxonomy";
 import type {
   AdminSession,
   ArchiveStoreData,
@@ -45,8 +50,10 @@ import {
   utf8ToBase64,
 } from "../../utils/helpers";
 import { getDiscourseDisplayTitle } from "../ArchiveView";
+import { TaxonomyPicker } from "./TaxonomyPicker";
 
 interface AdminDiscoursesTabProps {
+  collection?: ContentCollection;
   locale: SiteLocale;
   session: AdminSession;
   archive: ArchiveStoreData;
@@ -62,6 +69,8 @@ interface AdminDiscoursesTabProps {
 }
 
 interface DiscourseFormState {
+  lineageId: string;
+  sayadawId: string;
   lineage: string;
   sayadaw: string;
   number: string;
@@ -77,6 +86,8 @@ interface DiscourseFormState {
 }
 
 const EMPTY_FORM: DiscourseFormState = {
+  lineageId: "",
+  sayadawId: "",
   lineage: "",
   sayadaw: "",
   number: "",
@@ -104,6 +115,7 @@ function getRawTextForLang(
 }
 
 export function AdminDiscoursesTab({
+  collection = "discourses",
   locale,
   session,
   archive,
@@ -114,6 +126,14 @@ export function AdminDiscoursesTab({
   onHydrateTranscript,
   onNotify,
 }: AdminDiscoursesTabProps) {
+  const isPractice = collection === "practice";
+  const singularLabel = isPractice ? "Practice Guide" : "Discourse";
+  const pluralLabel = isPractice ? "Practice Guides" : "Discourses";
+  const routePrefix = isPractice ? "practice" : "discourse";
+  const activeMetaMap = isPractice
+    ? (archive.practiceMeta ?? {})
+    : archive.discourseMeta;
+
   const [search, setSearch] = useState("");
   const [filterLineage, setFilterLineage] = useState("all");
   const [filterSayadaw, setFilterSayadaw] = useState("all");
@@ -221,10 +241,16 @@ export function AdminDiscoursesTab({
   const startCreate = () => {
     setEditingDiscourse(null);
     setIsLoadingEditTranscripts(false);
+    const defaultLineage = archive.lineages[0];
+    const defaultSayadaw = defaultLineage
+      ? archive.sayadaws.find((s) => s.lineageId === defaultLineage.id)
+      : archive.sayadaws[0];
     setForm({
       ...EMPTY_FORM,
-      lineage: lineageSuggestions[0] || "",
-      sayadaw: sayadawSuggestions[0] || "",
+      lineageId: defaultLineage?.id || "",
+      sayadawId: defaultSayadaw?.id || "",
+      lineage: defaultLineage?.name || lineageSuggestions[0] || "",
+      sayadaw: defaultSayadaw?.name || "",
     });
     setInitialTexts({ viet: "", eng: "", burm: "" });
     setAudioUploads({});
@@ -234,18 +260,30 @@ export function AdminDiscoursesTab({
 
   const startEdit = (discourse: DiscourseRecord) => {
     const tr = transcriptCache[discourse.id];
-    const meta = archive.discourseMeta[discourse.id];
+    const meta = activeMetaMap[discourse.id];
     const viet = getRawTextForLang(tr, "viet");
     const eng = getRawTextForLang(tr, "eng");
     const burm = getRawTextForLang(tr, "burm");
+    const rawLineage = meta?.lineage ?? discourse.lineage;
+    const rawSayadaw =
+      (meta?.sayadaw ?? discourse.sayadaw) === UNKNOWN_SAYADAW_KEY
+        ? ""
+        : meta?.sayadaw ?? discourse.sayadaw;
+    const resolvedLineageId =
+      meta?.lineageId ||
+      findLineageIdByName(archive.lineages, rawLineage) ||
+      "";
+    const resolvedSayadawId =
+      meta?.sayadawId ||
+      findSayadawIdByName(archive.sayadaws, rawSayadaw, resolvedLineageId) ||
+      "";
 
     setEditingDiscourse(discourse);
     setForm({
-      lineage: meta?.lineage ?? discourse.lineage,
-      sayadaw:
-        (meta?.sayadaw ?? discourse.sayadaw) === UNKNOWN_SAYADAW_KEY
-          ? ""
-          : meta?.sayadaw ?? discourse.sayadaw,
+      lineageId: resolvedLineageId,
+      sayadawId: resolvedSayadawId,
+      lineage: rawLineage,
+      sayadaw: rawSayadaw,
       number: meta?.number ?? discourse.number,
       slugTitle: meta?.slugTitle ?? discourse.slugTitle,
       titleVi: meta?.title?.vi ?? discourse.customTitle?.vi ?? "",
@@ -384,7 +422,7 @@ export function AdminDiscoursesTab({
       cleanNumber ? cleanNumber.padStart(3, "0") : "",
       sanitizePathSegment(effectiveSlug, {
         allowSpaces: false,
-        fallback: "Discourse",
+        fallback: isPractice ? "Practice_Guide" : "Discourse",
       }),
       cleanDate,
     ].filter(Boolean);
@@ -414,6 +452,7 @@ export function AdminDiscoursesTab({
           mode === "edit" && editingDiscourse?.textFiles[lang]?.path
             ? editingDiscourse.textFiles[lang]!.path
             : buildLineageAssetPath({
+                collection,
                 lineageName: cleanLineage,
                 sayadawName: cleanSayadaw,
                 baseFilename: computedBaseFilename,
@@ -430,6 +469,7 @@ export function AdminDiscoursesTab({
       const extMatch = audioFile.name.toLowerCase().match(/\.([a-z0-9]+)$/);
       const ext = extMatch ? extMatch[1] : "m4a";
       const targetPath = buildLineageAssetPath({
+        collection,
         lineageName: cleanLineage,
         sayadawName: cleanSayadaw,
         baseFilename:
@@ -446,7 +486,7 @@ export function AdminDiscoursesTab({
     if (mode === "create" && filesToWrite.length === 0) {
       onNotify(
         "error",
-        "Add at least one transcript or audio file to create a new discourse."
+        `Add at least one transcript or audio file to create a new ${singularLabel.toLowerCase()}.`
       );
       return;
     }
@@ -465,31 +505,51 @@ export function AdminDiscoursesTab({
               target: session.repoTarget,
               filePath: file.path,
               base64Content,
-              commitMessage: `${mode === "edit" ? "Update" : "Add"} discourse asset: ${file.path}`,
+              commitMessage: `${mode === "edit" ? "Update" : "Add"} ${singularLabel.toLowerCase()} asset: ${file.path}`,
             });
           }
         }
       }
 
+      const safeLineage = sanitizePathSegment(cleanLineage, {
+        allowSpaces: true,
+        fallback: "General",
+      });
+      const safeSayadaw =
+        cleanSayadaw === UNKNOWN_SAYADAW_KEY
+          ? UNKNOWN_SAYADAW_KEY
+          : sanitizePathSegment(cleanSayadaw, {
+              allowSpaces: false,
+              fallback: UNKNOWN_SAYADAW_KEY,
+            });
+      const idSuffix = `${safeLineage}::${safeSayadaw}::${
+        cleanNumber ? cleanNumber.padStart(3, "0") : computedBaseFilename
+      }`;
+
       const canonicalId =
         mode === "edit" && editingDiscourse
           ? editingDiscourse.id
-          : `${sanitizePathSegment(cleanLineage, { allowSpaces: true, fallback: "General" })}::${
-              cleanSayadaw === UNKNOWN_SAYADAW_KEY
-                ? UNKNOWN_SAYADAW_KEY
-                : sanitizePathSegment(cleanSayadaw, {
-                    allowSpaces: false,
-                    fallback: UNKNOWN_SAYADAW_KEY,
-                  })
-            }::${cleanNumber ? cleanNumber.padStart(3, "0") : computedBaseFilename}`;
+          : isPractice
+            ? `practice::${idSuffix}`
+            : idSuffix;
 
       const customTitle: DiscourseMetadataOverride["title"] = {};
       if (form.titleVi.trim()) customTitle.vi = form.titleVi.trim();
       if (form.titleEn.trim()) customTitle.en = form.titleEn.trim();
       if (form.titleMy.trim()) customTitle.my = form.titleMy.trim();
 
+      const resolvedLineageId =
+        form.lineageId || findLineageIdByName(archive.lineages, cleanLineage);
+      const resolvedSayadawId =
+        form.sayadawId ||
+        (cleanSayadaw !== UNKNOWN_SAYADAW_KEY
+          ? findSayadawIdByName(archive.sayadaws, cleanSayadaw, resolvedLineageId)
+          : undefined);
+
       const nextMeta: DiscourseMetadataOverride = {
-        ...archive.discourseMeta[canonicalId],
+        ...activeMetaMap[canonicalId],
+        lineageId: resolvedLineageId || undefined,
+        sayadawId: resolvedSayadawId || undefined,
         lineage: cleanLineage,
         sayadaw: cleanSayadaw,
         number: cleanNumber,
@@ -499,25 +559,33 @@ export function AdminDiscoursesTab({
         title: Object.keys(customTitle).length > 0 ? customTitle : undefined,
       };
 
-      const nextArchive: ArchiveStoreData = {
-        ...archive,
-        discourseMeta: {
-          ...archive.discourseMeta,
-          [canonicalId]: nextMeta,
-        },
-      };
+      const nextArchive: ArchiveStoreData = isPractice
+        ? {
+            ...archive,
+            practiceMeta: {
+              ...(archive.practiceMeta ?? {}),
+              [canonicalId]: nextMeta,
+            },
+          }
+        : {
+            ...archive,
+            discourseMeta: {
+              ...archive.discourseMeta,
+              [canonicalId]: nextMeta,
+            },
+          };
 
       await onPersistArchive(
         nextArchive,
-        `${mode === "edit" ? "Update" : "Add"} discourse metadata: ${effectiveSlug}`
+        `${mode === "edit" ? "Update" : "Add"} ${singularLabel.toLowerCase()} metadata: ${effectiveSlug}`
       );
       await onRefreshCatalog();
 
       onNotify(
         "success",
         mode === "edit"
-          ? "Discourse details saved successfully."
-          : "New discourse created and published."
+          ? `${singularLabel} details saved successfully.`
+          : `New ${singularLabel.toLowerCase()} created and published.`
       );
       setMode("list");
       setEditingDiscourse(null);
@@ -525,7 +593,9 @@ export function AdminDiscoursesTab({
     } catch (err) {
       onNotify(
         "error",
-        err instanceof Error ? err.message : "Unable to save discourse."
+        err instanceof Error
+          ? err.message
+          : `Unable to save ${singularLabel.toLowerCase()}.`
       );
     } finally {
       setIsSaving(false);
@@ -550,26 +620,34 @@ export function AdminDiscoursesTab({
               token: session.token,
               target: session.repoTarget,
               filePath,
-              commitMessage: `Remove discourse asset: ${filePath}`,
+              commitMessage: `Remove ${singularLabel.toLowerCase()} asset: ${filePath}`,
             });
           }
         }
       }
 
-      const nextMeta = { ...archive.discourseMeta };
+      const nextMeta = { ...activeMetaMap };
       delete nextMeta[confirmDeleteDiscourse.id];
+      const nextArchive: ArchiveStoreData = isPractice
+        ? { ...archive, practiceMeta: nextMeta }
+        : { ...archive, discourseMeta: nextMeta };
       await onPersistArchive(
-        { ...archive, discourseMeta: nextMeta },
-        `Remove discourse metadata: ${confirmDeleteDiscourse.slugTitle}`
+        nextArchive,
+        `Remove ${singularLabel.toLowerCase()} metadata: ${confirmDeleteDiscourse.slugTitle}`
       );
       await onRefreshCatalog();
 
-      onNotify("success", "Discourse and its associated files were removed.");
+      onNotify(
+        "success",
+        `${singularLabel} and its associated files were removed.`
+      );
       setConfirmDeleteDiscourse(null);
     } catch (err) {
       onNotify(
         "error",
-        err instanceof Error ? err.message : "Failed to delete discourse."
+        err instanceof Error
+          ? err.message
+          : `Failed to delete ${singularLabel.toLowerCase()}.`
       );
     } finally {
       setIsDeleting(false);
@@ -599,7 +677,7 @@ export function AdminDiscoursesTab({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
           <div>
             <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)]">
-              {mode === "edit" ? "Edit Discourse" : "New Discourse"}
+              {mode === "edit" ? `Edit ${singularLabel}` : `New ${singularLabel}`}
             </h2>
             {mode === "edit" && editingDisplayTitle && (
               <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
@@ -608,7 +686,9 @@ export function AdminDiscoursesTab({
             )}
             <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-xs text-[var(--accent)]">
               <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>#discourse/{previewUrlSlug}</span>
+              <span>
+                #{routePrefix}/{previewUrlSlug}
+              </span>
             </p>
           </div>
           <button
@@ -711,55 +791,26 @@ export function AdminDiscoursesTab({
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="disc-lineage"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
-              >
-                Lineage *
-              </label>
-              <input
-                id="disc-lineage"
-                type="text"
-                list="admin-lineage-options"
-                value={form.lineage}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, lineage: e.target.value }))
-                }
-                placeholder="Select or enter lineage"
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-              />
-              <datalist id="admin-lineage-options">
-                {lineageSuggestions.map((name) => (
-                  <option key={name} value={name} />
-                ))}
-              </datalist>
-            </div>
-
-            <div>
-              <label
-                htmlFor="disc-sayadaw"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
-              >
-                Sayadaw / Teacher
-              </label>
-              <input
-                id="disc-sayadaw"
-                type="text"
-                list="admin-sayadaw-options"
-                value={form.sayadaw}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, sayadaw: e.target.value }))
-                }
-                placeholder="Leave blank if unknown"
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-              />
-              <datalist id="admin-sayadaw-options">
-                {sayadawSuggestions.map((name) => (
-                  <option key={name} value={name} />
-                ))}
-              </datalist>
-            </div>
+            <TaxonomyPicker
+              idPrefix="disc"
+              lineages={archive.lineages}
+              sayadaws={archive.sayadaws}
+              lineageId={form.lineageId}
+              sayadawId={form.sayadawId}
+              legacyLineageName={form.lineage}
+              legacySayadawName={form.sayadaw}
+              allowGeneralLineage={false}
+              lineageRequired
+              onChange={({ lineageId, lineageName, sayadawId, sayadawName }) =>
+                setForm((p) => ({
+                  ...p,
+                  lineageId,
+                  lineage: lineageName,
+                  sayadawId,
+                  sayadaw: sayadawName,
+                }))
+              }
+            />
 
             <div>
               <label
@@ -1057,7 +1108,9 @@ export function AdminDiscoursesTab({
             ) : (
               <Save className="h-4 w-4" aria-hidden="true" />
             )}
-            <span>{mode === "edit" ? "Save Changes" : "Create Discourse"}</span>
+            <span>
+              {mode === "edit" ? "Save Changes" : `Create ${singularLabel}`}
+            </span>
           </button>
         </div>
       </form>
@@ -1069,11 +1122,12 @@ export function AdminDiscoursesTab({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)]">
-            Discourses ({allDiscourses.length})
+            {pluralLabel} ({allDiscourses.length})
           </h2>
           <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
-            Edit titles, numbers, dates, Sayadaw attribution, transcripts, and
-            audio files.
+            {isPractice
+              ? "Edit practice guide titles, numbers, dates, Sayadaw attribution, trilingual transcripts, and guided EN/VI/MY audio files in public/assets/practice/."
+              : "Edit titles, numbers, dates, Sayadaw attribution, transcripts, and audio files."}
           </p>
         </div>
         <button
@@ -1082,7 +1136,7 @@ export function AdminDiscoursesTab({
           className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>New Discourse</span>
+          <span>New {singularLabel}</span>
         </button>
       </div>
 
@@ -1186,7 +1240,7 @@ export function AdminDiscoursesTab({
       <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
         {filteredDiscourses.length === 0 ? (
           <div className="p-8 text-center text-sm text-[var(--text-secondary)]">
-            No discourses match your current filter.
+            No {pluralLabel.toLowerCase()} match your current filter.
           </div>
         ) : (
           filteredDiscourses.map((discourse) => {

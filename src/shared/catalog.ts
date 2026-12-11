@@ -1,4 +1,5 @@
 export type LanguageKey = "burm" | "eng" | "viet";
+export type ContentCollection = "discourses" | "practice";
 
 export const UNKNOWN_SAYADAW_KEY = "Unknown";
 
@@ -18,7 +19,8 @@ export interface AudioAssetRef {
 }
 
 export interface DiscourseRecord {
-  id: string; // canonical key: "<lineage>::<sayadaw>::<numberOrSlug>"
+  id: string; // canonical key: "<lineage>::<sayadaw>::<numberOrSlug>" (prefixed with "practice::" for practice guides)
+  collection: ContentCollection; // "discourses" (assets/discourses/**) or "practice" (assets/practice/**)
   urlSlug: string; // clean short URL slug: "<lineage-slug>/<number-or-title-slug>", e.g. "aung-thu-kha/3-001"
   lineage: string;
   sayadaw: string; // teacher name or "Unknown"
@@ -198,7 +200,8 @@ export function sanitizePathSegment(
 
 /**
  * Builds the canonical Admin upload path:
- * public/assets/discourses/{text,audio}/[Lineage_name]/[Sayadaw_name]_[filename]_[language].[ext]
+ * - discourses: public/assets/discourses/{text,audio}/[Lineage_name]/[Sayadaw_name]_[filename]_[language].[ext]
+ * - practice:   public/assets/practice/[Lineage_name]/[Sayadaw_name]_[filename]_[language].[ext]
  */
 export function buildLineageAssetPath(params: {
   lineageName: string;
@@ -206,7 +209,9 @@ export function buildLineageAssetPath(params: {
   baseFilename: string;
   lang: LanguageKey;
   extension: string;
+  collection?: ContentCollection;
 }): string {
+  const collection: ContentCollection = params.collection ?? "discourses";
   const lineage = sanitizePathSegment(params.lineageName, {
     allowSpaces: true,
     fallback: "General",
@@ -220,9 +225,12 @@ export function buildLineageAssetPath(params: {
         });
   const stem = sanitizePathSegment(params.baseFilename, {
     allowSpaces: false,
-    fallback: "Discourse",
+    fallback: collection === "practice" ? "Practice_Guide" : "Discourse",
   });
   const ext = params.extension.replace(/^\.+/, "").toLowerCase();
+  if (collection === "practice") {
+    return `public/assets/practice/${lineage}/${sayadaw}_${stem}_${params.lang}.${ext}`;
+  }
   const kind = ext === "txt" ? "text" : "audio";
   return `public/assets/discourses/${kind}/${lineage}/${sayadaw}_${stem}_${params.lang}.${ext}`;
 }
@@ -406,6 +414,7 @@ export function buildCatalogFromEntries(
       continue;
     }
 
+    let collection: ContentCollection = "discourses";
     let kind: "text" | "audio" | null = null;
     let lineage = "";
     let sayadaw = "";
@@ -413,6 +422,26 @@ export function buildCatalogFromEntries(
     let isLegacyTypedFolder = false;
 
     if (
+      topFolderLower === "practice" ||
+      topFolderLower === "practice_tips"
+    ) {
+      collection = "practice";
+      const secondLower = segments[1]?.toLowerCase();
+      if (
+        (secondLower === "text" || secondLower === "audio") &&
+        segments.length >= 4
+      ) {
+        kind = secondLower as "text" | "audio";
+        lineage = segments[2].replace(/_/g, " ").trim() || "General";
+        subfolders = segments.slice(3, -1);
+      } else if (segments.length >= 3) {
+        lineage = segments[1].replace(/_/g, " ").trim() || "General";
+        subfolders = segments.slice(2, -1);
+      } else {
+        lineage = "General";
+        subfolders = [];
+      }
+    } else if (
       (topFolder === "text" || topFolder === "audio") &&
       segments.length >= 3
     ) {
@@ -430,6 +459,9 @@ export function buildCatalogFromEntries(
       kind = segments[1].toLowerCase() as "text" | "audio";
       lineage = segments[2];
       subfolders = segments.slice(3, -1);
+    } else if (topFolderLower === "discourses" && segments.length >= 3) {
+      lineage = segments[1];
+      subfolders = segments.slice(2, -1);
     } else {
       lineage = topFolder;
       subfolders = segments.slice(1, -1);
@@ -475,13 +507,19 @@ export function buildCatalogFromEntries(
     const groupKey = meta.number
       ? `${sayadaw}::${meta.number}`
       : `${sayadaw}::${effectiveBaseFilename}`;
-    const canonicalId = `${lineage}::${groupKey}`;
+    const mapKey =
+      collection === "practice" ? `practice::${groupKey}` : groupKey;
+    const canonicalId =
+      collection === "practice"
+        ? `practice::${lineage}::${groupKey}`
+        : `${lineage}::${groupKey}`;
 
-    let record = discourseMap.get(groupKey);
+    let record = discourseMap.get(mapKey);
     if (!record) {
       const parsedDate = parseDateRaw(meta.dateRaw);
       record = {
         id: canonicalId,
+        collection,
         urlSlug: buildDiscourseUrlSlug({
           lineage,
           number: meta.number,
@@ -503,7 +541,7 @@ export function buildCatalogFromEntries(
         textFiles: {},
         audioFiles: {},
       };
-      discourseMap.set(groupKey, record);
+      discourseMap.set(mapKey, record);
     } else {
       if (kind === "text" && /^[0-9a-zA-Z._-]+$/.test(effectiveBaseFilename)) {
         record.baseFilename = effectiveBaseFilename;

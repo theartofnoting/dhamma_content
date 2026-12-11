@@ -7,6 +7,8 @@ import type {
   LocalizedText,
   PracticeTip,
   SayadawProfile,
+  VisualGuide,
+  VisualGuidePanel,
 } from "../types/archive";
 
 const ALLOWED_ASSET_EXTENSIONS = new Set([
@@ -17,6 +19,16 @@ const ALLOWED_ASSET_EXTENSIONS = new Set([
   ".ogg",
   ".opus",
 ]);
+
+const ALLOWED_VISUAL_EXTENSIONS = new Set([
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".pdf",
+]);
+
+const VALID_VISUAL_KINDS = new Set(["infographic", "comic"]);
 
 const VALID_TIP_CATEGORIES = new Set([
   "Sitting",
@@ -115,6 +127,7 @@ export function validateSafeAssetRelativePath(rawPath: string): string | null {
     !clean ||
     !clean.startsWith("public/assets/") ||
     clean.startsWith("public/assets/images/") ||
+    clean.startsWith("public/assets/aistudio/") ||
     clean.includes("..") ||
     clean.includes("\\") ||
     clean.includes("\0") ||
@@ -132,7 +145,10 @@ export function validateSafeAssetRelativePath(rawPath: string): string | null {
   const dotIdx = filename.lastIndexOf(".");
   if (dotIdx <= 0) return null;
   const ext = filename.slice(dotIdx).toLowerCase();
-  if (!ALLOWED_ASSET_EXTENSIONS.has(ext)) {
+  const isVisualPath = clean.startsWith("public/assets/practice/visuals/");
+  if (isVisualPath) {
+    if (!ALLOWED_VISUAL_EXTENSIONS.has(ext)) return null;
+  } else if (!ALLOWED_ASSET_EXTENSIONS.has(ext)) {
     return null;
   }
 
@@ -160,7 +176,13 @@ function sanitizeLocalizedText(raw: unknown, maxLen = 4000): LocalizedText {
 function sanitizeImagePath(raw: unknown): string | undefined {
   const s = clampString(raw, 500);
   if (!s) return undefined;
-  if (s.startsWith("/assets/images/") && !s.includes("..") && !s.includes("\\")) {
+  if (
+    (s.startsWith("/assets/images/") ||
+      s.startsWith("/assets/practice/visuals/") ||
+      s.startsWith("/assets/aistudio/")) &&
+    !s.includes("..") &&
+    !s.includes("\\")
+  ) {
     return s;
   }
   if (isSafeHttpUrl(s)) return s;
@@ -255,11 +277,21 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
     });
   }
 
-  const discourseMeta: Record<string, DiscourseMetadataOverride> = {};
-  if (obj.discourseMeta && typeof obj.discourseMeta === "object") {
-    const entries = Object.entries(obj.discourseMeta as Record<string, unknown>);
+  const sanitizeMetadataOverrideMap = (
+    rawMap: unknown,
+    label: string
+  ): {
+    valid: boolean;
+    result?: Record<string, DiscourseMetadataOverride>;
+    error?: string;
+  } => {
+    const out: Record<string, DiscourseMetadataOverride> = {};
+    if (!rawMap || typeof rawMap !== "object") {
+      return { valid: true, result: out };
+    }
+    const entries = Object.entries(rawMap as Record<string, unknown>);
     if (entries.length > 5000) {
-      return { valid: false, error: "Too many discourse metadata entries." };
+      return { valid: false, error: `Too many ${label} metadata entries.` };
     }
     for (const [key, val] of entries) {
       if (!key || key.length > 300 || !val || typeof val !== "object") continue;
@@ -273,6 +305,8 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       const number = clampString(rec.number, 32);
       const slugTitle = clampString(rec.slugTitle, 240);
       const dateRaw = clampString(rec.dateRaw, 40);
+      const lineageId = clampString(rec.lineageId, 120);
+      const sayadawId = clampString(rec.sayadawId, 120);
       const lineage = clampString(rec.lineage, 160);
       const sayadaw = clampString(rec.sayadaw, 160);
       const title = sanitizeLocalizedText(rec.title, 300);
@@ -284,12 +318,33 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       if (dateRaw) entry.dateRaw = dateRaw;
       if (Object.keys(title).length > 0) entry.title = title;
       if (keywords) entry.keywords = keywords;
+      if (lineageId) entry.lineageId = lineageId;
+      if (sayadawId) entry.sayadawId = sayadawId;
       if (lineage) entry.lineage = lineage;
       if (sayadaw) entry.sayadaw = sayadaw;
       if (Object.keys(summary).length > 0) entry.summary = summary;
-      discourseMeta[key] = entry;
+      out[key] = entry;
     }
+    return { valid: true, result: out };
+  };
+
+  const discourseMetaCheck = sanitizeMetadataOverrideMap(
+    obj.discourseMeta,
+    "discourse"
+  );
+  if (!discourseMetaCheck.valid) {
+    return { valid: false, error: discourseMetaCheck.error };
   }
+  const discourseMeta = discourseMetaCheck.result ?? {};
+
+  const practiceMetaCheck = sanitizeMetadataOverrideMap(
+    obj.practiceMeta,
+    "practice"
+  );
+  if (!practiceMetaCheck.valid) {
+    return { valid: false, error: practiceMetaCheck.error };
+  }
+  const practiceMeta = practiceMetaCheck.result ?? {};
 
   const tips: PracticeTip[] = [];
   for (const item of obj.tips) {
@@ -298,11 +353,75 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
     const id = clampString(rec.id, 120);
     const cat = clampString(rec.category, 40);
     if (!id || !VALID_TIP_CATEGORIES.has(cat)) continue;
+    const lineageId = clampString(rec.lineageId, 120);
+    const sayadawId = clampString(rec.sayadawId, 120);
     tips.push({
       id,
       category: cat as PracticeTip["category"],
+      ...(lineageId ? { lineageId } : {}),
+      ...(sayadawId ? { sayadawId } : {}),
       title: sanitizeLocalizedText(rec.title, 300),
       body: sanitizeLocalizedText(rec.body, 4000),
+    });
+  }
+
+  const visualGuides: VisualGuide[] = [];
+  const rawVisuals = Array.isArray(obj.visualGuides) ? obj.visualGuides : [];
+  if (rawVisuals.length > 300) {
+    return { valid: false, error: "Too many visual guides in archive payload." };
+  }
+  for (const item of rawVisuals) {
+    if (!item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const id = clampString(rec.id, 120);
+    const kind = clampString(rec.kind, 32);
+    if (!id || !VALID_VISUAL_KINDS.has(kind)) continue;
+    const rawPanels = Array.isArray(rec.panels) ? rec.panels : [];
+    const panels: VisualGuidePanel[] = [];
+    for (const p of rawPanels.slice(0, 40)) {
+      if (!p || typeof p !== "object") continue;
+      const pRec = p as Record<string, unknown>;
+      const pId = clampString(pRec.id, 120);
+      const imageUrl = sanitizeImagePath(pRec.imageUrl);
+      if (!pId || !imageUrl) continue;
+      const locUrlsRaw = pRec.imageUrlByLocale as
+        | Record<string, unknown>
+        | undefined;
+      const imageUrlByLocale: LocalizedText = {};
+      if (locUrlsRaw && typeof locUrlsRaw === "object") {
+        const viUrl = sanitizeImagePath(locUrlsRaw.vi);
+        const enUrl = sanitizeImagePath(locUrlsRaw.en);
+        const myUrl = sanitizeImagePath(locUrlsRaw.my);
+        if (viUrl) imageUrlByLocale.vi = viUrl;
+        if (enUrl) imageUrlByLocale.en = enUrl;
+        if (myUrl) imageUrlByLocale.my = myUrl;
+      }
+      const caption = sanitizeLocalizedText(pRec.caption, 800);
+      panels.push({
+        id: pId,
+        imageUrl,
+        ...(Object.keys(imageUrlByLocale).length > 0
+          ? { imageUrlByLocale }
+          : {}),
+        ...(Object.keys(caption).length > 0 ? { caption } : {}),
+      });
+    }
+    if (panels.length === 0) continue;
+    const lineageId = clampString(rec.lineageId, 120);
+    const sayadawId = clampString(rec.sayadawId, 120);
+    const linkedRecordId = clampString(rec.linkedRecordId, 300);
+    const pdfUrl = sanitizeImagePath(rec.pdfUrl);
+    const summary = sanitizeLocalizedText(rec.summary, 1000);
+    visualGuides.push({
+      id,
+      kind: kind as VisualGuide["kind"],
+      title: sanitizeLocalizedText(rec.title, 300),
+      ...(Object.keys(summary).length > 0 ? { summary } : {}),
+      ...(lineageId ? { lineageId } : {}),
+      ...(sayadawId ? { sayadawId } : {}),
+      ...(linkedRecordId ? { linkedRecordId } : {}),
+      ...(pdfUrl ? { pdfUrl } : {}),
+      panels,
     });
   }
 
@@ -326,6 +445,8 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       return { valid: false, error: `Unsafe event location URL in "${title}".` };
     }
     const linkedFormTabId = clampString(rec.linkedFormTabId, 120);
+    const lineageId = clampString(rec.lineageId, 120);
+    const sayadawId = clampString(rec.sayadawId, 120);
     events.push({
       id,
       title,
@@ -335,6 +456,8 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       endDate: clampString(rec.endDate, 20) || startDate,
       timeRange: clampString(rec.timeRange, 80),
       locationOrLink,
+      ...(lineageId ? { lineageId } : {}),
+      ...(sayadawId ? { sayadawId } : {}),
       teacher: clampString(rec.teacher, 160),
       description: clampString(rec.description, 2000),
       ...(linkedFormTabId ? { linkedFormTabId } : {}),
@@ -361,10 +484,14 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       Number.isFinite(rawHeight) && rawHeight >= 300 && rawHeight <= 2000
         ? Math.round(rawHeight)
         : 720;
+    const lineageId = clampString(rec.lineageId, 120);
+    const sayadawId = clampString(rec.sayadawId, 120);
     formTabs.push({
       id,
       label,
       description: clampString(rec.description, 600),
+      ...(lineageId ? { lineageId } : {}),
+      ...(sayadawId ? { sayadawId } : {}),
       rawUrl: check.cleanRawUrl,
       embedUrl: check.embedUrl,
       heightPx,
@@ -379,7 +506,9 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       lineages,
       sayadaws,
       discourseMeta,
+      practiceMeta,
       tips,
+      visualGuides,
       events,
       formTabs,
     },

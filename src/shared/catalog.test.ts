@@ -254,4 +254,84 @@ describe("catalog discovery & metadata editing", () => {
     assert.ok(discourses[0].audioFiles.eng, "Discourse 001 must have English audio");
     assert.ok(discourses[0].audioFiles.viet, "Discourse 001 must have Vietnamese audio");
   });
+
+  it("strictly separates public/assets/practice/** into practice collection with trilingual text and audio and zero bleed into discourses", () => {
+    const entries = [
+      {
+        path: "public/assets/discourses/text/Aung Thu Kha/001_Ovada_Katha_21.9.2024_viet.txt",
+        source: "local" as const,
+        url: "/assets/discourses/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_viet.txt",
+      },
+      {
+        path: "public/assets/practice/Ang_Thu_Kha/001_Aloke_Pay_Tayar_4.3.2025_burm.txt",
+        source: "local" as const,
+        url: "/assets/practice/Ang_Thu_Kha/001_Aloke_Pay_Tayar_4.3.2025_burm.txt",
+      },
+      {
+        path: "public/assets/practice/Ang_Thu_Kha/001_Aloke_Pay_Tayar_4.3.2025_eng.txt",
+        source: "local" as const,
+        url: "/assets/practice/Ang_Thu_Kha/001_Aloke_Pay_Tayar_4.3.2025_eng.txt",
+      },
+      {
+        path: "public/assets/practice/Ang_Thu_Kha/001_Aloke_Pay_Tayar_4.3.2025_viet.txt",
+        source: "local" as const,
+        url: "/assets/practice/Ang_Thu_Kha/001_Aloke_Pay_Tayar_4.3.2025_viet.txt",
+      },
+      {
+        path: "public/assets/practice/Ang_Thu_Kha/001_Aloke_Pay_Tayar_4.3.2025_burm.mp3",
+        size: 54_900_000,
+        source: "github" as const,
+        url: "https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/practice/Ang_Thu_Kha/001_Aloke_Pay_Tayar_4.3.2025_burm.mp3",
+      },
+      {
+        path: "public/assets/practice/Ang_Thu_Kha/001_Aloke_Pay_Tayar_4.3.2025_eng.mp3",
+        size: 47_300_000,
+        source: "github" as const,
+        url: "https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/practice/Ang_Thu_Kha/001_Aloke_Pay_Tayar_4.3.2025_eng.mp3",
+      },
+      {
+        path: "public/assets/practice/Ang_Thu_Kha/001_Aloke_Pay_Tayar_4.3.2025_viet.mp3",
+        size: 45_700_000,
+        source: "github" as const,
+        url: "https://raw.githubusercontent.com/theartofnoting/dhamma_content/main/public/assets/practice/Ang_Thu_Kha/001_Aloke_Pay_Tayar_4.3.2025_viet.mp3",
+      },
+    ];
+
+    const catalog = buildCatalogFromEntries(entries, "theartofnoting/dhamma_content");
+    const allItems = catalog.teachers.flatMap((t) => t.discourses);
+    const discourses = allItems.filter((d) => d.collection === "discourses");
+    const practiceGuides = allItems.filter((d) => d.collection === "practice");
+
+    assert.equal(discourses.length, 1);
+    assert.equal(discourses[0].slugTitle, "Ovada Katha");
+
+    assert.equal(practiceGuides.length, 1);
+    const guide = practiceGuides[0];
+    assert.equal(guide.collection, "practice");
+    assert.equal(guide.id, "practice::Ang Thu Kha::Ang Thu Kha::001");
+    assert.equal(guide.lineage, "Ang Thu Kha");
+    assert.equal(guide.number, "001");
+    assert.equal(guide.slugTitle, "Aloke Pay Tayar");
+    assert.equal(guide.dateRaw, "4.3.2025");
+    assert.equal(guide.urlSlug, "ang-thu-kha/001");
+    assert.ok(guide.textFiles.burm);
+    assert.ok(guide.textFiles.eng);
+    assert.ok(guide.textFiles.viet);
+    assert.ok(guide.audioFiles.burm);
+    assert.ok(guide.audioFiles.eng);
+    assert.ok(guide.audioFiles.viet);
+
+    assert.equal(
+      buildLineageAssetPath({
+        collection: "practice",
+        lineageName: "Aung Thu Kha",
+        sayadawName: "Thantitharra",
+        baseFilename: "002_Walking_Meditation_10.5.2025",
+        lang: "viet",
+        extension: ".mp3",
+      }),
+      "public/assets/practice/Aung Thu Kha/Thantitharra_002_Walking_Meditation_10.5.2025_viet.mp3"
+    );
+  });
 });
+
