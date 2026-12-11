@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-09T07:16:17.334Z",
+  "updatedAt": "2026-12-11T02:44:49.774Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -190,7 +190,27 @@
       "keywords": []
     }
   },
+  "practiceMeta": {},
   "tips": [],
+  "visualGuides": [
+    {
+      "id": "visual-mxiduo6l-e0w96o",
+      "kind": "infographic",
+      "title": {
+        "vi": "Tóm tát thực hành thiền Minh sát",
+        "en": "Practical Vipassana Meditation Guide"
+      },
+      "lineageId": "aung-thu-kha",
+      "sayadawId": "aung-thu-kha-thantitharra",
+      "linkedRecordId": "practice::Ang Thu Kha::Ang Thu Kha::001",
+      "panels": [
+        {
+          "id": "panel-mxidt3ug-s8cgci",
+          "imageUrl": "/assets/practice/visuals/Tóm_tát_thực_hành_thiền_Minh_sát_e0w96o_p01.png"
+        }
+      ]
+    }
+  ],
   "events": [
     {
       "id": "evt-weekly-sunday-sitting",
