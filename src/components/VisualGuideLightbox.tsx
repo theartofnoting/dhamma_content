@@ -487,11 +487,13 @@ interface VisualSummaryStripProps {
   locale: SiteLocale;
   repoTarget?: GitHubRepoTarget;
   onOpenGuide: (guide: VisualGuide) => void;
+  className?: string;
 }
 
 /**
- * Quiet, uncluttered companion card displayed inside a Discourse or Practice
- * Guide reader whenever one or more infographics/short comics are linked to it.
+ * Compact, single-row visual trigger bar for Discourse and Practice readers.
+ * Keeps the reading canvas uncluttered while giving instant 1-click access
+ * to attached Infographics and multi-page Comics in the full-screen Lightbox.
  */
 export function VisualSummaryStrip({
   guides,
@@ -499,81 +501,87 @@ export function VisualSummaryStrip({
   locale,
   repoTarget,
   onOpenGuide,
+  className = "",
 }: VisualSummaryStripProps) {
   if (guides.length === 0) return null;
 
+  const kindCounts = guides.reduce(
+    (acc, g) => {
+      acc[g.kind] = (acc[g.kind] ?? 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>
+  );
+
   return (
-    <div className="mt-6 space-y-3">
+    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       {guides.map((guide) => {
         const firstPanel = guide.panels[0];
         if (!firstPanel) return null;
         const thumbRawUrl = resolveVisualPanelRawUrl(firstPanel, locale);
-        const title = pickLocalizedText(guide.title, locale);
-        const summary = pickLocalizedText(guide.summary, locale);
+        const fullTitle = pickLocalizedText(guide.title, locale);
+        const hasDuplicateKind = (kindCounts[guide.kind] ?? 0) > 1;
+
+        const compactComicLabel =
+          locale === "vi"
+            ? "Truyện ngắn"
+            : locale === "my"
+              ? "ရုပ်ပြ"
+              : "Comic";
+
+        const shortLabel = hasDuplicateKind
+          ? fullTitle ||
+            (guide.kind === "comic"
+              ? compactComicLabel
+              : dict.visualKindInfographic)
+          : guide.kind === "comic"
+            ? `${compactComicLabel} · ${guide.panels.length}`
+            : dict.visualKindInfographic;
 
         return (
           <div
             key={guide.id}
-            className="flex flex-col gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 p-3.5 transition-colors hover:border-[var(--accent-border)] sm:flex-row sm:items-center sm:justify-between sm:p-4"
+            className="inline-flex max-w-full items-center gap-1"
           >
-            <div className="flex items-center gap-3.5 min-w-0">
-              <button
-                type="button"
-                onClick={() => onOpenGuide(guide)}
-                className="h-[76px] w-[60px] shrink-0 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                aria-label={`${dict.visualOpenViewer}: ${title}`}
-              >
+            <button
+              type="button"
+              onClick={() => onOpenGuide(guide)}
+              title={fullTitle}
+              aria-label={`${dict.visualOpenViewer}: ${fullTitle}`}
+              className="group inline-flex min-h-[36px] max-w-full items-center gap-1.5 rounded-lg border border-[var(--accent-border)] bg-[var(--bg-canvas)] px-2 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/50 hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            >
+              <span className="h-5 w-5 shrink-0 overflow-hidden rounded border border-[var(--border-subtle)] bg-white">
                 <VisualImage
                   rawUrl={thumbRawUrl}
-                  alt={title}
+                  alt={fullTitle}
                   repoTarget={repoTarget}
-                  className="h-full w-full object-cover object-top transition-transform duration-200 hover:scale-105"
+                  className="h-full w-full object-cover object-top"
                 />
-              </button>
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-[var(--accent)]">
-                  {dict.visualSummaryLabel} ·{" "}
-                  {guide.kind === "comic"
-                    ? `${dict.visualKindComic} (${guide.panels.length} ${dict.visualPanelUnit})`
-                    : dict.visualKindInfographic}
-                </p>
-                <p className="mt-0.5 truncate font-serif text-lg font-medium text-[var(--text-primary)]">
-                  {title}
-                </p>
-                {summary && (
-                  <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-secondary)]">
-                    {summary}
-                  </p>
-                )}
-              </div>
-            </div>
+              </span>
+              <span className="truncate max-w-[148px]">{shortLabel}</span>
+              <Maximize2
+                className="h-3 w-3 shrink-0 text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent)]"
+                aria-hidden="true"
+              />
+            </button>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {guide.pdfUrl && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    void downloadVisualAsset(
-                      guide.pdfUrl!,
-                      repoTarget,
-                      `${guide.id}.pdf`
-                    )
-                  }
-                  className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] whitespace-nowrap"
-                >
-                  <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{dict.visualDownloadPdf}</span>
-                </button>
-              )}
+            {guide.pdfUrl && (
               <button
                 type="button"
-                onClick={() => onOpenGuide(guide)}
-                className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-[var(--accent-border)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-white whitespace-nowrap"
+                onClick={() =>
+                  void downloadVisualAsset(
+                    guide.pdfUrl!,
+                    repoTarget,
+                    `${guide.id}.pdf`
+                  )
+                }
+                title={`${dict.visualDownloadPdf}: ${fullTitle}`}
+                aria-label={`${dict.visualDownloadPdf}: ${fullTitle}`}
+                className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
               >
-                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{dict.visualOpenViewer}</span>
+                <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-            </div>
+            )}
           </div>
         );
       })}
