@@ -291,6 +291,14 @@ export default function App() {
         window.history.replaceState(null, "", normalizedUrl);
       }
 
+      const validSections: PublicSectionId[] = [
+        "discourses",
+        "lineage",
+        "tips",
+        "events",
+        "forms",
+      ];
+
       if (relPath === "admin" || relPath.endsWith("/admin")) {
         setViewMode("admin");
         return;
@@ -313,10 +321,22 @@ export default function App() {
           return;
         }
       }
+      if (relPath === "practice") {
+        setViewMode("public");
+        setActivePage("tips");
+        return;
+      }
+      if (validSections.includes(relPath as PublicSectionId)) {
+        setViewMode("public");
+        setActivePage(relPath as PublicSectionId);
+        return;
+      }
 
+      // Backward compatibility: seamlessly accept legacy `#...` URLs and upgrade to clean indexable paths
       const hash = window.location.hash.replace(/^#/, "");
       if (hash === "admin") {
         setViewMode("admin");
+        window.history.replaceState(null, "", resolvePublicUrl("/admin"));
         return;
       }
       if (hash.startsWith("discourse/")) {
@@ -325,6 +345,11 @@ export default function App() {
           setActiveDiscourseRef(ref);
           setActivePage("discourses");
           setViewMode("discourse-reader");
+          window.history.replaceState(
+            null,
+            "",
+            resolvePublicUrl(`/discourse/${ref}`)
+          );
         }
         return;
       }
@@ -334,24 +359,24 @@ export default function App() {
           setActivePracticeRef(ref);
           setActivePage("tips");
           setViewMode("practice-reader");
+          window.history.replaceState(
+            null,
+            "",
+            resolvePublicUrl(`/practice/${ref}`)
+          );
         }
         return;
       }
       if (hash === "practice") {
         setViewMode("public");
         setActivePage("tips");
+        window.history.replaceState(null, "", resolvePublicUrl("/tips"));
         return;
       }
-      const validSections: PublicSectionId[] = [
-        "discourses",
-        "lineage",
-        "tips",
-        "events",
-        "forms",
-      ];
       if (validSections.includes(hash as PublicSectionId)) {
         setViewMode("public");
         setActivePage(hash as PublicSectionId);
+        window.history.replaceState(null, "", resolvePublicUrl(`/${hash}`));
         return;
       }
 
@@ -367,25 +392,21 @@ export default function App() {
     };
   }, []);
 
-  // Automatically normalize legacy encoded URLs to clean short slugs
+  // Automatically normalize legacy encoded/hash URLs to clean canonical slugs
   useEffect(() => {
     if (viewMode === "discourse-reader" && activeDiscourse) {
-      const expectedHash = `#discourse/${activeDiscourse.urlSlug}`;
-      if (window.location.hash !== expectedHash) {
-        window.history.replaceState(
-          null,
-          "",
-          resolvePublicUrl(`/${expectedHash}`)
-        );
+      const expectedPath = resolvePublicUrl(
+        `/discourse/${activeDiscourse.urlSlug}`
+      );
+      if (window.location.pathname !== expectedPath || window.location.hash) {
+        window.history.replaceState(null, "", expectedPath);
       }
     } else if (viewMode === "practice-reader" && activePracticeGuide) {
-      const expectedHash = `#practice/${activePracticeGuide.urlSlug}`;
-      if (window.location.hash !== expectedHash) {
-        window.history.replaceState(
-          null,
-          "",
-          resolvePublicUrl(`/${expectedHash}`)
-        );
+      const expectedPath = resolvePublicUrl(
+        `/practice/${activePracticeGuide.urlSlug}`
+      );
+      if (window.location.pathname !== expectedPath || window.location.hash) {
+        window.history.replaceState(null, "", expectedPath);
       }
     }
   }, [activeDiscourse, activePracticeGuide, viewMode]);
@@ -477,6 +498,7 @@ export default function App() {
       pageTitle,
       pageDescription: dict.pageDescription,
       events: archive.events,
+      noIndex: viewMode === "admin",
     });
   }, [
     activePage,
@@ -515,7 +537,7 @@ export default function App() {
     setActiveDiscourseRef(null);
     setActivePracticeRef(null);
     setActivePage(section);
-    window.history.pushState(null, "", resolvePublicUrl(`/#${section}`));
+    window.history.pushState(null, "", resolvePublicUrl(`/${section}`));
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
@@ -527,7 +549,7 @@ export default function App() {
     window.history.pushState(
       null,
       "",
-      resolvePublicUrl(`/#discourse/${discourse.urlSlug}`)
+      resolvePublicUrl(`/discourse/${discourse.urlSlug}`)
     );
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
@@ -540,7 +562,7 @@ export default function App() {
     window.history.pushState(
       null,
       "",
-      resolvePublicUrl(`/#practice/${guide.urlSlug}`)
+      resolvePublicUrl(`/practice/${guide.urlSlug}`)
     );
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);

@@ -10,6 +10,34 @@ import {
   type DiscourseMetaLike,
   type RawAssetEntry,
 } from './src/shared/catalog';
+import {
+  buildCanonicalUrl,
+  buildDiscourseBreadcrumbJsonLd,
+  buildRobotsTxt,
+  buildSitemapXml,
+  DEFAULT_OG_IMAGE_PATH,
+  escapeHtml,
+  extractPlainTextSummary,
+  renderStaticSeoHtml,
+  resolveCanonicalSiteBase,
+  type StaticSeoRouteSpec,
+} from './src/shared/seoBuild';
+
+const BASE_SEO_KEYWORDS = [
+  'Vipassana Bhavana',
+  'The Art of Noting',
+  'Pháp thoại',
+  'Thiền Minh Sát',
+  'Theravada',
+  'Dhamma discourses',
+  'Dòng thiền',
+  'Sổ tay thực hành',
+  'Satipatthana',
+  'Sayadaw',
+  'ဝိပဿနာ',
+  'တရားတော်များ',
+  'ရှုမှတ်နည်းများ',
+];
 
 function walkAssetsDir(dir: string, rootDir: string, entries: RawAssetEntry[]): void {
   if (!fs.existsSync(dir)) return;
@@ -35,13 +63,29 @@ function walkAssetsDir(dir: string, rootDir: string, entries: RawAssetEntry[]): 
   }
 }
 
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+function readLocalTranscriptText(publicDir: string, repoPath?: string): string {
+  if (!repoPath) return '';
+  const rel = repoPath.replace(/^public\/+/i, '');
+  const full = path.resolve(publicDir, rel);
+  if (!full.startsWith(publicDir + path.sep) || !fs.existsSync(full)) {
+    return '';
+  }
+  try {
+    return fs.readFileSync(full, 'utf-8');
+  } catch {
+    return '';
+  }
+}
+
+function writeRouteHtml(distDir: string, routePath: string, html: string): void {
+  const cleanRel = routePath.replace(/^\/+|\/+$/g, '');
+  if (!cleanRel) {
+    fs.writeFileSync(path.join(distDir, 'index.html'), html, 'utf-8');
+    return;
+  }
+  const targetDir = path.join(distDir, ...cleanRel.split('/'));
+  fs.mkdirSync(targetDir, { recursive: true });
+  fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf-8');
 }
 
 function generateStaticManifestAndSeoPlugin(): Plugin {
@@ -52,8 +96,10 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
       if (error) return;
       const publicDir = path.resolve(__dirname, 'public');
       const distDir = path.resolve(__dirname, 'dist');
-      if (!fs.existsSync(distDir)) return;
+      const templatePath = path.join(distDir, 'index.html');
+      if (!fs.existsSync(distDir) || !fs.existsSync(templatePath)) return;
 
+      const templateHtml = fs.readFileSync(templatePath, 'utf-8');
       const entries: RawAssetEntry[] = [];
       walkAssetsDir(path.join(publicDir, 'assets'), publicDir, entries);
 
@@ -61,7 +107,19 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
       const repo = (process.env.VITE_GITHUB_REPO || 'dhamma_content').trim();
       const manifest = buildCatalogFromEntries(entries, `${owner}/${repo}`);
 
-      // Read optional archive.json overrides so sitemap.xml emits clean final slugs
+      // Read optional CNAME so custom domain (`theartofnoting.com`) is always canonical
+      const cnamePath = path.join(publicDir, 'CNAME');
+      const cnameContent = fs.existsSync(cnamePath)
+        ? fs.readFileSync(cnamePath, 'utf-8')
+        : '';
+      const siteBase = resolveCanonicalSiteBase({
+        envSiteUrl: process.env.VITE_SITE_URL,
+        cnameContent,
+        owner,
+        repo,
+      });
+
+      // Read archive.json overrides so titles, slugs, lineages, and descriptions stay accurate
       let discourseMetaMap: Record<string, DiscourseMetaLike> = {};
       let practiceMetaMap: Record<string, DiscourseMetaLike> = {};
       const archivePath = path.join(publicDir, 'content', 'archive.json');
@@ -86,21 +144,10 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         'utf-8'
       );
 
-      // 2. Auto-generated static sitemap.xml & robots.txt for SEO crawlers
-      const siteBase = (
-        process.env.VITE_SITE_URL ||
-        `https://${owner}.github.io/${repo}`
-      ).replace(/\/+$/, '');
-      const today = new Date().toISOString().slice(0, 10);
-
-      const urls: Array<{ loc: string; priority: string }> = [
-        { loc: `${siteBase}/`, priority: '1.0' },
-        { loc: `${siteBase}/#discourses`, priority: '0.9' },
-        { loc: `${siteBase}/#lineage`, priority: '0.8' },
-        { loc: `${siteBase}/#tips`, priority: '0.8' },
-        { loc: `${siteBase}/#events`, priority: '0.7' },
-        { loc: `${siteBase}/#forms`, priority: '0.6' },
-      ];
+      // 2. Collect merged discourses & practice guides with real transcript summaries
+      const discourseLinks: Array<{ path: string; title: string; summary: string }> = [];
+      const practiceLinks: Array<{ path: string; title: string; summary: string }> = [];
+      const itemRoutes: StaticSeoRouteSpec[] = [];
 
       for (const group of manifest.teachers) {
         for (const d of group.discourses) {
@@ -109,28 +156,289 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             ? practiceMetaMap[d.id]
             : discourseMetaMap[d.id];
           const merged = mergeDiscourseWithMeta(d, metaOverride);
-          urls.push({
-            loc: `${siteBase}/#${isPractice ? 'practice' : 'discourse'}/${merged.urlSlug}`,
+          const routePath = `/${isPractice ? 'practice' : 'discourse'}/${merged.urlSlug}`;
+
+          const vietSummary = extractPlainTextSummary(
+            readLocalTranscriptText(publicDir, merged.textFiles.viet?.path)
+          );
+          const engSummary = extractPlainTextSummary(
+            readLocalTranscriptText(publicDir, merged.textFiles.eng?.path)
+          );
+          const burmSummary = extractPlainTextSummary(
+            readLocalTranscriptText(publicDir, merged.textFiles.burm?.path)
+          );
+
+          const displayTitle =
+            merged.customTitle?.vi?.trim() ||
+            vietSummary.title ||
+            merged.customTitle?.en?.trim() ||
+            engSummary.title ||
+            `${merged.number ? `${merged.number}. ` : ''}${merged.slugTitle}`;
+
+          const description =
+            vietSummary.excerpt ||
+            engSummary.excerpt ||
+            burmSummary.excerpt ||
+            `Đọc và nghe ${displayTitle} bằng tiếng Việt, tiếng Anh và tiếng Miến Điện tại Vipassana Bhavana.`;
+
+          const paragraphs =
+            vietSummary.paragraphs.length > 0
+              ? vietSummary.paragraphs
+              : engSummary.paragraphs.length > 0
+                ? engSummary.paragraphs
+                : burmSummary.paragraphs;
+
+          const canonicalUrl = buildCanonicalUrl(siteBase, routePath);
+          const ogImageUrl = `${siteBase}${DEFAULT_OG_IMAGE_PATH}`;
+
+          const audioList = Object.entries(merged.audioFiles).map(([lang, ref]) => ({
+            '@type': 'AudioObject',
+            name: `${displayTitle} (${lang.toUpperCase()})`,
+            contentUrl: ref.url.startsWith('http') ? ref.url : `${siteBase}${ref.url}`,
+            inLanguage: lang === 'viet' ? 'vi' : lang === 'burm' ? 'my' : 'en',
+          }));
+
+          const articleSchema: Record<string, unknown> = {
+            '@type': 'Article',
+            headline: displayTitle,
+            description,
+            inLanguage: Object.keys(merged.textFiles).map((k) =>
+              k === 'viet' ? 'vi' : k === 'burm' ? 'my' : 'en'
+            ),
+            author: {
+              '@type': 'Person',
+              name: merged.sayadaw === 'Unknown' ? 'Vipassana Bhavana' : merged.sayadaw,
+            },
+            publisher: {
+              '@type': 'Organization',
+              name: 'Vipassana Bhavana',
+              url: `${siteBase}/`,
+            },
+            mainEntityOfPage: canonicalUrl,
+            url: canonicalUrl,
+            image: ogImageUrl,
+            ...(merged.dateRaw ? { datePublished: merged.dateRaw } : {}),
+            ...(audioList.length > 0 ? { associatedMedia: audioList } : {}),
+          };
+
+          const breadcrumbSchema = buildDiscourseBreadcrumbJsonLd(
+            siteBase,
+            merged,
+            displayTitle
+          );
+
+          const prerenderHtml = [
+            `<main style="max-width:860px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">`,
+            `<nav aria-label="Breadcrumb"><a href="/">Vipassana Bhavana</a> / <a href="${isPractice ? '/tips' : '/discourses'}">${isPractice ? 'Sổ tay thực hành' : 'Pháp thoại'}</a></nav>`,
+            `<h1>${escapeHtml(displayTitle)}</h1>`,
+            engSummary.title && engSummary.title !== displayTitle
+              ? `<p><em>${escapeHtml(engSummary.title)}</em></p>`
+              : '',
+            `<p>${escapeHtml(merged.lineage)}${merged.sayadaw && merged.sayadaw !== 'Unknown' ? ` · ${escapeHtml(merged.sayadaw)}` : ''}${merged.dateDisplayViet ? ` · ${escapeHtml(merged.dateDisplayViet)}` : ''}</p>`,
+            ...paragraphs.slice(0, 4).map((p) => `<p>${escapeHtml(p)}</p>`),
+            `</main>`,
+          ]
+            .filter(Boolean)
+            .join('');
+
+          itemRoutes.push({
+            path: routePath,
+            title: `${displayTitle} — Vipassana Bhavana`,
+            description,
+            keywords: [
+              ...BASE_SEO_KEYWORDS,
+              ...(merged.keywords ?? []),
+              merged.lineage,
+              ...(merged.sayadaw !== 'Unknown' ? [merged.sayadaw] : []),
+            ],
             priority: '0.8',
+            changefreq: 'monthly',
+            robots: 'index, follow',
+            prerenderHtml,
+            jsonLd: {
+              '@context': 'https://schema.org',
+              '@graph': [articleSchema, breadcrumbSchema],
+            },
           });
+
+          const linkItem = { path: routePath, title: displayTitle, summary: description };
+          if (isPractice) {
+            practiceLinks.push(linkItem);
+          } else {
+            discourseLinks.push(linkItem);
+          }
         }
       }
 
-      const sitemapXml = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        ...urls.map(
-          (u) =>
-            `  <url>\n    <loc>${escapeXml(u.loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`
-        ),
-        '</urlset>',
-        '',
-      ].join('\n');
+      const navLinksHtml = [
+        '<nav aria-label="Primary">',
+        '  <a href="/">Trang chủ</a> | ',
+        '  <a href="/discourses">Pháp thoại</a> | ',
+        '  <a href="/lineage">Dòng thiền</a> | ',
+        '  <a href="/tips">Sổ tay thực hành</a> | ',
+        '  <a href="/events">Lịch các hoạt động</a> | ',
+        '  <a href="/forms">Biểu mẫu</a>',
+        '</nav>',
+      ].join('');
 
+      const listHtml = (items: Array<{ path: string; title: string }>) =>
+        items.length > 0
+          ? `<ul>${items
+              .map(
+                (i) =>
+                  `<li><a href="${escapeHtml(i.path)}">${escapeHtml(i.title)}</a></li>`
+              )
+              .join('')}</ul>`
+          : '';
+
+      const sectionRoutes: StaticSeoRouteSpec[] = [
+        {
+          path: '/',
+          title: 'Vipassana Bhavana — Pháp Thoại & Trilingual Dhamma Archive',
+          description:
+            'Đọc và nghe Pháp thoại Theravāda ba ngôn ngữ (Việt, Anh, Miến Điện), sổ tay thực hành Vipassanā, dòng thiền, lịch các hoạt động và biểu mẫu.',
+          keywords: BASE_SEO_KEYWORDS,
+          priority: '1.0',
+          changefreq: 'weekly',
+          robots: 'index, follow',
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Vipassana Bhavana — Pháp Thoại &amp; Sổ Tay Thực Hành Minh Sát</h1><p>Thư viện Pháp thoại Theravāda ba ngôn ngữ Việt, Anh, Miến Điện kèm pháp âm, sổ tay thực hành thiền Minh Sát và lịch các hoạt động cộng đồng.</p><h2>Pháp thoại</h2>${listHtml(discourseLinks)}<h2>Sổ tay thực hành</h2>${listHtml(practiceLinks)}</main>`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: 'Vipassana Bhavana',
+            alternateName: ['The Art of Noting', 'Pháp Thoại Minh Sát'],
+            url: `${siteBase}/`,
+            description:
+              'Theravāda Vipassanā trilingual Dhamma archive featuring Vietnamese, English, and Burmese discourses, audio recordings, practice tips, lineage profiles, and community activities.',
+            inLanguage: ['vi', 'en', 'my'],
+          },
+        },
+        {
+          path: '/discourses',
+          title: 'Pháp thoại Theravāda 3 Ngôn Ngữ — Vipassana Bhavana',
+          description:
+            'Danh sách Pháp thoại Minh Sát (Vipassanā) có văn bản đối chiếu tiếng Việt, tiếng Anh, tiếng Miến Điện kèm pháp âm theo từng mốc thời gian.',
+          keywords: [...BASE_SEO_KEYWORDS, 'Ovada Katha', 'Aung Thu Kha'],
+          priority: '0.9',
+          changefreq: 'weekly',
+          robots: 'index, follow',
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Pháp thoại Minh Sát</h1>${listHtml(discourseLinks)}</main>`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: 'Pháp thoại — Vipassana Bhavana',
+            url: buildCanonicalUrl(siteBase, '/discourses'),
+            inLanguage: ['vi', 'en', 'my'],
+          },
+        },
+        {
+          path: '/lineage',
+          title: 'Dòng thiền & Chư vị Thiền sư — Vipassana Bhavana',
+          description:
+            'Tìm hiểu truyền thừa Dòng thiền Theravāda Vipassanā, tiểu sử các vị Thiền sư và tài liệu học tập theo từng dòng thiền.',
+          keywords: [...BASE_SEO_KEYWORDS, 'Lineage', 'Sayadaw'],
+          priority: '0.8',
+          changefreq: 'monthly',
+          robots: 'index, follow',
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Dòng thiền &amp; Chư vị Thiền sư</h1><p>Truyền thừa giáo pháp và hồ sơ các dòng thiền Minh Sát tại Vipassana Bhavana.</p></main>`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: 'Dòng thiền — Vipassana Bhavana',
+            url: buildCanonicalUrl(siteBase, '/lineage'),
+            inLanguage: ['vi', 'en', 'my'],
+          },
+        },
+        {
+          path: '/tips',
+          title: 'Sổ tay thực hành Thiền Minh Sát — Vipassana Bhavana',
+          description:
+            'Hướng dẫn thực hành thiền Minh Sát (Aloke Pay Tayar) 3 ngôn ngữ, ghi chú hành thiền hằng ngày, infographic và truyện ngắn minh họa.',
+          keywords: [...BASE_SEO_KEYWORDS, 'Aloke Pay Tayar', 'Practice Guides'],
+          priority: '0.9',
+          changefreq: 'weekly',
+          robots: 'index, follow',
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Sổ tay thực hành Minh Sát</h1>${listHtml(practiceLinks)}</main>`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: 'Sổ tay thực hành — Vipassana Bhavana',
+            url: buildCanonicalUrl(siteBase, '/tips'),
+            inLanguage: ['vi', 'en', 'my'],
+          },
+        },
+        {
+          path: '/events',
+          title: 'Lịch các hoạt động & Khóa thiền — Vipassana Bhavana',
+          description:
+            'Lịch các khóa thiền, buổi pháp thoại và hoạt động tu học cộng đồng Vipassana Bhavana.',
+          keywords: [...BASE_SEO_KEYWORDS, 'Khóa thiền', 'Retreat schedule'],
+          priority: '0.7',
+          changefreq: 'weekly',
+          robots: 'index, follow',
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Lịch các hoạt động</h1><p>Theo dõi lịch khóa thiền và các buổi sinh hoạt cộng đồng tại Vipassana Bhavana.</p></main>`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: 'Lịch các hoạt động — Vipassana Bhavana',
+            url: buildCanonicalUrl(siteBase, '/events'),
+            inLanguage: ['vi', 'en', 'my'],
+          },
+        },
+        {
+          path: '/forms',
+          title: 'Biểu mẫu đăng ký & Liên hệ — Vipassana Bhavana',
+          description:
+            'Biểu mẫu đăng ký tham dự khóa thiền, trình pháp và đóng góp tài liệu cộng đồng Vipassana Bhavana.',
+          keywords: [...BASE_SEO_KEYWORDS, 'Đăng ký khóa thiền'],
+          priority: '0.6',
+          changefreq: 'monthly',
+          robots: 'index, follow',
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Biểu mẫu</h1><p>Đăng ký tham dự và kết nối cộng đồng thực hành Minh Sát.</p></main>`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: 'Biểu mẫu — Vipassana Bhavana',
+            url: buildCanonicalUrl(siteBase, '/forms'),
+            inLanguage: ['vi', 'en', 'my'],
+          },
+        },
+        {
+          path: '/admin',
+          title: 'Quản trị — Vipassana Bhavana',
+          description: 'Trang quản trị nội dung Vipassana Bhavana.',
+          keywords: ['Vipassana Bhavana'],
+          priority: '0.1',
+          changefreq: 'monthly',
+          robots: 'noindex, nofollow',
+          prerenderHtml: '',
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: 'Admin — Vipassana Bhavana',
+          },
+        },
+      ];
+
+      const allRoutes = [...sectionRoutes, ...itemRoutes];
+      const today = new Date().toISOString().slice(0, 10);
+
+      // 3. Emit real static HTTP-200 HTML pages for every route
+      for (const route of allRoutes) {
+        const renderedHtml = renderStaticSeoHtml({
+          templateHtml,
+          siteBase,
+          route,
+        });
+        writeRouteHtml(distDir, route.path, renderedHtml);
+      }
+
+      // 4. Emit clean non-hash sitemap.xml & robots.txt
+      const sitemapXml = buildSitemapXml(siteBase, allRoutes, today);
       fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
       fs.writeFileSync(
         path.join(distDir, 'robots.txt'),
-        `User-agent: *\nAllow: /\n\nSitemap: ${siteBase}/sitemap.xml\n`,
+        buildRobotsTxt(siteBase),
         'utf-8'
       );
     },

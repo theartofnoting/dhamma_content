@@ -1,5 +1,10 @@
 import type { SiteLocale } from "../data/i18n";
 import type { DiscourseRecord, LoadedTranscripts } from "../data/lectures";
+import {
+  buildCanonicalUrl,
+  buildDiscourseBreadcrumbJsonLd,
+  DEFAULT_OG_IMAGE_PATH,
+} from "../shared/seoBuild";
 import type { ActivityEvent } from "../types/archive";
 
 const BASE_KEYWORDS = [
@@ -17,7 +22,12 @@ const BASE_KEYWORDS = [
   "ရှုမှတ်နည်းများ",
 ];
 
-function upsertMeta(selector: string, attrName: string, attrValue: string, content: string): void {
+function upsertMeta(
+  selector: string,
+  attrName: string,
+  attrValue: string,
+  content: string
+): void {
   let el = document.head.querySelector<HTMLMetaElement>(selector);
   if (!el) {
     el = document.createElement("meta");
@@ -56,21 +66,43 @@ export function updatePageSeo(params: {
   transcripts?: LoadedTranscripts;
   extraKeywords?: string[];
   events?: ActivityEvent[];
+  noIndex?: boolean;
 }): void {
-  const { locale, pageTitle, pageDescription, discourse, transcripts, extraKeywords = [], events = [] } = params;
+  const {
+    locale,
+    pageTitle,
+    pageDescription,
+    discourse,
+    transcripts,
+    extraKeywords = [],
+    events = [],
+    noIndex = false,
+  } = params;
 
   document.documentElement.lang = locale;
   document.title = pageTitle;
 
-  const canonicalUrl = `${window.location.origin}${window.location.pathname}${window.location.hash}`;
+  // Clean non-hash canonical URL (Google ignores URL fragments `#...`)
+  const origin = window.location.origin;
+  const canonicalUrl = buildCanonicalUrl(origin, window.location.pathname);
+  const ogImageUrl = `${origin}${DEFAULT_OG_IMAGE_PATH}`;
+
   upsertCanonical(canonicalUrl);
+  upsertMeta(
+    'meta[name="robots"]',
+    "name",
+    "robots",
+    noIndex ? "noindex, nofollow" : "index, follow"
+  );
 
   const mergedKeywords = Array.from(
     new Set([
       ...BASE_KEYWORDS,
       ...(discourse?.keywords ?? []),
       ...(discourse?.lineage ? [discourse.lineage] : []),
-      ...(discourse?.sayadaw && discourse.sayadaw !== "Unknown" ? [discourse.sayadaw] : []),
+      ...(discourse?.sayadaw && discourse.sayadaw !== "Unknown"
+        ? [discourse.sayadaw]
+        : []),
       ...extraKeywords,
     ])
   ).join(", ");
@@ -78,17 +110,41 @@ export function updatePageSeo(params: {
   upsertMeta('meta[name="description"]', "name", "description", pageDescription);
   upsertMeta('meta[name="keywords"]', "name", "keywords", mergedKeywords);
   upsertMeta('meta[property="og:title"]', "property", "og:title", pageTitle);
-  upsertMeta('meta[property="og:description"]', "property", "og:description", pageDescription);
+  upsertMeta(
+    'meta[property="og:description"]',
+    "property",
+    "og:description",
+    pageDescription
+  );
   upsertMeta('meta[property="og:url"]', "property", "og:url", canonicalUrl);
+  upsertMeta('meta[property="og:image"]', "property", "og:image", ogImageUrl);
+  upsertMeta(
+    'meta[property="og:type"]',
+    "property",
+    "og:type",
+    discourse ? "article" : "website"
+  );
   upsertMeta('meta[name="twitter:title"]', "name", "twitter:title", pageTitle);
-  upsertMeta('meta[name="twitter:description"]', "name", "twitter:description", pageDescription);
+  upsertMeta(
+    'meta[name="twitter:description"]',
+    "name",
+    "twitter:description",
+    pageDescription
+  );
+  upsertMeta('meta[name="twitter:image"]', "name", "twitter:image", ogImageUrl);
 
   const ogLocale = locale === "vi" ? "vi_VN" : locale === "my" ? "my_MM" : "en_US";
   upsertMeta('meta[property="og:locale"]', "property", "og:locale", ogLocale);
 
   if (discourse) {
-    upsertJsonLd({
-      "@context": "https://schema.org",
+    const audioList = Object.entries(discourse.audioFiles).map(([lang, ref]) => ({
+      "@type": "AudioObject",
+      name: `${pageTitle} (${lang.toUpperCase()})`,
+      contentUrl: ref.url.startsWith("http") ? ref.url : `${origin}${ref.url}`,
+      inLanguage: lang === "viet" ? "vi" : lang === "burm" ? "my" : "en",
+    }));
+
+    const articleSchema: Record<string, unknown> = {
       "@type": "Article",
       headline: pageTitle,
       description: pageDescription,
@@ -97,11 +153,34 @@ export function updatePageSeo(params: {
       ),
       author: {
         "@type": "Person",
-        name: discourse.sayadaw === "Unknown" ? "Vipassana Bhavana" : discourse.sayadaw,
+        name:
+          discourse.sayadaw === "Unknown" ? "Vipassana Bhavana" : discourse.sayadaw,
+      },
+      publisher: {
+        "@type": "Organization",
+        name: "Vipassana Bhavana",
+        url: `${origin}/`,
       },
       keywords: mergedKeywords,
+      mainEntityOfPage: canonicalUrl,
       url: canonicalUrl,
-      ...(transcripts?.previews.eng ? { abstract: transcripts.previews.eng.slice(0, 240) } : {}),
+      image: ogImageUrl,
+      ...(discourse.dateRaw ? { datePublished: discourse.dateRaw } : {}),
+      ...(transcripts?.previews.eng
+        ? { abstract: transcripts.previews.eng.slice(0, 240) }
+        : {}),
+      ...(audioList.length > 0 ? { associatedMedia: audioList } : {}),
+    };
+
+    const breadcrumbSchema = buildDiscourseBreadcrumbJsonLd(
+      origin,
+      discourse,
+      pageTitle
+    );
+
+    upsertJsonLd({
+      "@context": "https://schema.org",
+      "@graph": [articleSchema, breadcrumbSchema],
     });
     return;
   }
