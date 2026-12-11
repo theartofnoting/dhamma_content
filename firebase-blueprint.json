@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "AuthorizedProofreader": {
+      "title": "AuthorizedProofreader",
+      "description": "Allowlisted Burmese proofreader email authorized by the site owner to log into /proofread and submit Burmese text correction proposals.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Normalized lowercase Gmail address of the authorized editor."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Respectful display name (e.g., Sayadaw U ...)."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether this proofreader currently has active login and submission access."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional owner-only administrative note."
+        },
+        "addedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase UID of the owner admin who added this proofreader."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the allowlist entry was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the allowlist entry was last updated."
+        }
+      },
+      "required": [
+        "email",
+        "displayName",
+        "active",
+        "notes",
+        "addedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BurmeseRevision": {
+      "title": "BurmeseRevision",
+      "description": "Pending or reviewed Burmese (*_burm.txt) text correction proposal submitted by an authorized proofreader for a Discourse or Practice Guide.",
+      "type": "object",
+      "properties": {
+        "collection": {
+          "type": "string",
+          "enum": ["discourses", "practice"],
+          "description": "Source collection of the Burmese transcript."
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Canonical catalog ID of the discourse or practice guide."
+        },
+        "urlSlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Clean URL slug of the discourse or practice guide."
+        },
+        "itemTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Display title of the discourse or practice guide."
+        },
+        "targetFilePath": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 260,
+          "pattern": "^public/assets/(discourses|practice)/[a-zA-Z0-9._/\\- ]+_burm\\.txt$",
+          "description": "Strict allowlisted repository path pointing exclusively to a Burmese transcript file (*_burm.txt)."
+        },
+        "originalText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450000,
+          "description": "Original Burmese transcript text captured when proofreading started."
+        },
+        "proposedText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450000,
+          "description": "Corrected Burmese transcript text proposed by the proofreader."
+        },
+        "changedSegmentCount": {
+          "type": "integer",
+          "description": "Number of title/paragraph segments modified by the proofreader."
+        },
+        "proofreaderNote": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional summary note from the Sayadaw / proofreader."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase UID of the submitting proofreader."
+        },
+        "authorEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Verified email of the submitting proofreader."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the submitting proofreader."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "pr_created", "rejected"],
+          "description": "Review workflow status of this Burmese correction proposal."
+        },
+        "prUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "GitHub Pull Request URL populated once the owner creates the PR."
+        },
+        "prBranch": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "GitHub branch created for this Pull Request."
+        },
+        "prNumber": {
+          "type": "integer",
+          "description": "GitHub Pull Request number (0 while pending)."
+        },
+        "reviewerNote": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional note from the owner when creating the PR or rejecting."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the proposal was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the proposal was last updated."
+        }
+      },
+      "required": [
+        "collection",
+        "itemId",
+        "urlSlug",
+        "itemTitle",
+        "targetFilePath",
+        "originalText",
+        "proposedText",
+        "changedSegmentCount",
+        "proofreaderNote",
+        "authorUid",
+        "authorEmail",
+        "authorName",
+        "status",
+        "prUrl",
+        "prBranch",
+        "prNumber",
+        "reviewerNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/authorized_proofreaders/{emailKey}": {
+      "schema": { "$ref": "#/entities/AuthorizedProofreader" },
+      "description": "Allowlist of authorized Burmese proofreaders keyed by normalized lowercase email ID."
+    },
+    "/burmese_revisions/{revisionId}": {
+      "schema": { "$ref": "#/entities/BurmeseRevision" },
+      "description": "Queue of Burmese transcript correction proposals awaiting owner review and GitHub Pull Request creation."
+    }
+  }
+}

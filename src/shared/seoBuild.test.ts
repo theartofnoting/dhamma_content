@@ -50,6 +50,7 @@ test("normalizeCanonicalPath and buildSitemapXml emit clean non-hash URLs and ex
       { path: "/discourses", priority: "0.9", changefreq: "weekly" },
       { path: "/discourse/aung-thu-kha/3-001", priority: "0.8", changefreq: "monthly" },
       { path: "/admin", priority: "0.1", changefreq: "monthly", robots: "noindex, nofollow" },
+      { path: "/proofread", priority: "0.1", changefreq: "monthly", robots: "noindex, nofollow" },
     ],
     "2026-12-10"
   );
@@ -59,12 +60,14 @@ test("normalizeCanonicalPath and buildSitemapXml emit clean non-hash URLs and ex
   assert.ok(xml.includes("<loc>https://theartofnoting.com/discourses</loc>"));
   assert.ok(xml.includes("<loc>https://theartofnoting.com/discourse/aung-thu-kha/3-001</loc>"));
   assert.ok(!xml.includes("/admin"), "Admin route must be excluded from sitemap");
+  assert.ok(!xml.includes("/proofread"), "Proofread route must be excluded from sitemap");
 });
 
-test("buildRobotsTxt allows indexing, disallows /admin, and points to custom domain sitemap", () => {
+test("buildRobotsTxt allows indexing, disallows /admin and /proofread, and points to custom domain sitemap", () => {
   const robots = buildRobotsTxt("https://theartofnoting.com/");
   assert.ok(robots.includes("Allow: /"));
   assert.ok(robots.includes("Disallow: /admin"));
+  assert.ok(robots.includes("Disallow: /proofread"));
   assert.ok(robots.includes("Sitemap: https://theartofnoting.com/sitemap.xml"));
 });
 

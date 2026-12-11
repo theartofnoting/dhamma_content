@@ -481,3 +481,164 @@ export async function publishArchiveStoreToGitHub(params: {
     actionsUrl: `https://github.com/${params.target.owner}/${params.target.repo}/actions`,
   };
 }
+
+/**
+ * Creates a dedicated `proofread/burmese-*` branch from the repository's base branch,
+ * commits ONLY an allowlisted Burmese transcript (`*_burm.txt`), and opens a GitHub Pull Request
+ * so the owner can review the exact diff and merge safely into protected `main`.
+ */
+export async function createBurmeseProofreadPullRequest(params: {
+  token: string;
+  target: GitHubRepoTarget;
+  filePath: string;
+  proposedText: string;
+  urlSlug: string;
+  itemTitle: string;
+  authorName: string;
+  authorEmail: string;
+  changedSegmentCount: number;
+  proofreaderNote?: string;
+}): Promise<{ prUrl: string; prNumber: number; branch: string }> {
+  const cleanPath = params.filePath.replace(/^\/+/, "").trim();
+  const allowedPattern =
+    /^public\/assets\/(discourses|practice)\/[a-zA-Z0-9._/\- ]+_burm\.txt$/;
+  if (
+    !allowedPattern.test(cleanPath) ||
+    cleanPath.includes("..") ||
+    cleanPath.includes("/audio/") ||
+    cleanPath.includes("/visuals/")
+  ) {
+    throw new Error(
+      `Disallowed file path for Burmese proofreading PR: ${cleanPath}`
+    );
+  }
+
+  const headers = {
+    Authorization: `Bearer ${params.token.trim()}`,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json",
+  };
+  const ownerEnc = encodeURIComponent(params.target.owner);
+  const repoEnc = encodeURIComponent(params.target.repo);
+  const baseBranch = params.target.branch || "main";
+
+  // 1. Fetch latest HEAD commit SHA of base branch
+  const refRes = await fetch(
+    `https://api.github.com/repos/${ownerEnc}/${repoEnc}/git/ref/heads/${encodeURIComponent(baseBranch)}`,
+    { headers, cache: "no-store" }
+  );
+  if (!refRes.ok) {
+    const errBody = (await refRes.json().catch(() => ({}))) as {
+      message?: string;
+    };
+    throw new Error(
+      errBody.message ||
+        `Unable to read base branch "${baseBranch}" on GitHub (HTTP ${refRes.status}).`
+    );
+  }
+  const refData = (await refRes.json()) as { object?: { sha?: string } };
+  const baseSha = refData.object?.sha;
+  if (!baseSha) {
+    throw new Error(`Missing commit SHA for base branch "${baseBranch}".`);
+  }
+
+  // 2. Create dedicated proofread branch
+  const safeSlug = params.urlSlug
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  const stamp = new Date()
+    .toISOString()
+    .replace(/[-:T.Z]/g, "")
+    .slice(0, 14);
+  const branch = `proofread/burmese-${safeSlug || "text"}-${stamp}`;
+
+  const createBranchRes = await fetch(
+    `https://api.github.com/repos/${ownerEnc}/${repoEnc}/git/refs`,
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        ref: `refs/heads/${branch}`,
+        sha: baseSha,
+      }),
+    }
+  );
+  if (!createBranchRes.ok) {
+    const errBody = (await createBranchRes.json().catch(() => ({}))) as {
+      message?: string;
+    };
+    throw new Error(
+      errBody.message ||
+        `Unable to create branch "${branch}" (HTTP ${createBranchRes.status}). Check that your token has Contents: Read & Write.`
+    );
+  }
+
+  // 3. Commit ONLY the Burmese transcript file onto the new branch
+  await commitFileToGitHub({
+    token: params.token,
+    target: {
+      ...params.target,
+      branch,
+    },
+    filePath: cleanPath,
+    base64Content: utf8ToBase64(params.proposedText),
+    commitMessage: `Proofread Burmese text: ${params.itemTitle} (${params.changedSegmentCount} edit${params.changedSegmentCount === 1 ? "" : "s"})`,
+  });
+
+  // 4. Open Pull Request targeting base branch
+  const prTitle = `Burmese proofread: ${params.itemTitle}`.slice(0, 180);
+  const prBody = [
+    `### Burmese Text Correction Proposal`,
+    `- **Item**: ${params.itemTitle} (\`${params.urlSlug}\`)`,
+    `- **File**: \`${cleanPath}\``,
+    `- **Edited segments**: ${params.changedSegmentCount}`,
+    `- **Proofread by**: ${params.authorName} (${params.authorEmail})`,
+    params.proofreaderNote?.trim()
+      ? `\n**Proofreader Note**\n> ${params.proofreaderNote.trim()}`
+      : "",
+    `\n_Created via Vipassana Bhavana Least-Privilege Burmese Proofreading workflow._`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const prRes = await fetch(
+    `https://api.github.com/repos/${ownerEnc}/${repoEnc}/pulls`,
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        title: prTitle,
+        head: branch,
+        base: baseBranch,
+        body: prBody,
+      }),
+    }
+  );
+
+  if (!prRes.ok) {
+    const errBody = (await prRes.json().catch(() => ({}))) as {
+      message?: string;
+    };
+    throw new Error(
+      errBody.message ||
+        `Branch committed ("${branch}"), but creating Pull Request failed (HTTP ${prRes.status}). Check that your token has Pull requests: Read & Write.`
+    );
+  }
+
+  const prData = (await prRes.json()) as {
+    html_url?: string;
+    number?: number;
+  };
+  if (!prData.html_url || !prData.number) {
+    throw new Error("GitHub returned an incomplete Pull Request response.");
+  }
+
+  return {
+    prUrl: prData.html_url,
+    prNumber: prData.number,
+    branch,
+  };
+}
+

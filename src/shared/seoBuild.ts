@@ -97,6 +97,7 @@ export function buildRobotsTxt(siteBase: string): string {
     "User-agent: *",
     "Allow: /",
     "Disallow: /admin",
+    "Disallow: /proofread",
     "",
     `Sitemap: ${cleanBase}/sitemap.xml`,
     "",

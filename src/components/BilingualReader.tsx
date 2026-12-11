@@ -6,6 +6,7 @@ import {
   Columns3,
   Loader2,
   Minus,
+  PencilLine,
   Play,
   Plus,
   Volume2,
@@ -54,6 +55,7 @@ interface BilingualReaderProps {
   jumpSelectLabel?: string;
   linkedVisualGuides?: VisualGuide[];
   repoTarget?: GitHubRepoTarget;
+  onOpenBurmeseProofread?: (record: DiscourseRecord) => void;
 }
 
 const ALL_LANGS: LanguageKey[] = ["viet", "eng", "burm"];
@@ -90,6 +92,7 @@ export function BilingualReader({
   jumpSelectLabel,
   linkedVisualGuides = [],
   repoTarget,
+  onOpenBurmeseProofread,
 }: BilingualReaderProps) {
   const [textScale, setTextScale] = useState<ReadingTextScale>("comfort");
   const [activeVisualGuide, setActiveVisualGuide] =
@@ -232,6 +235,15 @@ export function BilingualReader({
         : "text-[16px] leading-[1.85]";
 
   const scaleIdx = TEXT_SCALES.indexOf(textScale);
+  const canProofreadBurmese = Boolean(
+    discourse.textFiles.burm && onOpenBurmeseProofread
+  );
+  const proofreadBurmeseLabel =
+    locale === "my"
+      ? "မြန်မာစာသားပြင်ရန်"
+      : locale === "vi"
+        ? "Hiệu đính bản tiếng Miến"
+        : "Proofread Burmese text";
 
   const renderTextSizeControl = () => (
     <div
@@ -503,6 +515,19 @@ export function BilingualReader({
                     onOpenGuide={setActiveVisualGuide}
                   />
                 )}
+
+                {canProofreadBurmese && onOpenBurmeseProofread && (
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => onOpenBurmeseProofread(discourse)}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+                    >
+                      <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{proofreadBurmeseLabel}</span>
+                    </button>
+                  </div>
+                )}
               </div>
 
               {isUsingFallbackLanguage && (
@@ -744,6 +769,20 @@ export function BilingualReader({
                     repoTarget={repoTarget}
                     onOpenGuide={setActiveVisualGuide}
                   />
+                </div>
+              )}
+
+              {/* 4. Discreet Burmese Proofreading Link (only when Burmese transcript exists) */}
+              {canProofreadBurmese && onOpenBurmeseProofread && (
+                <div className="border-t border-[var(--border-subtle)] pt-3.5">
+                  <button
+                    type="button"
+                    onClick={() => onOpenBurmeseProofread(discourse)}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+                  >
+                    <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{proofreadBurmeseLabel}</span>
+                  </button>
                 </div>
               )}
             </div>

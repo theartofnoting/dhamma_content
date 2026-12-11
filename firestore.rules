@@ -1,0 +1,306 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Core Identity & Validation Primitives (Eight Pillars)
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isVerifiedAuth() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email.size() >= 5
+        && request.auth.token.email.size() <= 160
+        && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerAdmin() {
+      return isVerifiedAuth()
+        && request.auth.token.email.lower() == 'theartofnoting@gmail.com';
+    }
+
+    function callerEmailKey() {
+      return request.auth.token.email.lower().replace('[^a-z0-9_\\-]', '_');
+    }
+
+    function isActiveProofreader() {
+      return isVerifiedAuth()
+        && exists(/databases/$(database)/documents/authorized_proofreaders/$(callerEmailKey()))
+        && get(/databases/$(database)/documents/authorized_proofreaders/$(callerEmailKey())).data.active == true
+        && get(/databases/$(database)/documents/authorized_proofreaders/$(callerEmailKey())).data.email.lower() == request.auth.token.email.lower();
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidProofreader(data) {
+      return data.keys().hasAll([
+          'email',
+          'displayName',
+          'active',
+          'notes',
+          'addedByUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'email',
+          'displayName',
+          'active',
+          'notes',
+          'addedByUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.active is bool
+        && data.notes is string
+        && data.notes.size() <= 500
+        && data.addedByUid is string
+        && data.addedByUid.size() >= 1
+        && data.addedByUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBurmeseFilePath(filePath) {
+      return filePath is string
+        && filePath.size() >= 20
+        && filePath.size() <= 260
+        && filePath.matches('^public/assets/(discourses|practice)/[a-zA-Z0-9._/\\- ]+_burm\\.txt$')
+        && !filePath.matches('.*\\.\\..*')
+        && !filePath.matches('.*/audio/.*')
+        && !filePath.matches('.*/visuals/.*');
+    }
+
+    function isValidGitHubPrUrl(url) {
+      return url is string
+        && url.size() <= 300
+        && (url == '' || url.matches('^https://github\\.com/[a-zA-Z0-9._\\-]+/[a-zA-Z0-9._\\-]+/pull/[0-9]+$'));
+    }
+
+    function isValidBurmeseRevision(data) {
+      return data.keys().hasAll([
+          'collection',
+          'itemId',
+          'urlSlug',
+          'itemTitle',
+          'targetFilePath',
+          'originalText',
+          'proposedText',
+          'changedSegmentCount',
+          'proofreaderNote',
+          'authorUid',
+          'authorEmail',
+          'authorName',
+          'status',
+          'prUrl',
+          'prBranch',
+          'prNumber',
+          'reviewerNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'collection',
+          'itemId',
+          'urlSlug',
+          'itemTitle',
+          'targetFilePath',
+          'originalText',
+          'proposedText',
+          'changedSegmentCount',
+          'proofreaderNote',
+          'authorUid',
+          'authorEmail',
+          'authorName',
+          'status',
+          'prUrl',
+          'prBranch',
+          'prNumber',
+          'reviewerNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.collection in ['discourses', 'practice']
+        && data.itemId is string
+        && data.itemId.size() >= 1
+        && data.itemId.size() <= 200
+        && data.urlSlug is string
+        && data.urlSlug.size() >= 1
+        && data.urlSlug.size() <= 200
+        && data.itemTitle is string
+        && data.itemTitle.size() >= 1
+        && data.itemTitle.size() <= 300
+        && isValidBurmeseFilePath(data.targetFilePath)
+        && data.originalText is string
+        && data.originalText.size() >= 1
+        && data.originalText.size() <= 450000
+        && data.proposedText is string
+        && data.proposedText.size() >= 1
+        && data.proposedText.size() <= 450000
+        && data.changedSegmentCount is int
+        && data.changedSegmentCount >= 1
+        && data.changedSegmentCount <= 5000
+        && data.proofreaderNote is string
+        && data.proofreaderNote.size() <= 1000
+        && data.authorUid is string
+        && data.authorUid.size() >= 1
+        && data.authorUid.size() <= 128
+        && data.authorEmail is string
+        && data.authorEmail.size() >= 5
+        && data.authorEmail.size() <= 160
+        && data.authorName is string
+        && data.authorName.size() >= 1
+        && data.authorName.size() <= 120
+        && data.status in ['pending', 'pr_created', 'rejected']
+        && isValidGitHubPrUrl(data.prUrl)
+        && data.prBranch is string
+        && data.prBranch.size() <= 150
+        && data.prNumber is int
+        && data.prNumber >= 0
+        && data.prNumber <= 999999
+        && data.reviewerNote is string
+        && data.reviewerNote.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection 1: authorized_proofreaders/{emailKey}
+    // Strict PII isolation: editors can only get their own entry; owner manages all.
+    // -------------------------------------------------------------------------
+    match /authorized_proofreaders/{emailKey} {
+      allow get: if isVerifiedAuth()
+        && isValidId(emailKey)
+        && (isOwnerAdmin() || emailKey == callerEmailKey());
+
+      allow list: if isOwnerAdmin();
+
+      allow create: if isOwnerAdmin()
+        && isValidId(emailKey)
+        && isValidProofreader(incoming())
+        && incoming().email.lower().replace('[^a-z0-9_\\-]', '_') == emailKey
+        && incoming().addedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwnerAdmin()
+        && isValidId(emailKey)
+        && isValidProofreader(incoming())
+        && incoming().email == existing().email
+        && incoming().addedByUid == existing().addedByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'active',
+          'notes',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwnerAdmin() && isValidId(emailKey);
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection 2: burmese_revisions/{revisionId}
+    // Proofreaders create pending Burmese-only proposals & list only their own.
+    // Owner reviews all proposals and transitions status to pr_created / rejected.
+    // -------------------------------------------------------------------------
+    match /burmese_revisions/{revisionId} {
+      allow get: if isVerifiedAuth()
+        && isValidId(revisionId)
+        && (
+          isOwnerAdmin()
+          || (existing().authorUid == request.auth.uid && isActiveProofreader())
+        );
+
+      allow list: if isVerifiedAuth()
+        && (
+          isOwnerAdmin()
+          || (resource.data.authorUid == request.auth.uid && isActiveProofreader())
+        );
+
+      allow create: if isVerifiedAuth()
+        && isValidId(revisionId)
+        && isValidBurmeseRevision(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().authorEmail.lower() == request.auth.token.email.lower()
+        && incoming().status == 'pending'
+        && incoming().prUrl == ''
+        && incoming().prBranch == ''
+        && incoming().prNumber == 0
+        && incoming().reviewerNote == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isOwnerAdmin() || isActiveProofreader());
+
+      allow update: if isVerifiedAuth()
+        && isValidId(revisionId)
+        && isValidBurmeseRevision(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().authorEmail == existing().authorEmail
+        && incoming().authorName == existing().authorName
+        && incoming().collection == existing().collection
+        && incoming().itemId == existing().itemId
+        && incoming().urlSlug == existing().urlSlug
+        && incoming().itemTitle == existing().itemTitle
+        && incoming().targetFilePath == existing().targetFilePath
+        && incoming().originalText == existing().originalText
+        && incoming().proposedText == existing().proposedText
+        && incoming().changedSegmentCount == existing().changedSegmentCount
+        && incoming().proofreaderNote == existing().proofreaderNote
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isOwnerAdmin()
+        && (
+          (
+            existing().status == 'pending'
+            && incoming().status == 'pr_created'
+            && incoming().prUrl != ''
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'prUrl',
+              'prBranch',
+              'prNumber',
+              'reviewerNote',
+              'updatedAt'
+            ])
+          )
+          || (
+            existing().status == 'pending'
+            && incoming().status == 'rejected'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'reviewerNote',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isOwnerAdmin() && isValidId(revisionId);
+    }
+  }
+}

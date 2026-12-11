@@ -45,6 +45,7 @@ import { EventsCalendarSection } from "./components/EventsCalendarSection";
 import { FormsEmbedSection } from "./components/FormsEmbedSection";
 import { Footer } from "./components/Footer";
 import { AdminPage } from "./components/AdminPage";
+import { BurmeseProofreadPage } from "./components/BurmeseProofreadPage";
 import { AudioDock, type ActiveAudioTrack } from "./components/AudioDock";
 import { BackToTopButton } from "./components/BackToTopButton";
 
@@ -66,7 +67,12 @@ function hasAnyTranscriptContent(tr: LoadedTranscripts | undefined): boolean {
   return Boolean(tr.raw.viet || tr.raw.eng || tr.raw.burm);
 }
 
-type AppViewMode = "public" | "discourse-reader" | "practice-reader" | "admin";
+type AppViewMode =
+  | "public"
+  | "discourse-reader"
+  | "practice-reader"
+  | "admin"
+  | "proofread";
 
 export default function App() {
   const [locale, setLocale] = useState<SiteLocale>("vi");
@@ -117,6 +123,10 @@ export default function App() {
   const [activePracticeRef, setActivePracticeRef] = useState<string | null>(
     null
   );
+  const [proofreadTarget, setProofreadTarget] = useState<{
+    collection: "discourses" | "practice";
+    slug: string | null;
+  }>({ collection: "discourses", slug: null });
   const [readingMode, setReadingMode] = useState<ReadingMode>("single");
   const [selectedSingleLang, setSelectedSingleLang] = useState<LanguageKey>(
     localeToLangKey("vi")
@@ -303,6 +313,17 @@ export default function App() {
         setViewMode("admin");
         return;
       }
+      if (relPath === "proofread" || relPath.endsWith("/proofread")) {
+        const params = new URLSearchParams(window.location.search);
+        const colParam = params.get("collection");
+        const slugParam = params.get("slug");
+        setProofreadTarget({
+          collection: colParam === "practice" ? "practice" : "discourses",
+          slug: slugParam ? slugParam.trim() : null,
+        });
+        setViewMode("proofread");
+        return;
+      }
       if (relPath.startsWith("discourse/")) {
         const ref = relPath.slice("discourse/".length);
         if (ref) {
@@ -337,6 +358,29 @@ export default function App() {
       if (hash === "admin") {
         setViewMode("admin");
         window.history.replaceState(null, "", resolvePublicUrl("/admin"));
+        return;
+      }
+      if (hash === "proofread" || hash.startsWith("proofread?")) {
+        const qIndex = hash.indexOf("?");
+        const params = new URLSearchParams(
+          qIndex >= 0 ? hash.slice(qIndex + 1) : window.location.search
+        );
+        const colParam = params.get("collection");
+        const slugParam = params.get("slug");
+        const col = colParam === "practice" ? "practice" : "discourses";
+        setProofreadTarget({
+          collection: col,
+          slug: slugParam ? slugParam.trim() : null,
+        });
+        setViewMode("proofread");
+        const querySuffix = slugParam
+          ? `?collection=${col}&slug=${encodeURIComponent(slugParam)}`
+          : "";
+        window.history.replaceState(
+          null,
+          "",
+          resolvePublicUrl(`/proofread${querySuffix}`)
+        );
         return;
       }
       if (hash.startsWith("discourse/")) {
@@ -489,16 +533,18 @@ export default function App() {
     const pageTitle =
       viewMode === "admin"
         ? `${dict.navAdmin} — ${dict.brand}`
-        : activePage === "home"
-          ? dict.pageTitle
-          : sectionTitleMap[activePage];
+        : viewMode === "proofread"
+          ? `Burmese Proofreading — ${dict.brand}`
+          : activePage === "home"
+            ? dict.pageTitle
+            : sectionTitleMap[activePage];
 
     updatePageSeo({
       locale,
       pageTitle,
       pageDescription: dict.pageDescription,
       events: archive.events,
-      noIndex: viewMode === "admin",
+      noIndex: viewMode === "admin" || viewMode === "proofread",
     });
   }, [
     activePage,
@@ -572,6 +618,32 @@ export default function App() {
     window.history.pushState(null, "", resolvePublicUrl("/admin"));
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
+
+  const handleOpenBurmeseProofread = useCallback(
+    (record?: DiscourseRecord) => {
+      // Stop global bottom AudioDock so it never overlaps the integrated Burmese audio double-check player
+      setActiveTrack(null);
+      if (record) {
+        const col: "discourses" | "practice" =
+          record.collection === "practice" ? "practice" : "discourses";
+        setProofreadTarget({ collection: col, slug: record.urlSlug });
+        setViewMode("proofread");
+        window.history.pushState(
+          null,
+          "",
+          resolvePublicUrl(
+            `/proofread?collection=${col}&slug=${encodeURIComponent(record.urlSlug)}`
+          )
+        );
+      } else {
+        setProofreadTarget({ collection: "discourses", slug: null });
+        setViewMode("proofread");
+        window.history.pushState(null, "", resolvePublicUrl("/proofread"));
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+    },
+    []
+  );
 
   const handlePlayAudio = useCallback(
     (discourse: DiscourseRecord, lang: LanguageKey) => {
@@ -704,19 +776,21 @@ export default function App() {
       lang={locale}
       className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-200"
     >
-      <TopBar
-        dict={dict}
-        locale={locale}
-        viewMode={topBarViewMode}
-        activeSection={topBarActiveSection}
-        adminSession={adminSession}
-        hasPendingAdminChanges={hasPendingAdminChanges}
-        onChangeLocale={handleChangeLocale}
-        onGoHome={handleGoHome}
-        onNavigateSection={handleNavigateSection}
-        onOpenAdmin={handleOpenAdmin}
-        onLogoutAdmin={handleAdminLogout}
-      />
+      {viewMode !== "proofread" && (
+        <TopBar
+          dict={dict}
+          locale={locale}
+          viewMode={topBarViewMode}
+          activeSection={topBarActiveSection}
+          adminSession={adminSession}
+          hasPendingAdminChanges={hasPendingAdminChanges}
+          onChangeLocale={handleChangeLocale}
+          onGoHome={handleGoHome}
+          onNavigateSection={handleNavigateSection}
+          onOpenAdmin={handleOpenAdmin}
+          onLogoutAdmin={handleAdminLogout}
+        />
+      )}
 
       <main className="flex-1">
         {viewMode === "admin" ? (
@@ -758,6 +832,7 @@ export default function App() {
             onRefreshCatalog={() => loadAllData(true, undefined, undefined, true)}
             onHydrateTranscript={handleHydrateTranscript}
             onBackToSite={handleGoHome}
+            onOpenProofreadPage={() => handleOpenBurmeseProofread()}
           />
         ) : isLoadingInitial ? (
           <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-center px-5 py-28 text-center">
@@ -782,6 +857,16 @@ export default function App() {
               {dict.retry}
             </button>
           </div>
+        ) : viewMode === "proofread" ? (
+          <BurmeseProofreadPage
+            allDiscourses={allDiscourses}
+            allPracticeGuides={allPracticeGuides}
+            initialCollection={proofreadTarget.collection}
+            initialSlug={proofreadTarget.slug}
+            repoTarget={repoTarget}
+            defaultLocale="my"
+            onExit={handleGoHome}
+          />
         ) : viewMode === "discourse-reader" && activeDiscourse ? (
           <BilingualReader
             dict={dict}
@@ -820,6 +905,7 @@ export default function App() {
               (vg) => vg.linkedRecordId === activeDiscourse.id
             )}
             repoTarget={repoTarget}
+            onOpenBurmeseProofread={handleOpenBurmeseProofread}
           />
         ) : viewMode === "practice-reader" && activePracticeGuide ? (
           <BilingualReader
@@ -862,6 +948,7 @@ export default function App() {
               (vg) => vg.linkedRecordId === activePracticeGuide.id
             )}
             repoTarget={repoTarget}
+            onOpenBurmeseProofread={handleOpenBurmeseProofread}
           />
         ) : activePage === "home" ? (
           <HomeOverview
@@ -991,18 +1078,21 @@ export default function App() {
         )}
       </main>
 
-      {viewMode !== "admin" && !isLoadingInitial && !loadError && (
-        <Footer
-          dict={dict}
-          locale={locale}
-          onGoHome={handleGoHome}
-          onChangeLocale={handleChangeLocale}
-          onNavigateSection={handleNavigateSection}
-          onOpenAdmin={handleOpenAdmin}
-        />
-      )}
+      {viewMode !== "admin" &&
+        viewMode !== "proofread" &&
+        !isLoadingInitial &&
+        !loadError && (
+          <Footer
+            dict={dict}
+            locale={locale}
+            onGoHome={handleGoHome}
+            onChangeLocale={handleChangeLocale}
+            onNavigateSection={handleNavigateSection}
+            onOpenAdmin={handleOpenAdmin}
+          />
+        )}
 
-      {viewMode !== "admin" && (
+      {viewMode !== "admin" && viewMode !== "proofread" && (
         <BackToTopButton
           label={dict.backToTop}
           hasAudioDock={Boolean(activeTrack)}

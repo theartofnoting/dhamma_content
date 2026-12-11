@@ -7,6 +7,7 @@ import {
   ClipboardList,
   Compass,
   ExternalLink,
+  FileCheck2,
   LogOut,
   RefreshCw,
   ScrollText,
@@ -27,6 +28,7 @@ import { AdminDiscoursesTab } from "./admin/AdminDiscoursesTab";
 import { AdminEventsTab } from "./admin/AdminEventsTab";
 import { AdminFormsTab } from "./admin/AdminFormsTab";
 import { AdminLineageTab } from "./admin/AdminLineageTab";
+import { AdminProofreadTab } from "./admin/AdminProofreadTab";
 import { AdminTipsTab } from "./admin/AdminTipsTab";
 
 interface AdminPageProps {
@@ -46,9 +48,16 @@ interface AdminPageProps {
   onRefreshCatalog: () => Promise<void>;
   onHydrateTranscript: (discourseId: string, loaded: LoadedTranscripts) => void;
   onBackToSite: () => void;
+  onOpenProofreadPage: () => void;
 }
 
-type AdminTab = "discourses" | "lineage" | "tips" | "events" | "forms";
+type AdminTab =
+  | "discourses"
+  | "lineage"
+  | "tips"
+  | "events"
+  | "forms"
+  | "proofread";
 
 export function AdminPage({
   locale,
@@ -65,6 +74,7 @@ export function AdminPage({
   onRefreshCatalog,
   onHydrateTranscript,
   onBackToSite,
+  onOpenProofreadPage,
 }: AdminPageProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>("discourses");
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -165,6 +175,14 @@ export function AdminPage({
       label: "Google Forms",
       count: archive.formTabs.length,
       icon: ClipboardList,
+    },
+    {
+      id: "proofread",
+      label: "Burmese Proofread",
+      count:
+        allDiscourses.filter((d) => Boolean(d.textFiles.burm)).length +
+        allPracticeGuides.filter((d) => Boolean(d.textFiles.burm)).length,
+      icon: FileCheck2,
     },
   ];
 
@@ -415,6 +433,13 @@ export function AdminPage({
               archive={archive}
               onPersistArchive={persistArchive}
               onNotify={notify}
+            />
+          )}
+          {activeTab === "proofread" && (
+            <AdminProofreadTab
+              session={session}
+              onNotify={notify}
+              onOpenProofreadPage={onOpenProofreadPage}
             />
           )}
         </div>

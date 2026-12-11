@@ -418,13 +418,39 @@ async function createServer() {
   app.disable("x-powered-by");
 
   // Security headers (omits X-Frame-Options so AI Studio iframe preview works cleanly)
-  app.use((_req, res, next) => {
+  app.use((req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader(
       "Permissions-Policy",
       "camera=(), microphone=(), geolocation=()"
     );
+
+    // Explicitly block accidental exposure of VCS metadata, env files, credentials, dotfiles, and source maps
+    const decodedPath = (() => {
+      try {
+        return decodeURIComponent(req.path || "").toLowerCase();
+      } catch {
+        return (req.path || "").toLowerCase();
+      }
+    })();
+    const segments = decodedPath.split("/").filter(Boolean);
+    const isBlockedSensitivePath =
+      segments.some(
+        (seg) =>
+          seg === ".git" ||
+          seg === ".env" ||
+          seg.startsWith(".env.") ||
+          seg === ".admin-credentials.json" ||
+          seg === ".htaccess" ||
+          seg === ".htpasswd"
+      ) || decodedPath.endsWith(".map");
+
+    if (isBlockedSensitivePath) {
+      res.status(404).end();
+      return;
+    }
+
     next();
   });
 
@@ -725,7 +751,7 @@ async function createServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, "dist");
-    app.use(express.static(distDir));
+    app.use(express.static(distDir, { dotfiles: "deny" }));
     app.get("/{*splat}", (_req, res) => {
       const indexPath = path.join(distDir, "index.html");
       if (fs.existsSync(indexPath)) {
