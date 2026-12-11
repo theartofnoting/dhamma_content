@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-11T03:12:37.895Z",
+  "updatedAt": "2026-12-11T03:27:17.682Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -190,7 +190,18 @@
       "keywords": []
     }
   },
-  "practiceMeta": {},
+  "practiceMeta": {
+    "practice::Ang Thu Kha::Ang Thu Kha::001": {
+      "lineageId": "aung-thu-kha",
+      "sayadawId": "aung-thu-kha-thantitharra",
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "001",
+      "slugTitle": "Aloke Pay Tayar",
+      "dateRaw": "4.3.2025",
+      "keywords": []
+    }
+  },
   "tips": [],
   "visualGuides": [
     {
