@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-11T02:44:49.774Z",
+  "updatedAt": "2026-12-11T03:12:37.895Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -207,6 +207,39 @@
         {
           "id": "panel-mxidt3ug-s8cgci",
           "imageUrl": "/assets/practice/visuals/Tóm_tát_thực_hành_thiền_Minh_sát_e0w96o_p01.png"
+        }
+      ]
+    },
+    {
+      "id": "visual-mxieu7iv-ff9hnw",
+      "kind": "comic",
+      "title": {
+        "vi": "Commic Tóm tắt thực hành thiền minh sát",
+        "en": "Commic Practical Guide Vipassana Mieditation"
+      },
+      "lineageId": "aung-thu-kha",
+      "sayadawId": "aung-thu-kha-thantitharra",
+      "linkedRecordId": "practice::Ang Thu Kha::Ang Thu Kha::001",
+      "panels": [
+        {
+          "id": "panel-mxietty5-e2k6tn",
+          "imageUrl": "/assets/practice/visuals/commic_tom_tat_thuc_hanh_thien_minh_sat_ff9hnw_p01.webp"
+        },
+        {
+          "id": "panel-mxietty6-74uqzp",
+          "imageUrl": "/assets/practice/visuals/commic_tom_tat_thuc_hanh_thien_minh_sat_ff9hnw_p02.webp"
+        },
+        {
+          "id": "panel-mxietty6-6pm1bt",
+          "imageUrl": "/assets/practice/visuals/commic_tom_tat_thuc_hanh_thien_minh_sat_ff9hnw_p03.webp"
+        },
+        {
+          "id": "panel-mxietty6-a2eus3",
+          "imageUrl": "/assets/practice/visuals/commic_tom_tat_thuc_hanh_thien_minh_sat_ff9hnw_p04.webp"
+        },
+        {
+          "id": "panel-mxietty7-avc8vd",
+          "imageUrl": "/assets/practice/visuals/commic_tom_tat_thuc_hanh_thien_minh_sat_ff9hnw_p05.webp"
         }
       ]
     }
