@@ -28,6 +28,7 @@ import {
 } from "../services/catalogClient";
 import {
   auth,
+  formatFirebaseAuthError,
   signInWithGooglePopup,
   signOutFirebase,
 } from "../services/firebaseClient";
@@ -583,10 +584,9 @@ export function BurmeseProofreadPage({
       await signInWithGooglePopup();
     } catch (err) {
       setIsVerifyingAccess(false);
-      const message =
-        err instanceof Error ? err.message : "Google sign-in failed.";
-      if (!message.includes("popup-closed-by-user")) {
-        setAuthError(message);
+      const raw = err instanceof Error ? err.message : String(err ?? "");
+      if (!raw.includes("popup-closed-by-user")) {
+        setAuthError(formatFirebaseAuthError(err));
       }
     }
   };

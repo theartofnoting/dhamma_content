@@ -4,6 +4,7 @@ import {
   buildProofreadBranchName,
   computeEditableDocumentDiffs,
   computeRawTranscriptDiffs,
+  isBootstrapProofreaderEmail,
   isOwnerEmail,
   isValidBurmeseTranscriptPath,
   normalizeEmailKey,
@@ -13,9 +14,12 @@ import {
 
 test("normalizeEmailKey matches Firestore Rules regex replacement deterministically", () => {
   assert.equal(normalizeEmailKey("Sayadaw.U.Nanda@gmail.com"), "sayadaw_u_nanda_gmail_com");
+  assert.equal(normalizeEmailKey("Final.enlightenment@gmail.com"), "final_enlightenment_gmail_com");
   assert.equal(normalizeEmailKey("  theartofnoting@gmail.com "), "theartofnoting_gmail_com");
   assert.equal(isOwnerEmail("TheArtOfNoting@Gmail.com"), true);
   assert.equal(isOwnerEmail("other@gmail.com"), false);
+  assert.equal(isBootstrapProofreaderEmail("Final.enlightenment@gmail.com"), true);
+  assert.equal(isBootstrapProofreaderEmail("random@gmail.com"), false);
 });
 
 test("isValidBurmeseTranscriptPath strictly allows only discourse & practice *_burm.txt files", () => {

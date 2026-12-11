@@ -21,6 +21,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   auth,
+  formatFirebaseAuthError,
   signInWithGooglePopup,
   signOutFirebase,
 } from "../../services/firebaseClient";
@@ -40,6 +41,7 @@ import {
 } from "../../services/proofreadStore";
 import {
   computeRawTranscriptDiffs,
+  DEFAULT_AUTHORIZED_PROOFREADER_EMAILS,
   isOwnerEmail,
   OWNER_ADMIN_EMAIL,
 } from "../../shared/burmeseProofread";
@@ -195,11 +197,10 @@ export function AdminProofreadTab({
         );
       }
     } catch (err) {
-      setAuthError(
-        err instanceof Error
-          ? err.message
-          : "Google Sign-In was cancelled or failed."
-      );
+      const raw = err instanceof Error ? err.message : String(err ?? "");
+      if (!raw.includes("popup-closed-by-user")) {
+        setAuthError(formatFirebaseAuthError(err));
+      }
     } finally {
       setIsSigningIn(false);
     }
@@ -599,9 +600,13 @@ export function AdminProofreadTab({
               Authorized Burmese Editors Allowlist
             </h2>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              Only active Gmail accounts listed below can sign into{" "}
-              <span className="font-mono">/proofread</span>. Any other Google
-              account is signed out immediately and blocked by Firestore Rules.
+              Only active Gmail accounts listed below (plus pre-authorized{" "}
+              <span className="font-mono">
+                {DEFAULT_AUTHORIZED_PROOFREADER_EMAILS.join(", ")}
+              </span>
+              ) can sign into <span className="font-mono">/proofread</span>. Any
+              other Google account is signed out immediately and blocked by
+              Firestore Rules.
             </p>
           </div>
           <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">

@@ -15,6 +15,7 @@ import {
   where,
 } from "firebase/firestore";
 import {
+  isBootstrapProofreaderEmail,
   isOwnerEmail,
   isValidBurmeseTranscriptPath,
   isValidEmailAddress,
@@ -124,6 +125,14 @@ export async function verifyEditorAuthorization(
   try {
     const snap = await getDoc(doc(db, "authorized_proofreaders", emailKey));
     if (!snap.exists()) {
+      if (isBootstrapProofreaderEmail(email)) {
+        return {
+          authorized: true,
+          role: "proofreader",
+          displayName: user.displayName?.trim() || "Sayadaw",
+          email,
+        };
+      }
       return {
         authorized: false,
         role: null,

@@ -2,6 +2,10 @@ import { parseTranscript, type TranscriptSegment } from "../data/lectures";
 
 export const OWNER_ADMIN_EMAIL = "theartofnoting@gmail.com";
 
+export const DEFAULT_AUTHORIZED_PROOFREADER_EMAILS: readonly string[] = [
+  "final.enlightenment@gmail.com",
+];
+
 export const BURMESE_FILE_PATH_PATTERN =
   /^public\/assets\/(discourses|practice)\/[a-zA-Z0-9._/\- ]+_burm\.txt$/;
 
@@ -58,6 +62,13 @@ export function isValidEmailAddress(email: string): boolean {
 
 export function isOwnerEmail(email: string | null | undefined): boolean {
   return (email ?? "").trim().toLowerCase() === OWNER_ADMIN_EMAIL;
+}
+
+export function isBootstrapProofreaderEmail(
+  email: string | null | undefined
+): boolean {
+  const clean = (email ?? "").trim().toLowerCase();
+  return DEFAULT_AUTHORIZED_PROOFREADER_EMAILS.includes(clean);
 }
 
 /**

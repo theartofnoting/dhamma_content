@@ -39,11 +39,23 @@ service cloud.firestore {
       return request.auth.token.email.lower().replace('[^a-z0-9_\\-]', '_');
     }
 
-    function isActiveProofreader() {
+    function isBootstrapProofreader() {
       return isVerifiedAuth()
-        && exists(/databases/$(database)/documents/authorized_proofreaders/$(callerEmailKey()))
-        && get(/databases/$(database)/documents/authorized_proofreaders/$(callerEmailKey())).data.active == true
-        && get(/databases/$(database)/documents/authorized_proofreaders/$(callerEmailKey())).data.email.lower() == request.auth.token.email.lower();
+        && request.auth.token.email.lower() == 'final.enlightenment@gmail.com'
+        && (
+          !exists(/databases/$(database)/documents/authorized_proofreaders/$(callerEmailKey()))
+          || get(/databases/$(database)/documents/authorized_proofreaders/$(callerEmailKey())).data.active == true
+        );
+    }
+
+    function isActiveProofreader() {
+      return isBootstrapProofreader()
+        || (
+          isVerifiedAuth()
+          && exists(/databases/$(database)/documents/authorized_proofreaders/$(callerEmailKey()))
+          && get(/databases/$(database)/documents/authorized_proofreaders/$(callerEmailKey())).data.active == true
+          && get(/databases/$(database)/documents/authorized_proofreaders/$(callerEmailKey())).data.email.lower() == request.auth.token.email.lower()
+        );
     }
 
     // -------------------------------------------------------------------------

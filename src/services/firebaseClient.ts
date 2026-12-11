@@ -103,6 +103,20 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
+export function formatFirebaseAuthError(error: unknown): string {
+  const raw =
+    error instanceof Error ? error.message : String(error ?? "Sign-in failed.");
+  if (raw.includes("auth/unauthorized-domain")) {
+    const host =
+      typeof window !== "undefined" ? window.location.hostname : "this domain";
+    return `Domain "${host}" is not yet in Firebase Authorized Domains for project "${firebaseConfig.projectId}". Please add "${host}" in Firebase Console → Authentication → Settings → Authorized domains.`;
+  }
+  if (raw.includes("auth/popup-blocked")) {
+    return "Your browser blocked the Google sign-in popup. Please allow popups for this site and try again.";
+  }
+  return raw;
+}
+
 export async function signInWithGooglePopup(): Promise<User> {
   const result = await signInWithPopup(auth, googleProvider);
   return result.user;
