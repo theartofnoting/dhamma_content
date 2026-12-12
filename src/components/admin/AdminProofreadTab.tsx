@@ -6,8 +6,11 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
+  Download,
   ExternalLink,
+  FileText,
   GitPullRequest,
+  Layers,
   Loader2,
   LogOut,
   PauseCircle,
@@ -25,7 +28,10 @@ import {
   signInWithGooglePopup,
   signOutFirebase,
 } from "../../services/firebaseClient";
-import { createBurmeseProofreadPullRequest } from "../../services/githubAdmin";
+import {
+  createBatchedBurmeseProofreadPullRequest,
+  createBurmeseProofreadPullRequest,
+} from "../../services/githubAdmin";
 import {
   addAuthorizedProofreader,
   deleteBurmeseRevision,
@@ -39,6 +45,15 @@ import {
   type BurmeseRevisionRecord,
   type BurmeseRevisionStatus,
 } from "../../services/proofreadStore";
+import {
+  buildBurmeseCorrectionEntries,
+  buildGeminiBurmeseCorrectionGuideMarkdown,
+  consolidateRevisionsForBatchPr,
+  extractRecurringMistakePatterns,
+  GEMINI_CORRECTIONS_GUIDE_PATH,
+  GEMINI_CORRECTIONS_JSONL_PATH,
+  mergeBurmeseCorrectionsJsonl,
+} from "../../shared/burmeseCorrectionLog";
 import {
   computeRawTranscriptDiffs,
   DEFAULT_AUTHORIZED_PROOFREADER_EMAILS,
@@ -71,6 +86,22 @@ function formatDateTime(ms: number): string {
   } catch {
     return new Date(ms).toLocaleDateString();
   }
+}
+
+function downloadTextFile(
+  filename: string,
+  content: string,
+  mimeType: string
+): void {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function AdminProofreadTab({
@@ -113,6 +144,13 @@ export function AdminProofreadTab({
     null
   );
   const [copiedLink, setCopiedLink] = useState(false);
+
+  // Batch PR & Gemini correction dataset state
+  const [selectedPendingIds, setSelectedPendingIds] = useState<string[]>([]);
+  const [includeGeminiTrainingFiles, setIncludeGeminiTrainingFiles] =
+    useState(true);
+  const [isCreatingBatchPr, setIsCreatingBatchPr] = useState(false);
+  const [copiedGeminiPrompt, setCopiedGeminiPrompt] = useState(false);
 
   const isOwnerSignedIn = Boolean(
     firebaseUser &&
@@ -324,6 +362,10 @@ export function AdminProofreadTab({
 
     setBusyRevisionId(rev.id);
     try {
+      const correctionEntries = buildBurmeseCorrectionEntries([rev], {
+        includePending: true,
+      });
+
       const result = await createBurmeseProofreadPullRequest({
         token: session.token,
         target: session.repoTarget,
@@ -335,6 +377,8 @@ export function AdminProofreadTab({
         authorEmail: rev.authorEmail,
         changedSegmentCount: rev.changedSegmentCount,
         proofreaderNote: rev.proofreaderNote,
+        correctionEntries,
+        includeGeminiTrainingFiles,
       });
 
       const reviewerNote = (reviewerNotes[rev.id] ?? rev.reviewerNote).trim();
@@ -360,10 +404,13 @@ export function AdminProofreadTab({
             : item
         )
       );
+      setSelectedPendingIds((prev) => prev.filter((id) => id !== rev.id));
 
       onNotify(
         "success",
-        `Opened GitHub Pull Request #${result.prNumber} for ${rev.itemTitle}.`,
+        result.trainingFilesUpdated
+          ? `Opened PR #${result.prNumber} for ${rev.itemTitle} (+ updated Gemini correction files: ${result.totalCumulativeCorrections} total fixes).`
+          : `Opened GitHub Pull Request #${result.prNumber} for ${rev.itemTitle}.`,
         result.prUrl
       );
     } catch (err) {
@@ -375,6 +422,113 @@ export function AdminProofreadTab({
       );
     } finally {
       setBusyRevisionId(null);
+    }
+  };
+
+  const handleToggleSelectPending = (revId: string) => {
+    setSelectedPendingIds((prev) =>
+      prev.includes(revId)
+        ? prev.filter((id) => id !== revId)
+        : [...prev, revId]
+    );
+  };
+
+  const handleToggleSelectAllPending = () => {
+    const allPendingIds = revisions
+      .filter((r) => r.status === "pending")
+      .map((r) => r.id);
+    if (
+      allPendingIds.length > 0 &&
+      allPendingIds.every((id) => selectedPendingIds.includes(id))
+    ) {
+      setSelectedPendingIds([]);
+    } else {
+      setSelectedPendingIds(allPendingIds);
+    }
+  };
+
+  const handleCreateCombinedGitHubPr = async () => {
+    if (session.authMode !== "github" || !session.token) {
+      onNotify(
+        "error",
+        "Sign into Archive Studio with your GitHub Personal Access Token to create a combined Pull Request."
+      );
+      return;
+    }
+
+    const chosenRevisions = revisions.filter(
+      (r) => r.status === "pending" && selectedPendingIds.includes(r.id)
+    );
+    if (chosenRevisions.length === 0) {
+      onNotify("error", "Select at least one pending revision to combine.");
+      return;
+    }
+
+    setIsCreatingBatchPr(true);
+    try {
+      const fileUpdates = consolidateRevisionsForBatchPr(chosenRevisions);
+      const correctionEntries = buildBurmeseCorrectionEntries(chosenRevisions, {
+        includePending: true,
+      });
+
+      const result = await createBatchedBurmeseProofreadPullRequest({
+        token: session.token,
+        target: session.repoTarget,
+        fileUpdates,
+        correctionEntries,
+        includeGeminiTrainingFiles,
+      });
+
+      const now = Date.now();
+      await Promise.all(
+        chosenRevisions.map((rev) =>
+          markRevisionPrCreated(rev.id, {
+            prUrl: result.prUrl,
+            prBranch: result.branch,
+            prNumber: result.prNumber,
+            reviewerNote: (reviewerNotes[rev.id] ?? rev.reviewerNote).trim(),
+          })
+        )
+      );
+
+      const chosenIdSet = new Set(chosenRevisions.map((r) => r.id));
+      setRevisions((prev) =>
+        prev.map((item) =>
+          chosenIdSet.has(item.id)
+            ? {
+                ...item,
+                status: "pr_created",
+                prUrl: result.prUrl,
+                prBranch: result.branch,
+                prNumber: result.prNumber,
+                reviewerNote: (
+                  reviewerNotes[item.id] ?? item.reviewerNote
+                ).trim(),
+                updatedAtMs: now,
+              }
+            : item
+        )
+      );
+      setSelectedPendingIds([]);
+
+      const fileSummary = `${fileUpdates.length} transcript${fileUpdates.length === 1 ? "" : "s"}`;
+      const trainingSuffix = result.trainingFilesUpdated
+        ? ` + updated Gemini correction files (${result.totalCumulativeCorrections} total fixes)`
+        : "";
+      onNotify(
+        "success",
+        `Opened combined PR #${result.prNumber} (${fileSummary} in 1 build${trainingSuffix}).`,
+        result.prUrl
+      );
+    } catch (err) {
+      onNotify(
+        "error",
+        err instanceof Error
+          ? err.message
+          : "Failed to create combined GitHub Pull Request."
+      );
+    } finally {
+      setIsCreatingBatchPr(false);
     }
   };
 
@@ -435,6 +589,69 @@ export function AdminProofreadTab({
     }
     return summary;
   }, [revisions]);
+
+  const pendingRevisions = useMemo(
+    () => revisions.filter((r) => r.status === "pending"),
+    [revisions]
+  );
+
+  const selectedPendingRevisions = useMemo(
+    () => pendingRevisions.filter((r) => selectedPendingIds.includes(r.id)),
+    [pendingRevisions, selectedPendingIds]
+  );
+
+  const consolidatedSelectedFiles = useMemo(
+    () => consolidateRevisionsForBatchPr(selectedPendingRevisions),
+    [selectedPendingRevisions]
+  );
+
+  const allPendingSelected =
+    pendingRevisions.length > 0 &&
+    pendingRevisions.every((r) => selectedPendingIds.includes(r.id));
+
+  const allCorrectionEntries = useMemo(
+    () => buildBurmeseCorrectionEntries(revisions, { includePending: true }),
+    [revisions]
+  );
+
+  const recurringMistakes = useMemo(
+    () => extractRecurringMistakePatterns(allCorrectionEntries),
+    [allCorrectionEntries]
+  );
+
+  const handleCopyGeminiPrompt = async () => {
+    const markdown =
+      buildGeminiBurmeseCorrectionGuideMarkdown(allCorrectionEntries);
+    try {
+      await navigator.clipboard.writeText(markdown);
+      setCopiedGeminiPrompt(true);
+      window.setTimeout(() => setCopiedGeminiPrompt(false), 2200);
+    } catch {
+      onNotify(
+        "error",
+        "Clipboard access was blocked. Use Download .md Guide instead."
+      );
+    }
+  };
+
+  const handleDownloadGeminiMarkdown = () => {
+    const markdown =
+      buildGeminiBurmeseCorrectionGuideMarkdown(allCorrectionEntries);
+    downloadTextFile(
+      "gemini_burmese_correction_guide.md",
+      markdown,
+      "text/markdown;charset=utf-8"
+    );
+  };
+
+  const handleDownloadGeminiJsonl = () => {
+    const jsonl = mergeBurmeseCorrectionsJsonl(null, allCorrectionEntries);
+    downloadTextFile(
+      "burmese_corrections.jsonl",
+      jsonl,
+      "application/x-ndjson;charset=utf-8"
+    );
+  };
 
   const filteredRevisions = useMemo(() => {
     if (statusFilter === "all") return revisions;
@@ -851,6 +1068,73 @@ export function AdminProofreadTab({
           </div>
         )}
 
+        {/* Batch Single-PR & Build-Saving Controls */}
+        {pendingRevisions.length > 0 && (
+          <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/65 p-4">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+                    <input
+                      type="checkbox"
+                      checked={allPendingSelected}
+                      onChange={handleToggleSelectAllPending}
+                      className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                    />
+                    <span>
+                      Select all pending ({pendingRevisions.length})
+                    </span>
+                  </label>
+
+                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[var(--text-secondary)]">
+                    <input
+                      type="checkbox"
+                      checked={includeGeminiTrainingFiles}
+                      onChange={(e) =>
+                        setIncludeGeminiTrainingFiles(e.target.checked)
+                      }
+                      className="h-4 w-4 rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                    />
+                    <span>
+                      Also update Gemini correction files (
+                      <span className="font-mono text-[11px]">training/*</span>)
+                      in PR
+                    </span>
+                  </label>
+                </div>
+
+                <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
+                  Sayadaw &amp; yogi submissions stay in Firestore (0 GitHub
+                  builds). Combine multiple pending edits into 1 Pull Request to
+                  publish everything in a single GitHub Pages build.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                disabled={
+                  isCreatingBatchPr ||
+                  selectedPendingRevisions.length === 0 ||
+                  session.authMode !== "github"
+                }
+                onClick={() => void handleCreateCombinedGitHubPr()}
+                className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+              >
+                {isCreatingBatchPr ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Layers className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {selectedPendingRevisions.length > 0
+                    ? `Create 1 Combined PR (${selectedPendingRevisions.length} selected → ${consolidatedSelectedFiles.length} file${consolidatedSelectedFiles.length === 1 ? "" : "s"})`
+                    : "Select Pending Revisions to Batch"}
+                </span>
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="mt-4 space-y-3">
           {filteredRevisions.length === 0 ? (
             <div className="rounded-xl border border-dashed border-[var(--border-strong)] px-4 py-10 text-center text-xs text-[var(--text-muted)]">
@@ -859,8 +1143,9 @@ export function AdminProofreadTab({
           ) : (
             filteredRevisions.map((rev) => {
               const isExpanded = expandedRevisionId === rev.id;
-              const isBusy = busyRevisionId === rev.id;
+              const isBusy = busyRevisionId === rev.id || isCreatingBatchPr;
               const isConfirmingDelete = confirmDeleteRevId === rev.id;
+              const isSelectedForBatch = selectedPendingIds.includes(rev.id);
               const diffs = isExpanded
                 ? computeRawTranscriptDiffs(rev.originalText, rev.proposedText)
                 : [];
@@ -872,13 +1157,23 @@ export function AdminProofreadTab({
                 >
                   {/* Revision Header */}
                   <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-md bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
-                          {rev.collection === "practice"
-                            ? "Practice"
-                            : "Discourse"}
-                        </span>
+                    <div className="flex min-w-0 items-start gap-3">
+                      {rev.status === "pending" && (
+                        <input
+                          type="checkbox"
+                          aria-label={`Select revision for ${rev.itemTitle} into combined PR`}
+                          checked={isSelectedForBatch}
+                          onChange={() => handleToggleSelectPending(rev.id)}
+                          className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-[var(--border-strong)] accent-[var(--accent)]"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-md bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                            {rev.collection === "practice"
+                              ? "Practice"
+                              : "Discourse"}
+                          </span>
                         <span
                           className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                             rev.status === "pending"
@@ -927,6 +1222,7 @@ export function AdminProofreadTab({
                           {rev.proofreaderNote}
                         </p>
                       )}
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1120,6 +1416,157 @@ export function AdminProofreadTab({
                 </article>
               );
             })
+          )}
+        </div>
+      </section>
+
+      {/* Section C: Gemini Burmese Transcription Correction Dataset */}
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6">
+        <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">
+              Gemini Burmese Transcription Correction Log
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+              Automatically captures every verified before/after Burmese edit
+              from Sayadaw &amp; yogis (with zero emails or personal IDs) so you
+              can feed the glossary and examples directly into Gemini when
+              transcribing new talks.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              disabled={allCorrectionEntries.length === 0}
+              onClick={() => void handleCopyGeminiPrompt()}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+            >
+              {copiedGeminiPrompt ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  <span>Copied Gemini Prompt</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>Copy Gemini Prompt</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              disabled={allCorrectionEntries.length === 0}
+              onClick={handleDownloadGeminiMarkdown}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] disabled:opacity-50"
+            >
+              <FileText className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+              <span>Download .md Guide</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={allCorrectionEntries.length === 0}
+              onClick={handleDownloadGeminiJsonl}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] disabled:opacity-50"
+            >
+              <Download className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+              <span>Download .jsonl</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Summary Metrics & Repo Paths */}
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 px-4 py-3">
+            <p className="text-[11px] font-medium text-[var(--text-muted)]">
+              Captured Segment Corrections
+            </p>
+            <p className="mt-1 font-mono text-2xl font-medium tabular-nums text-[var(--text-primary)]">
+              {allCorrectionEntries.length}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 px-4 py-3">
+            <p className="text-[11px] font-medium text-[var(--text-muted)]">
+              Unique Burmese / Pāli Mistake Pairs
+            </p>
+            <p className="mt-1 font-mono text-2xl font-medium tabular-nums text-[var(--text-primary)]">
+              {recurringMistakes.length}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 px-4 py-3">
+            <p className="text-[11px] font-medium text-[var(--text-muted)]">
+              Auto-Updated GitHub Files (on PR)
+            </p>
+            <p className="mt-1 truncate font-mono text-[11px] text-[var(--text-secondary)]">
+              {GEMINI_CORRECTIONS_GUIDE_PATH}
+            </p>
+            <p className="mt-0.5 truncate font-mono text-[11px] text-[var(--text-muted)]">
+              {GEMINI_CORRECTIONS_JSONL_PATH}
+            </p>
+          </div>
+        </div>
+
+        {/* Top Recurring Burmese / Pali Mistakes Preview Table */}
+        <div className="mt-4">
+          {recurringMistakes.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[var(--border-strong)] px-4 py-8 text-center text-xs text-[var(--text-muted)]">
+              No Burmese correction pairs captured yet. As soon as Sayadaw or
+              yogis submit edits via <span className="font-mono">/proofread</span>
+              , recurring misheard Burmese/Pāli words will appear here ready for
+              Gemini.
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 text-[11px] font-semibold text-[var(--text-secondary)]">
+                    <th className="px-3.5 py-2.5">
+                      Avoid (AI Misheard / Misspelled)
+                    </th>
+                    <th className="px-3.5 py-2.5">
+                      Use Instead (Sayadaw Verified)
+                    </th>
+                    <th className="px-3.5 py-2.5 text-right">Count</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
+                  {recurringMistakes.slice(0, 12).map((pattern) => (
+                    <tr
+                      key={`${pattern.misheard}=>${pattern.corrected}`}
+                      className="bg-[var(--bg-canvas)]"
+                    >
+                      <td
+                        lang="my"
+                        className="px-3.5 py-2.5 leading-[1.8] text-[#991B1B]"
+                      >
+                        {pattern.misheard}
+                      </td>
+                      <td
+                        lang="my"
+                        className="px-3.5 py-2.5 font-medium leading-[1.8] text-[#065F46]"
+                      >
+                        {pattern.corrected}
+                      </td>
+                      <td className="px-3.5 py-2.5 text-right font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                        {pattern.count}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {recurringMistakes.length > 12 && (
+                <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/45 px-3.5 py-2 text-[11px] text-[var(--text-muted)]">
+                  Showing top 12 of {recurringMistakes.length} unique mistake
+                  patterns. Download the <span className="font-mono">.md</span>{" "}
+                  or <span className="font-mono">.jsonl</span> file for the full
+                  list.
+                </div>
+              )}
+            </div>
           )}
         </div>
       </section>

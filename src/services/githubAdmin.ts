@@ -1,3 +1,12 @@
+import {
+  buildGeminiBurmeseCorrectionGuideMarkdown,
+  GEMINI_CORRECTIONS_GUIDE_PATH,
+  GEMINI_CORRECTIONS_JSONL_PATH,
+  mergeBurmeseCorrectionsJsonl,
+  parseBurmeseCorrectionsJsonl,
+  type BatchedBurmeseFileUpdate,
+  type BurmeseCorrectionEntry,
+} from "../shared/burmeseCorrectionLog";
 import type {
   ArchiveStoreData,
   GitHubAuthUser,
@@ -170,7 +179,9 @@ function assertSafeRepoPath(filePath: string): string {
     !(
       cleanPath.startsWith("public/assets/") ||
       cleanPath === "public/content/archive.json" ||
-      cleanPath === "content/archive.json"
+      cleanPath === "content/archive.json" ||
+      cleanPath === GEMINI_CORRECTIONS_JSONL_PATH ||
+      cleanPath === GEMINI_CORRECTIONS_GUIDE_PATH
     )
   ) {
     throw new Error(`Disallowed repository file path: ${filePath}`);
@@ -482,29 +493,15 @@ export async function publishArchiveStoreToGitHub(params: {
   };
 }
 
-/**
- * Creates a dedicated `proofread/burmese-*` branch from the repository's base branch,
- * commits ONLY an allowlisted Burmese transcript (`*_burm.txt`), and opens a GitHub Pull Request
- * so the owner can review the exact diff and merge safely into protected `main`.
- */
-export async function createBurmeseProofreadPullRequest(params: {
-  token: string;
-  target: GitHubRepoTarget;
-  filePath: string;
-  proposedText: string;
-  urlSlug: string;
-  itemTitle: string;
-  authorName: string;
-  authorEmail: string;
-  changedSegmentCount: number;
-  proofreaderNote?: string;
-}): Promise<{ prUrl: string; prNumber: number; branch: string }> {
-  const cleanPath = params.filePath.replace(/^\/+/, "").trim();
+function assertSafeBurmeseTranscriptPath(filePath: string): string {
+  const cleanPath = filePath.replace(/^\/+/, "").trim();
   const allowedPattern =
     /^public\/assets\/(discourses|practice)\/[a-zA-Z0-9._/\- ]+_burm\.txt$/;
   if (
     !allowedPattern.test(cleanPath) ||
     cleanPath.includes("..") ||
+    cleanPath.includes("\\") ||
+    cleanPath.includes("\0") ||
     cleanPath.includes("/audio/") ||
     cleanPath.includes("/visuals/")
   ) {
@@ -512,6 +509,38 @@ export async function createBurmeseProofreadPullRequest(params: {
       `Disallowed file path for Burmese proofreading PR: ${cleanPath}`
     );
   }
+  return cleanPath;
+}
+
+/**
+ * Creates ONE dedicated `proofread/burmese-*` branch from the repository's base branch,
+ * commits one or more allowlisted Burmese transcripts (`*_burm.txt`), optionally updates
+ * the cumulative Gemini correction dataset (`training/burmese_corrections.jsonl` and
+ * `training/gemini_burmese_correction_guide.md`), and opens a SINGLE GitHub Pull Request
+ * so merging triggers only ONE GitHub Pages build regardless of how many edits were made.
+ */
+export async function createBatchedBurmeseProofreadPullRequest(params: {
+  token: string;
+  target: GitHubRepoTarget;
+  fileUpdates: BatchedBurmeseFileUpdate[];
+  correctionEntries?: BurmeseCorrectionEntry[];
+  includeGeminiTrainingFiles?: boolean;
+}): Promise<{
+  prUrl: string;
+  prNumber: number;
+  branch: string;
+  trainingFilesUpdated: boolean;
+  totalCumulativeCorrections: number;
+}> {
+  if (params.fileUpdates.length === 0) {
+    throw new Error("Select at least one Burmese revision to include in the PR.");
+  }
+
+  // Validate every target file path BEFORE creating a branch on GitHub
+  const validatedUpdates = params.fileUpdates.map((item) => ({
+    ...item,
+    targetFilePath: assertSafeBurmeseTranscriptPath(item.targetFilePath),
+  }));
 
   const headers = {
     Authorization: `Bearer ${params.token.trim()}`,
@@ -542,12 +571,15 @@ export async function createBurmeseProofreadPullRequest(params: {
     throw new Error(`Missing commit SHA for base branch "${baseBranch}".`);
   }
 
-  // 2. Create dedicated proofread branch
-  const safeSlug = params.urlSlug
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 48);
+  // 2. Create ONE dedicated proofread branch
+  const isSingleFile = validatedUpdates.length === 1;
+  const safeSlug = isSingleFile
+    ? validatedUpdates[0].urlSlug
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 48)
+    : `batch-${validatedUpdates.length}files`;
   const stamp = new Date()
     .toISOString()
     .replace(/[-:T.Z]/g, "")
@@ -575,30 +607,108 @@ export async function createBurmeseProofreadPullRequest(params: {
     );
   }
 
-  // 3. Commit ONLY the Burmese transcript file onto the new branch
-  await commitFileToGitHub({
-    token: params.token,
-    target: {
-      ...params.target,
-      branch,
-    },
-    filePath: cleanPath,
-    base64Content: utf8ToBase64(params.proposedText),
-    commitMessage: `Proofread Burmese text: ${params.itemTitle} (${params.changedSegmentCount} edit${params.changedSegmentCount === 1 ? "" : "s"})`,
-  });
+  const branchTarget: GitHubRepoTarget = {
+    ...params.target,
+    branch,
+  };
 
-  // 4. Open Pull Request targeting base branch
-  const prTitle = `Burmese proofread: ${params.itemTitle}`.slice(0, 180);
+  // 3. Commit every allowlisted Burmese transcript file sequentially onto the single branch
+  for (const update of validatedUpdates) {
+    await commitFileToGitHub({
+      token: params.token,
+      target: branchTarget,
+      filePath: update.targetFilePath,
+      base64Content: utf8ToBase64(update.proposedText),
+      commitMessage: `Proofread Burmese text: ${update.itemTitle} (${update.totalChangedSegments} edit${update.totalChangedSegments === 1 ? "" : "s"})`,
+    });
+  }
+
+  // 4. Optionally update cumulative Gemini training dataset + prompt guide on the SAME branch
+  let trainingFilesUpdated = false;
+  let totalCumulativeCorrections = 0;
+  const newEntries = params.correctionEntries ?? [];
+
+  if (params.includeGeminiTrainingFiles && newEntries.length > 0) {
+    const existingJsonl = await fetchTextFileFromGitHub({
+      token: params.token,
+      target: {
+        ...params.target,
+        branch: baseBranch,
+      },
+      filePath: GEMINI_CORRECTIONS_JSONL_PATH,
+    });
+
+    const mergedJsonl = mergeBurmeseCorrectionsJsonl(existingJsonl, newEntries);
+    const cumulativeEntries = parseBurmeseCorrectionsJsonl(mergedJsonl);
+    totalCumulativeCorrections = cumulativeEntries.length;
+
+    if (mergedJsonl.trim()) {
+      const guideMarkdown =
+        buildGeminiBurmeseCorrectionGuideMarkdown(cumulativeEntries);
+
+      await commitFileToGitHub({
+        token: params.token,
+        target: branchTarget,
+        filePath: GEMINI_CORRECTIONS_JSONL_PATH,
+        base64Content: utf8ToBase64(mergedJsonl),
+        commitMessage: `Update Gemini Burmese correction dataset (+${newEntries.length} pairs, ${totalCumulativeCorrections} total)`,
+      });
+
+      await commitFileToGitHub({
+        token: params.token,
+        target: branchTarget,
+        filePath: GEMINI_CORRECTIONS_GUIDE_PATH,
+        base64Content: utf8ToBase64(guideMarkdown),
+        commitMessage: `Update Gemini Burmese transcription correction guide (${totalCumulativeCorrections} verified fixes)`,
+      });
+
+      trainingFilesUpdated = true;
+    }
+  }
+
+  // 5. Open ONE Pull Request targeting base branch
+  const totalEdits = validatedUpdates.reduce(
+    (sum, u) => sum + u.totalChangedSegments,
+    0
+  );
+  const allAuthors = Array.from(
+    new Set(validatedUpdates.flatMap((u) => u.authors).filter(Boolean))
+  );
+
+  const prTitle = isSingleFile
+    ? `Burmese proofread: ${validatedUpdates[0].itemTitle}`.slice(0, 180)
+    : `Burmese proofread batch: ${validatedUpdates.length} transcripts (${totalEdits} edits)`.slice(
+        0,
+        180
+      );
+
+  const fileListMarkdown = validatedUpdates
+    .map((u) => {
+      const noteText =
+        u.notes.length > 0 ? ` — _Note: ${u.notes.join("; ")}_` : "";
+      return `- **${u.itemTitle}** (\`${u.targetFilePath}\`) — ${u.totalChangedSegments} edit${u.totalChangedSegments === 1 ? "" : "s"}${noteText}`;
+    })
+    .join("\n");
+
   const prBody = [
-    `### Burmese Text Correction Proposal`,
-    `- **Item**: ${params.itemTitle} (\`${params.urlSlug}\`)`,
-    `- **File**: \`${cleanPath}\``,
-    `- **Edited segments**: ${params.changedSegmentCount}`,
-    `- **Proofread by**: ${params.authorName} (${params.authorEmail})`,
-    params.proofreaderNote?.trim()
-      ? `\n**Proofreader Note**\n> ${params.proofreaderNote.trim()}`
+    isSingleFile
+      ? `### Burmese Text Correction Proposal`
+      : `### Batched Burmese Text Corrections (${validatedUpdates.length} transcripts in 1 build)`,
+    allAuthors.length > 0 ? `- **Proofread by**: ${allAuthors.join(", ")}` : "",
+    `- **Total edited segments**: ${totalEdits}`,
+    ``,
+    `#### Updated Burmese Transcripts`,
+    fileListMarkdown,
+    trainingFilesUpdated
+      ? [
+          ``,
+          `#### Gemini Transcription Correction Dataset (Auto-Updated)`,
+          `- \`${GEMINI_CORRECTIONS_JSONL_PATH}\` (**${totalCumulativeCorrections}** cumulative PII-free before/after pairs)`,
+          `- \`${GEMINI_CORRECTIONS_GUIDE_PATH}\` (ready-to-paste Gemini system prompt + recurring Burmese/Pāli mistake glossary)`,
+        ].join("\n")
       : "",
-    `\n_Created via Vipassana Bhavana Least-Privilege Burmese Proofreading workflow._`,
+    ``,
+    `_Merging this single PR updates all included Burmese transcripts in one GitHub Pages deployment._`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -639,6 +749,53 @@ export async function createBurmeseProofreadPullRequest(params: {
     prUrl: prData.html_url,
     prNumber: prData.number,
     branch,
+    trainingFilesUpdated,
+    totalCumulativeCorrections,
   };
+}
+
+/**
+ * Convenience wrapper for creating a single-file Burmese proofreading Pull Request.
+ */
+export async function createBurmeseProofreadPullRequest(params: {
+  token: string;
+  target: GitHubRepoTarget;
+  filePath: string;
+  proposedText: string;
+  urlSlug: string;
+  itemTitle: string;
+  authorName: string;
+  authorEmail: string;
+  changedSegmentCount: number;
+  proofreaderNote?: string;
+  correctionEntries?: BurmeseCorrectionEntry[];
+  includeGeminiTrainingFiles?: boolean;
+}): Promise<{
+  prUrl: string;
+  prNumber: number;
+  branch: string;
+  trainingFilesUpdated: boolean;
+  totalCumulativeCorrections: number;
+}> {
+  return createBatchedBurmeseProofreadPullRequest({
+    token: params.token,
+    target: params.target,
+    fileUpdates: [
+      {
+        targetFilePath: params.filePath,
+        proposedText: params.proposedText,
+        urlSlug: params.urlSlug,
+        itemTitle: params.itemTitle,
+        revisionIds: [],
+        totalChangedSegments: params.changedSegmentCount,
+        authors: params.authorName ? [params.authorName] : [],
+        notes: params.proofreaderNote?.trim()
+          ? [params.proofreaderNote.trim()]
+          : [],
+      },
+    ],
+    correctionEntries: params.correctionEntries,
+    includeGeminiTrainingFiles: params.includeGeminiTrainingFiles,
+  });
 }
 

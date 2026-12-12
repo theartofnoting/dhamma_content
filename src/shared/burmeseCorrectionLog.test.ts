@@ -1,0 +1,125 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import type { BurmeseRevisionRecord } from "../services/proofreadStore";
+import {
+  buildBurmeseCorrectionEntries,
+  buildGeminiBurmeseCorrectionGuideMarkdown,
+  consolidateRevisionsForBatchPr,
+  extractMinimalPhraseChange,
+  extractRecurringMistakePatterns,
+  mergeBurmeseCorrectionsJsonl,
+  parseBurmeseCorrectionsJsonl,
+} from "./burmeseCorrectionLog";
+
+function makeRevision(
+  overrides: Partial<BurmeseRevisionRecord>
+): BurmeseRevisionRecord {
+  return {
+    id: "rev_1",
+    collection: "discourses",
+    itemId: "d1",
+    urlSlug: "aung-thu-kha-tradition/3-001",
+    itemTitle: "001. Ovada Katha",
+    targetFilePath:
+      "public/assets/discourses/text/Aung Thu Kha/001_Ovada_Katha_21.9.2024_burm.txt",
+    originalText:
+      "ခေါင်းစဉ်\n\n[00:00] ဝိပသနာ ရှုမှတ်နည်းကို ဟောကြားပါမည်။\n\n[00:45] သတိပဌာန် တရားတော်။",
+    proposedText:
+      "ခေါင်းစဉ်\n\n[00:00] ဝိပဿနာ ရှုမှတ်နည်းကို ဟောကြားပါမည်။\n\n[00:45] သတိပဋ္ဌာန် တရားတော်။",
+    changedSegmentCount: 2,
+    proofreaderNote: "Fixed Pali spelling for Vipassana and Satipatthana",
+    authorUid: "uid_sayadaw",
+    authorEmail: "final.enlightenment@gmail.com",
+    authorName: "Sayadaw",
+    status: "pending",
+    prUrl: "",
+    prBranch: "",
+    prNumber: 0,
+    reviewerNote: "",
+    createdAtMs: 1733800000000,
+    updatedAtMs: 1733800000000,
+    ...overrides,
+  };
+}
+
+test("extractMinimalPhraseChange isolates Burmese/Pali spelling corrections cleanly", () => {
+  const pair = extractMinimalPhraseChange(
+    "ယနေ့ ဝိပသနာ ရှုမှတ်နည်းကို ဟောကြားပါမည်။",
+    "ယနေ့ ဝိပဿနာ ရှုမှတ်နည်းကို ဟောကြားပါမည်။"
+  );
+  assert.ok(pair);
+  assert.equal(pair.misheard, "ဝိပသနာ");
+  assert.equal(pair.corrected, "ဝိပဿနာ");
+});
+
+test("buildBurmeseCorrectionEntries + mergeBurmeseCorrectionsJsonl strips PII and deduplicates history", () => {
+  const rev1 = makeRevision({ id: "rev_1" });
+  const rev2 = makeRevision({
+    id: "rev_2",
+    urlSlug: "aung-thu-kha-tradition/3-002",
+    itemTitle: "002. Ovada Katha",
+    targetFilePath:
+      "public/assets/discourses/text/Aung Thu Kha/002_Ovada_Katha_22.9.2024_burm.txt",
+    originalText: "ခေါင်းစဉ်\n\n[01:10] ဝိပသနာ တရား။",
+    proposedText: "ခေါင်းစဉ်\n\n[01:10] ဝိပဿနာ တရား။",
+    changedSegmentCount: 1,
+  });
+  const rejected = makeRevision({ id: "rev_rej", status: "rejected" });
+
+  const entries = buildBurmeseCorrectionEntries([rev1, rev2, rejected]);
+  assert.equal(entries.length, 3);
+
+  const patterns = extractRecurringMistakePatterns(entries);
+  assert.equal(patterns[0].misheard, "ဝိပသနာ");
+  assert.equal(patterns[0].corrected, "ဝိပဿနာ");
+  assert.equal(patterns[0].count, 2);
+
+  const jsonl = mergeBurmeseCorrectionsJsonl(null, entries);
+  assert.ok(!jsonl.includes("final.enlightenment@gmail.com"), "JSONL must never contain author email PII");
+  assert.ok(!jsonl.includes("uid_sayadaw"), "JSONL must never contain author UID PII");
+
+  // Re-merging identical entries produces zero duplicates
+  const mergedAgain = mergeBurmeseCorrectionsJsonl(jsonl, entries);
+  assert.equal(mergedAgain.trim().split("\n").length, 3);
+
+  const parsedBack = parseBurmeseCorrectionsJsonl(mergedAgain);
+  assert.equal(parsedBack.length, 3);
+
+  const md = buildGeminiBurmeseCorrectionGuideMarkdown(parsedBack, "2026-12-11");
+  assert.ok(md.includes("| ဝိပသနာ | ဝိပဿနာ | 2 |"));
+  assert.ok(md.includes("Wrong (AI draft)"));
+  assert.ok(md.includes("Correct (Verified)"));
+});
+
+test("consolidateRevisionsForBatchPr merges multiple edits to the same file using newest proposed text", () => {
+  const older = makeRevision({
+    id: "rev_old",
+    proposedText: "ခေါင်းစဉ်\n\n[00:00] First pass edit",
+    changedSegmentCount: 1,
+    createdAtMs: 1000,
+  });
+  const newer = makeRevision({
+    id: "rev_new",
+    proposedText: "ခေါင်းစဉ်\n\n[00:00] Final pass edit",
+    changedSegmentCount: 3,
+    createdAtMs: 2000,
+    authorName: "Yogi A",
+  });
+  const otherFile = makeRevision({
+    id: "rev_other",
+    targetFilePath:
+      "public/assets/practice/Ang_Thu_Kha/001_Aloke_Pay_Tayar_4.3.2025_burm.txt",
+    urlSlug: "aung-thu-kha-tradition/001",
+    itemTitle: "001. Aloke Pay Tayar",
+    createdAtMs: 1500,
+  });
+
+  const batch = consolidateRevisionsForBatchPr([newer, older, otherFile]);
+  assert.equal(batch.length, 2);
+  const firstFile = batch.find((b) => b.revisionIds.includes("rev_new"));
+  assert.ok(firstFile);
+  assert.equal(firstFile.proposedText, "ခေါင်းစဉ်\n\n[00:00] Final pass edit");
+  assert.deepEqual(firstFile.revisionIds, ["rev_old", "rev_new"]);
+  assert.equal(firstFile.totalChangedSegments, 4);
+  assert.deepEqual(firstFile.authors, ["Sayadaw", "Yogi A"]);
+});
