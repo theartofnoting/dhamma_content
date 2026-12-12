@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Lora", "Noto Serif Myanmar", Georgia, serif;
-  --font-sans: "Be Vietnam Pro", "Noto Sans Myanmar", "Padauk", system-ui, -apple-system, sans-serif;
+  --font-serif: "Lora", "Noto Sans Thai", "Noto Serif Myanmar", Georgia, serif;
+  --font-sans: "Be Vietnam Pro", "Noto Sans Thai", "Noto Sans Myanmar", "Padauk", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 

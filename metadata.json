@@ -1,6 +1,6 @@
 {
   "name": "Ovada Katha Audio Archive",
   "description": "Bilingual English and Vietnamese Dhamma discourse archive with labeled script blocks and Gemini Text-to-Speech narration.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

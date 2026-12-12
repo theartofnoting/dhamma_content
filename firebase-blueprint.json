@@ -185,6 +185,124 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "LiveSession": {
+      "title": "LiveSession",
+      "description": "Publicly readable metadata for the active weekly YouTube Live Dhamma talk and its live translation stream (owner-only write, zero PII).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Display title of the weekly live Dhamma talk."
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "YouTube Live watch URL."
+        },
+        "youtubeVideoId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]{0,32}$",
+          "description": "Validated YouTube video ID embedded on the public /live page."
+        },
+        "sourceLanguage": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16,
+          "description": "Spoken source language code (e.g. my)."
+        },
+        "targetLanguage": {
+          "type": "string",
+          "enum": ["th", "vi", "en", "my"],
+          "description": "Target translation language code (default th for Thai)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["live", "standby", "ended"],
+          "description": "Current broadcast state of the live translation session."
+        },
+        "hostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase UID of the owner host broadcasting this session."
+        },
+        "captionCount": {
+          "type": "integer",
+          "description": "Total number of published caption segments in this session."
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the live session started."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest session metadata update."
+        }
+      },
+      "required": [
+        "title",
+        "youtubeUrl",
+        "youtubeVideoId",
+        "sourceLanguage",
+        "targetLanguage",
+        "status",
+        "hostUid",
+        "captionCount",
+        "startedAt",
+        "updatedAt"
+      ]
+    },
+    "LiveCaption": {
+      "title": "LiveCaption",
+      "description": "Individual real-time translated caption segment pushed by the owner host during a live YouTube Dhamma talk (public read, owner-only append, zero PII).",
+      "type": "object",
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "description": "Monotonically increasing sequence number for deterministic ordering."
+        },
+        "sourceText": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Optional recognized spoken input transcript segment."
+        },
+        "translatedText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Live translated segment (e.g. Thai ภาษาไทย)."
+        },
+        "targetLanguage": {
+          "type": "string",
+          "enum": ["th", "vi", "en", "my"],
+          "description": "Target language code of this translated caption."
+        },
+        "hostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Firebase UID of the owner host who published this segment."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this caption segment was published."
+        }
+      },
+      "required": [
+        "seq",
+        "sourceText",
+        "translatedText",
+        "targetLanguage",
+        "hostUid",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -195,6 +313,14 @@
     "/burmese_revisions/{revisionId}": {
       "schema": { "$ref": "#/entities/BurmeseRevision" },
       "description": "Queue of Burmese transcript correction proposals awaiting owner review and GitHub Pull Request creation."
+    },
+    "/live_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/LiveSession" },
+      "description": "Publicly readable live broadcast session metadata for embedded YouTube Live + Thai translation."
+    },
+    "/live_sessions/{sessionId}/captions/{captionId}": {
+      "schema": { "$ref": "#/entities/LiveCaption" },
+      "description": "Publicly readable real-time translated caption feed for a live broadcast session."
     }
   }
 }

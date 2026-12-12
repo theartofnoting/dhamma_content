@@ -1,4 +1,3 @@
-import { ShieldCheck } from "lucide-react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import type { PublicSectionId } from "../types/archive";
 
@@ -8,7 +7,6 @@ interface FooterProps {
   onGoHome: () => void;
   onChangeLocale: (locale: SiteLocale) => void;
   onNavigateSection: (section: PublicSectionId) => void;
-  onOpenAdmin: () => void;
 }
 
 export function Footer({
@@ -17,13 +15,12 @@ export function Footer({
   onGoHome,
   onChangeLocale,
   onNavigateSection,
-  onOpenAdmin,
 }: FooterProps) {
   return (
     <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] pb-24 pt-12">
       <div className="mx-auto max-w-[1240px] space-y-8 px-4 sm:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="max-w-lg space-y-1.5">
+          <div className="max-w-lg">
             <button
               type="button"
               onClick={onGoHome}
@@ -31,9 +28,6 @@ export function Footer({
             >
               {dict.brand}
             </button>
-            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-              {dict.footerLicense}
-            </p>
           </div>
 
           <div className="inline-flex items-center gap-3 text-xs text-[var(--text-secondary)]">
@@ -61,52 +55,41 @@ export function Footer({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--text-secondary)]">
-          <div className="flex flex-wrap items-center gap-5">
-            <button
-              type="button"
-              onClick={() => onNavigateSection("discourses")}
-              className="transition-colors hover:text-[var(--accent)]"
-            >
-              {dict.navDiscourses}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateSection("lineage")}
-              className="transition-colors hover:text-[var(--accent)]"
-            >
-              {dict.navLineage}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateSection("tips")}
-              className="transition-colors hover:text-[var(--accent)]"
-            >
-              {dict.navTips}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateSection("events")}
-              className="transition-colors hover:text-[var(--accent)]"
-            >
-              {dict.navEvents}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateSection("forms")}
-              className="transition-colors hover:text-[var(--accent)]"
-            >
-              {dict.navForms}
-            </button>
-          </div>
-
+        <div className="flex flex-wrap items-center gap-5 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--text-secondary)]">
           <button
             type="button"
-            onClick={onOpenAdmin}
-            className="inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
+            onClick={() => onNavigateSection("discourses")}
+            className="transition-colors hover:text-[var(--accent)]"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
-            <span>{dict.footerAdminLink}</span>
+            {dict.navDiscourses}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateSection("lineage")}
+            className="transition-colors hover:text-[var(--accent)]"
+          >
+            {dict.navLineage}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateSection("tips")}
+            className="transition-colors hover:text-[var(--accent)]"
+          >
+            {dict.navTips}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateSection("events")}
+            className="transition-colors hover:text-[var(--accent)]"
+          >
+            {dict.navEvents}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateSection("forms")}
+            className="transition-colors hover:text-[var(--accent)]"
+          >
+            {dict.navForms}
           </button>
         </div>
       </div>

@@ -200,6 +200,86 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidLiveSession(data) {
+      return data.keys().hasAll([
+          'title',
+          'youtubeUrl',
+          'youtubeVideoId',
+          'sourceLanguage',
+          'targetLanguage',
+          'status',
+          'hostUid',
+          'captionCount',
+          'startedAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title',
+          'youtubeUrl',
+          'youtubeVideoId',
+          'sourceLanguage',
+          'targetLanguage',
+          'status',
+          'hostUid',
+          'captionCount',
+          'startedAt',
+          'updatedAt'
+        ])
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 200
+        && data.youtubeUrl is string
+        && data.youtubeUrl.size() <= 300
+        && data.youtubeVideoId is string
+        && data.youtubeVideoId.size() <= 32
+        && data.youtubeVideoId.matches('^[a-zA-Z0-9_\\-]{0,32}$')
+        && data.sourceLanguage is string
+        && data.sourceLanguage.size() >= 2
+        && data.sourceLanguage.size() <= 16
+        && data.targetLanguage in ['th', 'vi', 'en', 'my']
+        && data.status in ['live', 'standby', 'ended']
+        && data.hostUid is string
+        && data.hostUid.size() >= 1
+        && data.hostUid.size() <= 128
+        && data.captionCount is int
+        && data.captionCount >= 0
+        && data.captionCount <= 50000
+        && data.startedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLiveCaption(data) {
+      return data.keys().hasAll([
+          'seq',
+          'sourceText',
+          'translatedText',
+          'targetLanguage',
+          'hostUid',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'seq',
+          'sourceText',
+          'translatedText',
+          'targetLanguage',
+          'hostUid',
+          'createdAt'
+        ])
+        && data.seq is int
+        && data.seq >= 1
+        && data.seq <= 50000
+        && data.sourceText is string
+        && data.sourceText.size() <= 2000
+        && data.translatedText is string
+        && data.translatedText.size() >= 1
+        && data.translatedText.size() <= 2000
+        && data.targetLanguage in ['th', 'vi', 'en', 'my']
+        && data.hostUid is string
+        && data.hostUid.size() >= 1
+        && data.hostUid.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
     // -------------------------------------------------------------------------
     // Collection 1: authorized_proofreaders/{emailKey}
     // Strict PII isolation: editors can only get their own entry; owner manages all.
@@ -313,6 +393,58 @@ service cloud.firestore {
         );
 
       allow delete: if isOwnerAdmin() && isValidId(revisionId);
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection 3: live_sessions/{sessionId} & live_sessions/{sessionId}/captions/{captionId}
+    // Public read-only live translation feed (zero PII); owner-only broadcast write.
+    // -------------------------------------------------------------------------
+    match /live_sessions/{sessionId} {
+      allow get: if isValidId(sessionId);
+      allow list: if false;
+
+      allow create: if isOwnerAdmin()
+        && isValidId(sessionId)
+        && isValidLiveSession(incoming())
+        && incoming().hostUid == request.auth.uid
+        && incoming().startedAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwnerAdmin()
+        && isValidId(sessionId)
+        && isValidLiveSession(incoming())
+        && incoming().hostUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'youtubeUrl',
+          'youtubeVideoId',
+          'sourceLanguage',
+          'targetLanguage',
+          'status',
+          'hostUid',
+          'captionCount',
+          'startedAt',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwnerAdmin() && isValidId(sessionId);
+
+      match /captions/{captionId} {
+        allow get: if isValidId(sessionId) && isValidId(captionId);
+        allow list: if isValidId(sessionId) && resource.data.seq >= 1;
+
+        allow create: if isOwnerAdmin()
+          && isValidId(sessionId)
+          && isValidId(captionId)
+          && isValidLiveCaption(incoming())
+          && incoming().hostUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/live_sessions/$(sessionId));
+
+        allow update: if false;
+        allow delete: if isOwnerAdmin() && isValidId(sessionId) && isValidId(captionId);
+      }
     }
   }
 }

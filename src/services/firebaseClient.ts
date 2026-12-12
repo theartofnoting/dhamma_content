@@ -13,7 +13,46 @@ import {
   getFirestore,
   type Firestore,
 } from "firebase/firestore";
-import firebaseConfig from "../../firebase-applet-config.json";
+
+interface FirebaseAppletConfig {
+  projectId: string;
+  appId: string;
+  apiKey: string;
+  authDomain: string;
+  firestoreDatabaseId?: string;
+  storageBucket?: string;
+  messagingSenderId?: string;
+  measurementId?: string;
+}
+
+const localConfigModules = import.meta.glob<{ default: FirebaseAppletConfig }>(
+  "../../firebase-applet-config.json",
+  { eager: true }
+);
+const localFileConfig: Partial<FirebaseAppletConfig> =
+  Object.values(localConfigModules)[0]?.default ?? {};
+
+const env = import.meta.env as Record<string, string | undefined>;
+const firebaseConfig: FirebaseAppletConfig = {
+  apiKey: env.VITE_FIREBASE_API_KEY?.trim() || localFileConfig.apiKey || "",
+  authDomain:
+    env.VITE_FIREBASE_AUTH_DOMAIN?.trim() || localFileConfig.authDomain || "",
+  projectId:
+    env.VITE_FIREBASE_PROJECT_ID?.trim() || localFileConfig.projectId || "",
+  storageBucket:
+    env.VITE_FIREBASE_STORAGE_BUCKET?.trim() ||
+    localFileConfig.storageBucket ||
+    "",
+  messagingSenderId:
+    env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim() ||
+    localFileConfig.messagingSenderId ||
+    "",
+  appId: env.VITE_FIREBASE_APP_ID?.trim() || localFileConfig.appId || "",
+  firestoreDatabaseId:
+    env.VITE_FIREBASE_DATABASE_ID?.trim() ||
+    localFileConfig.firestoreDatabaseId ||
+    undefined,
+};
 
 export enum OperationType {
   CREATE = "create",
@@ -42,10 +81,9 @@ export interface FirestoreErrorInfo {
 }
 
 const app: FirebaseApp = initializeApp(firebaseConfig);
-export const db: Firestore = getFirestore(
-  app,
-  firebaseConfig.firestoreDatabaseId
-);
+export const db: Firestore = firebaseConfig.firestoreDatabaseId
+  ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
+  : getFirestore(app);
 export const auth: Auth = getAuth(app);
 
 const googleProvider = new GoogleAuthProvider();

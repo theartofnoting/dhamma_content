@@ -1,15 +1,24 @@
 import "dotenv/config";
+import { GoogleGenAI, Modality, type LiveServerMessage } from "@google/genai";
 import crypto from "node:crypto";
+import http from "node:http";
 import express, { type NextFunction, type Request, type Response } from "express";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { WebSocketServer, type WebSocket } from "ws";
 import {
   buildCatalogFromEntries,
   encodeAssetPath,
   type CatalogResponse,
   type RawAssetEntry,
 } from "./src/shared/catalog.ts";
+import {
+  buildDhammaTranslationGuidance,
+  DEFAULT_LIVE_TARGET_LANGUAGE,
+  isLiveTargetLanguage,
+  type LiveTargetLanguage,
+} from "./src/shared/liveTranslation.ts";
 import {
   validateAndSanitizeArchivePayload,
   validateSafeAssetRelativePath,
@@ -42,9 +51,42 @@ const MAX_SINGLE_FILE_BYTES = 16 * 1024 * 1024;
 const AUTH_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const AUTH_RATE_LIMIT_MAX_ATTEMPTS = 10;
 const SAFE_REPO_SEGMENT = /^[a-zA-Z0-9._-]{1,100}$/;
+const LIVE_TRANSLATE_MODEL = "gemini-4-live-translate";
+const MAX_CONCURRENT_LIVE_SESSIONS = 3;
+const MAX_LIVE_AUDIO_CHUNK_CHARS = 300_000;
 
 const SESSION_SIGNING_SECRET =
   process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString("hex");
+
+// Dedicated module-scope v1beta Gemini Live API client (server-side only).
+// Prefer user-added Gemini_Cloud_Console_Key if configured in Settings > Secrets.
+const LIVE_API_KEY_SOURCE = process.env.Gemini_Cloud_Console_Key?.trim()
+  ? "Gemini_Cloud_Console_Key"
+  : process.env.GEMINI_CLOUD_CONSOLE_KEY?.trim()
+    ? "GEMINI_CLOUD_CONSOLE_KEY"
+    : process.env.GEMINI_API_KEY?.trim()
+      ? "GEMINI_API_KEY"
+      : "none";
+
+const LIVE_API_KEY =
+  process.env.Gemini_Cloud_Console_Key?.trim() ||
+  process.env.GEMINI_CLOUD_CONSOLE_KEY?.trim() ||
+  process.env.GEMINI_API_KEY?.trim() ||
+  "";
+
+const liveAi = LIVE_API_KEY
+  ? new GoogleGenAI({
+      apiKey: LIVE_API_KEY,
+      apiVersion: "v1beta",
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build",
+        },
+      },
+    })
+  : null;
+
+let activeLiveSessions = 0;
 
 const githubTreeCache = new Map<
   string,
@@ -423,7 +465,7 @@ async function createServer() {
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader(
       "Permissions-Policy",
-      "camera=(), microphone=(), geolocation=()"
+      "camera=(), microphone=(self), display-capture=(self), geolocation=()"
     );
 
     // Explicitly block accidental exposure of VCS metadata, env files, credentials, dotfiles, and source maps
@@ -455,6 +497,18 @@ async function createServer() {
   });
 
   app.use(express.json({ limit: "15mb" }));
+
+  // --- Live Translation Backend Status ---
+  app.get("/api/live/status", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json({
+      liveApiAvailable: Boolean(liveAi),
+      keySource: LIVE_API_KEY_SOURCE,
+      model: LIVE_TRANSLATE_MODEL,
+      defaultTargetLanguage: DEFAULT_LIVE_TARGET_LANGUAGE,
+      activeSessions: activeLiveSessions,
+    });
+  });
 
   // --- Public Catalog & Transcripts ---
   app.get("/api/catalog", async (req, res) => {
@@ -762,10 +816,241 @@ async function createServer() {
     });
   }
 
+  const server = http.createServer(app);
+  const liveWss = new WebSocketServer({ noServer: true });
+
+  server.on("upgrade", (req, socket, head) => {
+    try {
+      const reqUrl = new URL(req.url || "/", "http://localhost");
+      if (reqUrl.pathname !== "/ws/live-translate") {
+        socket.destroy();
+        return;
+      }
+      liveWss.handleUpgrade(req, socket, head, (ws) => {
+        liveWss.emit("connection", ws, req);
+      });
+    } catch {
+      socket.destroy();
+    }
+  });
+
+  liveWss.on("connection", (clientWs: WebSocket) => {
+    const sendJson = (payload: Record<string, unknown>) => {
+      if (clientWs.readyState === clientWs.OPEN) {
+        clientWs.send(JSON.stringify(payload));
+      }
+    };
+
+    if (!liveAi) {
+      sendJson({
+        type: "error",
+        message:
+          "GEMINI_API_KEY is not configured on this server. Add it in Settings > Secrets to enable Gemini Live Translate.",
+      });
+      clientWs.close();
+      return;
+    }
+
+    if (activeLiveSessions >= MAX_CONCURRENT_LIVE_SESSIONS) {
+      sendJson({
+        type: "error",
+        message:
+          "Live translation capacity reached. Please close an existing broadcast session first.",
+      });
+      clientWs.close();
+      return;
+    }
+
+    activeLiveSessions += 1;
+    let sessionPromise: ReturnType<typeof liveAi.live.connect> | null = null;
+    let closed = false;
+
+    const cleanupSession = () => {
+      if (closed) return;
+      closed = true;
+      activeLiveSessions = Math.max(0, activeLiveSessions - 1);
+      if (sessionPromise) {
+        const pending = sessionPromise;
+        sessionPromise = null;
+        void pending
+          .then((session) => {
+            try {
+              session.close();
+            } catch {
+              // ignore close errors
+            }
+          })
+          .catch(() => {
+            // ignore rejected connect
+          });
+      }
+    };
+
+    clientWs.on("message", (raw) => {
+      if (closed) return;
+      let msg: {
+        type?: string;
+        targetLanguageCode?: string;
+        voiceName?: string;
+        data?: string;
+        audio?: string;
+      };
+      try {
+        msg = JSON.parse(raw.toString()) as typeof msg;
+      } catch {
+        return;
+      }
+
+      if (msg.type === "start") {
+        if (sessionPromise) return;
+        const targetLang: LiveTargetLanguage =
+          typeof msg.targetLanguageCode === "string" &&
+          isLiveTargetLanguage(msg.targetLanguageCode)
+            ? msg.targetLanguageCode
+            : DEFAULT_LIVE_TARGET_LANGUAGE;
+
+        const safeVoice =
+          typeof msg.voiceName === "string" &&
+          /^[a-zA-Z0-9_-]{2,40}$/.test(msg.voiceName.trim())
+            ? msg.voiceName.trim()
+            : "";
+
+        sessionPromise = liveAi.live.connect({
+          model: LIVE_TRANSLATE_MODEL,
+          config: {
+            responseModalities: [Modality.AUDIO],
+            inputAudioTranscription: {},
+            outputAudioTranscription: {},
+            translationConfig: {
+              targetLanguageCode: targetLang,
+              echoTargetLanguage: false,
+            },
+            systemInstruction: buildDhammaTranslationGuidance(targetLang),
+            ...(safeVoice
+              ? {
+                  speechConfig: {
+                    voiceConfig: {
+                      prebuiltVoiceConfig: { voiceName: safeVoice },
+                    },
+                  },
+                }
+              : {}),
+          },
+          callbacks: {
+            onopen: () => {
+              // Wait for message.setupComplete before signaling ready to client
+            },
+            onmessage: (message: LiveServerMessage) => {
+              if (message.setupComplete) {
+                sendJson({
+                  type: "ready",
+                  model: LIVE_TRANSLATE_MODEL,
+                  targetLanguageCode: targetLang,
+                });
+              }
+              const content = message.serverContent;
+              if (content?.inputTranscription?.text) {
+                sendJson({
+                  type: "inputTranscript",
+                  text: content.inputTranscription.text,
+                });
+              }
+              if (content?.outputTranscription?.text) {
+                sendJson({
+                  type: "outputTranscript",
+                  text: content.outputTranscription.text,
+                });
+              }
+              for (const part of content?.modelTurn?.parts ?? []) {
+                if (part.inlineData?.data) {
+                  sendJson({
+                    type: "audio",
+                    data: part.inlineData.data,
+                  });
+                }
+              }
+              if (content?.interrupted) {
+                sendJson({ type: "interrupted" });
+              }
+              if (content?.turnComplete) {
+                sendJson({ type: "turnComplete" });
+              }
+            },
+            onerror: (err) => {
+              const messageText =
+                err instanceof Error
+                  ? err.message
+                  : typeof err === "object" && err !== null && "message" in err
+                    ? String((err as { message?: unknown }).message)
+                    : "Gemini Live translation connection error.";
+              sendJson({ type: "error", message: messageText });
+            },
+            onclose: (event) => {
+              sendJson({
+                type: "closed",
+                reason: event?.reason || "Live session ended.",
+              });
+            },
+          },
+        });
+
+        sessionPromise.catch((err) => {
+          sendJson({
+            type: "error",
+            message:
+              err instanceof Error
+                ? err.message
+                : "Failed to connect to Gemini Live Translate.",
+          });
+          cleanupSession();
+          clientWs.close();
+        });
+        return;
+      }
+
+      if (msg.type === "stop") {
+        cleanupSession();
+        clientWs.close();
+        return;
+      }
+
+      const audioBase64 =
+        typeof msg.data === "string"
+          ? msg.data
+          : typeof msg.audio === "string"
+            ? msg.audio
+            : "";
+
+      if (
+        audioBase64 &&
+        audioBase64.length <= MAX_LIVE_AUDIO_CHUNK_CHARS &&
+        sessionPromise
+      ) {
+        void sessionPromise
+          .then((session) => {
+            if (!closed) {
+              session.sendRealtimeInput({
+                audio: {
+                  data: audioBase64,
+                  mimeType: "audio/pcm;rate=16000",
+                },
+              });
+            }
+          })
+          .catch(() => {
+            // handled above
+          });
+      }
+    });
+
+    clientWs.on("close", cleanupSession);
+    clientWs.on("error", cleanupSession);
+  });
+
   const port = Number(process.env.PORT) || 3000;
-  app.listen(port, "0.0.0.0", () => {
+  server.listen(port, "0.0.0.0", () => {
     console.log(
-      `Vipassana Bhavana Static Archive listening on http://0.0.0.0:${port}`
+      `Vipassana Bhavana Archive + Live Translate listening on http://0.0.0.0:${port}`
     );
   });
 }

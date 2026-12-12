@@ -9,3 +9,4 @@ coverage/
 .admin-credentials.json
 DESIGN_DECISIONS_AND_SAFEGUARDS.md
 ENGINEERING_LEARN_PLAYBOOK.md
+firebase-applet-config.json
