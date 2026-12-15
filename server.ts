@@ -9,13 +9,10 @@ import {
   type CatalogResponse,
   type RawAssetEntry,
 } from "./src/shared/catalog.ts";
-import { getPaliTermById } from "./src/data/paliGlossary.ts";
 import { validateSafeAssetRelativePath } from "./src/shared/validation.ts";
 import {
   DEFAULT_GEMINI_VOICE,
   generateDiscourseWav,
-  synthesizePaliTermAudio,
-  type PaliPronounceLang,
   type TtsTargetLang,
 } from "./src/server/geminiTts.ts";
 
@@ -335,56 +332,13 @@ async function createServer() {
     }
   });
 
-  // --- Cached 4-Language Pāli Flashcard Pronunciation Audio ---
-  app.get("/api/pali/pronounce", async (req, res) => {
-    const rawTermId =
-      typeof req.query.termId === "string" ? req.query.termId.trim() : "";
-    const rawLang =
-      typeof req.query.lang === "string" ? req.query.lang.trim() : "";
-
-    const term = getPaliTermById(rawTermId);
-    const lang: PaliPronounceLang | null =
-      rawLang === "pali" ||
-      rawLang === "burm" ||
-      rawLang === "eng" ||
-      rawLang === "viet"
-        ? rawLang
-        : null;
-
-    if (!term || !lang) {
-      res.status(400).json({ error: "Invalid Pāli termId or language." });
-      return;
-    }
-
-    const cachePath = path.resolve(
-      ASSETS_ROOT,
-      "pali",
-      "audio",
-      `${term.id}_${lang}.wav`
-    );
-    if (!cachePath.startsWith(path.resolve(ASSETS_ROOT, "pali", "audio") + path.sep)) {
-      res.status(400).json({ error: "Invalid audio cache path." });
-      return;
-    }
-
-    try {
-      const wavBuf = await synthesizePaliTermAudio({
-        term,
-        lang,
-        outputWavPath: cachePath,
-      });
-      res.setHeader("Content-Type", "audio/wav");
-      res.setHeader("Cache-Control", "public, max-age=86400");
-      res.send(wavBuf);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn(`Pāli pronunciation fallback (${term.id}/${lang}):`, msg);
-      res.status(503).json({
-        fallback: "speech",
-        error: "Server pronunciation audio is temporarily unavailable.",
-      });
-    }
-  });
+  // DECISION (ADR-008 — Zero Runtime AI Cost & GitHub Static Parity):
+  // We intentionally DO NOT expose a runtime `/api/pali/pronounce` endpoint that calls
+  // Gemini TTS on visitor clicks. Production runs on static GitHub Pages (`theartofnoting.com`),
+  // and runtime AI generation would either fail on GitHub Pages or burn API quota/billing on
+  // ephemeral servers. Instead, all Pāli/Burmese/English/Vietnamese audio clips are generated
+  // ONCE offline via `npx tsx scripts/generate-gemini-tts.ts --pali` and committed permanently
+  // to GitHub under `public/assets/pali/audio/<termId>_<lang>.wav`.
 
   if (!isProd) {
     app.use("/api/tts", express.json({ limit: "64kb" }));

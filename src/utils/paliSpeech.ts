@@ -1,4 +1,22 @@
 import type { PaliAudioLang, PaliTerm } from "../data/paliGlossary";
+import {
+  buildRawGitHubUrl,
+  detectDefaultRepoTarget,
+  resolvePublicUrl,
+} from "../services/catalogClient";
+
+/**
+ * ARCHITECTURAL DECISION (ADR-008 — GitHub-Backed Static Audio, Zero Runtime AI Cost):
+ * 1. Pronunciation clips for Pāli, Burmese, English, and Vietnamese are generated ONCE offline
+ *    via `npx tsx scripts/generate-gemini-tts.ts --pali` and committed to GitHub under:
+ *      `public/assets/pali/audio/<termId>_<lang>.wav`
+ * 2. At runtime, the browser NEVER calls any paid/metered AI API. It loads static files in order:
+ *      (a) Local/GitHub Pages static bundle URL (`resolvePublicUrl("/assets/pali/audio/...")`)
+ *      (b) Direct GitHub raw CDN fallback (`raw.githubusercontent.com/.../public/assets/pali/audio/...`)
+ * 3. Only if a clip has not yet been generated and pushed to GitHub does it fall back to the
+ *    100% free, built-in browser Web Speech API (`window.speechSynthesis`) running locally on the
+ *    user's device (no network request, no API key, $0 cost).
+ */
 
 const audioBlobCache = new Map<string, string>();
 let activeAudio: HTMLAudioElement | null = null;
@@ -86,7 +104,7 @@ function speakWithBrowserFallback(
       }
       utterance.rate = 0.85;
     } else {
-      // Pāli fallback: pronounce phonetic syllables slowly
+      // Pāli fallback: pronounce phonetic syllables slowly using built-in OS voice
       utterance.text = term.phoneticEn.toLowerCase().replace(/-/g, " ");
       utterance.lang = "en-US";
       utterance.rate = 0.82;
@@ -105,9 +123,29 @@ function speakWithBrowserFallback(
 }
 
 /**
+ * Returns the ordered static candidate URLs for a pre-generated Pāli audio clip:
+ * 1. Local / GitHub Pages static path (respecting Vite `BASE_URL`)
+ * 2. Direct `raw.githubusercontent.com` URL for immediate playback after pushing to GitHub
+ */
+export function buildPaliStaticAudioCandidates(
+  termId: string,
+  lang: PaliAudioLang
+): string[] {
+  const filename = `${encodeURIComponent(termId)}_${lang}.wav`;
+  const relativePublicPath = `/assets/pali/audio/${filename}`;
+  const localUrl = resolvePublicUrl(relativePublicPath);
+  const rawGitHubUrl = buildRawGitHubUrl(
+    detectDefaultRepoTarget(),
+    `public/assets/pali/audio/${termId}_${lang}.wav`,
+    false
+  );
+  return localUrl === rawGitHubUrl ? [localUrl] : [localUrl, rawGitHubUrl];
+}
+
+/**
  * Plays authentic pronunciation for a Pāli glossary term in Pāli, Burmese, English,
- * or Vietnamese. Checks in-memory cache -> static cached WAV -> server Gemini TTS
- * endpoint -> graceful browser Web Speech fallback.
+ * or Vietnamese using committed static WAVs in GitHub (`public/assets/pali/audio/`),
+ * with zero runtime AI API calls and a free built-in browser speech fallback.
  */
 export async function playPaliPronunciation(
   term: PaliTerm,
@@ -129,19 +167,17 @@ export async function playPaliPronunciation(
     }
   }
 
-  // 1. Try static cached WAV (instant on both dev/prod server and static GitHub Pages)
-  const staticUrl = `/assets/pali/audio/${encodeURIComponent(term.id)}_${lang}.wav`;
-  const endpoints = [
-    staticUrl,
-    `/api/pali/pronounce?termId=${encodeURIComponent(term.id)}&lang=${lang}`,
-  ];
+  // 1. Load static pre-generated WAV from GitHub Pages bundle or raw.githubusercontent.com
+  const candidates = buildPaliStaticAudioCandidates(term.id, lang);
 
-  for (const endpoint of endpoints) {
+  for (const url of candidates) {
     if (token !== activePlayToken) return "none";
     try {
-      const res = await fetch(endpoint);
-      const contentType = res.headers.get("content-type") || "";
-      if (res.ok && contentType.includes("audio")) {
+      const res = await fetch(url);
+      const contentType = (res.headers.get("content-type") || "").toLowerCase();
+      // Reject SPA HTML fallback (text/html) returned for missing static files
+      const isHtml = contentType.includes("text/html");
+      if (res.ok && !isHtml) {
         const blob = await res.blob();
         if (blob.size > 44) {
           const blobUrl = URL.createObjectURL(blob);
@@ -153,11 +189,11 @@ export async function playPaliPronunciation(
         }
       }
     } catch {
-      // Try next endpoint or fall through to speechSynthesis
+      // Try next static mirror or fall through to free browser Web Speech API
     }
   }
 
-  // 2. Seamless browser Web Speech fallback if server TTS is offline/quota-limited
+  // 2. Free on-device browser Web Speech API fallback (only if WAV is not yet pushed to GitHub)
   if (token !== activePlayToken) return "none";
   options?.onPlaybackStart?.();
   const spoke = await speakWithBrowserFallback(term, lang, token);

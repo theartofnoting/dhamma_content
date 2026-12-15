@@ -44,9 +44,14 @@ function walkAssetsDir(dir: string, rootDir: string, entries: RawAssetEntry[]): 
   for (const dirent of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, dirent.name);
     if (dirent.isDirectory()) {
-      // Skip editorial images & uploaded photo folders
+      // DECISION (ADR-008): Skip editorial images, AI Studio temp uploads, and Pāli flashcard
+      // pronunciation audio (`public/assets/pali/audio/*.wav`) when scanning the discourse catalog.
+      // Vite still copies `public/assets/pali/` verbatim into `dist/assets/pali/` for static GitHub Pages serving.
       const dirLower = dirent.name.toLowerCase();
-      if ((dirLower === 'images' || dirLower === 'aistudio') && path.basename(dir) === 'assets') {
+      if (
+        (dirLower === 'images' || dirLower === 'aistudio' || dirLower === 'pali') &&
+        path.basename(dir) === 'assets'
+      ) {
         continue;
       }
       walkAssetsDir(fullPath, rootDir, entries);

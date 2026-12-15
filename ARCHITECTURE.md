@@ -105,32 +105,55 @@ Follow these 7 rules on every PR or AI-assisted change:
   - `src/components/admin/proofread/GeminiCorrectionDatasetCard.tsx` (correction metrics, copy/download `.md` & `.jsonl`, recurring mistakes table)
 - **Consequences:** Both parent views dropped by ~65–70% in length while preserving 100% of behavior, accessibility, and strict allowlist enforcement.
 
+### ADR-007: Offline Gemini TTS Generation for Discourses (`007`–`012`) & Full Burmese Proofreading
+- **Date:** 2026-12-15
+- **Context:** Discourses `007`–`012` lacked English and Vietnamese `.wav` narrations, and all 13 `*_burm.txt` transcripts (`001`–`012` discourses + `001_Aloke_Pay_Tayar`) contained ASR transcription spelling errors.
+- **Decision:**
+  1. Ported the Pāli phonetic narration pipeline (`make_tts.py`) into `src/server/geminiTts.ts` and `scripts/generate-gemini-tts.ts` using free-tier Gemini TTS (`gemini-3.8-flash-lite-tts` / `gemini-3.8-flash-tts`) with silence trimming, micro-fades, and duration/loudness QA audits.
+  2. Generated all missing `007`–`012` EN/VI `.wav` files offline and saved them directly under `public/assets/discourses/audio/Aung Thu Kha/{3_eng,3_viet}/` so they are committed permanently to GitHub.
+  3. Audited and corrected Burmese orthography and Pāli loanword spelling across all 13 `*_burm.txt` files.
+- **Consequences:** Complete trilingual audio & verified Burmese text across all 12 discourses, hosted statically on GitHub Pages at $0 ongoing AI cost.
+
+### ADR-008: Pāli Study Toolkit & GitHub-Backed Static 4-Language Audio (Zero Runtime AI Cost)
+- **Date:** 2026-12-15
+- **Context:** Yogis needed inline Pāli term highlighting, quick-look definitions, flip flashcards, and quizzes with 4-language pronunciation (Pāli, Burmese, English, Vietnamese). An initial runtime `/api/pali/pronounce` route would have called Gemini TTS on visitor clicks—breaking parity with static GitHub Pages (`theartofnoting.com`) and risking recurring AI billing on ephemeral servers.
+- **Decision:**
+  1. **No Runtime AI Generation:** Removed `/api/pali/pronounce` from `server.ts`. Production and dev browsers NEVER trigger paid/metered AI API calls when users click pronunciation buttons.
+  2. **Generate Once Offline, Commit to GitHub Forever:** Extended `scripts/generate-gemini-tts.ts` with a resumable `--pali` mode (`npm run tts:pali`) that writes clips to `public/assets/pali/audio/<termId>_<lang>.wav`, strictly skips existing files, and stops cleanly on free-tier quota limits (`429`) so generation can be resumed without ever regenerating completed clips.
+  3. **Static GitHub-First Playback + Free Browser Fallback:** `src/utils/paliSpeech.ts` loads `resolvePublicUrl("/assets/pali/audio/<id>_<lang>.wav")`, falls back to `raw.githubusercontent.com/.../public/assets/pali/audio/<id>_<lang>.wav`, and only uses the free on-device browser Web Speech API (`window.speechSynthesis`, $0 cost, no API call) if a clip has not yet been generated and pushed to GitHub.
+  4. **Catalog Isolation:** Excluded `public/assets/pali/` from discourse discovery in BOTH `vite.config.ts` (`walkAssetsDir`) and `server.ts` (`scanLocalAssets` / `fetchGitHubTreeEntries`), while Vite still copies `public/assets/pali/` verbatim into `dist/assets/pali/` for GitHub Pages.
+- **Consequences:** Guaranteed $0 runtime AI cost, instant static playback from GitHub Pages/CDN, clean separation from the discourse catalog, and full resilience even before all 144 clips finish generating.
+
 ---
 
 ## 4. Commit Message Convention (For Human & AI Agent Traceability)
 
-Every architectural commit should include `Context`, `Changes`, and `Decisions / Guardrails` in its commit body:
+Every architectural commit should include `Context`, `Changes`, and `Decisions / Guardrails` in its commit body.
+
+Example for pushing the Pāli Study & Static Audio updates to GitHub:
 
 ```text
-refactor(architecture): remove over-engineering, split proofread modules, and add guardrails
+feat(pali-audio): add 4-language Pali study flashcards with GitHub-backed static audio
 
 Context:
-- Previous iterations accumulated unreachable local-server admin code, unused
-  dependencies/TTS exports, eager admin/Firebase imports on public boot,
-  duplicate mobile navigation, and 1,500-line proofread monoliths.
+- Added inline Pali highlighting, quick-look modal, flashcards, and quiz for 36 core
+  Theravada terms across discourses and practice guides, plus 4-language pronunciation
+  (Pali, Burmese, English, Vietnamese).
+- Production is static GitHub Pages (theartofnoting.com) with a strict $0 runtime AI
+  cost requirement: generated voice clips must be saved once in GitHub, never re-generated
+  repeatedly at runtime.
 
 Key Changes & Decisions:
-- [ADR-001] Removed experimental /live & /live/host pages, stores, rules, and WS/AI deps.
-- [ADR-002] Guarded optional Firebase init (isFirebaseConfigured) and added root ErrorBoundary.
-- [ADR-003] Deleted dead serverAdmin.ts & /api/admin/* write routes; server.ts is now read-only.
-- [ADR-004] Lazy-loaded /admin and /proofread routes; unblocked initial render with batched
-  background transcript hydration.
-- [ADR-005] Pruned unused packages (@google/genai, ws, @types/ws, motion, autoprefixer),
-  removed legacy TTS exports in lectures.ts, and removed duplicate mobile drawer in TopBar.
-- [ADR-006] Split BurmeseProofreadPage into proofreadCopy.ts, useBurmeseAudioPlayer.ts,
-  and ProofreadAuthGate.tsx; split AdminProofreadTab into ProofreaderAllowlistSection.tsx,
-  RevisionProposalCard.tsx, and GeminiCorrectionDatasetCard.tsx; removed dead local-server
-  warning banner.
-- Added ARCHITECTURE.md with 7 anti-over-engineering rules and ADR-001..ADR-006 so future
-  contributors and AI agents can trace architectural intent.
+- [ADR-007] Generated EN/VI discourse WAVs (007-012) via offline Gemini TTS CLI and
+  proofread all 13 Burmese transcripts (*_burm.txt).
+- [ADR-008] Removed runtime /api/pali/pronounce endpoint from server.ts so visitor clicks
+  never trigger AI API calls or billing.
+- [ADR-008] Added resumable offline CLI (`npm run tts:pali`) saving WAV clips into
+  public/assets/pali/audio/<termId>_<lang>.wav (skips existing files, resumes cleanly
+  across free-tier quota windows).
+- [ADR-008] Updated src/utils/paliSpeech.ts to resolve static local/GitHub Pages URLs
+  first, then raw.githubusercontent.com, with free on-device Web Speech API fallback
+  only for clips not yet generated and committed.
+- [ADR-008] Excluded public/assets/pali/ from discourse manifest scanning in both
+  vite.config.ts and server.ts while preserving static dist/assets/pali/ deployment.
 ```

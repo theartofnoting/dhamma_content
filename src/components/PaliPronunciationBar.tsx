@@ -71,7 +71,9 @@ function getLangMeta(term: PaliTerm, lang: PaliAudioLang, locale: SiteLocale) {
 
 /**
  * Reusable 4-language pronunciation control (Pāli, Burmese, English, Vietnamese).
- * Uses cached Gemini TTS audio via /api/pali/pronounce with seamless browser speech fallback.
+ * DECISION (ADR-008): Plays pre-generated static WAV files committed to GitHub
+ * (`public/assets/pali/audio/<termId>_<lang>.wav`) with zero runtime AI API calls,
+ * falling back to the free built-in browser Web Speech API only for clips not yet generated.
  */
 export function PaliPronunciationBar({
   term,
