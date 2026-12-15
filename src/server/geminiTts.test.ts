@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   auditWavChunk,
+  buildPaliTermTtsSpec,
   buildStyleDirective,
   chunkParagraphsForTts,
   prepareTranscriptForTts,
@@ -89,4 +90,35 @@ test("trimAndFadePcm and auditWavChunk accept valid speech WAV and reject silent
   const silentWav = makeSyntheticToneWav(2.0, 24000, 0);
   const failAudit = auditWavChunk(silentWav, "Short test sentence.");
   assert.equal(failAudit.passed, false);
+});
+
+test("buildPaliTermTtsSpec produces tailored prompts for pali, burm, eng, and viet", () => {
+  const sample = {
+    id: "satipatthana",
+    pali: "Satipaṭṭhāna",
+    burmese: "သတိပဋ္ဌာန်",
+    phoneticEn: "sa-ti-pat-THAH-na",
+    phoneticVi: "sa-ti-pát-tha-na",
+    phoneticMy: "tha-ti-pa-htan",
+    englishTerm: "Four Foundations of Mindfulness",
+    vietnameseTerm: "Tứ Niệm Xứ",
+  };
+
+  const paliSpec = buildPaliTermTtsSpec(sample, "pali");
+  assert.equal(paliSpec.languageCode, "en-US");
+  assert.equal(paliSpec.text, "Satipaṭṭhāna.");
+  assert.ok(paliSpec.style.includes("sa-ti-pat-THAH-na"));
+
+  const burmSpec = buildPaliTermTtsSpec(sample, "burm");
+  assert.equal(burmSpec.languageCode, "my-MM");
+  assert.equal(burmSpec.text, "သတိပဋ္ဌာန်။");
+  assert.ok(burmSpec.style.includes("tha-ti-pa-htan"));
+
+  const engSpec = buildPaliTermTtsSpec(sample, "eng");
+  assert.equal(engSpec.languageCode, "en-US");
+  assert.equal(engSpec.text, "Four Foundations of Mindfulness.");
+
+  const vietSpec = buildPaliTermTtsSpec(sample, "viet");
+  assert.equal(vietSpec.languageCode, "vi-VN");
+  assert.equal(vietSpec.text, "Tứ Niệm Xứ.");
 });

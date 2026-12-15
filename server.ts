@@ -9,10 +9,13 @@ import {
   type CatalogResponse,
   type RawAssetEntry,
 } from "./src/shared/catalog.ts";
+import { getPaliTermById } from "./src/data/paliGlossary.ts";
 import { validateSafeAssetRelativePath } from "./src/shared/validation.ts";
 import {
   DEFAULT_GEMINI_VOICE,
   generateDiscourseWav,
+  synthesizePaliTermAudio,
+  type PaliPronounceLang,
   type TtsTargetLang,
 } from "./src/server/geminiTts.ts";
 
@@ -102,7 +105,7 @@ function scanLocalAssets(dir: string, entries: RawAssetEntry[]): void {
     if (dirent.isDirectory()) {
       const dirLower = dirent.name.toLowerCase();
       if (
-        (dirLower === "images" || dirLower === "aistudio") &&
+        (dirLower === "images" || dirLower === "aistudio" || dirLower === "pali") &&
         dir === ASSETS_ROOT
       ) {
         continue;
@@ -161,7 +164,8 @@ async function fetchGitHubTreeEntries(
           node.type === "blob" &&
           node.path.startsWith("public/assets/") &&
           !node.path.startsWith("public/assets/images/") &&
-          !node.path.startsWith("public/assets/aistudio/")
+          !node.path.startsWith("public/assets/aistudio/") &&
+          !node.path.startsWith("public/assets/pali/")
       )
       .map((node) => ({
         path: node.path,
@@ -328,6 +332,57 @@ async function createServer() {
       res.send(text);
     } catch {
       res.status(502).json({ error: "Unable to load transcript from GitHub." });
+    }
+  });
+
+  // --- Cached 4-Language Pāli Flashcard Pronunciation Audio ---
+  app.get("/api/pali/pronounce", async (req, res) => {
+    const rawTermId =
+      typeof req.query.termId === "string" ? req.query.termId.trim() : "";
+    const rawLang =
+      typeof req.query.lang === "string" ? req.query.lang.trim() : "";
+
+    const term = getPaliTermById(rawTermId);
+    const lang: PaliPronounceLang | null =
+      rawLang === "pali" ||
+      rawLang === "burm" ||
+      rawLang === "eng" ||
+      rawLang === "viet"
+        ? rawLang
+        : null;
+
+    if (!term || !lang) {
+      res.status(400).json({ error: "Invalid Pāli termId or language." });
+      return;
+    }
+
+    const cachePath = path.resolve(
+      ASSETS_ROOT,
+      "pali",
+      "audio",
+      `${term.id}_${lang}.wav`
+    );
+    if (!cachePath.startsWith(path.resolve(ASSETS_ROOT, "pali", "audio") + path.sep)) {
+      res.status(400).json({ error: "Invalid audio cache path." });
+      return;
+    }
+
+    try {
+      const wavBuf = await synthesizePaliTermAudio({
+        term,
+        lang,
+        outputWavPath: cachePath,
+      });
+      res.setHeader("Content-Type", "audio/wav");
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      res.send(wavBuf);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`Pāli pronunciation fallback (${term.id}/${lang}):`, msg);
+      res.status(503).json({
+        fallback: "speech",
+        error: "Server pronunciation audio is temporarily unavailable.",
+      });
     }
   });
 

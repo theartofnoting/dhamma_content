@@ -18,6 +18,8 @@ import {
   type PaliCategory,
   type PaliTerm,
 } from "../data/paliGlossary";
+import { stopPaliPronunciation } from "../utils/paliSpeech";
+import { PaliPronunciationBar } from "./PaliPronunciationBar";
 
 export type PaliStudyTab = "glossary" | "flashcard" | "quiz";
 type PaliStudyScope = "context" | "all" | "review";
@@ -279,6 +281,7 @@ export function PaliStudyPanel({
   }, []);
 
   const handleScopeChange = (nextScope: PaliStudyScope) => {
+    stopPaliPronunciation();
     setScope(nextScope);
     setDeckOrder(null);
     setCardIndex(0);
@@ -290,6 +293,7 @@ export function PaliStudyPanel({
   };
 
   const handleCategoryChange = (nextCat: PaliCategory | "all") => {
+    stopPaliPronunciation();
     setSelectedCategory(nextCat);
     setDeckOrder(null);
     setCardIndex(0);
@@ -302,21 +306,30 @@ export function PaliStudyPanel({
 
   const handlePrevCard = useCallback(() => {
     if (orderedDeck.length <= 1) return;
+    stopPaliPronunciation();
     setIsFlipped(false);
     setCardIndex((idx) => (idx - 1 + orderedDeck.length) % orderedDeck.length);
   }, [orderedDeck.length]);
 
   const handleNextCard = useCallback(() => {
     if (orderedDeck.length <= 1) return;
+    stopPaliPronunciation();
     setIsFlipped(false);
     setCardIndex((idx) => (idx + 1) % orderedDeck.length);
   }, [orderedDeck.length]);
 
   const handleShuffleDeck = () => {
+    stopPaliPronunciation();
     setDeckOrder(shuffleArray(activePool.map((t) => t.id)));
     setCardIndex(0);
     setIsFlipped(false);
   };
+
+  useEffect(() => {
+    return () => {
+      stopPaliPronunciation();
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -330,7 +343,8 @@ export function PaliStudyPanel({
         target &&
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT")
+          target.tagName === "SELECT" ||
+          target.tagName === "BUTTON")
       ) {
         return;
       }
@@ -435,7 +449,10 @@ export function PaliStudyPanel({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setActiveTab(id)}
+                onClick={() => {
+                  stopPaliPronunciation();
+                  setActiveTab(id);
+                }}
                 className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   active
                     ? "bg-[var(--accent)] text-white"
@@ -553,10 +570,18 @@ export function PaliStudyPanel({
               </button>
             </div>
 
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() => setIsFlipped((f) => !f)}
-              className="group flex min-h-[290px] w-full flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/45 p-7 text-left transition-colors hover:border-[var(--accent-border)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-[310px] sm:p-9"
+              onKeyDown={(e) => {
+                if (e.target !== e.currentTarget) return;
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setIsFlipped((f) => !f);
+                }
+              }}
+              className="group flex min-h-[300px] w-full cursor-pointer flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/45 p-7 text-left transition-colors hover:border-[var(--accent-border)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-[320px] sm:p-9"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-[var(--accent)]">
@@ -574,7 +599,7 @@ export function PaliStudyPanel({
               </div>
 
               {!isFlipped ? (
-                <div className="my-6 text-center">
+                <div className="my-5 text-center">
                   <p className="font-serif text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
                     {currentCard.pali}
                   </p>
@@ -584,11 +609,21 @@ export function PaliStudyPanel({
                   >
                     {currentCard.burmese}
                   </p>
-                  <p className="mt-4 font-mono text-xs text-[var(--text-muted)]">
+                  <p className="mt-3 font-mono text-xs text-[var(--text-muted)]">
                     {locale === "vi"
-                      ? `${currentCard.phoneticVi} · ${currentCard.phoneticEn}`
-                      : `${currentCard.phoneticEn} · ${currentCard.phoneticVi}`}
+                      ? `${currentCard.phoneticVi} · MY: ${currentCard.phoneticMy}`
+                      : `${currentCard.phoneticEn} · MY: ${currentCard.phoneticMy}`}
                   </p>
+                  <div className="mt-4">
+                    <PaliPronunciationBar
+                      term={currentCard}
+                      locale={locale}
+                      languages={["pali", "burm"]}
+                      variant="compact"
+                      align="center"
+                      stopPropagation
+                    />
+                  </div>
                 </div>
               ) : (
                 <div className="my-4 space-y-4">
@@ -603,6 +638,18 @@ export function PaliStudyPanel({
                   <p className="text-[16px] leading-relaxed text-[var(--text-primary)]">
                     {pickPaliText(currentCard.meaning, locale)}
                   </p>
+                  <div>
+                    <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                      {labels.pronunciation} (Pāli · Miến · EN · VI)
+                    </p>
+                    <PaliPronunciationBar
+                      term={currentCard}
+                      locale={locale}
+                      languages={["pali", "burm", "eng", "viet"]}
+                      variant="cards"
+                      stopPropagation
+                    />
+                  </div>
                   <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
                     <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       {labels.practiceHint}
@@ -614,10 +661,10 @@ export function PaliStudyPanel({
                 </div>
               )}
 
-              <p className="text-center text-xs text-[var(--text-muted)]">
+              <p className="mt-3 text-center text-xs text-[var(--text-muted)]">
                 {isFlipped ? labels.tapToFront : labels.tapToFlip}
               </p>
-            </button>
+            </div>
 
             {/* Bottom Navigation & Mastery Controls */}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -729,6 +776,14 @@ export function PaliStudyPanel({
                             : currentQuestion.term.phoneticEn}
                         </span>
                       </p>
+                      <div className="mt-3">
+                        <PaliPronunciationBar
+                          term={currentQuestion.term}
+                          locale={locale}
+                          languages={["pali", "burm"]}
+                          variant="compact"
+                        />
+                      </div>
                     </div>
                   ) : (
                     <p className="mt-3 text-[16px] leading-relaxed text-[var(--text-primary)]">
@@ -824,6 +879,7 @@ export function PaliStudyPanel({
                       <button
                         type="button"
                         onClick={() => {
+                          stopPaliPronunciation();
                           if (quizIndex + 1 >= quizQuestions.length) {
                             setQuizFinished(true);
                           } else {
@@ -896,6 +952,15 @@ export function PaliStudyPanel({
                     <p className="mt-3 text-sm leading-relaxed text-[var(--text-primary)]">
                       {pickPaliText(term.meaning, locale)}
                     </p>
+
+                    <div className="mt-3">
+                      <PaliPronunciationBar
+                        term={term}
+                        locale={locale}
+                        languages={["pali", "burm", "eng", "viet"]}
+                        variant="compact"
+                      />
+                    </div>
                   </div>
 
                   <p className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">

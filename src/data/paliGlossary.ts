@@ -1,6 +1,7 @@
 import type { SiteLocale } from "./i18n";
 
 export type PaliCategory = "foundation" | "insight" | "virtue" | "mind" | "path";
+export type PaliAudioLang = "pali" | "burm" | "eng" | "viet";
 
 export interface PaliLocalizedText {
   vi: string;
@@ -12,8 +13,14 @@ export interface PaliTerm {
   id: string;
   pali: string;
   burmese: string;
+  /** Concise English equivalent spoken for the English pronunciation track */
+  englishTerm: string;
+  /** Concise Vietnamese equivalent spoken for the Vietnamese pronunciation track */
+  vietnameseTerm: string;
   phoneticEn: string;
   phoneticVi: string;
+  /** Romanized Myanmar pronunciation as spoken by Burmese Sayadaws */
+  phoneticMy: string;
   category: PaliCategory;
   meaning: PaliLocalizedText;
   practiceNote: PaliLocalizedText;
@@ -58,8 +65,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "ovada-katha",
     pali: "Ovāda Kathā",
     burmese: "ဩဝါဒကထာ",
+    englishTerm: "Dhamma admonition",
+    vietnameseTerm: "Lời huấn thị",
     phoneticEn: "oh-VAA-dah kah-THAA",
     phoneticVi: "Ô-va-đa Ca-tha",
+    phoneticMy: "aw-wa-da ka-hta",
     category: "foundation",
     meaning: {
       vi: "Lời huấn thị, lời sách tấn ngắn gọn giúp hành giả điều chỉnh thái độ tu tập.",
@@ -77,8 +87,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "vipassana",
     pali: "Vipassanā",
     burmese: "ဝိပဿနာ",
+    englishTerm: "Insight meditation",
+    vietnameseTerm: "Tuệ Minh sát",
     phoneticEn: "vee-PAH-sah-naa",
     phoneticVi: "Vi-pa-sa-na",
+    phoneticMy: "wi-pa-tha-na",
     category: "insight",
     meaning: {
       vi: "Tuệ Minh sát — thấy rõ bản chất vô thường, khổ, vô ngã của danh sắc như chúng đang là.",
@@ -96,8 +109,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "satipatthana",
     pali: "Satipaṭṭhāna",
     burmese: "သတိပဋ္ဌာန်",
+    englishTerm: "Four Foundations of Mindfulness",
+    vietnameseTerm: "Tứ Niệm Xứ",
     phoneticEn: "sah-tee-paht-THAA-nah",
     phoneticVi: "Sa-ti-pat-tha-na",
+    phoneticMy: "tha-ti-pa-htan",
     category: "foundation",
     meaning: {
       vi: "Tứ Niệm Xứ — bốn nền tảng thiết lập chánh niệm: Thân, Thọ, Tâm và Pháp.",
@@ -115,8 +131,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "kayanupassana",
     pali: "Kāyānupassanā",
     burmese: "ကာယာနုပဿနာ",
+    englishTerm: "Contemplation of the body",
+    vietnameseTerm: "Quán Thân",
     phoneticEn: "kaa-yaa-noo-pah-sah-NAA",
     phoneticVi: "Ca-ya-nu-pa-sa-na",
+    phoneticMy: "ka-ya-nu-pa-tha-na",
     category: "foundation",
     meaning: {
       vi: "Quán Thân — theo dõi các hiện tượng vật chất như nóng, lạnh, cứng, mềm, căng, chuyển động.",
@@ -134,8 +153,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "vedananupassana",
     pali: "Vedanānupassanā",
     burmese: "ဝေဒနာနုပဿနာ",
+    englishTerm: "Contemplation of feelings",
+    vietnameseTerm: "Quán Thọ",
     phoneticEn: "veh-dah-naa-noo-pah-sah-NAA",
     phoneticVi: "Vê-đa-na-nu-pa-sa-na",
+    phoneticMy: "way-da-na-nu-pa-tha-na",
     category: "foundation",
     meaning: {
       vi: "Quán Thọ — ghi nhận cảm giác dễ chịu (lạc thọ), khó chịu (khổ thọ) và trung tính khi sinh diệt.",
@@ -153,8 +175,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "cittanupassana",
     pali: "Cittānupassanā",
     burmese: "စိတ္တာနုပဿနာ",
+    englishTerm: "Contemplation of mind",
+    vietnameseTerm: "Quán Tâm",
     phoneticEn: "chit-taa-noo-pah-sah-NAA",
     phoneticVi: "Chít-ta-nu-pa-sa-na",
+    phoneticMy: "seik-ta-nu-pa-tha-na",
     category: "foundation",
     meaning: {
       vi: "Quán Tâm — nhận biết trực tiếp các trạng thái tâm: vui, chán, muốn cử động, suy nghĩ, nghi ngờ.",
@@ -172,8 +197,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "dhammanupassana",
     pali: "Dhammānupassanā",
     burmese: "ဓမ္မာနုပဿနာ",
+    englishTerm: "Contemplation of Dhamma",
+    vietnameseTerm: "Quán Pháp",
     phoneticEn: "dahm-maa-noo-pah-sah-NAA",
     phoneticVi: "Đăm-ma-nu-pa-sa-na",
+    phoneticMy: "da-ma-nu-pa-tha-na",
     category: "foundation",
     meaning: {
       vi: "Quán Pháp — quan sát các tiến trình thấy, nghe, ngửi, nếm, triền cái và pháp hữu vi nói chung.",
@@ -191,8 +219,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "anicca",
     pali: "Anicca",
     burmese: "အနိစ္စ",
+    englishTerm: "Impermanence",
+    vietnameseTerm: "Vô thường",
     phoneticEn: "ah-NITCH-chah",
-    phoneticVi: "A-níc-cha",
+    phoneticVi: "A-ních-cha",
+    phoneticMy: "a-neik-sa",
     category: "insight",
     meaning: {
       vi: "Vô thường — mọi hiện tượng danh sắc đều sinh khởi, biến đổi rồi hoại diệt, không tồn tại vĩnh viễn.",
@@ -210,8 +241,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "dukkha",
     pali: "Dukkha",
     burmese: "ဒုက္ခ",
+    englishTerm: "Suffering and unsatisfactoriness",
+    vietnameseTerm: "Khổ",
     phoneticEn: "DOOK-khah",
     phoneticVi: "Đúc-kha",
+    phoneticMy: "dok-kha",
     category: "insight",
     meaning: {
       vi: "Khổ — tính chất bất toại nguyện, chịu sự bức bách của sinh diệt liên tục trong danh sắc.",
@@ -229,8 +263,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "anatta",
     pali: "Anattā",
     burmese: "အနတ္တ",
+    englishTerm: "Non-self",
+    vietnameseTerm: "Vô ngã",
     phoneticEn: "ah-NAHT-taa",
     phoneticVi: "A-nát-ta",
+    phoneticMy: "a-nat-ta",
     category: "insight",
     meaning: {
       vi: "Vô ngã — danh sắc vận hành theo nhân duyên, không có cái 'tôi' chủ tể điều khiển được theo ý muốn.",
@@ -248,8 +285,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "nama-rupa",
     pali: "Nāma-Rūpa",
     burmese: "ရုပ်နာမ်",
+    englishTerm: "Mind and matter",
+    vietnameseTerm: "Danh và Sắc",
     phoneticEn: "NAA-mah ROO-pah",
     phoneticVi: "Na-ma Ru-pa",
+    phoneticMy: "yok-nan",
     category: "insight",
     meaning: {
       vi: "Danh và Sắc — hai thành phần căn bản của chúng sinh: tâm biết cảnh (Danh) và thân tứ đại (Sắc).",
@@ -267,8 +307,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "sankhara",
     pali: "Saṅkhāra",
     burmese: "သင်္ခါရ",
+    englishTerm: "Conditioned phenomena",
+    vietnameseTerm: "Pháp hữu vi",
     phoneticEn: "sahng-KHAA-rah",
     phoneticVi: "Săng-kha-ra",
+    phoneticMy: "thin-kha-ya",
     category: "insight",
     meaning: {
       vi: "Các pháp hữu vi / hành — mọi hiện tượng do duyên tạo tác, tất yếu chịu sự hoại diệt.",
@@ -286,8 +329,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "sila",
     pali: "Sīla",
     burmese: "သီလ",
+    englishTerm: "Morality",
+    vietnameseTerm: "Giới hạnh",
     phoneticEn: "SEE-lah",
     phoneticVi: "Si-la",
+    phoneticMy: "thi-la",
     category: "virtue",
     meaning: {
       vi: "Giới — giữ gìn thân và khẩu thanh tịnh, nền tảng đầu tiên của Tam học Giới – Định – Tuệ.",
@@ -305,8 +351,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "ajivatthamaka-sila",
     pali: "Ājīvaṭṭhamaka-sīla",
     burmese: "အာဇီဝဋ္ဌမကသီလ",
+    englishTerm: "Eightfold morality with right livelihood",
+    vietnameseTerm: "Chánh Mạng Bát Giới",
     phoneticEn: "aa-JEE-vaht-thah-mah-kah SEE-lah",
     phoneticVi: "A-gi-vát-tha-ma-ca Si-la",
+    phoneticMy: "a-zi-wa-hta-ma-ka thi-la",
     category: "virtue",
     meaning: {
       vi: "Chánh Mạng Bát Giới — 8 giới gồm 3 thân nghiệp, 4 khẩu nghiệp và chánh mạng làm giới thứ tám.",
@@ -329,8 +378,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "samadhi",
     pali: "Samādhi",
     burmese: "သမာဓိ",
+    englishTerm: "Concentration",
+    vietnameseTerm: "Thiền định",
     phoneticEn: "sah-MAA-dee",
     phoneticVi: "Sa-ma-đi",
+    phoneticMy: "tha-ma-di",
     category: "foundation",
     meaning: {
       vi: "Định — sự an trú vững vàng, nhất tâm và tĩnh lặng của tâm trên đề mục thiền.",
@@ -348,8 +400,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "panna",
     pali: "Paññā",
     burmese: "ပညာ",
+    englishTerm: "Wisdom",
+    vietnameseTerm: "Trí tuệ",
     phoneticEn: "PAHN-nyaa",
     phoneticVi: "Păn-nha",
+    phoneticMy: "pyin-nya",
     category: "insight",
     meaning: {
       vi: "Trí tuệ — sự hiểu biết chân thật về nhân duyên và tam tướng, dẫn đến đoạn trừ phiền não.",
@@ -367,8 +422,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "suta-panna",
     pali: "Suta-paññā",
     burmese: "သုတပညာ",
+    englishTerm: "Wisdom from listening and learning",
+    vietnameseTerm: "Văn tuệ",
     phoneticEn: "SOO-tah PAHN-nyaa",
     phoneticVi: "Su-ta Păn-nha",
+    phoneticMy: "thu-ta pyin-nya",
     category: "foundation",
     meaning: {
       vi: "Văn tuệ — trí tuệ có được nhờ lắng nghe Chánh pháp và học hỏi lời dạy chân chánh từ bậc thiện trí.",
@@ -386,8 +444,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "nibbana",
     pali: "Nibbāna",
     burmese: "နိဗ္ဗာန်",
+    englishTerm: "Liberation, Nibbana",
+    vietnameseTerm: "Niết-bàn",
     phoneticEn: "nib-BAA-nah",
     phoneticVi: "Níp-ba-na",
+    phoneticMy: "neik-ban",
     category: "path",
     meaning: {
       vi: "Niết-bàn — sự chấm dứt hoàn toàn tham, sân, si và mọi khổ đau luân hồi; trạng thái tối thượng an lạc.",
@@ -405,8 +466,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "appamada",
     pali: "Appamāda",
     burmese: "အပ္ပမာဒ",
+    englishTerm: "Heedfulness",
+    vietnameseTerm: "Không phóng dật",
     phoneticEn: "ahp-pah-MAA-dah",
     phoneticVi: "Áp-pa-ma-đa",
+    phoneticMy: "at-pa-ma-da",
     category: "virtue",
     meaning: {
       vi: "Không phóng dật — luôn duy trì chánh niệm tỉnh giác liên tục trong mọi oai nghi, không buông lung.",
@@ -424,8 +488,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "yoniso-manasikara",
     pali: "Yoniso manasikāra",
     burmese: "ယောနိသောမနသိကာရ",
+    englishTerm: "Wise attention",
+    vietnameseTerm: "Như lý tác ý",
     phoneticEn: "YOH-nee-soh mah-nah-see-KAA-rah",
     phoneticVi: "Yô-ni-sô ma-na-si-ca-ra",
+    phoneticMy: "yaw-ni-thaw ma-na-thi-ka-ya",
     category: "foundation",
     meaning: {
       vi: "Như lý tác ý — hướng tâm suy xét khéo léo, đúng chân lý và nhân duyên thay vì phản ứng theo phiền não.",
@@ -448,8 +515,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "viriya",
     pali: "Vīriya",
     burmese: "ဝီရိယ",
+    englishTerm: "Diligent effort",
+    vietnameseTerm: "Tinh tấn",
     phoneticEn: "VEE-ree-yah",
     phoneticVi: "Vi-ri-ya",
+    phoneticMy: "wi-ri-ya",
     category: "virtue",
     meaning: {
       vi: "Tinh tấn — nghị lực bền bỉ, dũng mãnh vượt qua uể oải để duy trì chánh niệm liên tục.",
@@ -467,8 +537,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "piti",
     pali: "Pīti",
     burmese: "ပီတိ",
+    englishTerm: "Dhamma joy and rapture",
+    vietnameseTerm: "Pháp hỷ",
     phoneticEn: "PEE-tee",
     phoneticVi: "Pi-ti",
+    phoneticMy: "pi-ti",
     category: "mind",
     meaning: {
       vi: "Pháp hỷ — niềm hoan hỷ thanh lương, tươi mát sinh khởi khi hành thiền đúng đắn.",
@@ -486,8 +559,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "saddha",
     pali: "Saddhā",
     burmese: "သဒ္ဓါ",
+    englishTerm: "Faith and confidence",
+    vietnameseTerm: "Đức tin",
     phoneticEn: "SAHD-daa",
     phoneticVi: "Sát-đa",
+    phoneticMy: "tha-da",
     category: "virtue",
     meaning: {
       vi: "Đức tin — niềm tin sáng suốt đặt nơi Tam Bảo, luật nhân quả và con đường tu tập.",
@@ -505,8 +581,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "hiri",
     pali: "Hiri",
     burmese: "ဟိရိ",
+    englishTerm: "Moral shame",
+    vietnameseTerm: "Tàm, lòng biết hổ thẹn",
     phoneticEn: "HEE-ree",
     phoneticVi: "Hi-ri",
+    phoneticMy: "hi-ri",
     category: "virtue",
     meaning: {
       vi: "Tàm — lòng tự trọng, biết hổ thẹn bên trong trước hành động bất thiện.",
@@ -524,8 +603,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "ottappa",
     pali: "Ottappa",
     burmese: "ဩတ္တပ္ပ",
+    englishTerm: "Moral dread",
+    vietnameseTerm: "Quý, lòng ghê sợ tội lỗi",
     phoneticEn: "oht-TAHP-pah",
     phoneticVi: "Ót-táp-pa",
+    phoneticMy: "awt-tat-pa",
     category: "virtue",
     meaning: {
       vi: "Quý — sự ghê sợ hậu quả đau khổ của việc ác, ngăn mình làm hại mình và người.",
@@ -543,8 +625,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "santi",
     pali: "Santi",
     burmese: "သန္တိ",
+    englishTerm: "Inner peace",
+    vietnameseTerm: "Tịch tịnh, an bình nội tâm",
     phoneticEn: "SAHN-tee",
     phoneticVi: "San-ti",
+    phoneticMy: "than-ti",
     category: "path",
     meaning: {
       vi: "Tịch tịnh / An bình nội tâm — sự lắng dịu sâu xa khi biết nhẫn nại và buông xả phiền não.",
@@ -562,8 +647,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "sakkaya-ditthi",
     pali: "Sakkāya-diṭṭhi",
     burmese: "သက္ကာယဒိဋ္ဌိ",
+    englishTerm: "Identity view",
+    vietnameseTerm: "Thân kiến",
     phoneticEn: "sahk-KAA-yah DIT-thee",
     phoneticVi: "Sắc-ca-ya Đít-thi",
+    phoneticMy: "thet-ka-ya deik-hti",
     category: "mind",
     meaning: {
       vi: "Thân kiến — chấp lầm năm uẩn danh sắc này là 'ta', 'của ta', đàn ông hay đàn bà thật sự.",
@@ -581,8 +669,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "ditthi",
     pali: "Diṭṭhi",
     burmese: "ဒိဋ္ဌိ",
+    englishTerm: "Wrong view",
+    vietnameseTerm: "Tà kiến",
     phoneticEn: "DIT-thee",
     phoneticVi: "Đít-thi",
+    phoneticMy: "deik-hti",
     category: "mind",
     meaning: {
       vi: "Tà kiến — quan điểm sai lầm về bản chất sự thật, nguyên nhân giữ chúng sinh trong vòng luân hồi.",
@@ -600,8 +691,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "asmimana",
     pali: "Asmimāna",
     burmese: "အသ္မိမာန",
+    englishTerm: "The conceit I am",
+    vietnameseTerm: "Ngã mạn",
     phoneticEn: "ahs-mee-MAA-nah",
     phoneticVi: "Át-mi-ma-na",
+    phoneticMy: "a-thmi-ma-na",
     category: "mind",
     meaning: {
       vi: "Ngã mạn — cảm giác vi tế 'tôi là', gốc rễ của tâm so sánh hơn thua và tự ái.",
@@ -619,8 +713,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "mana",
     pali: "Māna",
     burmese: "မာန",
+    englishTerm: "Conceit",
+    vietnameseTerm: "Mạn, tâm so sánh",
     phoneticEn: "MAA-nah",
     phoneticVi: "Ma-na",
+    phoneticMy: "ma-na",
     category: "mind",
     meaning: {
       vi: "Mạn — tâm so sánh mình với người (hơn, bằng hay thua), tự cao hoặc không chịu thua kém.",
@@ -638,8 +735,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "vicikiccha",
     pali: "Vicikicchā",
     burmese: "ဝိစိကိစ္ဆာ",
+    englishTerm: "Skeptical doubt",
+    vietnameseTerm: "Hoài nghi",
     phoneticEn: "vee-chee-KITCH-chaa",
-    phoneticVi: "Vi-chi-kíc-cha",
+    phoneticVi: "Vi-chi-kích-cha",
+    phoneticMy: "wi-si-keik-hsa",
     category: "mind",
     meaning: {
       vi: "Hoài nghi — sự phân vân, thiếu tin tưởng vào pháp hành, Tam Bảo hoặc kết quả tu tập.",
@@ -657,8 +757,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "lobha-dosa-moha",
     pali: "Lobha · Dosa · Moha",
     burmese: "လောဘ၊ ဒေါသ၊ မောဟ",
+    englishTerm: "Greed, hatred, and delusion",
+    vietnameseTerm: "Tham, Sân, Si",
     phoneticEn: "LOH-bah · DOH-sah · MOH-hah",
     phoneticVi: "Lô-ba · Đô-sa · Mô-ha",
+    phoneticMy: "law-ba, daw-tha, maw-ha",
     category: "mind",
     meaning: {
       vi: "Tham – Sân – Si: ba gốc rễ bất thiện tạo nên mọi khổ đau và hành động sai lầm.",
@@ -676,8 +779,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "pisunavaca",
     pali: "Pisuṇavācā",
     burmese: "ပိသုဏဝါစာ",
+    englishTerm: "Divisive speech",
+    vietnameseTerm: "Lời nói chia rẽ",
     phoneticEn: "pee-soo-nah-VAA-chaa",
     phoneticVi: "Pi-su-na-va-cha",
+    phoneticMy: "pi-thu-na wa-sa",
     category: "virtue",
     meaning: {
       vi: "Lời nói chia rẽ / đâm thọc — lời nói làm rạn nứt tình thương và sự hòa hợp giữa mọi người.",
@@ -695,8 +801,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "brahmavihara",
     pali: "Brahmavihāra",
     burmese: "ဗြဟ္မဝိဟာရ",
+    englishTerm: "Four Sublime Abodes",
+    vietnameseTerm: "Tứ Vô Lượng Tâm",
     phoneticEn: "brah-mah-vee-HAA-rah",
     phoneticVi: "Bơ-ram-ma-vi-ha-ra",
+    phoneticMy: "bya-ma wi-ha-ya",
     category: "virtue",
     meaning: {
       vi: "Tứ Vô Lượng Tâm — Từ (Mettā), Bi (Karuṇā), Hỷ (Muditā) và Xả (Upekkhā).",
@@ -714,8 +823,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "kalyanamitta",
     pali: "Kalyāṇamitta",
     burmese: "ကလျာဏမိတ္တ",
+    englishTerm: "Noble spiritual friend",
+    vietnameseTerm: "Thiện tri thức",
     phoneticEn: "kahl-yaa-nah-MIT-tah",
     phoneticVi: "Can-ya-na-mít-ta",
+    phoneticMy: "ka-lya-na meik-ta",
     category: "virtue",
     meaning: {
       vi: "Thiện tri thức / Bạn lành trong Đạo — bậc thầy hoặc bạn đồng tu hướng dẫn mình sống đúng Chánh pháp.",
@@ -733,8 +845,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "agati",
     pali: "Agati",
     burmese: "အဂတိ",
+    englishTerm: "Bias and partiality",
+    vietnameseTerm: "Thiên vị",
     phoneticEn: "ah-GAH-tee",
     phoneticVi: "A-ga-ti",
+    phoneticMy: "a-ga-ti",
     category: "mind",
     meaning: {
       vi: "Bốn đường thiên vị — hành xử lệch lạc vì thương (tham), ghét (sân), sợ hãi hoặc si mê.",
@@ -752,8 +867,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "cetana",
     pali: "Cetanā",
     burmese: "စေတနာ",
+    englishTerm: "Volition and intention",
+    vietnameseTerm: "Tác ý",
     phoneticEn: "cheh-tah-NAA",
     phoneticVi: "Chê-ta-na",
+    phoneticMy: "say-da-na",
     category: "virtue",
     meaning: {
       vi: "Tác ý / Chủ tâm — động lực thiện hay bất thiện quyết định phẩm chất của nghiệp (trước, trong và sau khi làm).",
@@ -778,8 +896,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "kammatthana",
     pali: "Kammaṭṭhāna",
     burmese: "ကမ္မဋ္ဌာန်း",
+    englishTerm: "Meditation subject",
+    vietnameseTerm: "Đề mục hành thiền",
     phoneticEn: "kahm-maht-THAA-nah",
     phoneticVi: "Căm-mát-tha-na",
+    phoneticMy: "ka-ma-htan",
     category: "foundation",
     meaning: {
       vi: "Nghiệp xứ / Đề mục hành thiền — đối tượng cốt lõi làm chỗ đứng để tâm quán sát liên tục.",
@@ -797,8 +918,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "nimitta",
     pali: "Nimitta",
     burmese: "နိမိတ်",
+    englishTerm: "Mental sign",
+    vietnameseTerm: "Thiền tướng",
     phoneticEn: "nee-MIT-tah",
     phoneticVi: "Ni-mít-ta",
+    phoneticMy: "na-meik",
     category: "foundation",
     meaning: {
       vi: "Thiền tướng — ánh sáng hoặc hình ảnh tâm lý xuất hiện khi định tâm bắt đầu vững mạnh.",
@@ -816,8 +940,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "nivarana",
     pali: "Nīvaraṇa",
     burmese: "နီဝရဏ",
+    englishTerm: "Five Hindrances",
+    vietnameseTerm: "Triền cái",
     phoneticEn: "nee-vah-rah-NAH",
     phoneticVi: "Ni-va-ra-na",
+    phoneticMy: "ni-wa-ra-na",
     category: "mind",
     meaning: {
       vi: "Triền cái — năm chướng ngại che lấp tâm thiền: tham dục, sân hận, hôn trầm thụy miên, trạo cử hối quá, hoài nghi.",
@@ -835,8 +962,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "samsara",
     pali: "Saṃsāra",
     burmese: "သံသရာ",
+    englishTerm: "Cyclic existence",
+    vietnameseTerm: "Luân hồi",
     phoneticEn: "sahng-SAA-rah",
     phoneticVi: "Săng-sa-ra",
+    phoneticMy: "than-tha-ya",
     category: "path",
     meaning: {
       vi: "Luân hồi — vòng quay sinh tử nối tiếp nhau bất tận do vô minh, tà kiến và ái dục thúc đẩy.",
@@ -854,8 +984,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "magga-phala",
     pali: "Magga-Phala",
     burmese: "မဂ်ဖိုလ်",
+    englishTerm: "Noble Path and Fruition",
+    vietnameseTerm: "Đạo và Quả",
     phoneticEn: "MAHG-gah PHAH-lah",
     phoneticVi: "Mắc-ga Pha-la",
+    phoneticMy: "met-hpo",
     category: "path",
     meaning: {
       vi: "Đạo và Quả — khoảnh khắc Thánh đạo đoạn trừ kiết sử và Thánh quả nếm hưởng Niết-bàn.",
@@ -873,8 +1006,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "vibhajjavada",
     pali: "Vibhajjavāda",
     burmese: "ဝိဘဇ္ဇဝါဒ",
+    englishTerm: "Analytical doctrine",
+    vietnameseTerm: "Phân biệt thuyết",
     phoneticEn: "vee-bahj-jah-VAA-dah",
     phoneticVi: "Vi-bách-cha-va-đa",
+    phoneticMy: "wi-ba-za wa-da",
     category: "insight",
     meaning: {
       vi: "Phân biệt thuyết — tinh thần phân tích khách quan, thấy đúng như thật của Đức Phật, không mù quáng.",
@@ -892,8 +1028,11 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     id: "sadhu",
     pali: "Sādhu",
     burmese: "သာဓု",
+    englishTerm: "Well done",
+    vietnameseTerm: "Lành thay",
     phoneticEn: "SAA-doo",
     phoneticVi: "Sa-đu",
+    phoneticMy: "tha-du",
     category: "virtue",
     meaning: {
       vi: "Lành thay! — lời tán thán, tùy hỷ công đức và xác nhận sự đồng thuận với điều thiện lành.",
@@ -911,6 +1050,13 @@ export const PALI_GLOSSARY: PaliTerm[] = [
 
 const MASTERED_STORAGE_KEY = "tala_pali_mastered_v1";
 const HIGHLIGHT_STORAGE_KEY = "tala_pali_highlight_v1";
+const TERM_BY_ID = new Map<string, PaliTerm>(
+  PALI_GLOSSARY.map((term) => [term.id, term])
+);
+
+export function getPaliTermById(id: string): PaliTerm | undefined {
+  return TERM_BY_ID.get(id);
+}
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

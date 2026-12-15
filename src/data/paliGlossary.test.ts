@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   extractPaliTermsFromText,
+  getPaliTermById,
   PALI_GLOSSARY,
   tokenizeTextWithPali,
 } from "./paliGlossary";
@@ -58,4 +59,16 @@ test("extractPaliTermsFromText deduplicates terms while preserving first-appeara
     ["anicca", "dukkha", "anatta", "yoniso-manasikara", "hiri", "ottappa"]
   );
   assert.ok(PALI_GLOSSARY.length >= 30);
+});
+
+test("all glossary terms provide 4-language pronunciation fields and id lookup", () => {
+  for (const term of PALI_GLOSSARY) {
+    assert.ok(term.pali.trim().length > 0, `Missing pali for ${term.id}`);
+    assert.ok(term.burmese.trim().length > 0, `Missing burmese for ${term.id}`);
+    assert.ok(term.phoneticMy.trim().length > 0, `Missing phoneticMy for ${term.id}`);
+    assert.ok(term.englishTerm.trim().length > 0, `Missing englishTerm for ${term.id}`);
+    assert.ok(term.vietnameseTerm.trim().length > 0, `Missing vietnameseTerm for ${term.id}`);
+    assert.equal(getPaliTermById(term.id)?.id, term.id);
+  }
+  assert.equal(getPaliTermById("does-not-exist"), undefined);
 });

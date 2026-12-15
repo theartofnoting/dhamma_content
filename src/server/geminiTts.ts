@@ -838,3 +838,187 @@ export async function generateDiscourseWav(options: {
     maxGapSec: Number(maxGapSec.toFixed(2)),
   };
 }
+
+export type PaliPronounceLang = "pali" | "burm" | "eng" | "viet";
+
+export interface PaliPronounceTermInput {
+  id: string;
+  pali: string;
+  burmese: string;
+  englishTerm: string;
+  vietnameseTerm: string;
+  phoneticEn: string;
+  phoneticVi: string;
+  phoneticMy: string;
+}
+
+export function buildPaliTermTtsSpec(
+  term: PaliPronounceTermInput,
+  lang: PaliPronounceLang
+): { text: string; languageCode: string; style: string } {
+  if (lang === "pali") {
+    return {
+      text: `${term.pali}.`,
+      languageCode: "en-US",
+      style: `Speak ONLY this single Pāli Buddhist term slowly (~0.8x), calmly, and clearly using authentic Theravāda Pāli phonetics (pure open vowels, tapped r, soft dental t/d, 'c' always as 'ch', 'ñ' as 'ny'). Pronunciation guide: ${term.pali} = '${term.phoneticEn}'. Do not add any extra words.`,
+    };
+  }
+  if (lang === "burm") {
+    return {
+      text: `${term.burmese}။`,
+      languageCode: "my-MM",
+      style: `Speak ONLY this Myanmar (Burmese) Theravāda Dhamma term slowly (~0.85x), clearly, and naturally in standard Burmese pronunciation (phonetic guide: '${term.phoneticMy}'). Do not add any explanation.`,
+    };
+  }
+  if (lang === "viet") {
+    return {
+      text: `${term.vietnameseTerm}.`,
+      languageCode: "vi-VN",
+      style:
+        "Đọc chậm rãi, rõ ràng, trang nghiêm duy nhất thuật ngữ Phật học tiếng Việt này, không thêm bất kỳ lời giải thích nào.",
+    };
+  }
+  return {
+    text: `${term.englishTerm}.`,
+    languageCode: "en-US",
+    style:
+      "Speak ONLY this short English Buddhist term calmly, warmly, and clearly at a relaxed pace (~0.9x). Do not add any commentary.",
+  };
+}
+
+const paliSynthesisInFlight = new Map<string, Promise<Buffer>>();
+
+async function callSingleTermTts(
+  text: string,
+  languageCode: string,
+  style: string,
+  voice: string,
+  model: string
+): Promise<Buffer> {
+  const interaction = await audioAi.interactions.create({
+    model,
+    input: [
+      {
+        type: "text",
+        text,
+        annotations: [
+          {
+            type: "speech_metadata",
+            style,
+          },
+        ],
+      },
+    ],
+    response_format: { type: "audio" },
+    generation_config: {
+      speech_config: [
+        {
+          language: languageCode,
+          voice,
+        },
+      ],
+    },
+    store: false,
+  });
+
+  const base64Audio = interaction.output_audio?.data;
+  if (!base64Audio) {
+    throw new Error("Gemini TTS returned empty audio for Pāli term.");
+  }
+  const rawWav = Buffer.from(base64Audio, "base64");
+  const trimmed = trimAndFadePcm(rawWav, 140, 45, 6);
+  if (trimmed.pcm.length === 0) {
+    throw new Error("Synthesized Pāli term audio was silent.");
+  }
+  return buildWavFile(
+    [trimmed.pcm],
+    trimmed.sampleRate,
+    trimmed.channels,
+    trimmed.bitsPerSample
+  );
+}
+
+/**
+ * Generates (or loads from disk cache) a crisp WAV pronunciation clip for a
+ * single Pāli glossary term in Pāli, Burmese, English, or Vietnamese.
+ */
+export async function synthesizePaliTermAudio(options: {
+  term: PaliPronounceTermInput;
+  lang: PaliPronounceLang;
+  outputWavPath: string;
+  voice?: string;
+}): Promise<Buffer> {
+  const { term, lang, outputWavPath, voice = DEFAULT_GEMINI_VOICE } = options;
+
+  if (fs.existsSync(outputWavPath) && fs.statSync(outputWavPath).size > 44) {
+    return fs.readFileSync(outputWavPath);
+  }
+
+  const cacheKey = `${term.id}:${lang}`;
+  const existingPromise = paliSynthesisInFlight.get(cacheKey);
+  if (existingPromise) {
+    return existingPromise;
+  }
+
+  const task = (async () => {
+    if (!process.env.GEMINI_API_KEY?.trim()) {
+      throw new Error("GEMINI_API_KEY_MISSING");
+    }
+
+    const spec = buildPaliTermTtsSpec(term, lang);
+    const modelsToTry = [GEMINI_TTS_FLASH_MODEL, GEMINI_TTS_MODEL];
+    let lastError: unknown = null;
+
+    for (const model of modelsToTry) {
+      try {
+        let wavBuf: Buffer;
+        try {
+          wavBuf = await callSingleTermTts(
+            spec.text,
+            spec.languageCode,
+            spec.style,
+            voice,
+            model
+          );
+        } catch (langErr) {
+          const msg = langErr instanceof Error ? langErr.message : String(langErr);
+          if (lang === "burm" && /language|unsupported|400|INVALID_ARGUMENT/i.test(msg)) {
+            wavBuf = await callSingleTermTts(
+              spec.text,
+              "en-US",
+              spec.style,
+              voice,
+              model
+            );
+          } else {
+            throw langErr;
+          }
+        }
+
+        fs.mkdirSync(path.dirname(outputWavPath), { recursive: true });
+        const tmpPath = `${outputWavPath}.tmp-${process.pid}-${Date.now()}`;
+        fs.writeFileSync(tmpPath, wavBuf);
+        fs.renameSync(tmpPath, outputWavPath);
+        return wavBuf;
+      } catch (err) {
+        lastError = err;
+        const msg = err instanceof Error ? err.message : String(err);
+        if (!msg.includes("429") && !msg.includes("RESOURCE_EXHAUSTED")) {
+          break;
+        }
+      }
+    }
+
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("Unable to synthesize Pāli term audio.");
+  })();
+
+  paliSynthesisInFlight.set(cacheKey, task);
+  try {
+    return await task;
+  } finally {
+    paliSynthesisInFlight.delete(cacheKey);
+  }
+}
+

@@ -7,6 +7,8 @@ import {
   tokenizeTextWithPali,
   type PaliTerm,
 } from "../data/paliGlossary";
+import { stopPaliPronunciation } from "../utils/paliSpeech";
+import { PaliPronunciationBar } from "./PaliPronunciationBar";
 
 interface PaliHighlightedTextProps {
   text: string;
@@ -83,7 +85,10 @@ export function PaliTermQuickModal({
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      stopPaliPronunciation();
+    };
   }, [onClose]);
 
   const labels =
@@ -121,10 +126,6 @@ export function PaliTermQuickModal({
           };
 
   const categoryLabel = pickPaliText(PALI_CATEGORY_LABELS[term.category], locale);
-  const pronunciation =
-    locale === "vi"
-      ? `${term.phoneticVi} · EN: ${term.phoneticEn}`
-      : `${term.phoneticEn} · VI: ${term.phoneticVi}`;
 
   return (
     <div
@@ -136,7 +137,7 @@ export function PaliTermQuickModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs font-medium text-[var(--accent)]">
@@ -167,13 +168,16 @@ export function PaliTermQuickModal({
 
         <div className="mt-4 space-y-4 border-t border-[var(--border-subtle)] pt-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+            <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
               <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{labels.pronunciation}</span>
             </p>
-            <p className="mt-1 font-mono text-xs text-[var(--text-secondary)]">
-              {pronunciation}
-            </p>
+            <PaliPronunciationBar
+              term={term}
+              locale={locale}
+              languages={["pali", "burm", "eng", "viet"]}
+              variant="cards"
+            />
           </div>
 
           <div>
