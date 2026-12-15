@@ -16,7 +16,6 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "r
 import type { SiteLocale } from "../../data/i18n";
 import type { DiscourseRecord, LoadedTranscripts } from "../../data/lectures";
 import { commitFileToGitHub } from "../../services/githubAdmin";
-import { saveDiscourseFilesToServer } from "../../services/serverAdmin";
 import { sanitizePathSegment } from "../../shared/catalog";
 import {
   resolveLineageLabel,
@@ -62,8 +61,6 @@ interface EditablePanel {
   pendingFile?: File;
   previewUrl?: string;
 }
-
-const SERVER_UPLOAD_BATCH_SIZE = 4;
 
 function formatMb(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -437,36 +434,19 @@ export function AdminVisualGuidesSection({
         finalPdfUrl = `/assets/practice/visuals/${pdfFilename}`;
       }
 
-      if (filesToUpload.length > 0) {
-        if (session.authMode === "server") {
-          for (
-            let offset = 0;
-            offset < filesToUpload.length;
-            offset += SERVER_UPLOAD_BATCH_SIZE
-          ) {
-            const batch = filesToUpload.slice(
-              offset,
-              offset + SERVER_UPLOAD_BATCH_SIZE
-            );
-            setSaveProgress(
-              `Uploading ${Math.min(offset + batch.length, filesToUpload.length)} / ${filesToUpload.length} files...`
-            );
-            await saveDiscourseFilesToServer(session.token, batch);
-          }
-        } else if (session.authMode === "github") {
-          for (let i = 0; i < filesToUpload.length; i++) {
-            const f = filesToUpload[i];
-            setSaveProgress(
-              `Uploading ${i + 1} / ${filesToUpload.length} to GitHub...`
-            );
-            await commitFileToGitHub({
-              token: session.token,
-              target: session.repoTarget,
-              filePath: f.path,
-              base64Content: f.base64,
-              commitMessage: `Upload visual guide asset: ${f.path}`,
-            });
-          }
+      if (filesToUpload.length > 0 && session.authMode === "github") {
+        for (let i = 0; i < filesToUpload.length; i++) {
+          const f = filesToUpload[i];
+          setSaveProgress(
+            `Uploading ${i + 1} / ${filesToUpload.length} to GitHub...`
+          );
+          await commitFileToGitHub({
+            token: session.token,
+            target: session.repoTarget,
+            filePath: f.path,
+            base64Content: f.base64,
+            commitMessage: `Upload visual guide asset: ${f.path}`,
+          });
         }
       }
 

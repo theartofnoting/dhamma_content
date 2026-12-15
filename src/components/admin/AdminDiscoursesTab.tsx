@@ -25,10 +25,6 @@ import {
   deleteFileFromGitHub,
 } from "../../services/githubAdmin";
 import {
-  deleteDiscourseFilesOnServer,
-  saveDiscourseFilesToServer,
-} from "../../services/serverAdmin";
-import {
   UNKNOWN_SAYADAW_KEY,
   buildDiscourseUrlSlug,
   buildLineageAssetPath,
@@ -493,21 +489,17 @@ export function AdminDiscoursesTab({
 
     setIsSaving(true);
     try {
-      if (filesToWrite.length > 0) {
-        if (session.authMode === "server") {
-          await saveDiscourseFilesToServer(session.token, filesToWrite);
-        } else if (session.authMode === "github") {
-          for (const file of filesToWrite) {
-            const base64Content =
-              file.base64 ?? utf8ToBase64(file.text ?? "");
-            await commitFileToGitHub({
-              token: session.token,
-              target: session.repoTarget,
-              filePath: file.path,
-              base64Content,
-              commitMessage: `${mode === "edit" ? "Update" : "Add"} ${singularLabel.toLowerCase()} asset: ${file.path}`,
-            });
-          }
+      if (filesToWrite.length > 0 && session.authMode === "github") {
+        for (const file of filesToWrite) {
+          const base64Content =
+            file.base64 ?? utf8ToBase64(file.text ?? "");
+          await commitFileToGitHub({
+            token: session.token,
+            target: session.repoTarget,
+            filePath: file.path,
+            base64Content,
+            commitMessage: `${mode === "edit" ? "Update" : "Add"} ${singularLabel.toLowerCase()} asset: ${file.path}`,
+          });
         }
       }
 
@@ -611,18 +603,14 @@ export function AdminDiscoursesTab({
         ...Object.values(confirmDeleteDiscourse.audioFiles).map((f) => f?.path),
       ].filter((p): p is string => Boolean(p));
 
-      if (assetPaths.length > 0) {
-        if (session.authMode === "server") {
-          await deleteDiscourseFilesOnServer(session.token, assetPaths);
-        } else if (session.authMode === "github") {
-          for (const filePath of assetPaths) {
-            await deleteFileFromGitHub({
-              token: session.token,
-              target: session.repoTarget,
-              filePath,
-              commitMessage: `Remove ${singularLabel.toLowerCase()} asset: ${filePath}`,
-            });
-          }
+      if (assetPaths.length > 0 && session.authMode === "github") {
+        for (const filePath of assetPaths) {
+          await deleteFileFromGitHub({
+            token: session.token,
+            target: session.repoTarget,
+            filePath,
+            commitMessage: `Remove ${singularLabel.toLowerCase()} asset: ${filePath}`,
+          });
         }
       }
 

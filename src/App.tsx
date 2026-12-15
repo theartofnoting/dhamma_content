@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { UI_DICTIONARY, type SiteLocale } from "./data/i18n";
 import type {
@@ -44,10 +44,17 @@ import { PracticeTipsSection } from "./components/PracticeTipsSection";
 import { EventsCalendarSection } from "./components/EventsCalendarSection";
 import { FormsEmbedSection } from "./components/FormsEmbedSection";
 import { Footer } from "./components/Footer";
-import { AdminPage } from "./components/AdminPage";
-import { BurmeseProofreadPage } from "./components/BurmeseProofreadPage";
 import { AudioDock, type ActiveAudioTrack } from "./components/AudioDock";
 import { BackToTopButton } from "./components/BackToTopButton";
+
+const AdminPage = lazy(() =>
+  import("./components/AdminPage").then((m) => ({ default: m.AdminPage }))
+);
+const BurmeseProofreadPage = lazy(() =>
+  import("./components/BurmeseProofreadPage").then((m) => ({
+    default: m.BurmeseProofreadPage,
+  }))
+);
 
 const EMPTY_ARCHIVE: ArchiveStoreData = {
   version: 2,
@@ -152,6 +159,8 @@ export default function App() {
     nonce: number;
   } | null>(null);
 
+  const loadGenerationRef = useRef(0);
+
   const loadAllData = useCallback(
     async (
       forceRefresh = false,
@@ -159,6 +168,7 @@ export default function App() {
       githubTokenOverride?: string,
       ignorePendingGuard = false
     ) => {
+      const generation = ++loadGenerationRef.current;
       const target = targetOverride ?? repoTarget;
       const ghToken =
         githubTokenOverride ??
@@ -178,6 +188,8 @@ export default function App() {
           fetchCatalog(forceRefresh, target, ghToken),
           fetchArchiveStore(target, ghToken),
         ]);
+        if (generation !== loadGenerationRef.current) return;
+
         setCatalog(catalogData);
         setArchive((prev) =>
           hasPendingAdminChanges && !ignorePendingGuard ? prev : archiveData
@@ -186,35 +198,48 @@ export default function App() {
           setActiveFormTabId(archiveData.formTabs[0].id);
         }
 
-        // Preload transcripts for both Discourses and Practice Guides
+        // Unblock first render immediately instead of waiting for every .txt file
+        setIsLoadingInitial(false);
+        setIsRefreshing(false);
+
+        // Hydrate transcript titles & previews in the background in small batches
         const flatRecords = catalogData.teachers.flatMap((t) => t.discourses);
-        const loadedPairs = await Promise.all(
-          flatRecords.map(async (d) => {
-            const tr = await fetchDiscourseTranscripts(
-              d,
-              target,
-              ghToken,
-              forceRefresh
-            );
-            return [d.id, tr] as const;
-          })
-        );
-        setTranscriptCache((prev) => {
-          const next = { ...prev };
-          for (const [id, tr] of loadedPairs) {
-            if (hasAnyTranscriptContent(tr) || !hasAnyTranscriptContent(prev[id])) {
-              next[id] = tr;
+        const BATCH_SIZE = 4;
+        for (let i = 0; i < flatRecords.length; i += BATCH_SIZE) {
+          if (generation !== loadGenerationRef.current) return;
+          const batch = flatRecords.slice(i, i + BATCH_SIZE);
+          const loadedPairs = await Promise.all(
+            batch.map(async (d) => {
+              const tr = await fetchDiscourseTranscripts(
+                d,
+                target,
+                ghToken,
+                forceRefresh
+              );
+              return [d.id, tr] as const;
+            })
+          );
+          if (generation !== loadGenerationRef.current) return;
+          setTranscriptCache((prev) => {
+            const next = { ...prev };
+            for (const [id, tr] of loadedPairs) {
+              if (
+                hasAnyTranscriptContent(tr) ||
+                !hasAnyTranscriptContent(prev[id])
+              ) {
+                next[id] = tr;
+              }
             }
-          }
-          return next;
-        });
+            return next;
+          });
+        }
       } catch (err) {
+        if (generation !== loadGenerationRef.current) return;
         setLoadError(
           err instanceof Error
             ? err.message
             : "Unable to load Vipassana Bhavana archive."
         );
-      } finally {
         setIsLoadingInitial(false);
         setIsRefreshing(false);
       }
@@ -794,46 +819,59 @@ export default function App() {
 
       <main className="flex-1">
         {viewMode === "admin" ? (
-          <AdminPage
-            dict={dict}
-            locale={locale}
-            session={adminSession}
-            archive={archive}
-            allDiscourses={allDiscourses}
-            allPracticeGuides={allPracticeGuides}
-            transcriptCache={transcriptCache}
-            hasPendingChanges={hasPendingAdminChanges}
-            onLoginSuccess={(nextSession) => {
-              setAdminSession(nextSession);
-              setRepoTarget(nextSession.repoTarget);
-              if (nextSession.authMode === "github" && nextSession.token) {
-                void loadAllData(
-                  true,
-                  nextSession.repoTarget,
-                  nextSession.token,
-                  true
-                );
+          <Suspense
+            fallback={
+              <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-center px-5 py-28 text-center">
+                <Loader2
+                  className="h-6 w-6 animate-spin text-[var(--accent)]"
+                  aria-hidden="true"
+                />
+              </div>
+            }
+          >
+            <AdminPage
+              dict={dict}
+              locale={locale}
+              session={adminSession}
+              archive={archive}
+              allDiscourses={allDiscourses}
+              allPracticeGuides={allPracticeGuides}
+              transcriptCache={transcriptCache}
+              hasPendingChanges={hasPendingAdminChanges}
+              onLoginSuccess={(nextSession) => {
+                setAdminSession(nextSession);
+                setRepoTarget(nextSession.repoTarget);
+                if (nextSession.authMode === "github" && nextSession.token) {
+                  void loadAllData(
+                    true,
+                    nextSession.repoTarget,
+                    nextSession.token,
+                    true
+                  );
+                }
+              }}
+              onChangeRepoTarget={(nextTarget) => {
+                setRepoTarget(nextTarget);
+                setAdminSession((prev) => ({ ...prev, repoTarget: nextTarget }));
+                void loadAllData(true, nextTarget, undefined, true);
+              }}
+              onLogout={() => {
+                handleAdminLogout();
+                handleGoHome();
+              }}
+              onUpdateArchive={(nextArchive, markPending = true) => {
+                setArchive(nextArchive);
+                if (markPending) setHasPendingAdminChanges(true);
+              }}
+              onMarkPublished={() => setHasPendingAdminChanges(false)}
+              onRefreshCatalog={() =>
+                loadAllData(true, undefined, undefined, true)
               }
-            }}
-            onChangeRepoTarget={(nextTarget) => {
-              setRepoTarget(nextTarget);
-              setAdminSession((prev) => ({ ...prev, repoTarget: nextTarget }));
-              void loadAllData(true, nextTarget, undefined, true);
-            }}
-            onLogout={() => {
-              handleAdminLogout();
-              handleGoHome();
-            }}
-            onUpdateArchive={(nextArchive, markPending = true) => {
-              setArchive(nextArchive);
-              if (markPending) setHasPendingAdminChanges(true);
-            }}
-            onMarkPublished={() => setHasPendingAdminChanges(false)}
-            onRefreshCatalog={() => loadAllData(true, undefined, undefined, true)}
-            onHydrateTranscript={handleHydrateTranscript}
-            onBackToSite={handleGoHome}
-            onOpenProofreadPage={() => handleOpenBurmeseProofread()}
-          />
+              onHydrateTranscript={handleHydrateTranscript}
+              onBackToSite={handleGoHome}
+              onOpenProofreadPage={() => handleOpenBurmeseProofread()}
+            />
+          </Suspense>
         ) : isLoadingInitial ? (
           <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-center px-5 py-28 text-center">
             <Loader2
@@ -858,15 +896,26 @@ export default function App() {
             </button>
           </div>
         ) : viewMode === "proofread" ? (
-          <BurmeseProofreadPage
-            allDiscourses={allDiscourses}
-            allPracticeGuides={allPracticeGuides}
-            initialCollection={proofreadTarget.collection}
-            initialSlug={proofreadTarget.slug}
-            repoTarget={repoTarget}
-            defaultLocale="my"
-            onExit={handleGoHome}
-          />
+          <Suspense
+            fallback={
+              <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-center px-5 py-28 text-center">
+                <Loader2
+                  className="h-6 w-6 animate-spin text-[var(--accent)]"
+                  aria-hidden="true"
+                />
+              </div>
+            }
+          >
+            <BurmeseProofreadPage
+              allDiscourses={allDiscourses}
+              allPracticeGuides={allPracticeGuides}
+              initialCollection={proofreadTarget.collection}
+              initialSlug={proofreadTarget.slug}
+              repoTarget={repoTarget}
+              defaultLocale="my"
+              onExit={handleGoHome}
+            />
+          </Suspense>
         ) : viewMode === "discourse-reader" && activeDiscourse ? (
           <BilingualReader
             dict={dict}

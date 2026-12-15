@@ -12,20 +12,14 @@ import {
   RotateCw,
   Search,
   Send,
-  ShieldAlert,
-  ShieldCheck,
   Undo2,
   Volume2,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import type { SiteLocale } from "../data/i18n";
 import type { DiscourseRecord, LoadedTranscripts } from "../data/lectures";
-import {
-  buildRawGitHubUrl,
-  fetchDiscourseTranscripts,
-  resolvePublicUrl,
-} from "../services/catalogClient";
+import { fetchDiscourseTranscripts } from "../services/catalogClient";
 import {
   auth,
   formatFirebaseAuthError,
@@ -49,18 +43,13 @@ import {
 } from "../shared/burmeseProofread";
 import type { GitHubRepoTarget } from "../types/archive";
 import { getDiscourseDisplayTitle } from "./ArchiveView";
-
-function formatDuration(seconds: number): string {
-  if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
-  const total = Math.floor(seconds);
-  const hrs = Math.floor(total / 3600);
-  const mins = Math.floor((total % 3600) / 60);
-  const secs = total % 60;
-  if (hrs > 0) {
-    return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-  }
-  return `${mins}:${String(secs).padStart(2, "0")}`;
-}
+import { ProofreadAuthGate } from "./proofread/ProofreadAuthGate";
+import {
+  formatDuration,
+  PROOFREAD_COPY,
+  type ProofreadUiLocale,
+} from "./proofread/proofreadCopy";
+import { useBurmeseAudioPlayer } from "./proofread/useBurmeseAudioPlayer";
 
 interface BurmeseProofreadPageProps {
   allDiscourses: DiscourseRecord[];
@@ -71,228 +60,6 @@ interface BurmeseProofreadPageProps {
   defaultLocale?: SiteLocale;
   onExit: () => void;
 }
-
-type ProofreadUiLocale = "my" | "vi" | "en";
-
-const COPY: Record<
-  ProofreadUiLocale,
-  {
-    pageTitle: string;
-    pageSubtitle: string;
-    backToLibrary: string;
-    loginHeading: string;
-    loginBody: string;
-    loginButton: string;
-    loginChecking: string;
-    deniedHeading: string;
-    deniedBody: string;
-    deniedInactive: string;
-    deniedTryAnother: string;
-    signedInAs: string;
-    signOut: string;
-    tabDiscourses: string;
-    tabPractice: string;
-    searchPlaceholder: string;
-    noItems: string;
-    loadingText: string;
-    titleLabel: string;
-    revertSegment: string;
-    editedMarker: string;
-    showReference: string;
-    hideReference: string;
-    referenceLabel: string;
-    audioHeading: string;
-    audioUnavailable: string;
-    audioTip: string;
-    replay5s: string;
-    forward5s: string;
-    speedLabel: string;
-    playFromHere: string;
-    playingNow: string;
-    submitHeading: string;
-    changesCount: (n: number) => string;
-    noChangesYet: string;
-    noteLabel: string;
-    notePlaceholder: string;
-    submitButton: string;
-    submitting: string;
-    submitSuccess: string;
-    resetAll: string;
-    mySubmissionsHeading: string;
-    noSubmissionsYet: string;
-    statusPending: string;
-    statusPrCreated: string;
-    statusRejected: string;
-    viewPr: string;
-    scopeNotice: string;
-  }
-> = {
-  my: {
-    pageTitle: "မြန်မာစာသား စစ်ဆေးပြင်ဆင်ရန်",
-    pageSubtitle:
-      "တရားတော်အသံဖိုင်ကို နားထောင်ရင်း မြန်မာစာလုံးပေါင်းနှင့် စာသားအမှားများကို အပိုဒ်လိုက် တိုက်ရိုက်ပြင်ဆင် ပေးပို့နိုင်ပါသည်။",
-    backToLibrary: "စာကြည့်တိုက်သို့ ပြန်သွားရန်",
-    loginHeading: "ခွင့်ပြုထားသော စာတည်းများသာ ဝင်ရောက်နိုင်ပါသည်",
-    loginBody:
-      "မြန်မာစာသား ပြင်ဆင်ရန်အတွက် စီမံခန့်ခွဲသူမှ ခွင့်ပြုထားပြီးသော Gmail အကောင့်ဖြင့် ဝင်ရောက်ပါ။",
-    loginButton: "ခွင့်ပြုထားသော Google အကောင့်ဖြင့် ဝင်ရောက်ရန်",
-    loginChecking: "ဝင်ရောက်ခွင့် စစ်ဆေးနေပါသည်...",
-    deniedHeading: "ဤအကောင့်အား ဝင်ရောက်ခွင့် မပြုထားသေးပါ",
-    deniedBody:
-      "လုံခြုံရေးအရ ခွင့်ပြုထားသော စာတည်းစာရင်းတွင် ပါဝင်သည့် Gmail များသာ ဝင်ရောက်နိုင်ပါသည်။ စီမံခန့်ခွဲသူထံ ဆက်သွယ်၍ ခွင့်ပြုချက် တောင်းခံပါ။",
-    deniedInactive:
-      "ဤအကောင့်၏ စာတည်းခွင့်ကို ယာယီပိတ်ထားပါသည်။ စီမံခန့်ခွဲသူထံ ဆက်သွယ်ပါ။",
-    deniedTryAnother: "အခြား Google အကောင့်ဖြင့် ဝင်ရောက်ရန်",
-    signedInAs: "ဝင်ရောက်ထားသူ",
-    signOut: "ထွက်ရန်",
-    tabDiscourses: "တရားတော်များ",
-    tabPractice: "ရှုမှတ်နည်းလမ်းညွှန်",
-    searchPlaceholder: "တရားတော်အမည် ရှာဖွေရန်...",
-    noItems: "မြန်မာစာသားဖိုင် ရှိသော တရားတော် မတွေ့ပါ။",
-    loadingText: "မြန်မာစာသားနှင့် အသံဖိုင် ဖွင့်နေပါသည်...",
-    titleLabel: "မြန်မာခေါင်းစဉ်",
-    revertSegment: "မူလအတိုင်းပြန်ထားရန်",
-    editedMarker: "ပြင်ဆင်ပြီး",
-    showReference: "အင်္ဂလိပ် / ဗီယက်နမ် ကိုးကားကြည့်ရန်",
-    hideReference: "ကိုးကားစာသား ပိတ်ရန်",
-    referenceLabel: "ကိုးကားစာသား (ဖတ်ရန်သာ)",
-    audioHeading: "မြန်မာတရားတော် အသံဖိုင် (တိုက်ဆိုင်နားထောင်ရန်)",
-    audioUnavailable: "ဤတရားတော်အတွက် မြန်မာအသံဖိုင် မရှိသေးပါ။",
-    audioTip: "စာပိုဒ်ဘေးရှိ အချိန် [MM:SS] ကို နှိပ်၍ ထိုနေရာမှ တိုက်ရိုက်နားထောင်နိုင်ပါသည်။",
-    replay5s: "-၅ စက္ကန့်",
-    forward5s: "+၅ စက္ကန့်",
-    speedLabel: "အမြန်နှုန်း",
-    playFromHere: "ဤအပိုဒ်မှ နားထောင်ရန်",
-    playingNow: "ဖွင့်နေသည်",
-    submitHeading: "ပြင်ဆင်ချက် ပေးပို့ရန်",
-    changesCount: (n) => `ပြင်ဆင်ထားသော အပိုဒ် ${n} ခု`,
-    noChangesYet: "ပြင်ဆင်ထားချက် မရှိသေးပါ",
-    noteLabel: "မှတ်ချက် (မဖြစ်မနေ မလိုပါ)",
-    notePlaceholder: "ဥပမာ - ပါဠိစာလုံးပေါင်းနှင့် ပုဒ်ဖြတ်များ ပြင်ဆင်ပြီးပါပြီ",
-    submitButton: "စစ်ဆေးအတည်ပြုရန် ပေးပို့မည်",
-    submitting: "ပေးပို့နေပါသည်...",
-    submitSuccess:
-      "ပြင်ဆင်ချက်ကို အောင်မြင်စွာ ပေးပို့ပြီးပါပြီ။ စီမံခန့်ခွဲသူမှ စစ်ဆေးပြီး GitHub Pull Request ဖြင့် အတည်ပြုပေးပါမည်။",
-    resetAll: "အားလုံးမူလအတိုင်း",
-    mySubmissionsHeading: "မိမိပေးပို့ထားသော ပြင်ဆင်ချက်များ",
-    noSubmissionsYet: "ပေးပို့ထားသော ပြင်ဆင်ချက် မရှိသေးပါ။",
-    statusPending: "စစ်ဆေးရန် စောင့်ဆိုင်းနေသည်",
-    statusPrCreated: "GitHub PR ဖွင့်ပြီး",
-    statusRejected: "ပြန်လည်ပြင်ဆင်ရန်",
-    viewPr: "PR ကြည့်ရန်",
-    scopeNotice: "မြန်မာစာသား (*_burm.txt) ကိုသာ ပြင်ဆင်ပေးပို့နိုင်ပါသည်။",
-  },
-  vi: {
-    pageTitle: "Hiệu đính văn bản tiếng Miến Điện",
-    pageSubtitle:
-      "Nghe đối chiếu trực tiếp pháp âm tiếng Miến và sửa lỗi chính tả từng đoạn văn bản cho Pháp thoại & Sổ tay thực hành.",
-    backToLibrary: "Quay lại thư viện",
-    loginHeading: "Chỉ dành cho biên tập viên được cấp quyền",
-    loginBody:
-      "Vui lòng đăng nhập bằng tài khoản Gmail đã được chủ sở hữu thêm vào danh sách hiệu đính tiếng Miến.",
-    loginButton: "Đăng nhập bằng Google được cấp quyền",
-    loginChecking: "Đang kiểm tra quyền truy cập...",
-    deniedHeading: "Tài khoản này chưa được cấp quyền hiệu đính",
-    deniedBody:
-      "Vì lý do bảo mật, hệ thống đã tự động đăng xuất tài khoản chưa có trong danh sách cho phép. Vui lòng liên hệ quản trị viên để được cấp quyền.",
-    deniedInactive:
-      "Quyền hiệu đính của tài khoản này hiện đang tạm khóa. Vui lòng liên hệ quản trị viên.",
-    deniedTryAnother: "Thử đăng nhập bằng tài khoản Google khác",
-    signedInAs: "Đã đăng nhập",
-    signOut: "Đăng xuất",
-    tabDiscourses: "Pháp thoại",
-    tabPractice: "Sổ tay thực hành",
-    searchPlaceholder: "Tìm tên bài hoặc số thứ tự...",
-    noItems: "Chưa có bài nào có tệp văn bản tiếng Miến.",
-    loadingText: "Đang tải văn bản tiếng Miến và pháp âm...",
-    titleLabel: "Tiêu đề tiếng Miến",
-    revertSegment: "Hoàn tác",
-    editedMarker: "Đã sửa",
-    showReference: "Hiện đối chiếu Anh / Việt (chỉ đọc)",
-    hideReference: "Ẩn bản đối chiếu",
-    referenceLabel: "Đối chiếu (chỉ đọc)",
-    audioHeading: "Pháp âm tiếng Miến đối chiếu",
-    audioUnavailable: "Bài này chưa có tệp pháp âm tiếng Miến.",
-    audioTip: "Bấm mốc [MM:SS] bên trái mỗi đoạn để nghe đúng câu đang sửa.",
-    replay5s: "-5 giây",
-    forward5s: "+5 giây",
-    speedLabel: "Tốc độ",
-    playFromHere: "Nghe từ đoạn này",
-    playingNow: "Đang phát",
-    submitHeading: "Gửi bản đề xuất sửa chữ",
-    changesCount: (n) => `${n} đoạn đã chỉnh sửa`,
-    noChangesYet: "Chưa có thay đổi nào",
-    noteLabel: "Ghi chú ngắn (tùy chọn)",
-    notePlaceholder: "VD: Đã sửa chính tả một số từ Pāli và dấu câu...",
-    submitButton: "Gửi bản sửa để duyệt",
-    submitting: "Đang gửi...",
-    submitSuccess:
-      "Đã gửi bản hiệu đính an toàn! Chủ sở hữu sẽ xem đối chiếu diff và tạo GitHub Pull Request.",
-    resetAll: "Hoàn tác tất cả",
-    mySubmissionsHeading: "Các bản bạn đã gửi",
-    noSubmissionsYet: "Bạn chưa gửi bản hiệu đính nào.",
-    statusPending: "Đang chờ duyệt",
-    statusPrCreated: "Đã tạo GitHub PR",
-    statusRejected: "Cần xem lại",
-    viewPr: "Xem PR",
-    scopeNotice: "Phạm vi tối thiểu: chỉ đề xuất sửa tệp tiếng Miến (*_burm.txt).",
-  },
-  en: {
-    pageTitle: "Burmese Text Proofreading",
-    pageSubtitle:
-      "Listen to the original Burmese audio while double-checking and fixing spelling errors paragraph by paragraph.",
-    backToLibrary: "Back to library",
-    loginHeading: "Authorized Editors Only",
-    loginBody:
-      "Sign in with a Google account explicitly authorized by the archive owner to proofread Burmese transcripts.",
-    loginButton: "Sign in with Authorized Google Account",
-    loginChecking: "Verifying editor authorization...",
-    deniedHeading: "This account is not authorized",
-    deniedBody:
-      "For security, unauthorized accounts are signed out automatically. Please ask the archive owner to add your Gmail to the proofreader allowlist.",
-    deniedInactive:
-      "Editor access for this account is currently paused. Please contact the archive owner.",
-    deniedTryAnother: "Try another Google account",
-    signedInAs: "Signed in",
-    signOut: "Sign out",
-    tabDiscourses: "Discourses",
-    tabPractice: "Practice Guides",
-    searchPlaceholder: "Search discourse or practice guide...",
-    noItems: "No items with a Burmese transcript were found.",
-    loadingText: "Loading Burmese text and audio...",
-    titleLabel: "Burmese Title",
-    revertSegment: "Revert",
-    editedMarker: "Edited",
-    showReference: "Show EN / VI reference (read-only)",
-    hideReference: "Hide reference",
-    referenceLabel: "Reference (read-only)",
-    audioHeading: "Burmese Audio Double-Check",
-    audioUnavailable: "No Burmese audio recording is attached to this item.",
-    audioTip: "Click any [MM:SS] timestamp on the left to hear that exact spoken passage.",
-    replay5s: "-5s",
-    forward5s: "+5s",
-    speedLabel: "Speed",
-    playFromHere: "Listen from here",
-    playingNow: "Playing",
-    submitHeading: "Submit Burmese Corrections",
-    changesCount: (n) => `${n} modified segment${n === 1 ? "" : "s"}`,
-    noChangesYet: "No changes yet",
-    noteLabel: "Optional note for owner",
-    notePlaceholder: "e.g., Fixed Pali spelling and punctuation in paragraphs 3–8",
-    submitButton: "Submit Corrections for Review",
-    submitting: "Submitting...",
-    submitSuccess:
-      "Corrections submitted safely. The owner will review the diff and open a GitHub Pull Request.",
-    resetAll: "Reset all",
-    mySubmissionsHeading: "Your Submitted Proposals",
-    noSubmissionsYet: "No submissions yet.",
-    statusPending: "Pending review",
-    statusPrCreated: "GitHub PR opened",
-    statusRejected: "Declined",
-    viewPr: "Open PR",
-    scopeNotice: "Least-privilege scope: edits apply strictly to Burmese (*_burm.txt) files.",
-  },
-};
 
 export function BurmeseProofreadPage({
   allDiscourses,
@@ -306,12 +73,14 @@ export function BurmeseProofreadPage({
   const [uiLang, setUiLang] = useState<ProofreadUiLocale>(
     defaultLocale === "vi" || defaultLocale === "en" ? defaultLocale : "my"
   );
-  const t = COPY[uiLang];
+  const t = PROOFREAD_COPY[uiLang];
 
   // Auth & Strict Allowlist State
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
-  const [accessState, setAccessState] = useState<EditorAccessResult | null>(null);
+  const [accessState, setAccessState] = useState<EditorAccessResult | null>(
+    null
+  );
   const [isVerifyingAccess, setIsVerifyingAccess] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [deniedInfo, setDeniedInfo] = useState<{
@@ -345,16 +114,7 @@ export function BurmeseProofreadPage({
   } | null>(null);
   const [myRevisions, setMyRevisions] = useState<BurmeseRevisionRecord[]>([]);
 
-  // Integrated Burmese Audio Double-Check Player State
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [audioAttemptIdx, setAudioAttemptIdx] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [playbackRate, setPlaybackRate] = useState<number>(1);
-  const [audioError, setAudioError] = useState<string | null>(null);
-
-  // Listen to Firebase auth & enforce Strict Allowlist (auto sign-out unauthorized accounts!)
+  // Listen to Firebase auth & enforce Strict Allowlist (auto sign-out unauthorized accounts)
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) {
       setAuthReady(true);
@@ -503,6 +263,14 @@ export function BurmeseProofreadPage({
     return pool.find((item) => item.id === selectedItemId) ?? pool[0] ?? null;
   }, [burmeseDiscourses, burmesePractice, collectionTab, selectedItemId]);
 
+  const audio = useBurmeseAudioPlayer({
+    selectedItem,
+    repoTarget,
+    editableDoc,
+    unavailableMessage: t.audioUnavailable,
+  });
+  const { resetAudio } = audio;
+
   // Load selected item's transcripts whenever authorized and item changes
   useEffect(() => {
     if (!accessState?.authorized || !selectedItem) return;
@@ -512,11 +280,7 @@ export function BurmeseProofreadPage({
     setLoadError(null);
     setSubmitBanner(null);
     setProofreaderNote("");
-    setAudioAttemptIdx(0);
-    setAudioError(null);
-    setIsPlaying(false);
-    setCurrentTime(0);
-    setDuration(0);
+    resetAudio();
 
     fetchDiscourseTranscripts(selectedItem, repoTarget)
       .then((tr) => {
@@ -541,50 +305,12 @@ export function BurmeseProofreadPage({
     return () => {
       cancelled = true;
     };
-  }, [accessState?.authorized, repoTarget, selectedItem]);
-
-  // Build resilient Burmese audio candidate URLs (local -> raw GitHub fallback for >10MB recordings)
-  const burmeseAudioCandidates = useMemo(() => {
-    const audioRefMeta = selectedItem?.audioFiles.burm;
-    if (!audioRefMeta) return [];
-    const candidates: string[] = [];
-    if (audioRefMeta.url) {
-      candidates.push(resolvePublicUrl(audioRefMeta.url));
-    }
-    if (audioRefMeta.path) {
-      const rawUrl = buildRawGitHubUrl(repoTarget, audioRefMeta.path, false);
-      if (!candidates.includes(rawUrl)) {
-        candidates.push(rawUrl);
-      }
-    }
-    return candidates;
-  }, [repoTarget, selectedItem]);
-
-  const activeAudioSrc = burmeseAudioCandidates[audioAttemptIdx] ?? "";
-
-  useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.playbackRate = playbackRate;
-    }
-  }, [playbackRate, activeAudioSrc]);
+  }, [accessState?.authorized, repoTarget, resetAudio, selectedItem]);
 
   const diffs = useMemo(
     () => (editableDoc ? computeEditableDocumentDiffs(editableDoc) : []),
     [editableDoc]
   );
-
-  // Determine which paragraph corresponds to current audio time
-  const activePlayingSegmentIndex = useMemo(() => {
-    if (!editableDoc || !isPlaying || currentTime <= 0) return -1;
-    let matched = -1;
-    for (let i = 0; i < editableDoc.segments.length; i += 1) {
-      const sec = editableDoc.segments[i].seconds;
-      if (sec !== null && sec <= currentTime + 0.5) {
-        matched = i;
-      }
-    }
-    return matched;
-  }, [currentTime, editableDoc, isPlaying]);
 
   const handleGoogleSignIn = async () => {
     setAuthError(null);
@@ -598,49 +324,6 @@ export function BurmeseProofreadPage({
       if (!raw.includes("popup-closed-by-user")) {
         setAuthError(formatFirebaseAuthError(err));
       }
-    }
-  };
-
-  const handleTogglePlay = () => {
-    const el = audioRef.current;
-    if (!el || !activeAudioSrc) return;
-    if (el.paused) {
-      void el.play().catch(() => {
-        setAudioError(t.audioUnavailable);
-      });
-    } else {
-      el.pause();
-    }
-  };
-
-  const handleJumpRelative = (deltaSeconds: number) => {
-    const el = audioRef.current;
-    if (!el || !activeAudioSrc) return;
-    const targetTime = Math.max(
-      0,
-      Math.min(el.duration || Number.MAX_SAFE_INTEGER, el.currentTime + deltaSeconds)
-    );
-    el.currentTime = targetTime;
-    setCurrentTime(targetTime);
-  };
-
-  const handlePlayFromTimestamp = (seconds: number | null) => {
-    const el = audioRef.current;
-    if (!el || !activeAudioSrc) return;
-    const seekSec = seconds ?? 0;
-    const applySeekAndPlay = () => {
-      el.currentTime = seekSec;
-      setCurrentTime(seekSec);
-      el.playbackRate = playbackRate;
-      void el.play().catch(() => {
-        setAudioError(t.audioUnavailable);
-      });
-    };
-    if (el.readyState >= 1) {
-      applySeekAndPlay();
-    } else {
-      el.addEventListener("loadedmetadata", applySeekAndPlay, { once: true });
-      el.load();
     }
   };
 
@@ -752,7 +435,6 @@ export function BurmeseProofreadPage({
       ).primary
     : "";
 
-  // Reference helper for optional read-only EN/VI cross-checking
   const getReferenceTextForSegment = (segIndex: number): string => {
     if (!loadedTranscripts) return "";
     const row = loadedTranscripts.rows[segIndex];
@@ -822,78 +504,16 @@ export function BurmeseProofreadPage({
       </header>
 
       <main className="mx-auto max-w-[1240px] px-4 py-8 sm:px-8 sm:py-10">
-        {/* Gate 1: Auth loading or strict allowlist login */}
-        {!authReady || isVerifyingAccess ? (
-          <div className="mx-auto max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
-            <Loader2
-              className="mx-auto h-7 w-7 animate-spin text-[var(--accent)]"
-              aria-hidden="true"
-            />
-            <p className="mt-4 text-sm text-[var(--text-secondary)]">
-              {t.loginChecking}
-            </p>
-          </div>
-        ) : !accessState?.authorized ? (
-          <div className="mx-auto max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 sm:p-10">
-            {deniedInfo ? (
-              <div className="space-y-4">
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
-                  <ShieldAlert className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
-                  {t.deniedHeading}
-                </h1>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                  {deniedInfo.reason === "inactive"
-                    ? t.deniedInactive
-                    : t.deniedBody}
-                </p>
-                {deniedInfo.email && (
-                  <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 font-mono text-xs text-[var(--text-secondary)]">
-                    {deniedInfo.email}
-                  </p>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void handleGoogleSignIn()}
-                  className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
-                >
-                  {t.deniedTryAnother}
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-5">
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
-                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <h1 className="font-serif text-2xl font-semibold text-[var(--text-primary)] [text-wrap:balance]">
-                    {t.loginHeading}
-                  </h1>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {t.loginBody}
-                  </p>
-                </div>
-                <p className="text-xs text-[var(--text-muted)]">
-                  {t.scopeNotice}
-                </p>
-                {authError && (
-                  <p className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
-                    {authError}
-                  </p>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void handleGoogleSignIn()}
-                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-lg bg-[var(--accent)] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
-                >
-                  {t.loginButton}
-                </button>
-              </div>
-            )}
-          </div>
+        {!authReady || isVerifyingAccess || !accessState?.authorized ? (
+          <ProofreadAuthGate
+            t={t}
+            isChecking={!authReady || isVerifyingAccess}
+            deniedInfo={deniedInfo}
+            authError={authError}
+            onGoogleSignIn={() => void handleGoogleSignIn()}
+          />
         ) : (
-          /* Gate 2: Authorized Editor Workspace (70/30 Unified 1240px Sanctuary) */
+          /* Authorized Editor Workspace (70/30 Unified 1240px Sanctuary) */
           <div className="space-y-6">
             {/* Compact Editor Context + Item Selector Bar */}
             <div className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-5">
@@ -951,7 +571,6 @@ export function BurmeseProofreadPage({
                   </div>
                 </div>
 
-                {/* Item picker dropdown */}
                 <div className="flex flex-1 items-center gap-2 lg:max-w-md lg:justify-end">
                   <select
                     aria-label="Select Burmese item to proofread"
@@ -1067,7 +686,7 @@ export function BurmeseProofreadPage({
                           const isEdited =
                             seg.text.trim() !== seg.originalText.trim();
                           const isCurrentAudioSeg =
-                            activePlayingSegmentIndex === seg.index;
+                            audio.activePlayingSegmentIndex === seg.index;
                           const refText = showReference
                             ? getReferenceTextForSegment(seg.index)
                             : "";
@@ -1092,20 +711,20 @@ export function BurmeseProofreadPage({
                                 <div className="flex items-center justify-between sm:flex-col sm:items-start sm:gap-2">
                                   <button
                                     type="button"
-                                    disabled={!activeAudioSrc}
+                                    disabled={!audio.activeAudioSrc}
                                     onClick={() =>
-                                      handlePlayFromTimestamp(seg.seconds)
+                                      audio.handlePlayFromTimestamp(seg.seconds)
                                     }
                                     title={t.playFromHere}
                                     className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs tabular-nums transition-colors ${
-                                      !activeAudioSrc
+                                      !audio.activeAudioSrc
                                         ? "cursor-default border-[var(--border-subtle)] text-[var(--text-muted)]"
                                         : isCurrentAudioSeg
                                           ? "border-[var(--accent)] bg-[var(--accent)] text-white"
                                           : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                                     }`}
                                   >
-                                    {activeAudioSrc ? (
+                                    {audio.activeAudioSrc ? (
                                       <Play
                                         className="h-3 w-3 shrink-0"
                                         aria-hidden="true"
@@ -1116,7 +735,9 @@ export function BurmeseProofreadPage({
                                         aria-hidden="true"
                                       />
                                     )}
-                                    <span>{seg.timestamp || `#${seg.index + 1}`}</span>
+                                    <span>
+                                      {seg.timestamp || `#${seg.index + 1}`}
+                                    </span>
                                   </button>
 
                                   <div className="flex items-center gap-2 text-[11px]">
@@ -1165,7 +786,8 @@ export function BurmeseProofreadPage({
                                     aria-label={`Burmese paragraph ${seg.timestamp || seg.index + 1}`}
                                     className="w-full resize-y rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[17px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                                     style={{
-                                      fontFamily: "'Noto Sans Myanmar', sans-serif",
+                                      fontFamily:
+                                        "'Noto Sans Myanmar', sans-serif",
                                       lineHeight: 1.95,
                                     }}
                                   />
@@ -1200,52 +822,51 @@ export function BurmeseProofreadPage({
                       <h2>{t.audioHeading}</h2>
                     </div>
 
-                    {activeAudioSrc ? (
+                    {audio.activeAudioSrc ? (
                       <div className="mt-4 space-y-3.5">
                         <audio
-                          ref={audioRef}
-                          src={activeAudioSrc}
+                          ref={audio.audioRef}
+                          src={audio.activeAudioSrc}
                           preload="metadata"
-                          onPlay={() => setIsPlaying(true)}
-                          onPause={() => setIsPlaying(false)}
-                          onEnded={() => setIsPlaying(false)}
-                          onLoadedMetadata={(e) => {
-                            setDuration(e.currentTarget.duration || 0);
-                            setAudioError(null);
-                          }}
-                          onTimeUpdate={(e) => {
-                            setCurrentTime(e.currentTarget.currentTime || 0);
-                          }}
-                          onError={() => {
-                            if (
-                              audioAttemptIdx + 1 <
-                              burmeseAudioCandidates.length
-                            ) {
-                              setAudioAttemptIdx((i) => i + 1);
-                            } else {
-                              setAudioError(t.audioUnavailable);
-                            }
-                          }}
+                          onPlay={audio.audioEventHandlers.onPlay}
+                          onPause={audio.audioEventHandlers.onPause}
+                          onEnded={audio.audioEventHandlers.onEnded}
+                          onLoadedMetadata={(e) =>
+                            audio.audioEventHandlers.onLoadedMetadata(
+                              e.currentTarget.duration
+                            )
+                          }
+                          onTimeUpdate={(e) =>
+                            audio.audioEventHandlers.onTimeUpdate(
+                              e.currentTarget.currentTime
+                            )
+                          }
+                          onError={audio.handleAudioError}
                         />
 
                         {/* Primary playback controls: -5s, Play/Pause, +5s */}
                         <div className="flex items-center justify-between gap-2">
                           <button
                             type="button"
-                            onClick={() => handleJumpRelative(-5)}
+                            onClick={() => audio.handleJumpRelative(-5)}
                             className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
                           >
-                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                            <RotateCcw
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
                             <span>{t.replay5s}</span>
                           </button>
 
                           <button
                             type="button"
-                            onClick={handleTogglePlay}
-                            aria-label={isPlaying ? "Pause audio" : "Play audio"}
+                            onClick={audio.handleTogglePlay}
+                            aria-label={
+                              audio.isPlaying ? "Pause audio" : "Play audio"
+                            }
                             className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white transition-colors hover:bg-[var(--accent-hover)]"
                           >
-                            {isPlaying ? (
+                            {audio.isPlaying ? (
                               <Pause className="h-5 w-5" aria-hidden="true" />
                             ) : (
                               <Play
@@ -1257,11 +878,14 @@ export function BurmeseProofreadPage({
 
                           <button
                             type="button"
-                            onClick={() => handleJumpRelative(5)}
+                            onClick={() => audio.handleJumpRelative(5)}
                             className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
                           >
                             <span>{t.forward5s}</span>
-                            <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                            <RotateCw
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
                           </button>
                         </div>
 
@@ -1270,29 +894,35 @@ export function BurmeseProofreadPage({
                           <input
                             type="range"
                             min={0}
-                            max={duration || 100}
+                            max={audio.duration || 100}
                             step={0.5}
-                            value={Math.min(currentTime, duration || 100)}
-                            onChange={(e) => {
-                              const next = Number(e.target.value);
-                              if (audioRef.current) {
-                                audioRef.current.currentTime = next;
-                              }
-                              setCurrentTime(next);
-                            }}
+                            value={Math.min(
+                              audio.currentTime,
+                              audio.duration || 100
+                            )}
+                            onChange={(e) =>
+                              audio.handleSeek(Number(e.target.value))
+                            }
                             aria-label="Audio timeline"
                             className="h-1.5 w-full cursor-pointer accent-[var(--accent)]"
                           />
                           <div className="flex items-center justify-between font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-                            <span>{formatDuration(currentTime)}</span>
-                            <span>{duration ? formatDuration(duration) : "--:--"}</span>
+                            <span>{formatDuration(audio.currentTime)}</span>
+                            <span>
+                              {audio.duration
+                                ? formatDuration(audio.duration)
+                                : "--:--"}
+                            </span>
                           </div>
                         </div>
 
                         {/* Speed selector */}
                         <div className="flex items-center justify-between gap-2 pt-1">
                           <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Volume2
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
                             {t.speedLabel}
                           </span>
                           <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 text-xs">
@@ -1300,9 +930,9 @@ export function BurmeseProofreadPage({
                               <button
                                 key={speed}
                                 type="button"
-                                onClick={() => setPlaybackRate(speed)}
+                                onClick={() => audio.setPlaybackRate(speed)}
                                 className={`rounded-md px-2.5 py-1 font-mono tabular-nums transition-colors ${
-                                  playbackRate === speed
+                                  audio.playbackRate === speed
                                     ? "bg-[var(--accent)] text-white"
                                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                                 }`}
@@ -1313,8 +943,10 @@ export function BurmeseProofreadPage({
                           </div>
                         </div>
 
-                        {audioError && (
-                          <p className="text-xs text-amber-700">{audioError}</p>
+                        {audio.audioError && (
+                          <p className="text-xs text-amber-700">
+                            {audio.audioError}
+                          </p>
                         )}
                         <p className="text-xs leading-relaxed text-[var(--text-muted)]">
                           {t.audioTip}
@@ -1328,7 +960,7 @@ export function BurmeseProofreadPage({
                   </section>
 
                   {/* 2. Submit Corrections Panel */}
-                  <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
+                  <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
                     <div className="flex items-center justify-between gap-2">
                       <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                         {t.submitHeading}
@@ -1407,7 +1039,7 @@ export function BurmeseProofreadPage({
                   </section>
 
                   {/* 3. Proofreader's Own Submission History */}
-                  <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
+                  <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
                     <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                       {t.mySubmissionsHeading}
                     </h2>
@@ -1418,7 +1050,10 @@ export function BurmeseProofreadPage({
                     ) : (
                       <ul className="divide-y divide-[var(--border-subtle)]">
                         {myRevisions.slice(0, 6).map((rev) => (
-                          <li key={rev.id} className="py-2.5 first:pt-0 last:pb-0">
+                          <li
+                            key={rev.id}
+                            className="py-2.5 first:pt-0 last:pb-0"
+                          >
                             <p className="truncate text-xs font-medium text-[var(--text-primary)]">
                               {rev.itemTitle}
                             </p>

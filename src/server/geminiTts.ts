@@ -1,0 +1,786 @@
+import { GoogleGenAI } from "@google/genai";
+import fs from "node:fs";
+import path from "node:path";
+
+export const GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts";
+export const GEMINI_TTS_FLASH_MODEL = "gemini-3.8-flash-tts";
+export const DEFAULT_GEMINI_VOICE = "Charon";
+export const TARGET_SAMPLE_RATE = 24000;
+
+export type TtsTargetLang = "eng" | "viet";
+
+// Audio TTS requires v1beta (SDK 3.0+ defaults to v1).
+export const audioAi = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+  apiVersion: "v1beta",
+  httpOptions: {
+    headers: {
+      "User-Agent": "aistudio-build",
+    },
+  },
+});
+
+/**
+ * Canonical Pāli dictionary covering Ovāda Kathā discourses (001-012) and
+ * practice guides, adapted from make_tts.py with authentic Theravāda phonetics
+ * for both English and Vietnamese narration.
+ */
+interface PaliPronunciationEntry {
+  /** Match patterns (case-insensitive, word-bounded). */
+  match: RegExp;
+  /** Diacritic spelling to use inside English text so TTS reads vowel lengths & palatals accurately. */
+  enDisplay: string;
+  /** Phonetic hint passed into speech_metadata.style when this term appears in a chunk. */
+  hintEn: string;
+  hintVi: string;
+}
+
+function paliPattern(body: string): RegExp {
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${body})(?![\\p{L}\\p{N}])`, "giu");
+}
+
+const PALI_GLOSSARY: PaliPronunciationEntry[] = [
+  {
+    match: paliPattern(
+      "Vayadhamm[aā]\\s+sa[nṅ]kh[aā]r[aā]\\s+appam[aā]dena\\s+samp[aā]detha"
+    ),
+    enDisplay: "Vayadhammā saṅkhārā appamādena sampādetha",
+    hintEn:
+      "Vayadhammā saṅkhārā appamādena sampādetha = 'va-ya-dham-mah, sang-khah-rah, ap-pa-mah-de-na sam-pah-de-tha' (soft aspirated dh/kh/th, crisp tapped r)",
+    hintVi:
+      "Vayadhammā saṅkhārā appamādena sampādetha đọc là 'va-ya-đham-ma, sang-kha-ra, áp-pa-ma-đê-na sam-pa-đê-tha' (âm r rung rõ, không đọc thành d/z)",
+  },
+  {
+    match: paliPattern("Pacchima\\s+Ov[aā]da"),
+    enDisplay: "Pacchima Ovāda",
+    hintEn:
+      "Pacchima Ovāda = 'pat-chi-ma oh-vah-da' (geminated t-ch, NOT 'pack-ee-ma')",
+    hintVi: "Pacchima Ovāda đọc là 'pát-chi-ma ô-va-đa'",
+  },
+  {
+    match: paliPattern("Ov[aā]da\\s+Kath[aā]"),
+    enDisplay: "Ovāda Kathā",
+    hintEn: "Ovāda Kathā = 'oh-vah-da ka-thah' (aspirated th, open vowels)",
+    hintVi: "Ovāda Kathā đọc là 'ô-va-đa ka-tha'",
+  },
+  {
+    match: paliPattern("[AĀ]j[iī]va[tṭ][tṭ]hamaka-s[iī]la"),
+    enDisplay: "Ājīvaṭṭhamaka-sīla",
+    hintEn: "Ājīvaṭṭhamaka-sīla = 'ah-jee-vat-tha-ma-ka see-la'",
+    hintVi: "Ājīvaṭṭhamaka-sīla đọc là 'a-gi-vát-tha-ma-ka si-la'",
+  },
+  {
+    match: paliPattern("yoniso\\s+manasik[aā]ra"),
+    enDisplay: "yoniso manasikāra",
+    hintEn: "yoniso manasikāra = 'yo-ni-so ma-na-si-kah-ra' (clear tapped r)",
+    hintVi: "yoniso manasikāra đọc là 'yô-ni-sô ma-na-si-ka-ra' (r rung rõ)",
+  },
+  {
+    match: paliPattern("Parinibb[aā]na"),
+    enDisplay: "Parinibbāna",
+    hintEn: "Parinibbāna = 'pa-ri-nib-bah-na' (tapped r, double b)",
+    hintVi: "Parinibbāna đọc là 'pa-ri-níp-ba-na'",
+  },
+  {
+    match: paliPattern("Nibb[aā]na"),
+    enDisplay: "Nibbāna",
+    hintEn: "Nibbāna = 'nib-bah-na'",
+    hintVi: "Nibbāna đọc là 'níp-ba-na'",
+  },
+  {
+    match: paliPattern("suta-pa[nñ][nñ][aā]"),
+    enDisplay: "suta-paññā",
+    hintEn: "suta-paññā = 'su-ta pan-nyah' (palatal ññ = n-ny, NOT 'pan-na')",
+    hintVi: "suta-paññā đọc là 'su-ta păn-nha'",
+  },
+  {
+    match: paliPattern("dhamma-p[iī]ti"),
+    enDisplay: "dhamma-pīti",
+    hintEn: "dhamma-pīti = 'dham-ma pee-ti' (long ee)",
+    hintVi: "dhamma-pīti đọc là 'đăm-ma pi-ti'",
+  },
+  {
+    match: paliPattern("cetan[aā]"),
+    enDisplay: "cetanā",
+    hintEn: "cetanā = 'che-ta-nah' ('c' is ALWAYS 'ch', never 's')",
+    hintVi: "cetanā đọc là 'chê-ta-na' (âm c đọc là ch)",
+  },
+  {
+    match: paliPattern("mu[nñ]ca"),
+    enDisplay: "muñca",
+    hintEn: "muñca = 'mun-cha' (palatal ñc = n-ch, never 'munka')",
+    hintVi: "muñca đọc là 'mun-cha'",
+  },
+  {
+    match: paliPattern("pubba"),
+    enDisplay: "pubba",
+    hintEn: "pubba = 'pub-ba' (geminated b)",
+    hintVi: "pubba đọc là 'púp-ba'",
+  },
+  {
+    match: paliPattern("apara"),
+    enDisplay: "apara",
+    hintEn: "apara = 'a-pa-ra' (clear tapped r)",
+    hintVi: "apara đọc là 'a-pa-ra' (âm r rõ)",
+  },
+  {
+    match: paliPattern("sam[aā]dhi"),
+    enDisplay: "samādhi",
+    hintEn: "samādhi = 'sa-mah-dhi'",
+    hintVi: "samādhi đọc là 'sa-ma-đi'",
+  },
+  {
+    match: paliPattern("s[iī]la"),
+    enDisplay: "sīla",
+    hintEn: "sīla = 'see-la'",
+    hintVi: "sīla đọc là 'si-la'",
+  },
+  {
+    match: paliPattern("d[aā]na"),
+    enDisplay: "dāna",
+    hintEn: "dāna = 'dah-na'",
+    hintVi: "dāna đọc là 'đa-na'",
+  },
+  {
+    match: paliPattern("viriya"),
+    enDisplay: "viriya",
+    hintEn: "viriya = 'vi-ri-ya' (clear tapped r)",
+    hintVi: "viriya đọc là 'vi-ri-ya' (âm r rung rõ, không đọc 'vi-di-a')",
+  },
+  {
+    match: paliPattern("saddh[aā]"),
+    enDisplay: "saddhā",
+    hintEn: "saddhā = 'sad-dhah' (aspirated d-dh)",
+    hintVi: "saddhā đọc là 'sát-đa'",
+  },
+  {
+    match: paliPattern("appam[aā]da"),
+    enDisplay: "appamāda",
+    hintEn: "appamāda = 'ap-pa-mah-da'",
+    hintVi: "appamāda đọc là 'áp-pa-ma-đa'",
+  },
+  {
+    match: paliPattern("hiri"),
+    enDisplay: "hiri",
+    hintEn: "hiri = 'hi-ri' (clear tapped r)",
+    hintVi: "hiri đọc là 'hi-ri' (âm r rung rõ, không đọc 'hi-di')",
+  },
+  {
+    match: paliPattern("ottappa"),
+    enDisplay: "ottappa",
+    hintEn: "ottappa = 'ot-tap-pa' (geminated tt and pp)",
+    hintVi: "ottappa đọc là 'ót-táp-pa'",
+  },
+  {
+    match: paliPattern("santi"),
+    enDisplay: "santi",
+    hintEn: "santi = 'san-ti'",
+    hintVi: "santi đọc là 'san-ti'",
+  },
+  {
+    match: paliPattern("moha"),
+    enDisplay: "moha",
+    hintEn: "moha = 'moh-ha'",
+    hintVi: "moha đọc là 'mô-ha'",
+  },
+  {
+    match: paliPattern("S[aā]dhu(?:\\s*[!,.…]+\\s*S[aā]dhu)*"),
+    enDisplay: "Sādhu, Sādhu, Sādhu",
+    hintEn:
+      "Sādhu = 'sah-dhoo', spoken calmly and reverently with a gentle pause between each repetition",
+    hintVi: "Sādhu đọc trang nghiêm, chậm rãi 'sa-đu'",
+  },
+  {
+    match: paliPattern("Vipassan[aā]"),
+    enDisplay: "Vipassanā",
+    hintEn: "Vipassanā = 'vi-pas-sa-nah'",
+    hintVi: "Vipassanā đọc là 'vi-pát-sa-na'",
+  },
+  {
+    match: paliPattern("sa[nṅ]kh[aā]ra"),
+    enDisplay: "saṅkhāra",
+    hintEn: "saṅkhāra = 'sang-khah-ra'",
+    hintVi: "saṅkhāra đọc là 'sang-kha-ra'",
+  },
+];
+
+export interface SegmentAudit {
+  durSec: number;
+  peakAmp: number;
+  rmsAmp: number;
+  maxGapSec: number;
+  passed: boolean;
+  reason: string;
+}
+
+export interface GeneratedAudioResult {
+  outputPath: string;
+  chunkCount: number;
+  durationSec: number;
+  sizeBytes: number;
+  minPeakAmp: number;
+  maxGapSec: number;
+}
+
+/**
+ * Clean transcript text (supports plain or '[MM:SS] Speaker N' formats),
+ * filter out cross-language Title lines, and normalize punctuation & Pāli spelling.
+ */
+export function prepareTranscriptForTts(
+  raw: string,
+  lang: TtsTargetLang
+): string[] {
+  const paragraphs: string[] = [];
+
+  for (const rawLine of raw.split(/\r?\n/)) {
+    let line = rawLine.trim();
+    if (!line || line.startsWith("# ")) continue;
+
+    // Filter out non-target language Title lines (e.g., 007_eng.txt includes a Vietnamese Title line)
+    if (lang === "eng" && /^Title\s*\(\s*Vietnamese\s*\)\s*:/i.test(line)) {
+      continue;
+    }
+    if (lang === "viet" && /^Title\s*\(\s*English\s*\)\s*:/i.test(line)) {
+      continue;
+    }
+
+    // Strip "Title (English/Vietnamese):" prefix
+    line = line.replace(/^Title\s*\([^)]+\)\s*:\s*/i, "");
+
+    // Strip "[MM:SS] Speaker N:" or "[MM:SS] Speaker N " prefixes
+    line = line.replace(
+      /^\[\d{1,2}:\d{2}(?::\d{2})?\]\s*Speaker\s+\d+\s*:?\s*/i,
+      ""
+    );
+
+    if (!line) continue;
+
+    // Language-specific normalization from make_tts.py
+    if (lang === "viet") {
+      line = line
+        .replace(/Pyit Taing Htaung/g, "Pít Taing Thoong")
+        .replace(/\bv\.v\./g, "vân vân");
+    } else {
+      line = line
+        .replace(/\bshoo-tay\b/gi, "shoo tay")
+        .replace(/\bwanting-to-move\b/gi, "wanting to move");
+    }
+
+    // Replace em/en dashes with natural spoken pauses
+    line = line.replace(/\s*[—–]\s*/g, ", ");
+    // Normalize repeated Sadhu! Sadhu! Sadhu! into calm reverent pacing
+    if (lang === "eng") {
+      line = line.replace(
+        /\bSadhu!\s*Sadhu!\s*Sadhu!/gi,
+        "Sādhu... Sādhu... Sādhu."
+      );
+      // Upgrade ASCII Pāli spellings to canonical diacritics for clearer TTS phonetics
+      for (const entry of PALI_GLOSSARY) {
+        if (entry.match.source.includes("S[aā]dhu")) continue;
+        line = line.replace(entry.match, entry.enDisplay);
+      }
+    } else {
+      // Gentle pause for closing Vietnamese blessing
+      line = line.replace(
+        /Lành thay!\s*Lành thay!\s*Lành thay!/g,
+        "Lành thay... Lành thay... Lành thay."
+      );
+    }
+
+    line = line.replace(/[ \t]{2,}/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
+    if (line) {
+      paragraphs.push(line);
+    }
+  }
+
+  return paragraphs;
+}
+
+/**
+ * Group paragraphs into short chunks (<= maxChars) to prevent AudioLM drift
+ * or repetition loops while minimizing API calls on the free tier.
+ */
+export function chunkParagraphsForTts(
+  paragraphs: string[],
+  maxChars = 680
+): string[] {
+  const chunks: string[] = [];
+  let current = "";
+
+  for (const para of paragraphs) {
+    if (!current) {
+      current = para;
+      continue;
+    }
+    const candidate = `${current}\n\n${para}`;
+    if (candidate.length <= maxChars) {
+      current = candidate;
+    } else {
+      chunks.push(current);
+      current = para;
+    }
+  }
+  if (current) {
+    chunks.push(current);
+  }
+  return chunks;
+}
+
+/**
+ * Build a contemplative Theravāda style prompt with dynamic Pāli phonetic cues
+ * matched to the exact terms present in the current chunk.
+ */
+export function buildStyleDirective(chunkText: string, lang: TtsTargetLang): string {
+  const matchedHints: string[] = [];
+  for (const entry of PALI_GLOSSARY) {
+    entry.match.lastIndex = 0;
+    if (entry.match.test(chunkText)) {
+      matchedHints.push(lang === "eng" ? entry.hintEn : entry.hintVi);
+    }
+  }
+
+  if (lang === "eng") {
+    const base =
+      "Calm, warm, reverent Theravāda Buddhist Dhamma narrator speaking slowly (~0.85x pace), clearly, and contemplatively with natural pauses between paragraphs. Never rush or sound robotic. Pronounce all Pāli terms with authentic Theravāda Pāli phonetics (open vowels, tapped r, soft dental t/d, 'c' always as 'ch', 'ñ' as 'ny').";
+    return matchedHints.length > 0
+      ? `${base} Key Pāli pronunciations in this passage: ${matchedHints.join("; ")}.`
+      : base;
+  }
+
+  const base =
+    "Giọng nam trầm ấm, trang nghiêm, chậm rãi (~0.85x) và tĩnh tại như giảng sư Phật giáo Nguyên thủy Theravāda, ngắt nghỉ rõ ràng giữa các câu và đoạn. Đọc tiếng Việt tự nhiên chuẩn xác, đồng thời phát âm chuẩn các thuật ngữ Pāli (âm 'r' rung nhẹ rõ ràng, tuyệt đối không đọc thành 'd/z', âm 'c' đọc 'ch', âm 'ñ' đọc 'nh').";
+  return matchedHints.length > 0
+    ? `${base} Lưu ý phát âm Pāli trong đoạn này: ${matchedHints.join("; ")}.`
+    : base;
+}
+
+interface ParsedWav {
+  channels: number;
+  bitsPerSample: number;
+  sampleRate: number;
+  pcm: Buffer;
+}
+
+/**
+ * Robust RIFF/WAVE parser (supports non-44-byte headers with extra metadata chunks).
+ */
+export function parseWavBuffer(wavBuf: Buffer): ParsedWav {
+  if (
+    wavBuf.length < 44 ||
+    wavBuf.toString("ascii", 0, 4) !== "RIFF" ||
+    wavBuf.toString("ascii", 8, 12) !== "WAVE"
+  ) {
+    throw new Error("Invalid WAV payload: missing RIFF/WAVE header.");
+  }
+
+  let offset = 12;
+  let channels = 1;
+  let sampleRate = TARGET_SAMPLE_RATE;
+  let bitsPerSample = 16;
+  let pcm: Buffer | null = null;
+
+  while (offset + 8 <= wavBuf.length) {
+    const chunkId = wavBuf.toString("ascii", offset, offset + 4);
+    const chunkSize = wavBuf.readUInt32LE(offset + 4);
+    const dataStart = offset + 8;
+    const dataEnd = Math.min(wavBuf.length, dataStart + chunkSize);
+
+    if (chunkId === "fmt " && chunkSize >= 16) {
+      channels = wavBuf.readUInt16LE(dataStart + 2);
+      sampleRate = wavBuf.readUInt32LE(dataStart + 4);
+      bitsPerSample = wavBuf.readUInt16LE(dataStart + 14);
+    } else if (chunkId === "data") {
+      pcm = wavBuf.subarray(dataStart, dataEnd);
+    }
+
+    offset = dataStart + chunkSize + (chunkSize % 2);
+  }
+
+  if (!pcm || pcm.length === 0) {
+    throw new Error("Invalid WAV payload: missing audio data chunk.");
+  }
+
+  return { channels, bitsPerSample, sampleRate, pcm };
+}
+
+/**
+ * Trim excess leading/trailing silence and apply 6ms linear micro-fades
+ * (ported from make_tts.py to avoid clicks at chunk boundaries).
+ */
+export function trimAndFadePcm(
+  wavBuf: Buffer,
+  threshold = 160,
+  keepPadMs = 35,
+  fadeMs = 6
+): { pcm: Buffer; sampleRate: number; channels: number; bitsPerSample: number } {
+  const parsed = parseWavBuffer(wavBuf);
+  const { channels, bitsPerSample, sampleRate, pcm } = parsed;
+  if (channels !== 1 || bitsPerSample !== 16 || pcm.length < 2) {
+    return { pcm, sampleRate, channels, bitsPerSample };
+  }
+
+  const sampleCount = Math.floor(pcm.length / 2);
+  let first = 0;
+  while (first < sampleCount && Math.abs(pcm.readInt16LE(first * 2)) <= threshold) {
+    first += 1;
+  }
+  let last = sampleCount - 1;
+  while (last >= first && Math.abs(pcm.readInt16LE(last * 2)) <= threshold) {
+    last -= 1;
+  }
+
+  if (first > last) {
+    return { pcm: Buffer.alloc(0), sampleRate, channels, bitsPerSample };
+  }
+
+  const padSamples = Math.floor((sampleRate * keepPadMs) / 1000);
+  const start = Math.max(0, first - padSamples);
+  const end = Math.min(sampleCount, last + padSamples + 1);
+  const outSamples = end - start;
+  const trimmed = Buffer.allocUnsafe(outSamples * 2);
+  pcm.copy(trimmed, 0, start * 2, end * 2);
+
+  const fadeSamples = Math.min(
+    Math.floor(outSamples / 2),
+    Math.floor((sampleRate * fadeMs) / 1000)
+  );
+  for (let i = 0; i < fadeSamples; i += 1) {
+    const scale = i / fadeSamples;
+    const headVal = Math.round(trimmed.readInt16LE(i * 2) * scale);
+    trimmed.writeInt16LE(headVal, i * 2);
+    const tailIdx = (outSamples - 1 - i) * 2;
+    const tailVal = Math.round(trimmed.readInt16LE(tailIdx) * scale);
+    trimmed.writeInt16LE(tailVal, tailIdx);
+  }
+
+  return { pcm: trimmed, sampleRate, channels, bitsPerSample };
+}
+
+/**
+ * Audit a synthesized WAV chunk for loudness, dead silence gaps, and
+ * anti-looping / anti-truncation duration sanity (ported from make_tts.py).
+ */
+export function auditWavChunk(wavBuf: Buffer, plainText: string): SegmentAudit {
+  let trimmed: ReturnType<typeof trimAndFadePcm>;
+  try {
+    trimmed = trimAndFadePcm(wavBuf);
+  } catch (err) {
+    return {
+      durSec: 0,
+      peakAmp: 0,
+      rmsAmp: 0,
+      maxGapSec: 0,
+      passed: false,
+      reason: err instanceof Error ? err.message : "Invalid WAV",
+    };
+  }
+
+  const { pcm, sampleRate, channels, bitsPerSample } = trimmed;
+  if (channels !== 1 || bitsPerSample !== 16 || sampleRate <= 0) {
+    return {
+      durSec: 0,
+      peakAmp: 0,
+      rmsAmp: 0,
+      maxGapSec: 0,
+      passed: false,
+      reason: `Unexpected WAV params (${channels}ch, ${bitsPerSample}bit, ${sampleRate}Hz)`,
+    };
+  }
+
+  const n = Math.floor(pcm.length / 2);
+  if (n === 0) {
+    return {
+      durSec: 0,
+      peakAmp: 0,
+      rmsAmp: 0,
+      maxGapSec: 0,
+      passed: false,
+      reason: "Empty audio after silence trim",
+    };
+  }
+
+  const durSec = n / sampleRate;
+  if (durSec < 0.25) {
+    return {
+      durSec,
+      peakAmp: 0,
+      rmsAmp: 0,
+      maxGapSec: 0,
+      passed: false,
+      reason: `Duration too short (${durSec.toFixed(2)}s)`,
+    };
+  }
+
+  let peakAmp = 0;
+  let sumSq = 0;
+  for (let i = 0; i < n; i += 1) {
+    const s = pcm.readInt16LE(i * 2);
+    const a = Math.abs(s);
+    if (a > peakAmp) peakAmp = a;
+    sumSq += s * s;
+  }
+  const rmsAmp = Math.round(Math.sqrt(sumSq / n));
+
+  if (peakAmp < 500 || rmsAmp < 80) {
+    return {
+      durSec,
+      peakAmp,
+      rmsAmp,
+      maxGapSec: 0,
+      passed: false,
+      reason: `Audio too quiet (peak=${peakAmp}, rms=${rmsAmp})`,
+    };
+  }
+
+  // Check longest dead silence gap (50ms blocks)
+  const block = Math.max(1, Math.floor(sampleRate * 0.05));
+  let silentBlocks = 0;
+  let maxSilentBlocks = 0;
+  for (let i = 0; i < n; i += block) {
+    const end = Math.min(n, i + block);
+    let blockPeak = 0;
+    for (let j = i; j < end; j += 1) {
+      const a = Math.abs(pcm.readInt16LE(j * 2));
+      if (a > blockPeak) blockPeak = a;
+    }
+    if (blockPeak <= 120) {
+      silentBlocks += 1;
+      if (silentBlocks > maxSilentBlocks) maxSilentBlocks = silentBlocks;
+    } else {
+      silentBlocks = 0;
+    }
+  }
+  const maxGapSec = maxSilentBlocks * 0.05;
+  if (maxGapSec > 3.5) {
+    return {
+      durSec,
+      peakAmp,
+      rmsAmp,
+      maxGapSec,
+      passed: false,
+      reason: `Abnormal internal silence gap (${maxGapSec.toFixed(2)}s)`,
+    };
+  }
+
+  const charCount = plainText.replace(/\s+/g, " ").trim().length;
+  const maxSaneSec = Math.max(12, charCount * 0.2 + 8);
+  if (durSec > maxSaneSec) {
+    return {
+      durSec,
+      peakAmp,
+      rmsAmp,
+      maxGapSec,
+      passed: false,
+      reason: `Suspected AudioLM repetition loop (${durSec.toFixed(1)}s > ${maxSaneSec.toFixed(1)}s for ${charCount} chars)`,
+    };
+  }
+  if (charCount >= 60 && durSec < charCount * 0.025) {
+    return {
+      durSec,
+      peakAmp,
+      rmsAmp,
+      maxGapSec,
+      passed: false,
+      reason: `Suspected truncated narration (${durSec.toFixed(1)}s for ${charCount} chars)`,
+    };
+  }
+
+  return { durSec, peakAmp, rmsAmp, maxGapSec, passed: true, reason: "OK" };
+}
+
+function buildWavFile(
+  pcmBuffers: Buffer[],
+  sampleRate: number,
+  channels = 1,
+  bitsPerSample = 16
+): Buffer {
+  const pcmData = Buffer.concat(pcmBuffers);
+  const byteRate = (sampleRate * channels * bitsPerSample) / 8;
+  const blockAlign = (channels * bitsPerSample) / 8;
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0, "ascii");
+  header.writeUInt32LE(36 + pcmData.length, 4);
+  header.write("WAVE", 8, "ascii");
+  header.write("fmt ", 12, "ascii");
+  header.writeUInt32LE(16, 16); // PCM fmt chunk size
+  header.writeUInt16LE(1, 20); // PCM format = 1
+  header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitsPerSample, 34);
+  header.write("data", 36, "ascii");
+  header.writeUInt32LE(pcmData.length, 40);
+  return Buffer.concat([header, pcmData]);
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function synthesizeChunkWithRetry(
+  chunkText: string,
+  lang: TtsTargetLang,
+  voice: string,
+  model = GEMINI_TTS_MODEL,
+  maxRetries = 4
+): Promise<{ wavBuf: Buffer; audit: SegmentAudit }> {
+  if (!process.env.GEMINI_API_KEY?.trim()) {
+    throw new Error(
+      "GEMINI_API_KEY is not set in the server environment. Configure it in Settings > Secrets."
+    );
+  }
+
+  const languageCode = lang === "viet" ? "vi-VN" : "en-US";
+  const style = buildStyleDirective(chunkText, lang);
+  let lastError = "Unknown TTS error";
+
+  for (let attempt = 0; attempt < maxRetries; attempt += 1) {
+    try {
+      const interaction = await audioAi.interactions.create({
+        model,
+        input: [
+          {
+            type: "text",
+            text: chunkText,
+            annotations: [
+              {
+                type: "speech_metadata",
+                style,
+              },
+            ],
+          },
+        ],
+        response_format: { type: "audio" },
+        generation_config: {
+          speech_config: [
+            {
+              language: languageCode,
+              voice,
+            },
+          ],
+        },
+        store: false,
+      });
+
+      const base64Audio = interaction.output_audio?.data;
+      if (!base64Audio) {
+        throw new Error("Gemini TTS returned no audio data.");
+      }
+
+      const wavBuf = Buffer.from(base64Audio, "base64");
+      const audit = auditWavChunk(wavBuf, chunkText);
+      if (!audit.passed) {
+        lastError = audit.reason;
+        if (attempt < maxRetries - 1) {
+          await sleep(1500 * (attempt + 1));
+          continue;
+        }
+        throw new Error(`Chunk failed audio audit after ${maxRetries} tries: ${audit.reason}`);
+      }
+
+      return { wavBuf, audit };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      lastError = msg;
+      const isRetryable =
+        msg.includes("429") ||
+        msg.includes("RESOURCE_EXHAUSTED") ||
+        msg.includes("500") ||
+        msg.includes("503") ||
+        msg.includes("timeout") ||
+        msg.includes("fetch failed");
+
+      if (isRetryable && attempt < maxRetries - 1) {
+        const delayMs = msg.includes("429")
+          ? 8000 * (attempt + 1)
+          : 2000 * (attempt + 1);
+        await sleep(delayMs);
+        continue;
+      }
+      if (attempt >= maxRetries - 1 || !isRetryable) {
+        throw err instanceof Error ? err : new Error(lastError);
+      }
+    }
+  }
+
+  throw new Error(lastError);
+}
+
+/**
+ * Synthesize a full discourse transcript file to an atomic WAV file using
+ * Gemini 3.8 Flash Lite TTS with Pāli pronunciation guidance and audio QA.
+ */
+export async function generateDiscourseWav(options: {
+  inputTextPath: string;
+  outputWavPath: string;
+  lang: TtsTargetLang;
+  voice?: string;
+  model?: string;
+  maxChars?: number;
+  pauseBetweenChunksMs?: number;
+  paceDelayMs?: number;
+}): Promise<GeneratedAudioResult> {
+  const {
+    inputTextPath,
+    outputWavPath,
+    lang,
+    voice = DEFAULT_GEMINI_VOICE,
+    model = GEMINI_TTS_MODEL,
+    maxChars = 680,
+    pauseBetweenChunksMs = 750,
+    paceDelayMs = 1200,
+  } = options;
+
+  const rawText = fs.readFileSync(inputTextPath, "utf-8");
+  const paragraphs = prepareTranscriptForTts(rawText, lang);
+  const chunks = chunkParagraphsForTts(paragraphs, maxChars);
+  if (chunks.length === 0) {
+    throw new Error(`No spoken content found in ${inputTextPath}`);
+  }
+
+  const pcmParts: Buffer[] = [];
+  let sampleRate = TARGET_SAMPLE_RATE;
+  let totalFrames = 0;
+  let minPeakAmp = Number.MAX_SAFE_INTEGER;
+  let maxGapSec = 0;
+
+  for (let i = 0; i < chunks.length; i += 1) {
+    const { wavBuf, audit } = await synthesizeChunkWithRetry(
+      chunks[i],
+      lang,
+      voice,
+      model
+    );
+    const trimmed = trimAndFadePcm(wavBuf);
+    sampleRate = trimmed.sampleRate;
+    pcmParts.push(trimmed.pcm);
+    totalFrames += Math.floor(trimmed.pcm.length / 2);
+    if (audit.peakAmp < minPeakAmp) minPeakAmp = audit.peakAmp;
+    if (audit.maxGapSec > maxGapSec) maxGapSec = audit.maxGapSec;
+
+    if (i < chunks.length - 1) {
+      const silenceFrames = Math.floor((sampleRate * pauseBetweenChunksMs) / 1000);
+      pcmParts.push(Buffer.alloc(silenceFrames * 2));
+      totalFrames += silenceFrames;
+      if (paceDelayMs > 0) {
+        await sleep(paceDelayMs);
+      }
+    }
+  }
+
+  const finalWav = buildWavFile(pcmParts, sampleRate, 1, 16);
+  fs.mkdirSync(path.dirname(outputWavPath), { recursive: true });
+  const tmpPath = `${outputWavPath}.tmp`;
+  fs.writeFileSync(tmpPath, finalWav);
+  fs.renameSync(tmpPath, outputWavPath);
+
+  return {
+    outputPath: outputWavPath,
+    chunkCount: chunks.length,
+    durationSec: Number((totalFrames / sampleRate).toFixed(2)),
+    sizeBytes: finalWav.length,
+    minPeakAmp: minPeakAmp === Number.MAX_SAFE_INTEGER ? 0 : minPeakAmp,
+    maxGapSec: Number(maxGapSec.toFixed(2)),
+  };
+}

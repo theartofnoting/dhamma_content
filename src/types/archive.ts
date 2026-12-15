@@ -150,7 +150,7 @@ export interface GitHubAuthUser {
   avatar_url: string;
 }
 
-export type AdminAuthMode = "server" | "github";
+export type AdminAuthMode = "github";
 
 export interface AdminSession {
   isAuthenticated: boolean;

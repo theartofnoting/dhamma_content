@@ -17,7 +17,6 @@ import { useCallback, useState } from "react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import type { DiscourseRecord, LoadedTranscripts } from "../data/lectures";
 import { publishArchiveStoreToGitHub } from "../services/githubAdmin";
-import { saveArchiveToServer } from "../services/serverAdmin";
 import type {
   AdminSession,
   ArchiveStoreData,
@@ -97,13 +96,6 @@ export function AdminPage({
         ...nextArchive,
         updatedAt: new Date().toISOString(),
       };
-
-      if (session.authMode === "server") {
-        const res = await saveArchiveToServer(session.token, stamped);
-        onUpdateArchive({ ...stamped, updatedAt: res.updatedAt }, false);
-        onMarkPublished();
-        return;
-      }
 
       if (session.authMode === "github") {
         const { actionsUrl } = await publishArchiveStoreToGitHub({
@@ -218,9 +210,7 @@ export function AdminPage({
             Archive Studio
           </h1>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            {session.authMode === "github"
-              ? `Connected to GitHub · ${session.repoTarget.owner}/${session.repoTarget.repo} (${session.repoTarget.branch})`
-              : "Connected to local server · Changes save immediately"}
+            {`Connected to GitHub · ${session.repoTarget.owner}/${session.repoTarget.repo} (${session.repoTarget.branch})`}
           </p>
         </div>
 

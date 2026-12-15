@@ -1,5 +1,4 @@
-import { Menu, ShieldCheck, X } from "lucide-react";
-import { useState } from "react";
+import { ShieldCheck } from "lucide-react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import type { AdminSession, PublicSectionId } from "../types/archive";
 
@@ -36,8 +35,6 @@ export function TopBar({
   onOpenAdmin,
   onLogoutAdmin,
 }: TopBarProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
   const navItems: { id: PublicSectionId; label: string }[] = [
     { id: "discourses", label: dict.navDiscourses },
     { id: "lineage", label: dict.navLineage },
@@ -45,16 +42,6 @@ export function TopBar({
     { id: "events", label: dict.navEvents },
     { id: "forms", label: dict.navForms },
   ];
-
-  const handleSelectNav = (section: PublicSectionId) => {
-    setMobileMenuOpen(false);
-    onNavigateSection(section);
-  };
-
-  const handleBrandClick = () => {
-    setMobileMenuOpen(false);
-    onGoHome();
-  };
 
   return (
     <>
@@ -106,7 +93,7 @@ export function TopBar({
           <button
             type="button"
             aria-current={activeSection === "home" ? "page" : undefined}
-            onClick={handleBrandClick}
+            onClick={onGoHome}
             className="font-serif text-xl font-medium tracking-tight text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] sm:text-[22px] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
           >
             {dict.brand}
@@ -125,7 +112,7 @@ export function TopBar({
                   key={item.id}
                   type="button"
                   aria-current={isActive ? "page" : undefined}
-                  onClick={() => handleSelectNav(item.id)}
+                  onClick={() => onNavigateSection(item.id)}
                   className={`relative inline-flex h-full items-center text-[15px] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] ${
                     isActive
                       ? "font-semibold text-[var(--accent)]"
@@ -144,7 +131,7 @@ export function TopBar({
             })}
           </nav>
 
-          {/* Zone 3: Language Switcher + Mobile Menu Trigger */}
+          {/* Zone 3: Language Switcher */}
           <div className="flex items-center gap-2 shrink-0">
             <div
               role="group"
@@ -172,56 +159,8 @@ export function TopBar({
                 );
               })}
             </div>
-
-            <button
-              type="button"
-              aria-label={
-                mobileMenuOpen
-                  ? "Close navigation menu"
-                  : "Open navigation menu"
-              }
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((open) => !open)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface)] lg:hidden"
-            >
-              {mobileMenuOpen ? (
-                <X className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              )}
-            </button>
           </div>
         </div>
-
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <nav
-            aria-label="Mobile menu"
-            className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 shadow-sm lg:hidden"
-          >
-            <div className="flex flex-col divide-y divide-[var(--border-subtle)]">
-              {navItems.map((item) => {
-                const isActive =
-                  viewMode !== "admin" && activeSection === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-current={isActive ? "page" : undefined}
-                    onClick={() => handleSelectNav(item.id)}
-                    className={`flex min-h-[48px] w-full items-center justify-between px-2 text-left text-base transition-colors ${
-                      isActive
-                        ? "font-semibold text-[var(--accent)]"
-                        : "font-normal text-[var(--text-primary)] hover:text-[var(--accent)]"
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
-        )}
       </header>
 
       {/* Non-sticky legible section tabs on mobile/tablet across public pages & readers */}
@@ -238,7 +177,7 @@ export function TopBar({
                   key={item.id}
                   type="button"
                   aria-current={isActive ? "page" : undefined}
-                  onClick={() => handleSelectNav(item.id)}
+                  onClick={() => onNavigateSection(item.id)}
                   className={`relative inline-flex min-h-[46px] items-center px-3.5 text-[15px] whitespace-nowrap shrink-0 transition-colors ${
                     isActive
                       ? "font-semibold text-[var(--accent)]"
