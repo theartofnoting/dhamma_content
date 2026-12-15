@@ -112,6 +112,7 @@ export interface UiDictionary {
   backToTop: string;
   practiceTabGuides: string;
   practiceTabVisuals: string;
+  practiceTabPali: string;
   visualKindInfographic: string;
   visualKindComic: string;
   visualOpenViewer: string;
@@ -261,6 +262,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     backToTop: "Lên đầu trang",
     practiceTabGuides: "Bài đọc & Pháp âm",
     practiceTabVisuals: "Minh họa & Truyện ngắn",
+    practiceTabPali: "Từ vựng Pāli",
     visualKindInfographic: "Infographic",
     visualKindComic: "Truyện ngắn minh họa",
     visualOpenViewer: "Xem minh họa",
@@ -409,6 +411,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     backToTop: "Back to top",
     practiceTabGuides: "Text & Audio Guides",
     practiceTabVisuals: "Infographics & Comics",
+    practiceTabPali: "Pāli Study",
     visualKindInfographic: "Infographic",
     visualKindComic: "Short Comic",
     visualOpenViewer: "View illustration",
@@ -557,6 +560,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     backToTop: "အပေါ်သို့",
     practiceTabGuides: "စာသားနှင့် အသံလမ်းညွှန်",
     practiceTabVisuals: "ပုံပြလမ်းညွှန်နှင့် ရုပ်ပြတို",
+    practiceTabPali: "ပါဠိဝေါဟာရ",
     visualKindInfographic: "ပုံပြလမ်းညွှန်",
     visualKindComic: "ရုပ်ပြတို",
     visualOpenViewer: "ပုံကြည့်ရန်",

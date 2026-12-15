@@ -1,5 +1,7 @@
 import {
   ArrowLeft,
+  BookOpen,
+  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -9,9 +11,10 @@ import {
   PencilLine,
   Play,
   Plus,
+  Sparkles,
   Volume2,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import {
   formatFileSize,
@@ -19,9 +22,22 @@ import {
   type LanguageKey,
   type LoadedTranscripts,
 } from "../data/lectures";
+import {
+  extractPaliTermsFromText,
+  loadMasteredPaliIds,
+  loadPaliHighlightEnabled,
+  saveMasteredPaliIds,
+  savePaliHighlightEnabled,
+  type PaliTerm,
+} from "../data/paliGlossary";
 import { UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
 import type { GitHubRepoTarget, VisualGuide } from "../types/archive";
 import { getDiscourseDisplayTitle } from "./ArchiveView";
+import {
+  PaliHighlightedText,
+  PaliTermQuickModal,
+} from "./PaliHighlightedText";
+import { PaliStudyPanel, type PaliStudyTab } from "./PaliStudyPanel";
 import {
   VisualGuideLightbox,
   VisualSummaryStrip,
@@ -97,6 +113,40 @@ export function BilingualReader({
   const [textScale, setTextScale] = useState<ReadingTextScale>("comfort");
   const [activeVisualGuide, setActiveVisualGuide] =
     useState<VisualGuide | null>(null);
+  const [paliHighlightEnabled, setPaliHighlightEnabled] = useState<boolean>(
+    () => loadPaliHighlightEnabled()
+  );
+  const [masteredPaliIds, setMasteredPaliIds] = useState<string[]>(() =>
+    loadMasteredPaliIds()
+  );
+  const [selectedPaliTerm, setSelectedPaliTerm] = useState<PaliTerm | null>(
+    null
+  );
+  const [paliStudyInitialTab, setPaliStudyInitialTab] =
+    useState<PaliStudyTab | null>(null);
+
+  const masteredPaliSet = useMemo(
+    () => new Set(masteredPaliIds),
+    [masteredPaliIds]
+  );
+
+  const handleTogglePaliHighlight = useCallback(() => {
+    setPaliHighlightEnabled((prev) => {
+      const next = !prev;
+      savePaliHighlightEnabled(next);
+      return next;
+    });
+  }, []);
+
+  const handleToggleMasteredPali = useCallback((termId: string) => {
+    setMasteredPaliIds((prev) => {
+      const next = prev.includes(termId)
+        ? prev.filter((id) => id !== termId)
+        : [...prev, termId];
+      saveMasteredPaliIds(next);
+      return next;
+    });
+  }, []);
 
   const currentIdx = allDiscourses.findIndex((d) => d.id === discourse.id);
   const prevDiscourse = currentIdx > 0 ? allDiscourses[currentIdx - 1] : null;
@@ -218,6 +268,61 @@ export function BilingualReader({
   const hasAnyTimestamp = useMemo(
     () => rows.some((r) => Boolean(r.timestamp)),
     [rows]
+  );
+
+  const discoursePaliTerms = useMemo(() => {
+    if (rows.length === 0) return [];
+    const combined = rows
+      .map((row) =>
+        [row.viet?.text, row.eng?.text, row.burm?.text]
+          .filter(Boolean)
+          .join(" ")
+      )
+      .join("\n");
+    return extractPaliTermsFromText(combined);
+  }, [rows]);
+
+  const masteredInDiscourseCount = useMemo(
+    () =>
+      discoursePaliTerms.filter((t) => masteredPaliSet.has(t.id)).length,
+    [discoursePaliTerms, masteredPaliSet]
+  );
+
+  const paliUi = useMemo(
+    () =>
+      locale === "vi"
+        ? {
+            sectionTitle: "Từ vựng Pāli",
+            highlightToggle: "Đánh dấu từ Pāli",
+            studyCta: "Ôn Flashcard & Trắc nghiệm",
+            termsInTalkHeading: "Từ vựng Pāli trong bài này",
+            termsInTalkHint:
+              "Chạm vào bất kỳ từ Pāli gạch chân trong bài để xem cách đọc và ý nghĩa, hoặc ôn nhanh bằng Flashcard & Trắc nghiệm.",
+            flashcards: "Flashcard",
+            quiz: "Trắc nghiệm",
+          }
+        : locale === "my"
+          ? {
+              sectionTitle: "ပါဠိဝေါဟာရ",
+              highlightToggle: "ပါဠိစကားလုံး အမှတ်အသား",
+              studyCta: "Flashcard နှင့် မေးခွန်းလေ့ကျင့်ရန်",
+              termsInTalkHeading: "ဤတရားတော်မှ ပါဠိဝေါဟာရများ",
+              termsInTalkHint:
+                "စာသားအတွင်းရှိ မျဉ်းစက်တားထားသော ပါဠိစကားလုံးများကို နှိပ်၍ အဓိပ္ပာယ်ကြည့်ရှုနိုင်ပါသည်။",
+              flashcards: "Flashcard",
+              quiz: "အမြန်မေးခွန်း",
+            }
+          : {
+              sectionTitle: "Pāli Study",
+              highlightToggle: "Highlight Pāli terms",
+              studyCta: "Practice Flashcards & Quiz",
+              termsInTalkHeading: "Pāli terms in this talk",
+              termsInTalkHint:
+                "Click any dotted-underlined Pāli term while reading for pronunciation and meaning, or reinforce them with flashcards and a quick quiz.",
+              flashcards: "Flashcards",
+              quiz: "Quick Quiz",
+            },
+    [locale]
   );
 
   const singleProseClass =
@@ -516,6 +621,37 @@ export function BilingualReader({
                   />
                 )}
 
+                {discoursePaliTerms.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      aria-pressed={paliHighlightEnabled}
+                      onClick={handleTogglePaliHighlight}
+                      className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        paliHighlightEnabled
+                          ? "border-[var(--accent-border)] bg-[var(--accent-soft)]/60 text-[var(--accent)]"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]"
+                      }`}
+                    >
+                      <span className="underline decoration-dotted underline-offset-2">
+                        Pāli
+                      </span>
+                      <span>{paliUi.highlightToggle}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPaliStudyInitialTab("flashcard")}
+                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] whitespace-nowrap"
+                    >
+                      <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                      <span>
+                        {paliUi.flashcards} &amp; {paliUi.quiz} (
+                        {discoursePaliTerms.length})
+                      </span>
+                    </button>
+                  </div>
+                )}
+
                 {canProofreadBurmese && onOpenBurmeseProofread && (
                   <div className="pt-1">
                     <button
@@ -606,7 +742,12 @@ export function BilingualReader({
                           lang={htmlLang(resolvedSingleLang)}
                           className={`${singleProseClass} max-w-[74ch] text-[var(--text-primary)]`}
                         >
-                          {seg.text}
+                          <PaliHighlightedText
+                            text={seg.text}
+                            enabled={paliHighlightEnabled}
+                            masteredIds={masteredPaliSet}
+                            onSelectTerm={setSelectedPaliTerm}
+                          />
                         </p>
                       </div>
                     );
@@ -772,7 +913,45 @@ export function BilingualReader({
                 </div>
               )}
 
-              {/* 4. Discreet Burmese Proofreading Link (only when Burmese transcript exists) */}
+              {/* 4. Pāli Study Rail Module (Contextual Highlight + Active Recall) */}
+              {discoursePaliTerms.length > 0 && (
+                <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-[var(--text-secondary)]">
+                      {paliUi.sectionTitle}{" "}
+                      <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                        ({masteredInDiscourseCount}/{discoursePaliTerms.length})
+                      </span>
+                    </p>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={paliHighlightEnabled}
+                      onClick={handleTogglePaliHighlight}
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                        paliHighlightEnabled
+                          ? "border-[var(--accent-border)] bg-[var(--accent-soft)]/70 text-[var(--accent)]"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]"
+                      }`}
+                    >
+                      <span className="underline decoration-dotted underline-offset-2">
+                        Pāli
+                      </span>
+                      <span>{paliHighlightEnabled ? "ON" : "OFF"}</span>
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPaliStudyInitialTab("flashcard")}
+                    className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] whitespace-nowrap"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                    <span>{paliUi.studyCta}</span>
+                  </button>
+                </div>
+              )}
+
+              {/* 5. Discreet Burmese Proofreading Link (only when Burmese transcript exists) */}
               {canProofreadBurmese && onOpenBurmeseProofread && (
                 <div className="border-t border-[var(--border-subtle)] pt-3.5">
                   <button
@@ -882,6 +1061,16 @@ export function BilingualReader({
                   </div>
 
                   {renderTextSizeControl()}
+                  {discoursePaliTerms.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setPaliStudyInitialTab("flashcard")}
+                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] whitespace-nowrap"
+                    >
+                      <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                      <span>Pāli ({discoursePaliTerms.length})</span>
+                    </button>
+                  )}
                 </div>
 
                 {availableTextLangs.length === 3 && (
@@ -1021,7 +1210,14 @@ export function BilingualReader({
                               lang={htmlLang(lang)}
                               className={`${parallelProseClass} text-[var(--text-primary)]`}
                             >
-                              {seg?.text ?? (
+                              {seg?.text ? (
+                                <PaliHighlightedText
+                                  text={seg.text}
+                                  enabled={paliHighlightEnabled}
+                                  masteredIds={masteredPaliSet}
+                                  onSelectTerm={setSelectedPaliTerm}
+                                />
+                              ) : (
                                 <span className="italic text-[var(--text-muted)]">
                                   —
                                 </span>
@@ -1037,6 +1233,74 @@ export function BilingualReader({
             </div>
           )}
         </>
+      )}
+
+      {/* Contextual Pāli Study Strip for This Talk */}
+      {discoursePaliTerms.length > 0 && (
+        <section className="mt-12 border-t border-[var(--border-subtle)] pt-8">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <h2 className="font-serif text-xl font-medium text-[var(--text-primary)] sm:text-2xl">
+                {paliUi.termsInTalkHeading}{" "}
+                <span className="font-mono text-sm font-normal tabular-nums text-[var(--text-muted)]">
+                  ({masteredInDiscourseCount}/{discoursePaliTerms.length})
+                </span>
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                {paliUi.termsInTalkHint}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setPaliStudyInitialTab("flashcard")}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] whitespace-nowrap"
+              >
+                <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                <span>{paliUi.flashcards}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaliStudyInitialTab("quiz")}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-95 whitespace-nowrap"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{paliUi.quiz}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {discoursePaliTerms.map((term) => {
+              const isMastered = masteredPaliSet.has(term.id);
+              return (
+                <button
+                  key={term.id}
+                  type="button"
+                  onClick={() => setSelectedPaliTerm(term)}
+                  className={`inline-flex min-h-[36px] items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-xs transition-colors ${
+                    isMastered
+                      ? "border-[var(--accent-border)] bg-[var(--accent-soft)]/45 text-[var(--text-primary)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent-border)] hover:bg-[var(--bg-surface)]"
+                  }`}
+                >
+                  <span className="font-serif text-[14px] font-medium">
+                    {term.pali}
+                  </span>
+                  <span lang="my" className="text-[12px] text-[var(--text-muted)]">
+                    {term.burmese}
+                  </span>
+                  {isMastered && (
+                    <Check
+                      className="h-3.5 w-3.5 text-[var(--accent)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </section>
       )}
 
       {/* Related Discourses Strip */}
@@ -1092,6 +1356,33 @@ export function BilingualReader({
           lineageName={discourse.lineage}
           sayadawName={displaySayadaw}
           onClose={() => setActiveVisualGuide(null)}
+        />
+      )}
+
+      {selectedPaliTerm && (
+        <PaliTermQuickModal
+          term={selectedPaliTerm}
+          locale={locale}
+          isMastered={masteredPaliSet.has(selectedPaliTerm.id)}
+          onToggleMastered={handleToggleMasteredPali}
+          onOpenStudy={(tab) => {
+            setSelectedPaliTerm(null);
+            setPaliStudyInitialTab(tab);
+          }}
+          onClose={() => setSelectedPaliTerm(null)}
+        />
+      )}
+
+      {paliStudyInitialTab && (
+        <PaliStudyPanel
+          locale={locale}
+          mode="modal"
+          scopedTerms={discoursePaliTerms}
+          contextTitle={primaryTitle}
+          initialTab={paliStudyInitialTab}
+          masteredIds={masteredPaliSet}
+          onToggleMastered={handleToggleMasteredPali}
+          onClose={() => setPaliStudyInitialTab(null)}
         />
       )}
     </div>

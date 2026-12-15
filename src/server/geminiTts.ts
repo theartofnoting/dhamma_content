@@ -202,6 +202,60 @@ const PALI_GLOSSARY: PaliPronunciationEntry[] = [
     hintEn: "saṅkhāra = 'sang-khah-ra'",
     hintVi: "saṅkhāra đọc là 'sang-kha-ra'",
   },
+  {
+    match: paliPattern("agati"),
+    enDisplay: "agati",
+    hintEn: "agati = 'a-ga-ti' (short open vowels)",
+    hintVi: "agati đọc là 'a-ga-ti'",
+  },
+  {
+    match: paliPattern("Brahmavih[aā]ra"),
+    enDisplay: "Brahmavihāra",
+    hintEn: "Brahmavihāra = 'brah-ma-vi-hah-ra' (clear tapped r)",
+    hintVi: "Brahmavihāra đọc là 'bra-ma-vi-ha-ra' (âm r rung rõ)",
+  },
+  {
+    match: paliPattern("Satipa[tṭ][tṭ]h[aā]na"),
+    enDisplay: "Satipaṭṭhāna",
+    hintEn: "Satipaṭṭhāna = 'sa-ti-pat-thah-na' (geminated aspirated t-th)",
+    hintVi: "Satipaṭṭhāna đọc là 'sa-ti-pát-tha-na'",
+  },
+  {
+    match: paliPattern("di[tṭ][tṭ]hi"),
+    enDisplay: "diṭṭhi",
+    hintEn: "diṭṭhi = 'dit-thi' (geminated aspirated t-th)",
+    hintVi: "diṭṭhi đọc là 'đít-thi'",
+  },
+  {
+    match: paliPattern("sa[mṃ]s[aā]ra"),
+    enDisplay: "saṃsāra",
+    hintEn: "saṃsāra = 'sang-sah-ra' (nasal ng before s, tapped r)",
+    hintVi: "saṃsāra đọc là 'sang-sa-ra' (âm r rung rõ)",
+  },
+  {
+    match: paliPattern("pam[aā]da"),
+    enDisplay: "pamāda",
+    hintEn: "pamāda = 'pa-mah-da'",
+    hintVi: "pamāda đọc là 'pa-ma-đa'",
+  },
+  {
+    match: paliPattern("anicca"),
+    enDisplay: "anicca",
+    hintEn: "anicca = 'a-nich-cha' ('cc' is ALWAYS 'ch-ch', NEVER 'a-nik-ka')",
+    hintVi: "anicca đọc là 'a-ních-cha' (âm cc đọc là ch, không đọc 'a-níc-ca')",
+  },
+  {
+    match: paliPattern("dukkha"),
+    enDisplay: "dukkha",
+    hintEn: "dukkha = 'duk-kha' (aspirated k-kh)",
+    hintVi: "dukkha đọc là 'đúc-kha'",
+  },
+  {
+    match: paliPattern("anatt[aā]"),
+    enDisplay: "anattā",
+    hintEn: "anattā = 'a-nat-tah' (geminated t-t)",
+    hintVi: "anattā đọc là 'a-nát-ta'",
+  },
 ];
 
 export interface SegmentAudit {

@@ -3,9 +3,15 @@ import {
   FileDown,
   Image as ImageIcon,
   Maximize2,
+  Sparkles,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
+import {
+  loadMasteredPaliIds,
+  PALI_GLOSSARY,
+  saveMasteredPaliIds,
+} from "../data/paliGlossary";
 import type {
   DiscourseRecord,
   LanguageKey,
@@ -28,6 +34,7 @@ import {
   type VisualGuideKind,
 } from "../types/archive";
 import { ArchiveView, type AvailabilityFilter } from "./ArchiveView";
+import { PaliStudyPanel } from "./PaliStudyPanel";
 import {
   VisualGuideLightbox,
   VisualImage,
@@ -81,9 +88,27 @@ export function PracticeTipsSection({
   onOpenPractice,
   onPlayAudio,
 }: PracticeTipsSectionProps) {
-  const [activeSubTab, setActiveSubTab] = useState<"guides" | "visuals">(
-    "guides"
+  const [activeSubTab, setActiveSubTab] = useState<
+    "guides" | "visuals" | "pali"
+  >("guides");
+  const [masteredPaliIds, setMasteredPaliIds] = useState<string[]>(() =>
+    loadMasteredPaliIds()
   );
+
+  const masteredPaliSet = useMemo(
+    () => new Set(masteredPaliIds),
+    [masteredPaliIds]
+  );
+
+  const handleToggleMasteredPali = useCallback((termId: string) => {
+    setMasteredPaliIds((prev) => {
+      const next = prev.includes(termId)
+        ? prev.filter((id) => id !== termId)
+        : [...prev, termId];
+      saveMasteredPaliIds(next);
+      return next;
+    });
+  }, []);
 
   // Text & Audio Guides filters
   const [query, setQuery] = useState("");
@@ -226,6 +251,30 @@ export function PracticeTipsSection({
                 ({visualGuides.length})
               </span>
             </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSubTab === "pali"}
+              onClick={() => setActiveSubTab("pali")}
+              className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:flex-none sm:gap-2 sm:px-3.5 sm:text-xs ${
+                activeSubTab === "pali"
+                  ? "bg-[var(--accent)] text-white"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Sparkles className="hidden h-3.5 w-3.5 shrink-0 sm:inline-block" aria-hidden="true" />
+              <span>{dict.practiceTabPali}</span>
+              <span
+                className={`font-mono text-[11px] tabular-nums ${
+                  activeSubTab === "pali"
+                    ? "text-white/80"
+                    : "text-[var(--text-muted)]"
+                }`}
+              >
+                ({PALI_GLOSSARY.length})
+              </span>
+            </button>
           </div>
         </div>
       </div>
@@ -345,6 +394,14 @@ export function PracticeTipsSection({
             </section>
           )}
         </>
+      ) : activeSubTab === "pali" ? (
+        <PaliStudyPanel
+          locale={locale}
+          mode="embedded"
+          initialTab="flashcard"
+          masteredIds={masteredPaliSet}
+          onToggleMastered={handleToggleMasteredPali}
+        />
       ) : (
         /* Spacious, Low-Clutter Infographics & Short Comics Gallery */
         <section
