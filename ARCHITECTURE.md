@@ -1,5 +1,7 @@
 # Architecture, Anti-Over-Engineering Conventions & Decision Log
 
+> **Quick-start rules for AI agents:** Read [`CONTEXT.md`](./CONTEXT.md) first for hard project constraints (including the **$0 runtime AI cost / GitHub-stored static audio** policy).
+
 This document is the single source of truth for architectural boundaries, anti-over-engineering rules, and historical decisions in the **Theravāda Dhamma Library** (`tala`) repository. Future contributors and AI agents must consult this file before adding dependencies, backend routes, auth flows, or new top-level pages.
 
 ---
@@ -123,6 +125,24 @@ Follow these 7 rules on every PR or AI-assisted change:
   3. **Static GitHub-First Playback + Free Browser Fallback:** `src/utils/paliSpeech.ts` loads `resolvePublicUrl("/assets/pali/audio/<id>_<lang>.wav")`, falls back to `raw.githubusercontent.com/.../public/assets/pali/audio/<id>_<lang>.wav`, and only uses the free on-device browser Web Speech API (`window.speechSynthesis`, $0 cost, no API call) if a clip has not yet been generated and pushed to GitHub.
   4. **Catalog Isolation:** Excluded `public/assets/pali/` from discourse discovery in BOTH `vite.config.ts` (`walkAssetsDir`) and `server.ts` (`scanLocalAssets` / `fetchGitHubTreeEntries`), while Vite still copies `public/assets/pali/` verbatim into `dist/assets/pali/` for GitHub Pages.
 - **Consequences:** Guaranteed $0 runtime AI cost, instant static playback from GitHub Pages/CDN, clean separation from the discourse catalog, and full resilience even before all 144 clips finish generating.
+
+### ADR-009: Highlight-to-Fix Instant Auto-Live Burmese Proofreading & Zero-Gmail-Leak Privacy
+- **Date:** 2026-12-15
+- **Context:** Full-paragraph `<textarea>` editing on `/proofread` was cumbersome for Sayadaw, and requiring manual GitHub PR review for every spelling fix created an unnecessary bottleneck for the maintainer ("sửa sao lên vậy"). Additionally, hardcoded owner/proofreader Gmail strings in client JS, UI prompts, tests, and `firestore.rules` risked exposing personal Gmail addresses in the public GitHub repository.
+- **Decision:**
+  1. **Highlight-to-Fix UX (`BurmeseProofreadPage.tsx` + `HighlightFixBar.tsx`):** Render Burmese transcripts as clean selectable prose (`lang="my"`, generous line-height). Highlighting any misspelled Burmese word/phrase opens an inline fix bar pre-filled with the selection (`wrongText → rightText`, `errorType`, optional note) plus an optional secondary "Edit full paragraph" toggle.
+  2. **Instant Auto-Live Publishing (`burmese_live_patches`):** Submitting a fix writes a strictly **PII-free** document (`collection`, `targetFilePath`, `segmentIndex`, `timestamp`, `wrongText`, `rightText`, `contextSnippet`, `errorType`, `note`, `active`, server timestamps — ZERO `authorEmail`, `authorUid`, or `authorName` allowed by `hasOnly`) to `/burmese_live_patches/{patchId}`. `fetchDiscourseTranscripts()` overlays active patches via `applyBurmeseLivePatches()` immediately for every public reader on `theartofnoting.com` with zero PR review needed; Sayadaw or the owner can undo any patch in 1 click (`active: false`).
+  3. **Zero-Gmail-Leak Hashing:** Replaced all plaintext owner/bootstrap Gmail constants in `src/shared/burmeseProofread.ts`, `AdminProofreadTab.tsx`, `ProofreaderAllowlistSection.tsx`, unit tests, `security_spec.md`, and `firestore.rules` with SHA-256 hex digests (`sha256Hex()` in TypeScript and `hashing.sha256(...)` in Firestore Rules v2). Zero real Gmail addresses appear anywhere in the public GitHub repository or client JS bundle.
+- **Consequences:** Sayadaw fixes Burmese spelling in 3 seconds and sees it live immediately; zero manual PR review overhead; zero personal Gmail leakage in GitHub or browser DevTools.
+
+### ADR-010: AI-Ready Burmese ASR Correction Dataset & Sequential ("Cuốn Chiếu") 235-Talk Drive Pipeline
+- **Date:** 2026-12-15
+- **Context:** Processing 235 Burmese MP3 talks from Sayadaw's public Google Drive folder requires (a) systematically capturing Burmese ASR mistakes `{ wrongText -> rightText }` with context to improve future Gemini transcriptions without burdening public users, (b) respecting free-tier Gemini TTS daily quotas strictly one talk at a time ("cuốn chiếu"), and (c) keeping 235 talks × 2 languages comfortably under GitHub's 1 GB soft repository limit.
+- **Decision:**
+  1. **Structured ASR Correction Dataset (`burmeseCorrectionLog.ts` + `/training/`):** Upgraded correction extraction to ingest atomic `BurmeseLivePatchRecord` highlight fixes directly (preserving `wrongText`, `rightText`, `contextSnippet`, and `errorType`: `pali_loanword | homophone | spelling | punctuation | missing_phrase`) with zero PII. Seeded `training/burmese_corrections.jsonl` and `training/gemini_burmese_correction_guide.md` with verified Dhamma ASR pairs.
+  2. **Strict Sequential ("Cuốn Chiếu") CLI (`npm run drive:process` -> `scripts/process-drive-discourses.ts`):** Crawls the public Drive folder (skipping macOS `._*` stubs) and completes ALL 6 stages for Talk `N` (`burm.txt` with `training/gemini_burmese_correction_guide.md` injected → `eng.txt` → `viet.txt` → new Pāli flashcard extraction into `training/extracted_pali_terms.json` → EN 64kbps `.mp3` → VI 64kbps `.mp3`) before touching Talk `N+1`. Progress persists in `training/drive_pipeline_state.json`, and mid-talk TTS chunks persist in gitignored `training/.tts_resume/` so hitting free daily quota (`429`) resumes at the exact next chunk the following day.
+  3. **GitHub Storage Optimization (`encodeWavToMp3` in `src/server/geminiTts.ts`):** Compresses synthesized EN/VI 24kHz mono WAV into **64kbps mono `.mp3`** via `ffmpeg` (~12× smaller than WAV, ~0.8–2 MB/talk) for permanent GitHub hosting, while downloading original Burmese Drive MP3s only to `/tmp/` during transcription (never committed to GitHub).
+- **Consequences:** Every highlight fix by Sayadaw simultaneously fixes the live site AND sharpens Gemini's Burmese transcription accuracy for upcoming Drive talks; free daily quota is never wasted; GitHub storage stays lean and $0/month.
 
 ---
 

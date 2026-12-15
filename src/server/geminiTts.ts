@@ -839,6 +839,216 @@ export async function generateDiscourseWav(options: {
   };
 }
 
+export interface ResumableAudioResult {
+  completed: boolean;
+  quotaHit: boolean;
+  chunksCompleted: number;
+  chunksTotal: number;
+  outputPath: string;
+  durationSec?: number;
+  sizeBytes?: number;
+  message: string;
+}
+
+/**
+ * DECISION (ADR-010): Compresses synthesized 24kHz mono WAV into compact 64kbps
+ * mono MP3 (~12x smaller than WAV) so 236+ English & Vietnamese discourse audio
+ * files stay safely inside GitHub's repository storage budget forever ($0 runtime cost).
+ */
+export async function encodeWavToMp3(
+  inputWavPath: string,
+  outputMp3Path: string,
+  bitrate = "64k"
+): Promise<{ sizeBytes: number }> {
+  const { execFileSync } = await import("node:child_process");
+  fs.mkdirSync(path.dirname(outputMp3Path), { recursive: true });
+  const tmpMp3 = `${outputMp3Path}.tmp.mp3`;
+  execFileSync(
+    "ffmpeg",
+    [
+      "-y",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-i",
+      inputWavPath,
+      "-ac",
+      "1",
+      "-ar",
+      String(TARGET_SAMPLE_RATE),
+      "-codec:a",
+      "libmp3lame",
+      "-b:a",
+      bitrate,
+      tmpMp3,
+    ],
+    { stdio: "pipe" }
+  );
+  fs.renameSync(tmpMp3, outputMp3Path);
+  return { sizeBytes: fs.statSync(outputMp3Path).size };
+}
+
+/**
+ * Chunk-level resumable TTS synthesizer for strict free-tier daily quota ("cuốn chiếu").
+ * Saves each finished chunk WAV inside `resumeDir/chunk_NNN.wav`. If Gemini free daily
+ * quota (429 / RESOURCE_EXHAUSTED) is reached mid-discourse, exits cleanly without
+ * losing prior chunks so the next day's run resumes from the exact next chunk.
+ * When all chunks finish, encodes directly to compact 64kbps mono MP3 (or WAV).
+ */
+export async function generateDiscourseAudioResumable(options: {
+  inputTextPath: string;
+  outputAudioPath: string;
+  resumeDir: string;
+  lang: TtsTargetLang;
+  voice?: string;
+  maxChars?: number;
+  pauseBetweenChunksMs?: number;
+  paceDelayMs?: number;
+  maxNewRequestsThisRun?: number;
+}): Promise<ResumableAudioResult> {
+  const {
+    inputTextPath,
+    outputAudioPath,
+    resumeDir,
+    lang,
+    voice = DEFAULT_GEMINI_VOICE,
+    maxChars = 2200,
+    pauseBetweenChunksMs = 750,
+    paceDelayMs = 1500,
+    maxNewRequestsThisRun = 100,
+  } = options;
+
+  const rawText = fs.readFileSync(inputTextPath, "utf-8");
+  const paragraphs = prepareTranscriptForTts(rawText, lang);
+  const chunks = chunkParagraphsForTts(paragraphs, maxChars);
+  if (chunks.length === 0) {
+    throw new Error(`No spoken content found in ${inputTextPath}`);
+  }
+
+  fs.mkdirSync(resumeDir, { recursive: true });
+  const modelsToTry = [GEMINI_TTS_MODEL, GEMINI_TTS_FLASH_MODEL];
+  let newRequestsUsed = 0;
+
+  for (let i = 0; i < chunks.length; i += 1) {
+    const chunkPath = path.join(
+      resumeDir,
+      `chunk_${String(i).padStart(3, "0")}.wav`
+    );
+    if (fs.existsSync(chunkPath) && fs.statSync(chunkPath).size > 44) {
+      continue;
+    }
+
+    if (newRequestsUsed >= maxNewRequestsThisRun) {
+      return {
+        completed: false,
+        quotaHit: true,
+        chunksCompleted: i,
+        chunksTotal: chunks.length,
+        outputPath: outputAudioPath,
+        message: `Reached --max-tts-requests cap (${maxNewRequestsThisRun}). Progress saved: ${i}/${chunks.length} chunks.`,
+      };
+    }
+
+    let synthesized: Buffer | null = null;
+    let lastQuotaMsg = "";
+
+    for (const model of modelsToTry) {
+      try {
+        const { wavBuf } = await synthesizeChunkWithRetry(
+          chunks[i],
+          lang,
+          voice,
+          model,
+          2
+        );
+        synthesized = wavBuf;
+        newRequestsUsed += 1;
+        break;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (msg.includes("429") || msg.includes("RESOURCE_EXHAUSTED")) {
+          lastQuotaMsg = msg;
+          continue;
+        }
+        throw err;
+      }
+    }
+
+    if (!synthesized) {
+      return {
+        completed: false,
+        quotaHit: true,
+        chunksCompleted: i,
+        chunksTotal: chunks.length,
+        outputPath: outputAudioPath,
+        message: `Free Gemini TTS daily quota reached at chunk ${i}/${chunks.length}. Saved progress cleanly (${lastQuotaMsg.slice(0, 120)}).`,
+      };
+    }
+
+    const tmpChunk = `${chunkPath}.tmp`;
+    fs.writeFileSync(tmpChunk, synthesized);
+    fs.renameSync(tmpChunk, chunkPath);
+
+    if (i < chunks.length - 1 && paceDelayMs > 0) {
+      await sleep(paceDelayMs);
+    }
+  }
+
+  // All chunks exist on disk: stitch cleanly with micro-fades & paragraph pauses
+  const pcmParts: Buffer[] = [];
+  let sampleRate = TARGET_SAMPLE_RATE;
+  let totalFrames = 0;
+
+  for (let i = 0; i < chunks.length; i += 1) {
+    const chunkPath = path.join(
+      resumeDir,
+      `chunk_${String(i).padStart(3, "0")}.wav`
+    );
+    const wavBuf = fs.readFileSync(chunkPath);
+    const trimmed = trimAndFadePcm(wavBuf);
+    sampleRate = trimmed.sampleRate;
+    pcmParts.push(trimmed.pcm);
+    totalFrames += Math.floor(trimmed.pcm.length / 2);
+    if (i < chunks.length - 1) {
+      const silenceFrames = Math.floor(
+        (sampleRate * pauseBetweenChunksMs) / 1000
+      );
+      pcmParts.push(Buffer.alloc(silenceFrames * 2));
+      totalFrames += silenceFrames;
+    }
+  }
+
+  const finalWav = buildWavFile(pcmParts, sampleRate, 1, 16);
+  const durationSec = Number((totalFrames / sampleRate).toFixed(2));
+  fs.mkdirSync(path.dirname(outputAudioPath), { recursive: true });
+
+  let finalSize = finalWav.length;
+  if (outputAudioPath.toLowerCase().endsWith(".mp3")) {
+    const tmpWav = path.join(resumeDir, "_stitched.wav");
+    fs.writeFileSync(tmpWav, finalWav);
+    const encoded = await encodeWavToMp3(tmpWav, outputAudioPath, "64k");
+    finalSize = encoded.sizeBytes;
+  } else {
+    const tmpWav = `${outputAudioPath}.tmp`;
+    fs.writeFileSync(tmpWav, finalWav);
+    fs.renameSync(tmpWav, outputAudioPath);
+  }
+
+  // Clean up temporary chunk directory after atomic output write succeeds
+  fs.rmSync(resumeDir, { recursive: true, force: true });
+
+  return {
+    completed: true,
+    quotaHit: false,
+    chunksCompleted: chunks.length,
+    chunksTotal: chunks.length,
+    outputPath: outputAudioPath,
+    durationSec,
+    sizeBytes: finalSize,
+    message: `Completed ${chunks.length}/${chunks.length} chunks (${durationSec}s, ${(finalSize / 1024).toFixed(0)} KB).`,
+  };
+}
+
 export type PaliPronounceLang = "pali" | "burm" | "eng" | "viet";
 
 export interface PaliPronounceTermInput {

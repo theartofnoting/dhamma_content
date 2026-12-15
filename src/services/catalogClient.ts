@@ -498,5 +498,27 @@ export async function fetchDiscourseTranscripts(
     })
   );
 
+  // DECISION (ADR-009): Overlay active PII-free Burmese highlight patches from
+  // Firestore so Sayadaw's fixes appear LIVE immediately with zero PR review.
+  const burmPath = discourse.textFiles.burm?.path;
+  if (raw.burm && burmPath) {
+    try {
+      const [{ applyBurmeseLivePatches }, { listActiveBurmesePatchesForFile }] =
+        await Promise.all([
+          import("../shared/burmeseProofread"),
+          import("./proofreadStore"),
+        ]);
+      const livePatches = await listActiveBurmesePatchesForFile(
+        burmPath,
+        forceRefresh
+      );
+      if (livePatches.length > 0) {
+        raw.burm = applyBurmeseLivePatches(raw.burm, livePatches);
+      }
+    } catch {
+      // Graceful static fallback when Firebase is unconfigured or offline
+    }
+  }
+
   return buildLoadedTranscripts(raw);
 }

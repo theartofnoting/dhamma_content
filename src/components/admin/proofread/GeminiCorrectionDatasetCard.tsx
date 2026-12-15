@@ -1,8 +1,9 @@
 import { Check, Copy, Download, FileText } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { BurmeseRevisionRecord } from "../../../services/proofreadStore";
+import type { BurmeseLivePatchRecord } from "../../../shared/burmeseProofread";
 import {
-  buildBurmeseCorrectionEntries,
+  buildCombinedBurmeseCorrectionEntries,
   buildGeminiBurmeseCorrectionGuideMarkdown,
   extractRecurringMistakePatterns,
   GEMINI_CORRECTIONS_GUIDE_PATH,
@@ -12,6 +13,7 @@ import {
 
 interface GeminiCorrectionDatasetCardProps {
   revisions: BurmeseRevisionRecord[];
+  livePatches?: BurmeseLivePatchRecord[];
   onNotify: (kind: "success" | "error", message: string) => void;
 }
 
@@ -33,13 +35,14 @@ function downloadTextFile(
 
 export function GeminiCorrectionDatasetCard({
   revisions,
+  livePatches = [],
   onNotify,
 }: GeminiCorrectionDatasetCardProps) {
   const [copiedGeminiPrompt, setCopiedGeminiPrompt] = useState(false);
 
   const allCorrectionEntries = useMemo(
-    () => buildBurmeseCorrectionEntries(revisions, { includePending: true }),
-    [revisions]
+    () => buildCombinedBurmeseCorrectionEntries(revisions, livePatches),
+    [revisions, livePatches]
   );
 
   const recurringMistakes = useMemo(

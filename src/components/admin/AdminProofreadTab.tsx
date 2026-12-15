@@ -26,10 +26,12 @@ import {
 } from "../../services/githubAdmin";
 import {
   deleteBurmeseRevision,
+  listAllBurmeseLivePatches,
   listAllBurmeseRevisions,
   listAuthorizedProofreaders,
   markRevisionPrCreated,
   markRevisionRejected,
+  setBurmeseLivePatchActive,
   type AuthorizedProofreaderRecord,
   type BurmeseRevisionRecord,
   type BurmeseRevisionStatus,
@@ -38,7 +40,10 @@ import {
   buildBurmeseCorrectionEntries,
   consolidateRevisionsForBatchPr,
 } from "../../shared/burmeseCorrectionLog";
-import { isOwnerEmail, OWNER_ADMIN_EMAIL } from "../../shared/burmeseProofread";
+import {
+  isOwnerEmail,
+  type BurmeseLivePatchRecord,
+} from "../../shared/burmeseProofread";
 import type { AdminSession } from "../../types/archive";
 import { GeminiCorrectionDatasetCard } from "./proofread/GeminiCorrectionDatasetCard";
 import { ProofreaderAllowlistSection } from "./proofread/ProofreaderAllowlistSection";
@@ -70,6 +75,7 @@ export function AdminProofreadTab({
     AuthorizedProofreaderRecord[]
   >([]);
   const [revisions, setRevisions] = useState<BurmeseRevisionRecord[]>([]);
+  const [livePatches, setLivePatches] = useState<BurmeseLivePatchRecord[]>([]);
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
 
@@ -104,12 +110,14 @@ export function AdminProofreadTab({
     setIsLoadingData(true);
     setDataError(null);
     try {
-      const [editorsList, revisionsList] = await Promise.all([
+      const [editorsList, revisionsList, patchesList] = await Promise.all([
         listAuthorizedProofreaders(),
         listAllBurmeseRevisions(),
+        listAllBurmeseLivePatches().catch(() => [] as BurmeseLivePatchRecord[]),
       ]);
       setProofreaders(editorsList);
       setRevisions(revisionsList);
+      setLivePatches(patchesList);
       setExpandedRevisionId((prev) => {
         if (prev && revisionsList.some((r) => r.id === prev)) return prev;
         const firstPending = revisionsList.find((r) => r.status === "pending");
@@ -151,7 +159,7 @@ export function AdminProofreadTab({
         }
         setFirebaseUser(null);
         setAuthError(
-          `Signed out "${attempted}". Only the archive owner (${OWNER_ADMIN_EMAIL}) can manage Burmese proofreaders and review proposals.`
+          `Signed out "${attempted}". Only the archive owner account can manage Burmese proofreaders and live patches.`
         );
         setAuthReady(true);
         return;
@@ -181,7 +189,7 @@ export function AdminProofreadTab({
       if (!user.emailVerified || !isOwnerEmail(user.email)) {
         await signOutFirebase();
         setAuthError(
-          `Signed out "${user.email ?? "unknown account"}". Please sign in with ${OWNER_ADMIN_EMAIL}.`
+          `Signed out "${user.email ?? "unknown account"}". Please sign in with the archive owner Google account.`
         );
       }
     } catch (err) {
@@ -500,13 +508,9 @@ export function AdminProofreadTab({
             Burmese Proofreading Queue &amp; Editor Allowlist
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-            Sign in with your Owner Google account (
-            <span className="font-mono text-xs text-[var(--text-primary)]">
-              {OWNER_ADMIN_EMAIL}
-            </span>
-            ) to authorize specific Sayadaw / proofreader Gmail addresses and
-            review their Burmese transcript edits before opening a GitHub Pull
-            Request.
+            Sign in with your archive owner Google account to authorize specific
+            Sayadaw / proofreader Gmail addresses, inspect instant live Burmese
+            patches, and export Gemini ASR correction datasets.
           </p>
 
           {authError && (
@@ -803,9 +807,120 @@ export function AdminProofreadTab({
         </div>
       </section>
 
-      {/* Section C: Gemini Burmese Transcription Correction Dataset */}
+      {/* Section C: Instant Live Highlight Patches Overview (Auto-Live, Zero PR needed) */}
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6">
+        <div className="flex flex-col gap-2 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">
+              Instant Auto-Live Burmese Highlight Patches
+            </h2>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              Fixes submitted by authorized Sayadaws via highlight-to-fix on{" "}
+              <span className="font-mono">/proofread</span> go live immediately
+              for public readers (no PR review needed). Toggle active status
+              below if you ever need to undo a patch.
+            </p>
+          </div>
+          <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+            {livePatches.filter((p) => p.active).length} live /{" "}
+            {livePatches.length} total
+          </span>
+        </div>
+
+        <div className="mt-4 divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)]">
+          {livePatches.length === 0 ? (
+            <p className="px-4 py-6 text-center text-xs text-[var(--text-muted)]">
+              No highlight patches submitted yet. When Sayadaw highlights a word
+              in <span className="font-mono">/proofread</span> and clicks Apply
+              Now, it goes live instantly and appears here.
+            </p>
+          ) : (
+            livePatches.slice(0, 25).map((patch) => (
+              <div
+                key={patch.id}
+                className="flex flex-col gap-2.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                    <span className="font-medium text-[var(--text-primary)]">
+                      {patch.itemTitle}
+                    </span>
+                    {patch.timestamp && (
+                      <span className="font-mono">[{patch.timestamp}]</span>
+                    )}
+                    <span className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px]">
+                      {patch.errorType}
+                    </span>
+                    <span
+                      className={`font-medium ${
+                        patch.active
+                          ? "text-[#065F46]"
+                          : "text-[var(--text-muted)] line-through"
+                      }`}
+                    >
+                      {patch.active ? "Live" : "Disabled"}
+                    </span>
+                  </div>
+                  <p lang="my" className="text-sm leading-[1.8]">
+                    <span className="rounded bg-[#FEF2F2] px-1.5 py-0.5 text-[#991B1B] line-through">
+                      {patch.wrongText}
+                    </span>
+                    <span className="mx-2 text-[var(--text-muted)]">→</span>
+                    <span className="rounded bg-[#ECFDF5] px-1.5 py-0.5 font-medium text-[#065F46]">
+                      {patch.rightText}
+                    </span>
+                  </p>
+                  {patch.note && (
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {patch.note}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const nextActive = !patch.active;
+                      await setBurmeseLivePatchActive(
+                        patch.id,
+                        nextActive,
+                        patch.targetFilePath
+                      );
+                      setLivePatches((prev) =>
+                        prev.map((p) =>
+                          p.id === patch.id ? { ...p, active: nextActive } : p
+                        )
+                      );
+                      onNotify(
+                        "success",
+                        nextActive
+                          ? "Re-enabled live Burmese patch."
+                          : "Disabled live Burmese patch immediately."
+                      );
+                    } catch (err) {
+                      onNotify(
+                        "error",
+                        err instanceof Error
+                          ? err.message
+                          : "Unable to toggle live patch."
+                      );
+                    }
+                  }}
+                  className="inline-flex min-h-[34px] shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]"
+                >
+                  {patch.active ? "Disable" : "Re-enable"}
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+
+      {/* Section D: Gemini Burmese Transcription Correction Dataset */}
       <GeminiCorrectionDatasetCard
         revisions={revisions}
+        livePatches={livePatches}
         onNotify={onNotify}
       />
     </div>

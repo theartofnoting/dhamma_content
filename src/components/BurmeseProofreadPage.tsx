@@ -1,21 +1,22 @@
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
   Clock,
-  ExternalLink,
   Headphones,
+  Highlighter,
   Loader2,
   LogOut,
   Pause,
+  PencilLine,
   Play,
   RotateCcw,
   RotateCw,
   Search,
-  Send,
   Undo2,
   Volume2,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import type { SiteLocale } from "../data/i18n";
 import type { DiscourseRecord, LoadedTranscripts } from "../data/lectures";
@@ -29,20 +30,30 @@ import {
   testFirebaseConnection,
 } from "../services/firebaseClient";
 import {
-  listMyBurmeseRevisions,
+  listActiveBurmesePatchesForFile,
+  setBurmeseLivePatchActive,
+  submitBurmeseLivePatch,
   submitBurmeseRevision,
   verifyEditorAuthorization,
-  type BurmeseRevisionRecord,
   type EditorAccessResult,
 } from "../services/proofreadStore";
+import { extractMinimalPhraseChange } from "../shared/burmeseCorrectionLog";
 import {
-  computeEditableDocumentDiffs,
+  applyBurmeseLivePatches,
+  extractContextSnippet,
+  MAX_PATCH_WRONG_LENGTH,
   parseBurmeseEditableDocument,
   serializeBurmeseEditableDocument,
+  type BurmeseErrorType,
+  type BurmeseLivePatchRecord,
   type EditableBurmeseDocument,
 } from "../shared/burmeseProofread";
 import type { GitHubRepoTarget } from "../types/archive";
 import { getDiscourseDisplayTitle } from "./ArchiveView";
+import {
+  HighlightFixBar,
+  type ActiveHighlightSelection,
+} from "./proofread/HighlightFixBar";
 import { ProofreadAuthGate } from "./proofread/ProofreadAuthGate";
 import {
   formatDuration,
@@ -95,24 +106,32 @@ export function BurmeseProofreadPage({
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItemId, setSelectedItemId] = useState<string>("");
 
-  // Loaded Transcripts & Editor Document
+  // Loaded Transcripts & Live Patched Document
   const [loadedTranscripts, setLoadedTranscripts] =
     useState<LoadedTranscripts | null>(null);
   const [editableDoc, setEditableDoc] =
     useState<EditableBurmeseDocument | null>(null);
-  const [originalRawBurm, setOriginalRawBurm] = useState<string>("");
+  const [currentRawBurm, setCurrentRawBurm] = useState<string>("");
+  const [activePatches, setActivePatches] = useState<BurmeseLivePatchRecord[]>(
+    []
+  );
   const [isLoadingItem, setIsLoadingItem] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [showReference, setShowReference] = useState(false);
 
-  // Submission State
-  const [proofreaderNote, setProofreaderNote] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitBanner, setSubmitBanner] = useState<{
+  // Highlight-to-Fix State (ADR-009)
+  const [activeSelection, setActiveSelection] =
+    useState<ActiveHighlightSelection | null>(null);
+  const [editingWholeSegIndex, setEditingWholeSegIndex] = useState<
+    number | null
+  >(null);
+  const [wholeSegDraft, setWholeSegDraft] = useState("");
+  const [isSavingFix, setIsSavingFix] = useState(false);
+  const [undoingPatchId, setUndoingPatchId] = useState<string | null>(null);
+  const [statusBanner, setStatusBanner] = useState<{
     kind: "success" | "error";
     text: string;
   } | null>(null);
-  const [myRevisions, setMyRevisions] = useState<BurmeseRevisionRecord[]>([]);
 
   // Listen to Firebase auth & enforce Strict Allowlist (auto sign-out unauthorized accounts)
   useEffect(() => {
@@ -132,7 +151,6 @@ export function BurmeseProofreadPage({
       if (!user) {
         setFirebaseUser(null);
         setAccessState(null);
-        setMyRevisions([]);
         setIsVerifyingAccess(false);
         return;
       }
@@ -144,7 +162,6 @@ export function BurmeseProofreadPage({
         if (!active) return;
 
         if (!result.authorized) {
-          // STRICT ALLOWLIST ENFORCEMENT: immediately sign out unauthorized users
           setDeniedInfo({ email: result.email, reason: result.reason });
           setFirebaseUser(null);
           setAccessState(null);
@@ -155,13 +172,6 @@ export function BurmeseProofreadPage({
         setDeniedInfo(null);
         setFirebaseUser(user);
         setAccessState(result);
-
-        try {
-          const mine = await listMyBurmeseRevisions(user.uid);
-          if (active) setMyRevisions(mine);
-        } catch {
-          // Non-blocking history read
-        }
       } catch (err) {
         if (!active) return;
         setAuthError(
@@ -271,25 +281,37 @@ export function BurmeseProofreadPage({
   });
   const { resetAudio } = audio;
 
-  // Load selected item's transcripts whenever authorized and item changes
+  const reloadCurrentTranscript = useCallback(
+    async (item: DiscourseRecord) => {
+      const burmPath = item.textFiles.burm?.path;
+      const [tr, patches] = await Promise.all([
+        fetchDiscourseTranscripts(item, repoTarget, undefined, true),
+        burmPath
+          ? listActiveBurmesePatchesForFile(burmPath, true)
+          : Promise.resolve([] as BurmeseLivePatchRecord[]),
+      ]);
+      setLoadedTranscripts(tr);
+      const burmRaw = tr.raw.burm ?? "";
+      setCurrentRawBurm(burmRaw);
+      setEditableDoc(parseBurmeseEditableDocument(burmRaw));
+      setActivePatches(patches);
+    },
+    [repoTarget]
+  );
+
+  // Load selected item's transcripts & active live patches whenever authorized and item changes
   useEffect(() => {
     if (!accessState?.authorized || !selectedItem) return;
     let cancelled = false;
 
     setIsLoadingItem(true);
     setLoadError(null);
-    setSubmitBanner(null);
-    setProofreaderNote("");
+    setStatusBanner(null);
+    setActiveSelection(null);
+    setEditingWholeSegIndex(null);
     resetAudio();
 
-    fetchDiscourseTranscripts(selectedItem, repoTarget)
-      .then((tr) => {
-        if (cancelled) return;
-        setLoadedTranscripts(tr);
-        const burmRaw = tr.raw.burm ?? "";
-        setOriginalRawBurm(burmRaw);
-        setEditableDoc(parseBurmeseEditableDocument(burmRaw));
-      })
+    reloadCurrentTranscript(selectedItem)
       .catch((err) => {
         if (cancelled) return;
         setLoadError(
@@ -305,12 +327,7 @@ export function BurmeseProofreadPage({
     return () => {
       cancelled = true;
     };
-  }, [accessState?.authorized, repoTarget, resetAudio, selectedItem]);
-
-  const diffs = useMemo(
-    () => (editableDoc ? computeEditableDocumentDiffs(editableDoc) : []),
-    [editableDoc]
-  );
+  }, [accessState?.authorized, reloadCurrentTranscript, resetAudio, selectedItem]);
 
   const handleGoogleSignIn = async () => {
     setAuthError(null);
@@ -327,106 +344,6 @@ export function BurmeseProofreadPage({
     }
   };
 
-  const handleUpdateTitle = (nextTitle: string) => {
-    setEditableDoc((prev) => (prev ? { ...prev, title: nextTitle } : prev));
-    setSubmitBanner(null);
-  };
-
-  const handleUpdateSegment = (segIndex: number, nextText: string) => {
-    setEditableDoc((prev) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        segments: prev.segments.map((seg) =>
-          seg.index === segIndex ? { ...seg, text: nextText } : seg
-        ),
-      };
-    });
-    setSubmitBanner(null);
-  };
-
-  const handleRevertSegment = (segIndex: number) => {
-    setEditableDoc((prev) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        segments: prev.segments.map((seg) =>
-          seg.index === segIndex ? { ...seg, text: seg.originalText } : seg
-        ),
-      };
-    });
-  };
-
-  const handleResetAll = () => {
-    setEditableDoc(parseBurmeseEditableDocument(originalRawBurm));
-    setSubmitBanner(null);
-  };
-
-  const handleSubmitCorrections = async () => {
-    if (
-      !firebaseUser ||
-      !accessState?.authorized ||
-      !selectedItem ||
-      !editableDoc ||
-      diffs.length === 0
-    ) {
-      return;
-    }
-
-    const burmPath = selectedItem.textFiles.burm?.path;
-    if (!burmPath) {
-      setSubmitBanner({
-        kind: "error",
-        text: "Burmese file path is missing for this item.",
-      });
-      return;
-    }
-
-    setIsSubmitting(true);
-    setSubmitBanner(null);
-
-    try {
-      const proposedText = serializeBurmeseEditableDocument(editableDoc);
-      const { primary } = getDiscourseDisplayTitle(
-        selectedItem,
-        loadedTranscripts ?? undefined,
-        uiLang
-      );
-
-      const created = await submitBurmeseRevision({
-        collection: selectedItem.collection,
-        itemId: selectedItem.id,
-        urlSlug: selectedItem.urlSlug,
-        itemTitle: primary,
-        targetFilePath: burmPath,
-        originalText: originalRawBurm || proposedText,
-        proposedText,
-        changedSegmentCount: diffs.length,
-        proofreaderNote,
-        authorUid: firebaseUser.uid,
-        authorEmail: accessState.email,
-        authorName: accessState.displayName,
-      });
-
-      setMyRevisions((prev) => [created, ...prev]);
-      setProofreaderNote("");
-      // Keep current edited state visible as baseline so accidental double-submits cannot happen
-      setOriginalRawBurm(proposedText);
-      setEditableDoc(parseBurmeseEditableDocument(proposedText));
-      setSubmitBanner({ kind: "success", text: t.submitSuccess });
-    } catch (err) {
-      setSubmitBanner({
-        kind: "error",
-        text:
-          err instanceof Error
-            ? err.message
-            : "Unable to submit corrections. Please check your connection and authorization.",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const itemDisplayTitle = selectedItem
     ? getDiscourseDisplayTitle(
         selectedItem,
@@ -434,6 +351,202 @@ export function BurmeseProofreadPage({
         uiLang
       ).primary
     : "";
+
+  const patchedSegmentSet = useMemo(
+    () => new Set(activePatches.map((p) => p.segmentIndex)),
+    [activePatches]
+  );
+
+  /**
+   * Captures the user's highlighted Burmese word/phrase inside the title or a paragraph.
+   */
+  const handleCaptureSelection = (
+    segmentIndex: number,
+    timestamp: string,
+    fullText: string
+  ) => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) return;
+    const rawPicked = sel.toString().replace(/\s+/g, " ").trim();
+    if (!rawPicked || rawPicked.length > MAX_PATCH_WRONG_LENGTH) return;
+    if (!fullText.includes(rawPicked)) return;
+
+    setEditingWholeSegIndex(null);
+    setStatusBanner(null);
+    setActiveSelection({
+      segmentIndex,
+      timestamp,
+      wrongText: rawPicked,
+      contextSnippet: extractContextSnippet(fullText, rawPicked),
+    });
+  };
+
+  /**
+   * Publishes a highlight-to-fix patch LIVE immediately (zero PR review required).
+   */
+  const handleApplyHighlightPatch = async (payload: {
+    rightText: string;
+    errorType: BurmeseErrorType;
+    note: string;
+  }) => {
+    if (!selectedItem || !activeSelection) return;
+    const burmPath = selectedItem.textFiles.burm?.path;
+    if (!burmPath) return;
+
+    setIsSavingFix(true);
+    setStatusBanner(null);
+    try {
+      const created = await submitBurmeseLivePatch({
+        collection: selectedItem.collection,
+        itemId: selectedItem.id,
+        urlSlug: selectedItem.urlSlug,
+        itemTitle: itemDisplayTitle || selectedItem.urlSlug,
+        targetFilePath: burmPath,
+        segmentIndex: activeSelection.segmentIndex,
+        timestamp: activeSelection.timestamp,
+        wrongText: activeSelection.wrongText,
+        rightText: payload.rightText,
+        contextSnippet: activeSelection.contextSnippet,
+        errorType: payload.errorType,
+        note: payload.note,
+      });
+
+      const nextRaw = applyBurmeseLivePatches(currentRawBurm, [created]);
+      setCurrentRawBurm(nextRaw);
+      setEditableDoc(parseBurmeseEditableDocument(nextRaw));
+      setActivePatches((prev) => [...prev, created]);
+      setActiveSelection(null);
+      window.getSelection()?.removeAllRanges();
+      setStatusBanner({ kind: "success", text: t.liveSuccessBanner });
+    } catch (err) {
+      setStatusBanner({
+        kind: "error",
+        text:
+          err instanceof Error
+            ? err.message
+            : "Unable to publish Burmese fix right now.",
+      });
+    } finally {
+      setIsSavingFix(false);
+    }
+  };
+
+  /**
+   * Secondary fallback: saves a full-paragraph edit live immediately if the
+   * changed span fits inside a live patch (<= 400 chars), or falls back to
+   * burmese_revisions for unusually massive rewrites.
+   */
+  const handleApplyWholeSegmentEdit = async (
+    segIndex: number,
+    timestamp: string,
+    originalText: string
+  ) => {
+    if (!selectedItem || !editableDoc) return;
+    const burmPath = selectedItem.textFiles.burm?.path;
+    if (!burmPath) return;
+    const nextText = wholeSegDraft.trim();
+    if (!nextText || nextText === originalText.trim()) {
+      setEditingWholeSegIndex(null);
+      return;
+    }
+
+    setIsSavingFix(true);
+    setStatusBanner(null);
+    try {
+      const minimal = extractMinimalPhraseChange(originalText, nextText);
+      const wrongCandidate =
+        minimal && minimal.misheard.length <= MAX_PATCH_WRONG_LENGTH
+          ? minimal.misheard
+          : originalText.trim();
+      const rightCandidate =
+        minimal && minimal.misheard.length <= MAX_PATCH_WRONG_LENGTH
+          ? minimal.corrected
+          : nextText;
+
+      if (
+        wrongCandidate.length <= MAX_PATCH_WRONG_LENGTH &&
+        rightCandidate.length <= 600
+      ) {
+        const created = await submitBurmeseLivePatch({
+          collection: selectedItem.collection,
+          itemId: selectedItem.id,
+          urlSlug: selectedItem.urlSlug,
+          itemTitle: itemDisplayTitle || selectedItem.urlSlug,
+          targetFilePath: burmPath,
+          segmentIndex: segIndex,
+          timestamp,
+          wrongText: wrongCandidate,
+          rightText: rightCandidate,
+          contextSnippet: extractContextSnippet(originalText, wrongCandidate),
+          errorType: "missing_phrase",
+          note: "",
+        });
+        const nextRaw = applyBurmeseLivePatches(currentRawBurm, [created]);
+        setCurrentRawBurm(nextRaw);
+        setEditableDoc(parseBurmeseEditableDocument(nextRaw));
+        setActivePatches((prev) => [...prev, created]);
+      } else if (firebaseUser && accessState) {
+        const updatedDoc: EditableBurmeseDocument = {
+          ...editableDoc,
+          segments: editableDoc.segments.map((s) =>
+            s.index === segIndex ? { ...s, text: nextText } : s
+          ),
+        };
+        const proposedText = serializeBurmeseEditableDocument(updatedDoc);
+        await submitBurmeseRevision({
+          collection: selectedItem.collection,
+          itemId: selectedItem.id,
+          urlSlug: selectedItem.urlSlug,
+          itemTitle: itemDisplayTitle || selectedItem.urlSlug,
+          targetFilePath: burmPath,
+          originalText: currentRawBurm,
+          proposedText,
+          changedSegmentCount: 1,
+          proofreaderNote: "Long paragraph rewrite",
+          authorUid: firebaseUser.uid,
+          authorEmail: accessState.email,
+          authorName: accessState.displayName,
+        });
+        setCurrentRawBurm(proposedText);
+        setEditableDoc(parseBurmeseEditableDocument(proposedText));
+      }
+
+      setEditingWholeSegIndex(null);
+      setStatusBanner({ kind: "success", text: t.liveSuccessBanner });
+    } catch (err) {
+      setStatusBanner({
+        kind: "error",
+        text:
+          err instanceof Error
+            ? err.message
+            : "Unable to save paragraph correction.",
+      });
+    } finally {
+      setIsSavingFix(false);
+    }
+  };
+
+  /**
+   * 1-click Undo for any live patch on the current talk.
+   */
+  const handleUndoLivePatch = async (patch: BurmeseLivePatchRecord) => {
+    if (!selectedItem) return;
+    setUndoingPatchId(patch.id);
+    setStatusBanner(null);
+    try {
+      await setBurmeseLivePatchActive(patch.id, false, patch.targetFilePath);
+      await reloadCurrentTranscript(selectedItem);
+      setStatusBanner({ kind: "success", text: t.livePatchUndone });
+    } catch (err) {
+      setStatusBanner({
+        kind: "error",
+        text:
+          err instanceof Error ? err.message : "Unable to undo live patch.",
+      });
+    } finally {
+      setUndoingPatchId(null);
+    }
+  };
 
   const getReferenceTextForSegment = (segIndex: number): string => {
     if (!loadedTranscripts) return "";
@@ -513,7 +626,7 @@ export function BurmeseProofreadPage({
             onGoogleSignIn={() => void handleGoogleSignIn()}
           />
         ) : (
-          /* Authorized Editor Workspace (70/30 Unified 1240px Sanctuary) */
+          /* Authorized Highlight-to-Fix Workspace (70/30 Unified 1240px Sanctuary) */
           <div className="space-y-6">
             {/* Compact Editor Context + Item Selector Bar */}
             <div className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-5">
@@ -523,8 +636,6 @@ export function BurmeseProofreadPage({
                   <span className="font-medium text-[var(--text-primary)]">
                     {accessState.displayName}
                   </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono">{accessState.email}</span>
                 </div>
                 <span>{t.scopeNotice}</span>
               </div>
@@ -601,8 +712,8 @@ export function BurmeseProofreadPage({
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-10">
-                {/* LEFT 70%: Burmese Paragraph-by-Paragraph Editor */}
-                <div className="min-w-0 space-y-6">
+                {/* LEFT 70%: Clean Book-Like Burmese Prose with Highlight-to-Fix */}
+                <div className="min-w-0 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-xs text-[var(--text-muted)]">
@@ -629,6 +740,43 @@ export function BurmeseProofreadPage({
                     </button>
                   </div>
 
+                  {/* Serene Highlight-to-Fix Guidance Strip */}
+                  <div className="flex items-start gap-3 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)]/35 px-4 py-3">
+                    <Highlighter
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[var(--text-primary)]">
+                        {t.highlightBannerTitle}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        {t.highlightBannerBody}
+                      </p>
+                    </div>
+                  </div>
+
+                  {statusBanner && (
+                    <div
+                      role="status"
+                      className={`rounded-xl border px-4 py-3 text-xs leading-relaxed ${
+                        statusBanner.kind === "success"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                          : "border-red-200 bg-red-50 text-red-700"
+                      }`}
+                    >
+                      <div className="flex items-start gap-2">
+                        {statusBanner.kind === "success" && (
+                          <CheckCircle2
+                            className="mt-0.5 h-4 w-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span>{statusBanner.text}</span>
+                      </div>
+                    </div>
+                  )}
+
                   {isLoadingItem ? (
                     <div className="flex items-center gap-3 py-12 text-sm text-[var(--text-secondary)]">
                       <Loader2
@@ -642,72 +790,73 @@ export function BurmeseProofreadPage({
                       {loadError}
                     </div>
                   ) : editableDoc ? (
-                    <div className="space-y-5">
-                      {/* Editable Burmese Title */}
-                      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 p-4">
-                        <div className="mb-2 flex items-center justify-between gap-2">
-                          <label
-                            htmlFor="burmese-title-input"
-                            className="text-xs font-medium text-[var(--text-secondary)]"
+                    <div className="space-y-4">
+                      {/* Selectable Burmese Title */}
+                      {editableDoc.title && (
+                        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/45 p-4">
+                          <div className="mb-1.5 flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                              {t.titleLabel}
+                            </span>
+                            {patchedSegmentSet.has(-1) && (
+                              <span className="text-[11px] font-medium text-[#065F46]">
+                                {t.editedMarker}
+                              </span>
+                            )}
+                          </div>
+                          <p
+                            lang="my"
+                            onMouseUp={() =>
+                              handleCaptureSelection(-1, "", editableDoc.title)
+                            }
+                            onTouchEnd={() =>
+                              handleCaptureSelection(-1, "", editableDoc.title)
+                            }
+                            className="cursor-text select-text font-serif text-lg font-medium leading-[1.9] text-[var(--text-primary)] selection:bg-[var(--accent-soft)] selection:text-[var(--accent)]"
                           >
-                            {t.titleLabel}
-                          </label>
-                          {editableDoc.title.trim() !==
-                            editableDoc.originalTitle.trim() && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleUpdateTitle(editableDoc.originalTitle)
-                              }
-                              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"
-                            >
-                              <Undo2 className="h-3 w-3" aria-hidden="true" />
-                              {t.revertSegment}
-                            </button>
+                            {editableDoc.title}
+                          </p>
+                          {activeSelection?.segmentIndex === -1 && (
+                            <HighlightFixBar
+                              selection={activeSelection}
+                              copy={t}
+                              isSaving={isSavingFix}
+                              onSubmit={handleApplyHighlightPatch}
+                              onCancel={() => setActiveSelection(null)}
+                            />
                           )}
                         </div>
-                        <input
-                          id="burmese-title-input"
-                          type="text"
-                          lang="my"
-                          value={editableDoc.title}
-                          onChange={(e) => handleUpdateTitle(e.target.value)}
-                          className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-base font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-                          style={{
-                            fontFamily: "'Noto Serif Myanmar', serif",
-                            lineHeight: 1.8,
-                          }}
-                        />
-                      </div>
+                      )}
 
-                      {/* Paragraph-by-paragraph Burmese rows synced with Burmese audio */}
-                      <div className="space-y-4">
+                      {/* Clean Selectable Burmese Paragraphs synced with Burmese audio */}
+                      <div className="space-y-3.5">
                         {editableDoc.segments.map((seg) => {
-                          const isEdited =
-                            seg.text.trim() !== seg.originalText.trim();
                           const isCurrentAudioSeg =
                             audio.activePlayingSegmentIndex === seg.index;
+                          const hasLivePatch = patchedSegmentSet.has(seg.index);
+                          const isSelectingHere =
+                            activeSelection?.segmentIndex === seg.index;
+                          const isEditingWhole =
+                            editingWholeSegIndex === seg.index;
                           const refText = showReference
                             ? getReferenceTextForSegment(seg.index)
                             : "";
-                          const estimatedRows = Math.max(
-                            2,
-                            Math.min(10, Math.ceil(seg.text.length / 64))
-                          );
 
                           return (
                             <div
                               key={seg.id}
                               className={`rounded-xl border p-4 transition-colors ${
                                 isCurrentAudioSeg
-                                  ? "border-[var(--accent)] bg-[var(--accent-soft)]/30"
-                                  : isEdited
-                                    ? "border-[var(--accent-border)] bg-[var(--bg-surface)]/70"
-                                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+                                  ? "border-[var(--accent)] bg-[var(--accent-soft)]/25"
+                                  : isSelectingHere
+                                    ? "border-[var(--accent-border)] bg-[var(--bg-canvas)]"
+                                    : hasLivePatch
+                                      ? "border-emerald-200/80 bg-[var(--bg-canvas)]"
+                                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
                               }`}
                             >
                               <div className="grid grid-cols-1 gap-3 sm:grid-cols-[96px_minmax(0,1fr)] sm:items-start">
-                                {/* Timestamp + Listen trigger */}
+                                {/* Timestamp + Listen trigger + Secondary whole-segment button */}
                                 <div className="flex items-center justify-between sm:flex-col sm:items-start sm:gap-2">
                                   <button
                                     type="button"
@@ -740,57 +889,137 @@ export function BurmeseProofreadPage({
                                     </span>
                                   </button>
 
-                                  <div className="flex items-center gap-2 text-[11px]">
+                                  <div className="flex items-center gap-2 text-[11px] sm:flex-col sm:items-start sm:gap-1">
                                     {isCurrentAudioSeg && (
                                       <span className="font-medium text-[var(--accent)]">
                                         {t.playingNow}
                                       </span>
                                     )}
-                                    {isEdited && (
-                                      <>
-                                        <span className="font-medium text-[var(--accent)]">
-                                          {t.editedMarker}
-                                        </span>
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            handleRevertSegment(seg.index)
-                                          }
-                                          className="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                                        >
-                                          <Undo2
-                                            className="h-3 w-3"
-                                            aria-hidden="true"
-                                          />
-                                          <span className="sr-only sm:not-sr-only">
-                                            {t.revertSegment}
-                                          </span>
-                                        </button>
-                                      </>
+                                    {hasLivePatch && (
+                                      <span className="font-medium text-[#065F46]">
+                                        {t.editedMarker}
+                                      </span>
                                     )}
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (isEditingWhole) {
+                                          setEditingWholeSegIndex(null);
+                                        } else {
+                                          setActiveSelection(null);
+                                          setEditingWholeSegIndex(seg.index);
+                                          setWholeSegDraft(seg.text);
+                                        }
+                                      }}
+                                      className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--accent)]"
+                                    >
+                                      <PencilLine
+                                        className="h-3 w-3"
+                                        aria-hidden="true"
+                                      />
+                                      <span>
+                                        {isEditingWhole
+                                          ? t.closeWholeSegment
+                                          : t.editWholeSegment}
+                                      </span>
+                                    </button>
                                   </div>
                                 </div>
 
-                                {/* Editable Burmese Textarea + Optional Read-Only Reference */}
+                                {/* Selectable Burmese Prose (Highlight-to-Fix) */}
                                 <div className="min-w-0 space-y-2.5">
-                                  <textarea
-                                    lang="my"
-                                    rows={estimatedRows}
-                                    value={seg.text}
-                                    onChange={(e) =>
-                                      handleUpdateSegment(
-                                        seg.index,
-                                        e.target.value
-                                      )
-                                    }
-                                    aria-label={`Burmese paragraph ${seg.timestamp || seg.index + 1}`}
-                                    className="w-full resize-y rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[17px] text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-                                    style={{
-                                      fontFamily:
-                                        "'Noto Sans Myanmar', sans-serif",
-                                      lineHeight: 1.95,
-                                    }}
-                                  />
+                                  {isEditingWhole ? (
+                                    <div className="space-y-2.5">
+                                      <textarea
+                                        lang="my"
+                                        rows={Math.max(
+                                          3,
+                                          Math.min(
+                                            9,
+                                            Math.ceil(wholeSegDraft.length / 64)
+                                          )
+                                        )}
+                                        value={wholeSegDraft}
+                                        onChange={(e) =>
+                                          setWholeSegDraft(e.target.value)
+                                        }
+                                        className="w-full resize-y rounded-lg border border-[var(--accent)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-[17px] leading-[1.95] text-[var(--text-primary)] focus:outline-none"
+                                      />
+                                      <div className="flex items-center justify-end gap-2">
+                                        <button
+                                          type="button"
+                                          disabled={isSavingFix}
+                                          onClick={() =>
+                                            setEditingWholeSegIndex(null)
+                                          }
+                                          className="inline-flex min-h-[36px] items-center rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[var(--text-secondary)]"
+                                        >
+                                          {t.cancelFix}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={
+                                            isSavingFix ||
+                                            wholeSegDraft.trim() ===
+                                              seg.text.trim()
+                                          }
+                                          onClick={() =>
+                                            void handleApplyWholeSegmentEdit(
+                                              seg.index,
+                                              seg.timestamp ?? "",
+                                              seg.text
+                                            )
+                                          }
+                                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50"
+                                        >
+                                          {isSavingFix ? (
+                                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                          ) : (
+                                            <Check className="h-3.5 w-3.5" />
+                                          )}
+                                          <span>{t.applySegmentFix}</span>
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <p
+                                      lang="my"
+                                      onMouseUp={() =>
+                                        handleCaptureSelection(
+                                          seg.index,
+                                          seg.timestamp ?? "",
+                                          seg.text
+                                        )
+                                      }
+                                      onKeyUp={() =>
+                                        handleCaptureSelection(
+                                          seg.index,
+                                          seg.timestamp ?? "",
+                                          seg.text
+                                        )
+                                      }
+                                      onTouchEnd={() =>
+                                        handleCaptureSelection(
+                                          seg.index,
+                                          seg.timestamp ?? "",
+                                          seg.text
+                                        )
+                                      }
+                                      className="cursor-text select-text text-[17.5px] leading-[2.0] text-[var(--text-primary)] selection:bg-[var(--accent-soft)] selection:text-[var(--accent)]"
+                                    >
+                                      {seg.text}
+                                    </p>
+                                  )}
+
+                                  {isSelectingHere && activeSelection && (
+                                    <HighlightFixBar
+                                      selection={activeSelection}
+                                      copy={t}
+                                      isSaving={isSavingFix}
+                                      onSubmit={handleApplyHighlightPatch}
+                                      onCancel={() => setActiveSelection(null)}
+                                    />
+                                  )}
 
                                   {showReference && refText && (
                                     <div className="rounded-lg bg-[var(--bg-surface)] px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -810,7 +1039,7 @@ export function BurmeseProofreadPage({
                   ) : null}
                 </div>
 
-                {/* RIGHT 340px STICKY RAIL: Integrated Burmese Audio Double-Check Player + Submit Panel */}
+                {/* RIGHT 340px STICKY RAIL: Burmese Audio Player + Live Fixes History (with 1-click Undo) */}
                 <aside className="space-y-5 lg:sticky lg:top-24">
                   {/* 1. Integrated Burmese Audio Double-Check Player */}
                   <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
@@ -844,7 +1073,6 @@ export function BurmeseProofreadPage({
                           onError={audio.handleAudioError}
                         />
 
-                        {/* Primary playback controls: -5s, Play/Pause, +5s */}
                         <div className="flex items-center justify-between gap-2">
                           <button
                             type="button"
@@ -889,7 +1117,6 @@ export function BurmeseProofreadPage({
                           </button>
                         </div>
 
-                        {/* Scrubber + Tabular time readout */}
                         <div className="space-y-1">
                           <input
                             type="range"
@@ -916,7 +1143,6 @@ export function BurmeseProofreadPage({
                           </div>
                         </div>
 
-                        {/* Speed selector */}
                         <div className="flex items-center justify-between gap-2 pt-1">
                           <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
                             <Volume2
@@ -959,128 +1185,61 @@ export function BurmeseProofreadPage({
                     )}
                   </section>
 
-                  {/* 2. Submit Corrections Panel */}
-                  <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+                  {/* 2. Live Fixes Applied on This Talk (with 1-Click Undo) */}
+                  <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
                     <div className="flex items-center justify-between gap-2">
                       <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                        {t.submitHeading}
+                        {t.livePatchesHeading}
                       </h2>
-                      {diffs.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={handleResetAll}
-                          className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                        >
-                          {t.resetAll}
-                        </button>
-                      )}
+                      <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                        {activePatches.length}
+                      </span>
                     </div>
 
-                    <p className="text-xs font-medium text-[var(--text-secondary)]">
-                      {diffs.length > 0
-                        ? t.changesCount(diffs.length)
-                        : t.noChangesYet}
-                    </p>
-
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="proofreader-note"
-                        className="block text-xs text-[var(--text-secondary)]"
-                      >
-                        {t.noteLabel}
-                      </label>
-                      <textarea
-                        id="proofreader-note"
-                        rows={2}
-                        maxLength={1000}
-                        value={proofreaderNote}
-                        onChange={(e) => setProofreaderNote(e.target.value)}
-                        placeholder={t.notePlaceholder}
-                        className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-                      />
-                    </div>
-
-                    {submitBanner && (
-                      <div
-                        className={`rounded-lg border px-3 py-2.5 text-xs leading-relaxed ${
-                          submitBanner.kind === "success"
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                            : "border-red-200 bg-red-50 text-red-700"
-                        }`}
-                      >
-                        <div className="flex items-start gap-2">
-                          {submitBanner.kind === "success" && (
-                            <CheckCircle2
-                              className="mt-0.5 h-4 w-4 shrink-0"
-                              aria-hidden="true"
-                            />
-                          )}
-                          <span>{submitBanner.text}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    <button
-                      type="button"
-                      disabled={diffs.length === 0 || isSubmitting}
-                      onClick={() => void handleSubmitCorrections()}
-                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {isSubmitting ? (
-                        <Loader2
-                          className="h-4 w-4 animate-spin"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Send className="h-4 w-4" aria-hidden="true" />
-                      )}
-                      <span>{isSubmitting ? t.submitting : t.submitButton}</span>
-                    </button>
-                  </section>
-
-                  {/* 3. Proofreader's Own Submission History */}
-                  <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-                    <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                      {t.mySubmissionsHeading}
-                    </h2>
-                    {myRevisions.length === 0 ? (
-                      <p className="text-xs text-[var(--text-muted)]">
-                        {t.noSubmissionsYet}
+                    {activePatches.length === 0 ? (
+                      <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                        {t.livePatchesEmpty}
                       </p>
                     ) : (
                       <ul className="divide-y divide-[var(--border-subtle)]">
-                        {myRevisions.slice(0, 6).map((rev) => (
+                        {[...activePatches].reverse().map((patch) => (
                           <li
-                            key={rev.id}
-                            className="py-2.5 first:pt-0 last:pb-0"
+                            key={patch.id}
+                            className="space-y-1.5 py-2.5 first:pt-0 last:pb-0"
                           >
-                            <p className="truncate text-xs font-medium text-[var(--text-primary)]">
-                              {rev.itemTitle}
-                            </p>
-                            <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
-                              <span>
-                                {rev.changedSegmentCount} ·{" "}
-                                {rev.status === "pr_created"
-                                  ? t.statusPrCreated
-                                  : rev.status === "rejected"
-                                    ? t.statusRejected
-                                    : t.statusPending}
+                            <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+                              <span className="font-mono">
+                                {patch.timestamp
+                                  ? `[${patch.timestamp}]`
+                                  : patch.segmentIndex === -1
+                                    ? t.titleLabel
+                                    : `#${patch.segmentIndex + 1}`}
                               </span>
-                              {rev.prUrl && (
-                                <a
-                                  href={rev.prUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 font-medium text-[var(--accent)] hover:underline"
-                                >
-                                  {t.viewPr}
-                                  <ExternalLink
-                                    className="h-3 w-3"
-                                    aria-hidden="true"
-                                  />
-                                </a>
-                              )}
+                              <button
+                                type="button"
+                                disabled={undoingPatchId === patch.id}
+                                onClick={() => void handleUndoLivePatch(patch)}
+                                className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-[#DC2626] disabled:opacity-50"
+                              >
+                                {undoingPatchId === patch.id ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                ) : (
+                                  <Undo2 className="h-3 w-3" aria-hidden="true" />
+                                )}
+                                <span>{t.undoLivePatch}</span>
+                              </button>
                             </div>
+                            <p lang="my" className="text-xs leading-[1.8]">
+                              <span className="rounded bg-[#FEF2F2] px-1.5 py-0.5 text-[#991B1B] line-through">
+                                {patch.wrongText}
+                              </span>
+                              <span className="mx-1.5 text-[var(--text-muted)]">
+                                →
+                              </span>
+                              <span className="rounded bg-[#ECFDF5] px-1.5 py-0.5 font-medium text-[#065F46]">
+                                {patch.rightText}
+                              </span>
+                            </p>
                           </li>
                         ))}
                       </ul>

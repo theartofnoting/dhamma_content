@@ -1,0 +1,82 @@
+# Agent & Contributor Context Rules (`CONTEXT.md`)
+
+> **Mandatory reading for every AI agent and contributor before modifying this repository.**
+> Keep this file concise, accurate, and committed to GitHub. Full Architectural Decision Records (ADRs) live in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
+
+---
+
+## 1. Project Identity & Deployment Reality
+
+- **App:** Vipassana Bhavana — Theravāda Dhamma Archive (`https://theartofnoting.com`).
+- **Production Runtime:** **100% static site on GitHub Pages** (built via `npm run build` → `dist/` in `.github/workflows/pages.yml`). There is **NO production Node.js backend** on GitHub Pages.
+- **Dev/Preview Server (`server.ts`):** Read-only Express + Vite helper for local development (`/api/catalog`, `/api/text`). Never add production write routes or server-side auth.
+- **Admin CMS (`/admin`, lazy-loaded):** Writes directly to GitHub via Personal Access Token (`src/services/githubAdmin.ts`).
+- **Burmese Proofread (`/proofread`, lazy-loaded):** Optional Firebase Auth + Firestore allowlist (`firestore.rules`). Public site MUST boot cleanly when Firebase credentials are absent (`isFirebaseConfigured === false`).
+
+---
+
+## 2. Hard Rule — Zero Runtime AI Cost & Store All Voices in GitHub
+
+The maintainer has **zero budget for recurring AI API billing**. Every agent MUST strictly obey:
+
+1. **NEVER call paid/metered AI APIs at runtime on visitor traffic.**
+   - Do NOT create `/api/*` endpoints or client calls that invoke Gemini TTS or LLMs when a visitor clicks a button on the website.
+2. **Generate ONCE offline → Commit permanently to GitHub.**
+   - Discourse audio lives in `public/assets/discourses/audio/<Lineage>/{3_burmese,3_eng,3_viet}/`.
+   - Pāli flashcard 4-language audio lives in `public/assets/pali/audio/<termId>_<lang>.wav` (`pali`, `burm`, `eng`, `viet`).
+   - All Gemini TTS synthesis MUST run only via the explicit offline CLI (`scripts/generate-gemini-tts.ts`):
+     - `npm run tts:discourses` (missing discourse `.wav` files)
+     - `npm run tts:pali` (missing Pāli flashcard `.wav` files; resumable across free-tier daily quota resets)
+     - `npm run drive:process` (235-talk Google Drive sequential "cuốn chiếu" pipeline — completes Talk `N` 100% before starting `N+1`, encodes EN/VI audio to compact 64kbps mono `.mp3`, never commits raw Drive Burmese MP3s or `training/.tts_resume/` to GitHub)
+3. **Never regenerate existing audio.**
+   - Offline TTS scripts MUST strictly check if the target `.mp3`/`.wav` (or chunk in `training/.tts_resume/`) already exists and skip it unless `--force` is explicitly passed.
+4. **Static-First Playback Order (`src/utils/paliSpeech.ts`):**
+   1. Static file from GitHub Pages / Vite bundle (`resolvePublicUrl("/assets/pali/audio/...")`)
+   2. Static file from `raw.githubusercontent.com/.../public/assets/pali/audio/...`
+   3. Free on-device browser Web Speech API (`window.speechSynthesis` — $0 cost, no API call) **only** for clips not yet generated and pushed to GitHub.
+5. **Catalog Isolation:**
+   - Keep `public/assets/pali/` excluded from discourse catalog scanning in **both** `vite.config.ts` (`walkAssetsDir`) and `server.ts` (`scanLocalAssets` + `fetchGitHubTreeEntries`), while allowing Vite to copy `public/assets/pali/` verbatim into `dist/assets/pali/`.
+
+---
+
+## 3. Privacy, Proofreading & Linguistic Fidelity
+
+- **Zero-Gmail-Leak Rule (ADR-009):** NEVER commit plaintext personal, owner, or Sayadaw Gmail addresses in client code, UI strings, `firestore.rules`, `security_spec.md`, tests, or `training/` datasets. Owner/bootstrap identity checks MUST use SHA-256 hex hashes (`sha256Hex()` + Firestore `hashing.sha256(...)`).
+- **Highlight-to-Fix Auto-Live Proofreading (ADR-009):** Authorized Sayadaw edits on `/proofread` write strictly PII-free records to `burmese_live_patches` and overlay live onto `*_burm.txt` immediately (no PR review bottleneck), while quietly feeding `training/burmese_corrections.jsonl` & `training/gemini_burmese_correction_guide.md` for future Burmese ASR improvements.
+- **Pāli Pronunciation:** When generating EN/VI/Pāli TTS, preserve authentic Theravāda phonetics (clear tapped `r` — never Vietnamese `d/z`; `c` always `ch`; `ñ` as `nh/ny`; accurate gemination and vowel lengths via `src/server/geminiTts.ts`).
+- **Burmese Transcripts (`*_burm.txt`):** All 13 core Burmese transcripts (`001`–`012` discourses + `001_Aloke_Pay_Tayar`) have been proofread. Never overwrite or degrade Myanmar orthography or Pāli loanwords without explicit review.
+- **No Unsolicited AI UI:** Never add chatbots, "Ask AI" widgets, or live LLM features unless explicitly requested.
+
+---
+
+## 4. Anti-Over-Engineering Guardrails
+
+1. **No dead dual modes:** Never keep unused backend routes, unused auth modes, or experimental pages (`/live`, `/api/admin/*`, `serverAdmin.ts` were intentionally deleted — do not re-introduce).
+2. **Public-first performance:** Keep `/admin`, `/proofread`, Firebase SDK, and PDF rendering behind `React.lazy(...)` / dynamic `import()`. Never block initial render on bulk transcript downloads.
+3. **Right-sized modularity:** Keep orchestrator components ≤ ~550 lines; split along natural seams (copy, hooks, domain cards), never into trivial pass-through wrappers.
+4. **Strict dependency hygiene:** Prefer Web APIs or existing libraries before installing any npm package.
+5. **Security baseline:** Never hardcode keys/secrets or personal Gmail addresses; validate all file paths with `validateSafeAssetRelativePath`; keep `firestore.rules` strict allowlist intact (`npx eslint firestore.rules` must pass with 0 errors); keep `dist/` sourcemaps off.
+
+---
+
+## 5. Mandatory Decision Trail (For GitHub History)
+
+Whenever you make an architectural, workflow, or cost-affecting decision:
+
+1. **Code comments:** Leave a brief `DECISION (ADR-XXX): ...` comment at the non-obvious boundary (why a route is absent, why a folder is excluded, why a fallback order exists).
+2. **ADR log:** Append a short `Context → Decision → Consequences` entry in `ARCHITECTURE.md` Section 3.
+3. **Update `CONTEXT.md`** if any permanent project rule changes.
+4. **Commit message:** Summarize `Context` and `Key Changes & Decisions` so pushing to GitHub preserves the full rationale for future agents and maintainers.
+
+---
+
+## 6. Verification Checklist Before Finishing Any Change
+
+```bash
+# 1. Unit tests
+npx tsx --test src/data/paliGlossary.test.ts src/server/geminiTts.test.ts src/shared/*.test.ts src/services/catalogClient.test.ts
+
+# 2. Type check & static production build (GitHub Pages parity)
+npm run lint
+npm run build
+```

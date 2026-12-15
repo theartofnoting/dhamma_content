@@ -16,6 +16,7 @@ import {
 } from "./services/catalogClient";
 import { resetGitHubAdminCaches } from "./services/githubAdmin";
 import {
+  compareDiscourseRecords,
   findDiscourseByUrlParam,
   mergeDiscourseWithMeta,
 } from "./shared/catalog";
@@ -264,18 +265,18 @@ export default function App() {
     const rawList = (catalog?.teachers.flatMap((t) => t.discourses) ?? []).filter(
       (d) => d.collection !== "practice"
     );
-    return rawList.map((d) =>
-      mergeDiscourseWithMeta(d, archive.discourseMeta[d.id])
-    );
+    return rawList
+      .map((d) => mergeDiscourseWithMeta(d, archive.discourseMeta[d.id]))
+      .sort(compareDiscourseRecords);
   }, [archive.discourseMeta, catalog]);
 
   const allPracticeGuides = useMemo<DiscourseRecord[]>(() => {
     const rawList = (catalog?.teachers.flatMap((t) => t.discourses) ?? []).filter(
       (d) => d.collection === "practice"
     );
-    return rawList.map((d) =>
-      mergeDiscourseWithMeta(d, archive.practiceMeta?.[d.id])
-    );
+    return rawList
+      .map((d) => mergeDiscourseWithMeta(d, archive.practiceMeta?.[d.id]))
+      .sort(compareDiscourseRecords);
   }, [archive.practiceMeta, catalog]);
 
   const activeDiscourse = useMemo(

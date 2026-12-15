@@ -1,5 +1,9 @@
 import type { BurmeseRevisionRecord } from "../services/proofreadStore";
-import { computeRawTranscriptDiffs } from "./burmeseProofread";
+import {
+  computeRawTranscriptDiffs,
+  type BurmeseErrorType,
+  type BurmeseLivePatchRecord,
+} from "./burmeseProofread";
 
 export const GEMINI_CORRECTIONS_JSONL_PATH =
   "training/burmese_corrections.jsonl";
@@ -11,6 +15,12 @@ export interface PhraseReplacement {
   corrected: string;
 }
 
+/**
+ * DECISION (ADR-010): AI-ready, strictly PII-free Burmese ASR correction record.
+ * Captures atomic `{ misheard -> corrected }` pairs together with surrounding
+ * `contextSnippet` and `errorType` so Gemini transcription/post-editing prompts
+ * avoid homophone over-correction and prioritize recurring Pāli/Myanmar ASR errors.
+ */
 export interface BurmeseCorrectionEntry {
   id: string;
   date: string;
@@ -23,16 +33,20 @@ export interface BurmeseCorrectionEntry {
   before: string;
   after: string;
   phraseChange: PhraseReplacement | null;
+  contextSnippet?: string;
+  errorType?: BurmeseErrorType;
   note: string;
-  status: "pending" | "pr_created" | "rejected";
+  status: "live" | "pending" | "pr_created" | "rejected";
 }
 
 export interface RecurringMistakePattern {
   misheard: string;
   corrected: string;
+  errorType: BurmeseErrorType;
   count: number;
   sampleTimestamp: string | null;
   sampleItemTitle: string;
+  sampleContext: string;
 }
 
 export interface BatchedBurmeseFileUpdate {
@@ -98,7 +112,6 @@ export function extractMinimalPhraseChange(
     suffix += 1;
   }
 
-  // Expand left/right slightly to the nearest space or Myanmar punctuation boundary (up to 16 codepoints)
   let startB = prefix;
   let startA = prefix;
   let expandLeft = 0;
@@ -137,7 +150,55 @@ export function extractMinimalPhraseChange(
 }
 
 /**
- * Extracts PII-free Burmese correction pairs from Firestore revisions
+ * Converts instant highlight-to-fix `BurmeseLivePatchRecord` items into
+ * high-precision AI correction entries (exact atomic word/phrase pair + context + category).
+ */
+export function buildBurmeseCorrectionEntriesFromLivePatches(
+  patches: readonly BurmeseLivePatchRecord[],
+  options?: { activeOnly?: boolean }
+): BurmeseCorrectionEntry[] {
+  const activeOnly = options?.activeOnly ?? true;
+  const entries: BurmeseCorrectionEntry[] = [];
+  const seenKeys = new Set<string>();
+
+  for (const patch of patches) {
+    if (activeOnly && !patch.active) continue;
+    const before = patch.wrongText.trim();
+    const after = patch.rightText.trim();
+    if (!before || !after || before === after) continue;
+
+    const dedupeKey = `${patch.targetFilePath}::${patch.timestamp}::${before}=>${after}`;
+    if (seenKeys.has(dedupeKey)) continue;
+    seenKeys.add(dedupeKey);
+
+    const isoDate = patch.createdAtMs
+      ? new Date(patch.createdAtMs).toISOString().slice(0, 10)
+      : new Date().toISOString().slice(0, 10);
+
+    entries.push({
+      id: patch.id,
+      date: isoDate,
+      collection: patch.collection,
+      urlSlug: patch.urlSlug,
+      itemTitle: patch.itemTitle,
+      targetFilePath: patch.targetFilePath,
+      kind: patch.segmentIndex === -1 ? "title" : "segment",
+      timestamp: patch.timestamp.trim() || null,
+      before,
+      after,
+      phraseChange: { misheard: before, corrected: after },
+      contextSnippet: patch.contextSnippet.trim() || undefined,
+      errorType: patch.errorType,
+      note: patch.note.trim(),
+      status: "live",
+    });
+  }
+
+  return entries;
+}
+
+/**
+ * Extracts PII-free Burmese correction pairs from legacy Firestore revisions
  * (excluding rejected proposals by default).
  */
 export function buildBurmeseCorrectionEntries(
@@ -178,6 +239,8 @@ export function buildBurmeseCorrectionEntries(
         before,
         after,
         phraseChange: extractMinimalPhraseChange(before, after),
+        contextSnippet: before.slice(0, 240),
+        errorType: "spelling",
         note: rev.proofreaderNote.trim(),
         status: rev.status,
       });
@@ -185,6 +248,32 @@ export function buildBurmeseCorrectionEntries(
   }
 
   return entries;
+}
+
+/**
+ * Combines live highlight patches and legacy revision diffs into one deduplicated,
+ * PII-free list (prioritizing higher-precision highlight patches first).
+ */
+export function buildCombinedBurmeseCorrectionEntries(
+  revisions: BurmeseRevisionRecord[],
+  livePatches: readonly BurmeseLivePatchRecord[] = []
+): BurmeseCorrectionEntry[] {
+  const fromPatches = buildBurmeseCorrectionEntriesFromLivePatches(livePatches);
+  const fromRevisions = buildBurmeseCorrectionEntries(revisions, {
+    includePending: true,
+  });
+
+  const combined: BurmeseCorrectionEntry[] = [];
+  const seen = new Set<string>();
+  for (const entry of [...fromPatches, ...fromRevisions]) {
+    const pairKey = entry.phraseChange
+      ? `${entry.targetFilePath}::${entry.timestamp ?? ""}::${entry.phraseChange.misheard}=>${entry.phraseChange.corrected}`
+      : `${entry.targetFilePath}::${entry.timestamp ?? ""}::${entry.before}=>${entry.after}`;
+    if (seen.has(pairKey)) continue;
+    seen.add(pairKey);
+    combined.push(entry);
+  }
+  return combined;
 }
 
 /**
@@ -203,13 +292,18 @@ export function extractRecurringMistakePatterns(
     const existing = map.get(key);
     if (existing) {
       existing.count += 1;
+      if (!existing.sampleContext && entry.contextSnippet) {
+        existing.sampleContext = entry.contextSnippet;
+      }
     } else {
       map.set(key, {
         misheard: pair.misheard,
         corrected: pair.corrected,
+        errorType: entry.errorType ?? "spelling",
         count: 1,
         sampleTimestamp: entry.timestamp,
         sampleItemTitle: entry.itemTitle,
+        sampleContext: entry.contextSnippet ?? "",
       });
     }
   }
@@ -221,7 +315,7 @@ export function extractRecurringMistakePatterns(
 
 /**
  * Merges newly extracted correction entries with any existing JSONL file in GitHub,
- * preserving full historical corrections without duplicate rows.
+ * preserving full historical corrections without duplicate rows and ZERO PII.
  */
 export function mergeBurmeseCorrectionsJsonl(
   existingJsonl: string | null,
@@ -251,7 +345,7 @@ export function mergeBurmeseCorrectionsJsonl(
     const key = `${entry.targetFilePath}::${entry.timestamp ?? ""}::${entry.before}=>${entry.after}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    // Explicitly omit any PII (no emails, no UIDs)
+    // Explicitly omit any PII (no emails, no UIDs, no display names)
     lines.push(
       JSON.stringify({
         date: entry.date,
@@ -264,6 +358,8 @@ export function mergeBurmeseCorrectionsJsonl(
         before: entry.before,
         after: entry.after,
         phraseChange: entry.phraseChange,
+        errorType: entry.errorType ?? "spelling",
+        ...(entry.contextSnippet ? { contextSnippet: entry.contextSnippet } : {}),
         ...(entry.note ? { note: entry.note } : {}),
       })
     );
@@ -307,6 +403,18 @@ export function parseBurmeseCorrectionsJsonl(
           typeof obj.phraseChange.corrected === "string"
             ? obj.phraseChange
             : extractMinimalPhraseChange(obj.before, obj.after),
+        contextSnippet:
+          typeof obj.contextSnippet === "string"
+            ? obj.contextSnippet
+            : undefined,
+        errorType:
+          obj.errorType === "pali_loanword" ||
+          obj.errorType === "homophone" ||
+          obj.errorType === "spelling" ||
+          obj.errorType === "punctuation" ||
+          obj.errorType === "missing_phrase"
+            ? obj.errorType
+            : "spelling",
         note: typeof obj.note === "string" ? obj.note : "",
         status: "pr_created",
       });
@@ -320,27 +428,27 @@ export function parseBurmeseCorrectionsJsonl(
 
 /**
  * Generates a ready-to-feed Markdown prompt & few-shot correction guide for Gemini
- * audio transcription models (paste into System Instructions or attach as context file).
+ * audio transcription models (injected automatically into `scripts/process-drive-discourses.ts`).
  */
 export function buildGeminiBurmeseCorrectionGuideMarkdown(
   entries: BurmeseCorrectionEntry[],
   updatedDate: string = new Date().toISOString().slice(0, 10)
 ): string {
   const patterns = extractRecurringMistakePatterns(entries);
-  const topPatterns = patterns.slice(0, 80);
+  const topPatterns = patterns.slice(0, 100);
   const recentExamples = entries.slice(-40).reverse();
 
   const lines: string[] = [
     `# Gemini Burmese Dhamma Transcription Correction Guide`,
     ``,
-    `> Auto-generated from Sayadaw & yogi proofreading edits. Last updated: ${updatedDate}.`,
+    `> Auto-generated from Sayadaw highlight-to-fix proofreading edits (zero PII). Last updated: ${updatedDate}.`,
     `> Total verified corrections captured: **${entries.length}** (${patterns.length} unique phrase/spelling fixes).`,
     ``,
     `## Instructions for Gemini Transcription Model`,
     `When transcribing Theravāda Vipassanā Dhamma audio in Burmese (Myanmar Unicode):`,
-    `1. Strictly preserve Myanmar Unicode spelling, Pāli loanwords, and Dhamma terminology (e.g., Satipaṭṭhāna, Nāma-Rūpa, Vipassanā terms).`,
-    `2. Avoid the recurring AI transcription errors listed in the **Glossary of Common Mistakes** below.`,
-    `3. Follow the exact phrasing, punctuation (\`။\`, \`၊\`), and style shown in the **Sayadaw-Corrected Examples**.`,
+    `1. Strictly preserve Myanmar Unicode spelling, stacked Pāli consonants (e.g., ဿ, ဋ္ဌ, ဗ္ဗ, ဏ္ဍ, န္တ, က္ခ), and Dhamma terminology.`,
+    `2. Avoid every recurring AI transcription error listed in the **Glossary of Common Mistakes** below, verifying surrounding context for homophones.`,
+    `3. Follow Myanmar punctuation (\`။\`, \`၊\`) and spoken phrasing shown in the **Sayadaw-Verified Examples**.`,
     `4. Keep every \`[MM:SS]\` timestamp intact at the start of each segment.`,
     ``,
   ];
@@ -349,27 +457,35 @@ export function buildGeminiBurmeseCorrectionGuideMarkdown(
     lines.push(
       `## 1. Glossary of Common Burmese / Pāli Mistakes (Avoid → Use)`,
       ``,
-      `| Avoid (AI Misheard / Misspelled) | Use Instead (Sayadaw Verified) | Occurrences |`,
-      `|---|---|---:|`
+      `| Avoid (AI Misheard / Misspelled) | Use Instead (Sayadaw Verified) | Category | Occurrences |`,
+      `|---|---|---|---:|`
     );
     for (const p of topPatterns) {
       const avoid = p.misheard.replace(/\|/g, "\\|").replace(/\n/g, " ");
       const use = p.corrected.replace(/\|/g, "\\|").replace(/\n/g, " ");
-      lines.push(`| ${avoid} | ${use} | ${p.count} |`);
+      lines.push(`| ${avoid} | ${use} | \`${p.errorType}\` | ${p.count} |`);
     }
     lines.push(``);
   }
 
   if (recentExamples.length > 0) {
     lines.push(
-      `## 2. Few-Shot Paragraph Corrections (Recent Verified Examples)`,
+      `## 2. Few-Shot Contextual Corrections (Recent Verified Examples)`,
       ``
     );
     recentExamples.forEach((ex, i) => {
       const loc = ex.timestamp ? ` [${ex.timestamp}]` : "";
-      lines.push(`### Example ${i + 1} — ${ex.itemTitle || ex.urlSlug}${loc}`);
+      const tag = ex.errorType ? ` · \`${ex.errorType}\`` : "";
+      lines.push(
+        `### Example ${i + 1} — ${ex.itemTitle || ex.urlSlug}${loc}${tag}`
+      );
       lines.push(`- **Wrong (AI draft):** ${ex.before.replace(/\n/g, " ")}`);
       lines.push(`- **Correct (Verified):** ${ex.after.replace(/\n/g, " ")}`);
+      if (ex.contextSnippet && ex.contextSnippet !== ex.before) {
+        lines.push(
+          `- **Context:** ${ex.contextSnippet.replace(/\n/g, " ")}`
+        );
+      }
       if (ex.note) {
         lines.push(`- **Editor note:** ${ex.note.replace(/\n/g, " ")}`);
       }
@@ -377,7 +493,7 @@ export function buildGeminiBurmeseCorrectionGuideMarkdown(
     });
   } else {
     lines.push(
-      `_No Burmese corrections captured yet. Corrections will populate here automatically as Sayadaw and yogis submit edits._`,
+      `_No Burmese corrections captured yet. Corrections will populate here automatically as Sayadaw submits highlight fixes._`,
       ``
     );
   }
@@ -393,7 +509,6 @@ export function buildGeminiBurmeseCorrectionGuideMarkdown(
 export function consolidateRevisionsForBatchPr(
   revisions: BurmeseRevisionRecord[]
 ): BatchedBurmeseFileUpdate[] {
-  // Sort oldest -> newest so the newest submission cleanly becomes the final proposedText
   const sorted = [...revisions].sort((a, b) => a.createdAtMs - b.createdAtMs);
   const byFile = new Map<string, BatchedBurmeseFileUpdate>();
 

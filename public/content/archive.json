@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-11T03:27:17.682Z",
+  "updatedAt": "2026-12-15T19:50:30.428Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -187,6 +187,71 @@
       "number": "3.012",
       "slugTitle": "Ovādakathā",
       "dateRaw": "24.7.2026",
+      "keywords": []
+    },
+    "Aung Thu Kha::Aung Thu Kha::1.001": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "1.001",
+      "slugTitle": "How the Venerable Sayadaw Practiced Dhamma (Part 1)",
+      "title": {
+        "vi": "Hạnh thực hành Pháp của Trưởng lão Thiền sư (Phần 1)",
+        "en": "How the Venerable Sayadaw Practiced Dhamma (Part 1)",
+        "my": "ဆရာတော်ကြီးတရားကျင့်ခဲ့ပုံ(၁)"
+      },
+      "dateRaw": "",
+      "keywords": []
+    },
+    "Aung Thu Kha::Aung Thu Kha::1.002": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "1.002",
+      "slugTitle": "How the Great Sayadaw Practiced Dhamma (Part 2)",
+      "title": {
+        "vi": "Hạnh thực hành Pháp của Trưởng lão Đại sư (Phần 2)",
+        "en": "How the Great Sayadaw Practiced Dhamma (Part 2)",
+        "my": "ဆရာတော်ကြီးတရားကျင့်ခဲ့ပုံ(၂)"
+      },
+      "dateRaw": "",
+      "keywords": []
+    },
+    "Aung Thu Kha::Aung Thu Kha::1.003": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "1.003",
+      "slugTitle": "The Tumbler Toy",
+      "title": {
+        "vi": "Con lật đật",
+        "en": "The Tumbler Toy",
+        "my": "ပစ်တိုင်းထောင်"
+      },
+      "dateRaw": "",
+      "keywords": []
+    },
+    "Aung Thu Kha::Aung Thu Kha::1.004": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "1.004",
+      "slugTitle": "Administering the Eight Precepts",
+      "title": {
+        "vi": "Lễ Trao Truyền Bát Quan Trai Giới",
+        "en": "Administering the Eight Precepts",
+        "my": "ရှစ်ပါးသီလပေး"
+      },
+      "dateRaw": "",
+      "keywords": []
+    },
+    "Aung Thu Kha::Aung Thu Kha::1.005": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "1.005",
+      "slugTitle": "Settling the Debts of Samsara",
+      "title": {
+        "vi": "Trả nợ luân hồi",
+        "en": "Settling the Debts of Samsara",
+        "my": "ဝဋ်ကြွေးချေ"
+      },
+      "dateRaw": "",
       "keywords": []
     }
   },

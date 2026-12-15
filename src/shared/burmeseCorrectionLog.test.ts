@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { BurmeseRevisionRecord } from "../services/proofreadStore";
+import type { BurmeseLivePatchRecord } from "./burmeseProofread";
 import {
   buildBurmeseCorrectionEntries,
+  buildCombinedBurmeseCorrectionEntries,
   buildGeminiBurmeseCorrectionGuideMarkdown,
   consolidateRevisionsForBatchPr,
   extractMinimalPhraseChange,
@@ -28,8 +30,8 @@ function makeRevision(
       "ခေါင်းစဉ်\n\n[00:00] ဝိပဿနာ ရှုမှတ်နည်းကို ဟောကြားပါမည်။\n\n[00:45] သတိပဋ္ဌာန် တရားတော်။",
     changedSegmentCount: 2,
     proofreaderNote: "Fixed Pali spelling for Vipassana and Satipatthana",
-    authorUid: "uid_sayadaw",
-    authorEmail: "final.enlightenment@gmail.com",
+    authorUid: "uid_editor_sample",
+    authorEmail: "editor@example.com",
     authorName: "Sayadaw",
     status: "pending",
     prUrl: "",
@@ -75,20 +77,51 @@ test("buildBurmeseCorrectionEntries + mergeBurmeseCorrectionsJsonl strips PII an
   assert.equal(patterns[0].count, 2);
 
   const jsonl = mergeBurmeseCorrectionsJsonl(null, entries);
-  assert.ok(!jsonl.includes("final.enlightenment@gmail.com"), "JSONL must never contain author email PII");
-  assert.ok(!jsonl.includes("uid_sayadaw"), "JSONL must never contain author UID PII");
+  assert.ok(!jsonl.includes("editor@example.com"), "JSONL must never contain author email PII");
+  assert.ok(!jsonl.includes("uid_editor_sample"), "JSONL must never contain author UID PII");
 
-  // Re-merging identical entries produces zero duplicates
   const mergedAgain = mergeBurmeseCorrectionsJsonl(jsonl, entries);
   assert.equal(mergedAgain.trim().split("\n").length, 3);
 
   const parsedBack = parseBurmeseCorrectionsJsonl(mergedAgain);
   assert.equal(parsedBack.length, 3);
 
-  const md = buildGeminiBurmeseCorrectionGuideMarkdown(parsedBack, "2026-12-11");
-  assert.ok(md.includes("| ဝိပသနာ | ဝိပဿနာ | 2 |"));
+  const md = buildGeminiBurmeseCorrectionGuideMarkdown(parsedBack, "2026-12-15");
+  assert.ok(md.includes("| ဝိပသနာ | ဝိပဿနာ | `spelling` | 2 |"));
   assert.ok(md.includes("Wrong (AI draft)"));
   assert.ok(md.includes("Correct (Verified)"));
+});
+
+test("buildCombinedBurmeseCorrectionEntries merges live highlight patches with errorType and context", () => {
+  const livePatch: BurmeseLivePatchRecord = {
+    id: "patch_abc",
+    collection: "discourses",
+    itemId: "d5",
+    urlSlug: "aung-thu-kha-tradition/3-005",
+    itemTitle: "005. Ovada Katha",
+    targetFilePath:
+      "public/assets/discourses/text/Aung Thu Kha/005_Ovada_Katha_25.9.2024_burm.txt",
+    segmentIndex: 3,
+    timestamp: "00:50",
+    wrongText: "သင်္ခါယ",
+    rightText: "သင်္ခါရ",
+    contextSnippet: "ဝယဓမ္မာ သင်္ခါရာ အပ္ပမာဒေန သမ္ပာဒေထ။",
+    errorType: "homophone",
+    note: "Burmese spoken ရ sounds like ယ",
+    active: true,
+    createdAtMs: 1733800000000,
+    updatedAtMs: 1733800000000,
+  };
+
+  const combined = buildCombinedBurmeseCorrectionEntries([], [livePatch]);
+  assert.equal(combined.length, 1);
+  assert.equal(combined[0].errorType, "homophone");
+  assert.equal(combined[0].phraseChange?.misheard, "သင်္ခါယ");
+  assert.equal(combined[0].phraseChange?.corrected, "သင်္ခါရ");
+
+  const md = buildGeminiBurmeseCorrectionGuideMarkdown(combined, "2026-12-15");
+  assert.ok(md.includes("| သင်္ခါယ | သင်္ခါရ | `homophone` | 1 |"));
+  assert.ok(md.includes("Context:"));
 });
 
 test("consolidateRevisionsForBatchPr merges multiple edits to the same file using newest proposed text", () => {

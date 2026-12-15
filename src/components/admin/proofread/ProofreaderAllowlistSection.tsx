@@ -12,7 +12,6 @@ import {
   updateAuthorizedProofreader,
   type AuthorizedProofreaderRecord,
 } from "../../../services/proofreadStore";
-import { DEFAULT_AUTHORIZED_PROOFREADER_EMAILS } from "../../../shared/burmeseProofread";
 
 interface ProofreaderAllowlistSectionProps {
   proofreaders: AuthorizedProofreaderRecord[];
@@ -134,13 +133,10 @@ export function ProofreaderAllowlistSection({
             Authorized Burmese Editors Allowlist
           </h2>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Only active Gmail accounts listed below (plus pre-authorized{" "}
-            <span className="font-mono">
-              {DEFAULT_AUTHORIZED_PROOFREADER_EMAILS.join(", ")}
-            </span>
-            ) can sign into <span className="font-mono">/proofread</span>. Any
-            other Google account is signed out immediately and blocked by
-            Firestore Rules.
+            Only active Google accounts listed below (plus pre-authorized
+            bootstrap editors) can sign into{" "}
+            <span className="font-mono">/proofread</span>. Any other Google
+            account is signed out immediately and blocked by Firestore Rules.
           </p>
         </div>
         <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
@@ -167,7 +163,7 @@ export function ProofreaderAllowlistSection({
             required
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
-            placeholder="sayadaw@gmail.com"
+            placeholder="editor@example.com"
             className="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
           />
         </div>

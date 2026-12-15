@@ -8,7 +8,9 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // Core Identity & Validation Primitives (Eight Pillars)
+    // Core Identity & Validation Primitives (Eight Pillars + Zero-Gmail-Leak)
+    // DECISION (ADR-009): Owner & bootstrap proofreader emails are matched by
+    // SHA-256 hex digest so NO plaintext Gmail address is ever stored in git.
     // -------------------------------------------------------------------------
     function incoming() {
       return request.resource.data;
@@ -30,9 +32,13 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
+    function callerEmailSha256() {
+      return hashing.sha256(request.auth.token.email.lower().toUtf8()).toHexString().lower();
+    }
+
     function isOwnerAdmin() {
       return isVerifiedAuth()
-        && request.auth.token.email.lower() == 'theartofnoting@gmail.com';
+        && callerEmailSha256() == '4849d6482a89d38324779c234976e7cc905ba2afc5031e744b0308d4db95d76e';
     }
 
     function callerEmailKey() {
@@ -41,7 +47,7 @@ service cloud.firestore {
 
     function isBootstrapProofreader() {
       return isVerifiedAuth()
-        && request.auth.token.email.lower() == 'final.enlightenment@gmail.com'
+        && callerEmailSha256() == 'd4b6584fec9f5550cfdee748a2cca67455ebb338a55298c41068448ea8e8b4fd'
         && (
           !exists(/databases/$(database)/documents/authorized_proofreaders/$(callerEmailKey()))
           || get(/databases/$(database)/documents/authorized_proofreaders/$(callerEmailKey())).data.active == true
@@ -111,6 +117,74 @@ service cloud.firestore {
       return url is string
         && url.size() <= 300
         && (url == '' || url.matches('^https://github\\.com/[a-zA-Z0-9._\\-]+/[a-zA-Z0-9._\\-]+/pull/[0-9]+$'));
+    }
+
+    function isValidBurmeseLivePatch(data) {
+      return data.keys().hasAll([
+          'collection',
+          'itemId',
+          'urlSlug',
+          'itemTitle',
+          'targetFilePath',
+          'segmentIndex',
+          'timestamp',
+          'wrongText',
+          'rightText',
+          'contextSnippet',
+          'errorType',
+          'note',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'collection',
+          'itemId',
+          'urlSlug',
+          'itemTitle',
+          'targetFilePath',
+          'segmentIndex',
+          'timestamp',
+          'wrongText',
+          'rightText',
+          'contextSnippet',
+          'errorType',
+          'note',
+          'active',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.collection in ['discourses', 'practice']
+        && data.itemId is string
+        && data.itemId.size() >= 1
+        && data.itemId.size() <= 200
+        && data.urlSlug is string
+        && data.urlSlug.size() >= 1
+        && data.urlSlug.size() <= 200
+        && data.itemTitle is string
+        && data.itemTitle.size() >= 1
+        && data.itemTitle.size() <= 300
+        && isValidBurmeseFilePath(data.targetFilePath)
+        && data.segmentIndex is int
+        && data.segmentIndex >= -1
+        && data.segmentIndex <= 5000
+        && data.timestamp is string
+        && data.timestamp.size() <= 24
+        && data.wrongText is string
+        && data.wrongText.size() >= 1
+        && data.wrongText.size() <= 400
+        && data.rightText is string
+        && data.rightText.size() >= 1
+        && data.rightText.size() <= 600
+        && data.wrongText != data.rightText
+        && data.contextSnippet is string
+        && data.contextSnippet.size() <= 400
+        && data.errorType in ['pali_loanword', 'homophone', 'spelling', 'punctuation', 'missing_phrase']
+        && data.note is string
+        && data.note.size() <= 500
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
     }
 
     function isValidBurmeseRevision(data) {
@@ -237,9 +311,56 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------------------------
-    // Collection 2: burmese_revisions/{revisionId}
-    // Proofreaders create pending Burmese-only proposals & list only their own.
-    // Owner reviews all proposals and transitions status to pr_created / rejected.
+    // Collection 2: burmese_live_patches/{patchId}
+    // Strictly PII-free instant auto-live highlight fixes submitted by Sayadaw.
+    // Public visitors may read active patches to render live Burmese corrections
+    // immediately without waiting for a GitHub PR review.
+    // -------------------------------------------------------------------------
+    match /burmese_live_patches/{patchId} {
+      allow get: if isValidId(patchId)
+        && (existing().active == true || isOwnerAdmin() || isActiveProofreader());
+
+      allow list: if resource.data.active == true
+        || isOwnerAdmin()
+        || isActiveProofreader();
+
+      allow create: if isVerifiedAuth()
+        && isValidId(patchId)
+        && isValidBurmeseLivePatch(incoming())
+        && incoming().active == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isOwnerAdmin() || isActiveProofreader());
+
+      allow update: if isVerifiedAuth()
+        && isValidId(patchId)
+        && isValidBurmeseLivePatch(incoming())
+        && (isOwnerAdmin() || isActiveProofreader())
+        && incoming().collection == existing().collection
+        && incoming().itemId == existing().itemId
+        && incoming().urlSlug == existing().urlSlug
+        && incoming().itemTitle == existing().itemTitle
+        && incoming().targetFilePath == existing().targetFilePath
+        && incoming().segmentIndex == existing().segmentIndex
+        && incoming().timestamp == existing().timestamp
+        && incoming().wrongText == existing().wrongText
+        && incoming().rightText == existing().rightText
+        && incoming().contextSnippet == existing().contextSnippet
+        && incoming().errorType == existing().errorType
+        && incoming().note == existing().note
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'active',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwnerAdmin() && isValidId(patchId);
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection 3: burmese_revisions/{revisionId}
+    // Optional whole-paragraph revisions & GitHub PR archive queue.
     // -------------------------------------------------------------------------
     match /burmese_revisions/{revisionId} {
       allow get: if isVerifiedAuth()

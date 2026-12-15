@@ -324,14 +324,25 @@ function parseFileIdentity(
   };
 }
 
-function parseBaseMetadata(baseFilename: string): {
+export function parseBaseMetadata(baseFilename: string): {
   number: string;
   slugTitle: string;
   dateRaw: string;
 } {
-  const numMatch = baseFilename.match(/^\(?(\d+)\)?[_\-\s]*/);
-  const number = numMatch ? numMatch[1].padStart(3, "0") : "";
-  let remainder = numMatch ? baseFilename.slice(numMatch[0].length) : baseFilename;
+  // Support dotted series numbers first: e.g. "1.001_Dhamma_Talk" -> "1.001"
+  const dottedMatch = baseFilename.match(/^\(?(\d+)\.(\d+)\)?[_\-\s]*/);
+  let number = "";
+  let remainder = baseFilename;
+  if (dottedMatch) {
+    const seriesPart = String(Number(dottedMatch[1]));
+    const itemPart = dottedMatch[2].padStart(3, "0");
+    number = `${seriesPart}.${itemPart}`;
+    remainder = baseFilename.slice(dottedMatch[0].length);
+  } else {
+    const numMatch = baseFilename.match(/^\(?(\d+)\)?[_\-\s]*/);
+    number = numMatch ? numMatch[1].padStart(3, "0") : "";
+    remainder = numMatch ? baseFilename.slice(numMatch[0].length) : baseFilename;
+  }
 
   const dateMatch = remainder.match(
     /[_\-\s]*\(?(\d{1,2}\.\d{1,2}\.\d{4})(?:\s*(?:am|pm))?\)?$/i
@@ -343,6 +354,36 @@ function parseBaseMetadata(baseFilename: string): {
 
   const slugTitle = remainder.replace(/[_-]+/g, " ").trim() || baseFilename;
   return { number, slugTitle, dateRaw };
+}
+
+/**
+ * Compares two DiscourseRecords by dotted folder.item number (e.g. 1.001 < 1.002 < 1.235 < 3.001 < 3.012),
+ * falling back cleanly to natural numeric string sorting.
+ */
+export function compareDiscourseRecords(
+  a: Pick<DiscourseRecord, "number" | "baseFilename">,
+  b: Pick<DiscourseRecord, "number" | "baseFilename">
+): number {
+  const parseTuple = (raw: string): [number, number] | null => {
+    const m = raw.trim().match(/^(\d+)(?:\.(\d+))?$/);
+    if (!m) return null;
+    if (m[2] !== undefined) {
+      return [Number(m[1]), Number(m[2])];
+    }
+    return [0, Number(m[1])];
+  };
+
+  const ta = parseTuple(a.number || "");
+  const tb = parseTuple(b.number || "");
+  if (ta && tb) {
+    if (ta[0] !== tb[0]) return ta[0] - tb[0];
+    if (ta[1] !== tb[1]) return ta[1] - tb[1];
+  }
+  return (a.number || a.baseFilename).localeCompare(
+    b.number || b.baseFilename,
+    undefined,
+    { numeric: true }
+  );
 }
 
 function extractLineageAndSayadawFromDirectPath(
@@ -358,8 +399,9 @@ function extractLineageAndSayadawFromDirectPath(
   if (firstSep > 0) {
     const prefix = baseFilename.slice(0, firstSep);
     const rest = baseFilename.slice(firstSep + 1);
-    // If prefix is NOT purely digits (e.g. not "001_Ovada_Katha"), treat prefix as Sayadaw_name
-    if (rest.length > 0 && !/^\d+$/.test(prefix)) {
+    // If prefix is NOT purely digits or dotted series.num (e.g. not "001_..." or "1.001_..."),
+    // treat prefix as Sayadaw_name
+    if (rest.length > 0 && !/^\d+(?:\.\d+)?$/.test(prefix)) {
       const normalizedSayadaw =
         prefix.toLowerCase() === "unknown"
           ? UNKNOWN_SAYADAW_KEY
@@ -602,13 +644,7 @@ export function buildCatalogFromEntries(
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([name, discourseMap]) => ({
       name,
-      discourses: Array.from(discourseMap.values()).sort((a, b) =>
-        (a.number || a.baseFilename).localeCompare(
-          b.number || b.baseFilename,
-          undefined,
-          { numeric: true }
-        )
-      ),
+      discourses: Array.from(discourseMap.values()).sort(compareDiscourseRecords),
     }));
 
   const source: CatalogResponse["source"] =

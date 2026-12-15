@@ -21,11 +21,18 @@ import {
   isValidEmailAddress,
   MAX_DISPLAY_NAME_LENGTH,
   MAX_NOTE_LENGTH,
+  MAX_PATCH_CONTEXT_LENGTH,
+  MAX_PATCH_NOTE_LENGTH,
+  MAX_PATCH_RIGHT_LENGTH,
+  MAX_PATCH_WRONG_LENGTH,
   MAX_TEXT_LENGTH,
   normalizeEmailKey,
+  type BurmeseErrorType,
+  type BurmeseLivePatchRecord,
 } from "../shared/burmeseProofread";
 import {
   handleFirestoreError,
+  isFirebaseConfigured,
   OperationType,
   requireFirebaseDb,
 } from "./firebaseClient";
@@ -494,3 +501,241 @@ export async function deleteBurmeseRevision(revisionId: string): Promise<void> {
     handleFirestoreError(error, OperationType.DELETE, docPath);
   }
 }
+
+// ---------------------------------------------------------------------------
+// Instant Auto-Live Burmese Highlight Patches (`burmese_live_patches`)
+// Strictly PII-free: zero emails, zero UIDs, zero names stored.
+// ---------------------------------------------------------------------------
+const livePatchCache = new Map<
+  string,
+  { fetchedAt: number; patches: BurmeseLivePatchRecord[] }
+>();
+const LIVE_PATCH_CACHE_TTL_MS = 60_000;
+
+export function invalidateBurmesePatchCache(targetFilePath?: string): void {
+  if (targetFilePath) {
+    livePatchCache.delete(targetFilePath.trim());
+  } else {
+    livePatchCache.clear();
+  }
+}
+
+function generateSafePatchId(): string {
+  const ts = Date.now().toString(36);
+  const rand = Math.random().toString(36).slice(2, 10);
+  return `patch_${ts}_${rand}`;
+}
+
+function normalizeErrorType(raw: unknown): BurmeseErrorType {
+  if (
+    raw === "pali_loanword" ||
+    raw === "homophone" ||
+    raw === "spelling" ||
+    raw === "punctuation" ||
+    raw === "missing_phrase"
+  ) {
+    return raw;
+  }
+  return "spelling";
+}
+
+function mapLivePatchDoc(
+  id: string,
+  data: Record<string, unknown>
+): BurmeseLivePatchRecord {
+  return {
+    id,
+    collection: data.collection === "practice" ? "practice" : "discourses",
+    itemId: String(data.itemId ?? ""),
+    urlSlug: String(data.urlSlug ?? ""),
+    itemTitle: String(data.itemTitle ?? ""),
+    targetFilePath: String(data.targetFilePath ?? ""),
+    segmentIndex: Number(data.segmentIndex ?? 0),
+    timestamp: String(data.timestamp ?? ""),
+    wrongText: String(data.wrongText ?? ""),
+    rightText: String(data.rightText ?? ""),
+    contextSnippet: String(data.contextSnippet ?? ""),
+    errorType: normalizeErrorType(data.errorType),
+    note: String(data.note ?? ""),
+    active: Boolean(data.active),
+    createdAtMs: toMillis(data.createdAt),
+    updatedAtMs: toMillis(data.updatedAt),
+  };
+}
+
+/**
+ * Public-safe reader for active Burmese highlight patches of a single `*_burm.txt` file.
+ * Uses only `where("targetFilePath", "==", ...)` + `where("active", "==", true)` (no composite
+ * orderBy index needed) and caches briefly in memory to preserve free Firestore Spark reads.
+ */
+export async function listActiveBurmesePatchesForFile(
+  targetFilePath: string,
+  forceRefresh = false
+): Promise<BurmeseLivePatchRecord[]> {
+  const cleanPath = targetFilePath.trim();
+  if (!isFirebaseConfigured || !isValidBurmeseTranscriptPath(cleanPath)) {
+    return [];
+  }
+
+  const cached = livePatchCache.get(cleanPath);
+  if (
+    !forceRefresh &&
+    cached &&
+    Date.now() - cached.fetchedAt < LIVE_PATCH_CACHE_TTL_MS
+  ) {
+    return cached.patches;
+  }
+
+  try {
+    const q = query(
+      collection(requireFirebaseDb(), "burmese_live_patches"),
+      where("targetFilePath", "==", cleanPath),
+      where("active", "==", true),
+      limit(200)
+    );
+    const snap = await getDocs(q);
+    const patches = snap.docs
+      .map((d) => mapLivePatchDoc(d.id, d.data() as Record<string, unknown>))
+      .sort((a, b) => a.createdAtMs - b.createdAtMs);
+    livePatchCache.set(cleanPath, { fetchedAt: Date.now(), patches });
+    return patches;
+  } catch {
+    return cached?.patches ?? [];
+  }
+}
+
+export async function listAllBurmeseLivePatches(): Promise<
+  BurmeseLivePatchRecord[]
+> {
+  const colPath = "burmese_live_patches";
+  try {
+    const q = query(
+      collection(requireFirebaseDb(), colPath),
+      orderBy("createdAt", "desc"),
+      limit(300)
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((d) =>
+      mapLivePatchDoc(d.id, d.data() as Record<string, unknown>)
+    );
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, colPath);
+  }
+}
+
+export async function submitBurmeseLivePatch(params: {
+  collection: "discourses" | "practice";
+  itemId: string;
+  urlSlug: string;
+  itemTitle: string;
+  targetFilePath: string;
+  segmentIndex: number;
+  timestamp: string;
+  wrongText: string;
+  rightText: string;
+  contextSnippet: string;
+  errorType: BurmeseErrorType;
+  note?: string;
+}): Promise<BurmeseLivePatchRecord> {
+  const targetFilePath = params.targetFilePath.trim();
+  if (!isValidBurmeseTranscriptPath(targetFilePath)) {
+    throw new Error(
+      "Only Burmese transcript files (*_burm.txt) can receive live patches."
+    );
+  }
+
+  const wrongText = params.wrongText.trim().slice(0, MAX_PATCH_WRONG_LENGTH);
+  const rightText = params.rightText.trim().slice(0, MAX_PATCH_RIGHT_LENGTH);
+  if (!wrongText || !rightText) {
+    throw new Error("Both the highlighted wrong word and the corrected word are required.");
+  }
+  if (wrongText === rightText) {
+    throw new Error("The corrected text must differ from the highlighted text.");
+  }
+
+  const segmentIndex = Math.max(-1, Math.min(5000, Math.round(params.segmentIndex)));
+  const timestamp = params.timestamp.trim().slice(0, 24);
+  const contextSnippet = params.contextSnippet
+    .trim()
+    .slice(0, MAX_PATCH_CONTEXT_LENGTH);
+  const errorType = normalizeErrorType(params.errorType);
+  const note = (params.note ?? "").trim().slice(0, MAX_PATCH_NOTE_LENGTH);
+  const itemTitle = params.itemTitle.trim().slice(0, 300) || params.urlSlug;
+
+  const patchId = generateSafePatchId();
+  const docPath = `burmese_live_patches/${patchId}`;
+
+  try {
+    await setDoc(doc(requireFirebaseDb(), "burmese_live_patches", patchId), {
+      collection: params.collection,
+      itemId: params.itemId.slice(0, 200),
+      urlSlug: params.urlSlug.slice(0, 200),
+      itemTitle,
+      targetFilePath,
+      segmentIndex,
+      timestamp,
+      wrongText,
+      rightText,
+      contextSnippet,
+      errorType,
+      note,
+      active: true,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    invalidateBurmesePatchCache(targetFilePath);
+    const now = Date.now();
+    return {
+      id: patchId,
+      collection: params.collection,
+      itemId: params.itemId,
+      urlSlug: params.urlSlug,
+      itemTitle,
+      targetFilePath,
+      segmentIndex,
+      timestamp,
+      wrongText,
+      rightText,
+      contextSnippet,
+      errorType,
+      note,
+      active: true,
+      createdAtMs: now,
+      updatedAtMs: now,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, docPath);
+  }
+}
+
+export async function setBurmeseLivePatchActive(
+  patchId: string,
+  active: boolean,
+  targetFilePath?: string
+): Promise<void> {
+  const docPath = `burmese_live_patches/${patchId}`;
+  try {
+    await updateDoc(doc(requireFirebaseDb(), "burmese_live_patches", patchId), {
+      active: Boolean(active),
+      updatedAt: serverTimestamp(),
+    });
+    invalidateBurmesePatchCache(targetFilePath);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, docPath);
+  }
+}
+
+export async function deleteBurmeseLivePatch(
+  patchId: string,
+  targetFilePath?: string
+): Promise<void> {
+  const docPath = `burmese_live_patches/${patchId}`;
+  try {
+    await deleteDoc(doc(requireFirebaseDb(), "burmese_live_patches", patchId));
+    invalidateBurmesePatchCache(targetFilePath);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, docPath);
+  }
+}
+

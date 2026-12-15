@@ -1,0 +1,763 @@
+[
+  {
+    "id": "vassa",
+    "pali": "vassa",
+    "burmese": "ဝါဆို",
+    "englishTerm": "Rains Retreat",
+    "vietnameseTerm": "Mùa An Cư Kiết Hạ",
+    "phoneticEn": "vassa",
+    "phoneticVi": "va-xa",
+    "phoneticMy": "wà-zo",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Thời gian ba tháng mùa mưa mà chư Tăng Ni ở yên một chỗ tại tu viện để tu học.",
+      "en": "The annual three-month period of residence in a monastery during the rainy season observed by monastics.",
+      "my": "ဝါဆိုကာလ"
+    },
+    "practiceNote": {
+      "vi": "Thời gian chuyên tâm hành thiền và học pháp chuyên sâu dành cho tu sĩ và cư sĩ tinh tấn.",
+      "en": "A dedicated period for intensive meditation and study for monastics and committed lay practitioners.",
+      "my": "ဝါဆိုကာလတွင် တရားအားထုတ်ခြင်း"
+    },
+    "patterns": [
+      "vassa",
+      "ဝါဆို",
+      "vassana"
+    ]
+  },
+  {
+    "id": "lobha",
+    "pali": "lobha",
+    "burmese": "လောဘ",
+    "englishTerm": "Greed / Attachment",
+    "vietnameseTerm": "Tham",
+    "phoneticEn": "lobha",
+    "phoneticVi": "lô-ba",
+    "phoneticMy": "lo-ba",
+    "category": "mind",
+    "meaning": {
+      "vi": "Tâm sở bất thiện biểu hiện qua lòng khao khát, dính mắc, hoặc tham đắm.",
+      "en": "An unwholesome mental factor rooted in craving, greed, or strong attachment.",
+      "my": "လိုချင်မက်မောခြင်း"
+    },
+    "practiceNote": {
+      "vi": "Nhận diện khi tâm mong cầu kết quả thiền xuất hiện quá mạnh, vì điều đó cản trở sự định tâm.",
+      "en": "Notice when subtle craving or excessive desire for meditation results arise, as it hinders true concentration.",
+      "my": "တရားထိုင်ရာတွင် လိုချင်လွန်းသည့်လောဘကို သတိထားပါ"
+    },
+    "patterns": [
+      "lobha",
+      "လောဘ"
+    ]
+  },
+  {
+    "id": "nana",
+    "pali": "ñāṇa",
+    "burmese": "ဉာဏ်",
+    "englishTerm": "Knowledge / Insight",
+    "vietnameseTerm": "Trí tuệ / Tuệ minh sát",
+    "phoneticEn": "ñana",
+    "phoneticVi": "nha-na",
+    "phoneticMy": "nyan",
+    "category": "insight",
+    "meaning": {
+      "vi": "Trí tuệ, sự hiểu biết thấu đáo bản chất thật sự của các pháp.",
+      "en": "Wisdom, intuitive understanding, or insight that penetrates the true nature of phenomena.",
+      "my": "ဉာဏ်ပညာ"
+    },
+    "practiceNote": {
+      "vi": "Kiểm nghiệm kinh nghiệm thiền với sự hiểu biết rõ ràng để đảm bảo tuệ giác đúng với Chánh pháp.",
+      "en": "Review your meditation experiences with clear comprehension to ensure insight aligns with true dhamma.",
+      "my": "ဉာဏ်ဖြင့် ဆင်ခြင်သုံးသပ်ပါ"
+    },
+    "patterns": [
+      "ñāṇa",
+      "ဉာဏ်",
+      "nana"
+    ]
+  },
+  {
+    "id": "paticcasamuppada",
+    "pali": "paṭiccasamuppāda",
+    "burmese": "ပဋိစ္စသမုပ္ပါဒ်",
+    "englishTerm": "Dependent Origination",
+    "vietnameseTerm": "Lý Duyên Khởi",
+    "phoneticEn": "paticcasamuppada",
+    "phoneticVi": "pa-tít-ca-sa-múp-pa",
+    "phoneticMy": "pa-ti-sa-mote",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Giáo lý về tính duyên khởi, giải thích sự sinh khởi và diệt vong của khổ đau và luân hồi.",
+      "en": "The teaching of conditionality, explaining how suffering and the cycle of rebirth arise and cease dependently.",
+      "my": "ပဋိစ္စသမုပ္ပါဒ်တရား"
+    },
+    "practiceNote": {
+      "vi": "Quán sát sự duyên khởi tương quan giữa các hiện tượng tâm và sắc trong quá trình hành thiền.",
+      "en": "Contemplate the interdependent arising of mental and physical phenomena during vipassana practice.",
+      "my": "ရုပ်နာမ်တို့၏ ဖြစ်ပေါ်ပုံကို ဆင်ခြင်ပါ"
+    },
+    "patterns": [
+      "paṭiccasamuppāda",
+      "ပဋိစ္စသမုပ္ပါဒ်",
+      "paticcasamuppada"
+    ]
+  },
+  {
+    "id": "dhatu",
+    "pali": "dhātu",
+    "burmese": "ဓာတ်",
+    "englishTerm": "Element",
+    "vietnameseTerm": "Giới / Đại",
+    "phoneticEn": "dhatu",
+    "phoneticVi": "đha-tu",
+    "phoneticMy": "dat",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Các yếu tố cấu thành vật chất (đất, nước, lửa, gió) hoặc các yếu tố tinh thần.",
+      "en": "Elemental properties constituting physical matter (earth, water, fire, wind) or mental elements.",
+      "my": "ဓာတ်ကြီးလေးပါး"
+    },
+    "practiceNote": {
+      "vi": "Quan sát trực tiếp các yếu tố vật chất trong cơ thể như cảm giác căng, chuyển động, ấm, và sự liên kết.",
+      "en": "Observe the primary material elements directly in the body as sensations of pressure, motion, heat, and cohesion.",
+      "my": "ဓာတ်သဘောများကို ရှုမှတ်ပါ"
+    },
+    "patterns": [
+      "dhātu",
+      "ဓာတ်",
+      "dhatu"
+    ]
+  },
+  {
+    "id": "devata",
+    "pali": "devatā",
+    "burmese": "နတ်",
+    "englishTerm": "Celestial Being / Deity",
+    "vietnameseTerm": "Chư thiên",
+    "phoneticEn": "devata",
+    "phoneticVi": "đê-va-ta",
+    "phoneticMy": "nat",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Các bậc chư thiên cư trú ở các cõi trời, đôi khi quan sát hoặc hỗ trợ con người.",
+      "en": "A divine or celestial being inhabiting heavenly realms who may interact with or observe humans.",
+      "my": "နတ်ဒေဝါ"
+    },
+    "practiceNote": {
+      "vi": "Giữ gìn giới hạnh và tâm tịnh lặng, điều này tự nhiên tạo sự kính trọng từ các bậc chư thiên.",
+      "en": "Maintain virtuous conduct and a serene mind, which naturally inspires respect from celestial beings.",
+      "my": "သီလနှင့် စိတ်ကို စောင့်ထိန်းပါ"
+    },
+    "patterns": [
+      "devatā",
+      "နတ်",
+      "devata"
+    ]
+  },
+  {
+    "id": "pariyatti",
+    "pali": "pariyatti",
+    "burmese": "ပရိယတ္တိ",
+    "englishTerm": "scriptural learning",
+    "vietnameseTerm": "Pháp Học (Kinh điển)",
+    "phoneticEn": "pa-ri-YAT-ti",
+    "phoneticVi": "pa-ri-yat-ti",
+    "phoneticMy": "pa-ri-yat-ti",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Pháp học — sự học hỏi và nghiên cứu kinh điển Phật giáo.",
+      "en": "The study of the Buddha's teachings in the scriptures.",
+      "my": "ပရိယတ္တိစာပေကို သင်ကြားလေ့လာခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Cân bằng giữa việc hành thiền (Paṭipatti) và sự hiểu biết đúng đắn về Giáo pháp (Pariyatti).",
+      "en": "Balances meditation practice (Paṭipatti) with accurate understanding of the Dhamma (Pariyatti).",
+      "my": "ပဋိပတ္တိနှင့် ပရိယတ္တိ မျှတစေရန် လေ့လာပါ။"
+    },
+    "patterns": [
+      "pariyatti",
+      "ပရိယတ္တိ"
+    ]
+  },
+  {
+    "id": "parinna",
+    "pali": "pariññā",
+    "burmese": "ပရိညာ",
+    "englishTerm": "full understanding",
+    "vietnameseTerm": "sự thấu triệt",
+    "phoneticEn": "pariñña",
+    "phoneticVi": "pa-rin-nya",
+    "phoneticMy": "pa.ri.nyan",
+    "category": "insight",
+    "meaning": {
+      "vi": "Sự thấu hiểu toàn diện qua tuệ giác.",
+      "en": "Comprehensive comprehension or thorough knowledge through insight.",
+      "my": "အကြွင်းမဲ့ ထိုးထွင်းသိမြင်ခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Ứng dụng chánh niệm để thấu triệt bản chất thật sự của các pháp.",
+      "en": "Apply mindfulness to thoroughly comprehend the true nature of phenomena.",
+      "my": "သဘောတရားများကို ထိုးထွင်းသိမြင်ရန် သတိကပ်ပါ။"
+    },
+    "patterns": [
+      "pariññā",
+      "parinna",
+      "ပရိညာ",
+      "pariñña"
+    ]
+  },
+  {
+    "id": "ariya",
+    "pali": "ariya",
+    "burmese": "အရိယာ",
+    "englishTerm": "noble person",
+    "vietnameseTerm": "bậc Thánh",
+    "phoneticEn": "ariya",
+    "phoneticVi": "a-ri-ya",
+    "phoneticMy": "a.ri.ya",
+    "category": "path",
+    "meaning": {
+      "vi": "Bậc đã chứng đắc các đạo và quả siêu thế, bậc Thánh.",
+      "en": "One who has attained any of the supramundane paths and fruits, a noble one.",
+      "my": "မဂ်ဉာဏ်ဖိုလ်ဉာဏ် ရရှိထားသူ၊ အရိယာပုဂ္ဂိုလ်။"
+    },
+    "practiceNote": {
+      "vi": "Tinh tấn hành thiền với nguyện vọng chứng đắc các thánh quả.",
+      "en": "Strive in meditation with the aspiration to realize the noble states.",
+      "my": "အရိယာအဖြစ်သို့ ရောက်ရန် တရားအားထုတ်ပါ။"
+    },
+    "patterns": [
+      "ariya",
+      "အရိယာ",
+      "ariyas"
+    ]
+  },
+  {
+    "id": "bhikkhu",
+    "pali": "bhikkhu",
+    "burmese": "ဘိက္ခု",
+    "englishTerm": "monk",
+    "vietnameseTerm": "tỳ-kheo",
+    "phoneticEn": "bhikkhu",
+    "phoneticVi": "bhik-khu",
+    "phoneticMy": "bhik.khu",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Một vị tỳ-kheo đã thọ đại giới hoàn toàn.",
+      "en": "A fully ordained Buddhist monk.",
+      "my": "ရဟန်းတပါး။"
+    },
+    "practiceNote": {
+      "vi": "Giữ gìn giới luật tu sĩ làm nền tảng vững chắc cho sự thanh tịnh tâm.",
+      "en": "Uphold monastic discipline as a solid foundation for mental purity.",
+      "my": "ရဟန်းကျင့်ဝတ်များကို စောင့်ထိန်းပါ။"
+    },
+    "patterns": [
+      "bhikkhu",
+      "ဘိက္ခု",
+      "bhikkhus"
+    ]
+  },
+  {
+    "id": "khammatthana",
+    "pali": "kammaṭṭhāna",
+    "burmese": "ကမ္မဌာန်း",
+    "englishTerm": "meditation subject",
+    "vietnameseTerm": "đề mục thiền",
+    "phoneticEn": "kam-mat-thaana",
+    "phoneticVi": "kam-ma-tha-na",
+    "phoneticMy": "kam-ma-htan",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Nền tảng của sự thực hành hoặc đề mục thiền định.",
+      "en": "Basis of work or meditation subject, encompassing various themes for mental development.",
+      "my": "စိတ်တည်ငြိမ်မှုနှင့် ဝိပဿနာအတွက် အခြေခံကျသော တရားအာရုံ။"
+    },
+    "practiceNote": {
+      "vi": "Sử dụng đề mục thiền đã chọn làm đối tượng neo giữ để phát triển chánh niệm và tuệ giác.",
+      "en": "Use your chosen kammaṭṭhāna as the anchoring object for developing mindfulness and insight.",
+      "my": "သတိနှင့်ဉာဏ် တိုးပွားရန် ရွေးချယ်ထားသော ကမ္မဋ္ဌာန်းကို အာရုံပြုပါ။"
+    },
+    "patterns": [
+      "kammaṭṭhāna",
+      "ကမ္မဌာန်း",
+      "kammatthana",
+      "ကမ္မဋ္ဌာန်း"
+    ]
+  },
+  {
+    "id": "samatha",
+    "pali": "samatha",
+    "burmese": "သမထ",
+    "englishTerm": "calm tranquility",
+    "vietnameseTerm": "thiền chỉ / sự tịnh chỉ",
+    "phoneticEn": "samatha",
+    "phoneticVi": "sa-ma-tha",
+    "phoneticMy": "tha-ma-tha",
+    "category": "mind",
+    "meaning": {
+      "vi": "Thiền chỉ dẫn đến sự định tâm sâu sắc và sự tĩnh lặng của tâm.",
+      "en": "Tranquility meditation leading to deep mental concentration and stillness.",
+      "my": "စိတ်တည်ငြိမ်မှုကို ဖြစ်စေသော သမထကျင့်စဉ်။"
+    },
+    "practiceNote": {
+      "vi": "Tu tập thiền chỉ để định tâm, tạo nền tảng vững chắc cho thiền quán (vipassana).",
+      "en": "Cultivate samatha to steady the mind, providing a stable base for vipassana.",
+      "my": "စိတ်တည်ငြိမ်မှုရရန် သမထကို ပွားများ၍ ဝိပဿနာအတွက် အခြေခံယူပါ။"
+    },
+    "patterns": [
+      "samatha",
+      "သမထ"
+    ]
+  },
+  {
+    "id": "jhana",
+    "pali": "jhāna",
+    "burmese": "ဈန်",
+    "englishTerm": "absorptive meditation state",
+    "vietnameseTerm": "các tầng thiền định",
+    "phoneticEn": "jhaana",
+    "phoneticVi": "gia-na",
+    "phoneticMy": "zhan",
+    "category": "mind",
+    "meaning": {
+      "vi": "Các trạng thái định tâm sâu sắc được đặc trưng bởi sự hợp nhất mạnh mẽ của tâm.",
+      "en": "States of meditative absorption characterized by profound unification of mind.",
+      "my": "စိတ်စူးစိုက်မှု အထွတ်အထိပ်သို့ ရောက်ရှိသော ဈာန်တရား။"
+    },
+    "practiceNote": {
+      "vi": "Duy trì chánh niệm không lay chuyển trên đối tượng thiền để nhập và duy trì các tầng thiền.",
+      "en": "Maintain unwavering mindfulness on the meditation object to enter and sustain jhāna.",
+      "my": "အာရုံပေါ်တွင် စိတ်ကို တည်ကြည်စွာ ထားရှိခြင်းဖြင့် ဈာန်ကို ဖြစ်စေပါ။"
+    },
+    "patterns": [
+      "jhāna",
+      "ဈန်",
+      "jhana",
+      "ဈာန်"
+    ]
+  },
+  {
+    "id": "sikkhapada",
+    "pali": "sikkhāpada",
+    "burmese": "သိက္ခာပုဒ်",
+    "englishTerm": "monastic training rule",
+    "vietnameseTerm": "giới luật / điều học",
+    "phoneticEn": "sikkhaapada",
+    "phoneticVi": "sik-kha-pa-da",
+    "phoneticMy": "theik-kha-pout",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Các điều học hoặc giới luật mà các vị xuất gia phải tuân giữ.",
+      "en": "Rules of training or moral precepts observed by monastics.",
+      "my": "ရဟန်းသံဃာများ လိုက်နာကျင့်သုံးရမည့် သိက္ခာပုဒ်များ။"
+    },
+    "practiceNote": {
+      "vi": "Tôn trọng và duy trì các giới luật như một nền tảng thanh tịnh cho việc rèn luyện tâm.",
+      "en": "Respect and uphold the disciplinary rules as a pure foundation for mental training.",
+      "my": "စိတ်ကို ယဉ်ကျေးစေရန် သိက္ခာပုဒ်များကို လေးစားလိုက်နာပါ။"
+    },
+    "patterns": [
+      "sikkhāpada",
+      "သိက္ခာပုဒ်",
+      "sikkhapada"
+    ]
+  },
+  {
+    "id": "pacittiya",
+    "pali": "pācittiya",
+    "burmese": "ပါစိတ်",
+    "englishTerm": "minor monastic offense",
+    "vietnameseTerm": "tội Pācittiya / tội ưng đọa",
+    "phoneticEn": "paacittiya",
+    "phoneticVi": "pa-cit-ti-ya",
+    "phoneticMy": "pa-seit",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Một lỗi lầm cần phải sám hối trong luật xuất gia đối với các vi phạm nhỏ.",
+      "en": "An offense requiring confession in monastic discipline for minor rule infractions.",
+      "my": "ရဟန်းကျင့်ဝတ်တွင် အပြစ်ငယ်များကို ဒေသနာကြား၍ ပယ်ဖျောက်ရသော ပါစိတ်အာပတ်။"
+    },
+    "practiceNote": {
+      "vi": "Thừa nhận và sám hối các lỗi lầm một cách trung thực theo đúng quy tắc giới luật.",
+      "en": "Acknowledge and confess transgressions honestly according to monastic protocols.",
+      "my": "အာပတ်သင့်လျှင် ဝန်ခံ၍ စင်ကြယ်အောင် ပြုလုပ်ပါ။"
+    },
+    "patterns": [
+      "pācittiya",
+      "ပါစိတ်",
+      "pacittiya"
+    ]
+  },
+  {
+    "id": "parajika",
+    "pali": "pārājika",
+    "burmese": "ပါရာဇိက",
+    "englishTerm": "defeat / major monastic offense",
+    "vietnameseTerm": "tội Pārājika / tội ba-la-di",
+    "phoneticEn": "paaraajika",
+    "phoneticVi": "pa-ra-di-ca",
+    "phoneticMy": "pa-ra-zi-ka",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Nhóm tội lỗi nghiêm trọng nhất trong giới luật xuất gia dẫn đến việc mất tư cách tỳ-kheo.",
+      "en": "The most serious class of monastic offenses resulting in automatic expulsion from the order.",
+      "my": "ရဟန်းဘဝမှ အလိုလို ရွေ့လျောပျက်ပြားစေသော အကြီးဆုံး ပါရာဇိကအာပတ်။"
+    },
+    "practiceNote": {
+      "vi": "Cẩn trọng tuyệt đối trong hành vi thân khẩu để bảo vệ sự thanh tịnh của giới hạnh.",
+      "en": "Exercise strict vigilance over bodily and verbal conduct to protect purity.",
+      "my": "သီလစင်ကြယ်ရန် ကိုယ်နှုတ်ကျင့်ဝတ်ကို အထူးစောင့်ထိန်းပါ။"
+    },
+    "patterns": [
+      "pārājika",
+      "ပါရာဇိက",
+      "parajika"
+    ]
+  },
+  {
+    "id": "upekkhavedana",
+    "pali": "upekkhā-vedanā",
+    "burmese": "ဥပေက္ခာဝေဒနာ",
+    "englishTerm": "neutral feeling",
+    "vietnameseTerm": "cảm thọ xả",
+    "phoneticEn": "upekkhā vedanā",
+    "phoneticVi": "u-pếch-kha vê-đa-na",
+    "phoneticMy": "u-peik-kha wa-de-na",
+    "category": "mind",
+    "meaning": {
+      "vi": "cảm thọ không khổ không lạc, cảm giác xả",
+      "en": "neither pleasant nor painful feeling, equanimous sensation",
+      "my": "မဆင်းရဲမချမ်းသာသော သဘော"
+    },
+    "practiceNote": {
+      "vi": "Ghi nhận cảm thọ xả một cách cẩn thận khi các cảm giác dễ chịu hoặc khó chịu chấm dứt, quan sát sự hay biết thuần túy.",
+      "en": "Note neutral feelings carefully during vipassana when pleasant or unpleasant sensations cease, observing bare awareness.",
+      "my": "ကောင်းတာဆိုးတာကုန်သွားတဲ့အခါ ပေါ်လာတဲ့ ဥပေက္ခာဝေဒနာကို သိရုံမျှဖြင့် မှတ်ပါ။"
+    },
+    "patterns": [
+      "upekkhā-vedanā",
+      "ဥပေက္ခာဝေဒနာ",
+      "upekkhavedana"
+    ]
+  },
+  {
+    "id": "udayabbaya",
+    "pali": "udayabbaya",
+    "burmese": "ဥဒယဗယ",
+    "englishTerm": "arising and passing away",
+    "vietnameseTerm": "sinh và diệt",
+    "phoneticEn": "udayabbaya",
+    "phoneticVi": "u-đa-vả-ba-ya",
+    "phoneticMy": "u-da-ba-ya",
+    "category": "insight",
+    "meaning": {
+      "vi": "sự sinh lên và hoại diệt của các hiện tượng danh và sắc",
+      "en": "the process of origination and dissolution of mental and physical phenomena",
+      "my": "ဖြစ်ခြင်းနှင့် ပျက်ခြင်း"
+    },
+    "practiceNote": {
+      "vi": "Quan sát trực tiếp sự sinh khởi và hoại diệt nhanh chóng của các trạng thái tâm và thân trong từng sát-na tỉnh giác.",
+      "en": "Directly observe the rapid birth and destruction of mental and bodily states in every flash of awareness.",
+      "my": "မျက်စိတစ်မှိတ်လျှပ်တစ်ပြက်အတွင်း ဖြစ်ပျက်နေသော ရုပ်နာမ်တို့ကို ဆိုက်အောင်ရှုပါ။"
+    },
+    "patterns": [
+      "udayabbaya",
+      "ဥဒယဗယ",
+      "ဖြစ်ခြင်းပျက်ခြင်း"
+    ]
+  },
+  {
+    "id": "cula-sotapanna",
+    "pali": "cūla-sotāpanna",
+    "burmese": "ဆူလသောတာပန်",
+    "englishTerm": "junior stream-enterer",
+    "vietnameseTerm": "tiểu dự lưu",
+    "phoneticEn": "cūla sotāpanna",
+    "phoneticVi": "chu-la sơ-ta-pan-na",
+    "phoneticMy": "ဆူလသောတာပန်",
+    "category": "path",
+    "meaning": {
+      "vi": "người đạt được phần nào sự chứng đắc sơ quả tạm thời qua thực hành, được ví như chú chim bay trên trời",
+      "en": "one who temporarily or provisionally approximates stream-entry through practice, likened to a bird in flight",
+      "my": "ယာယီအားဖြင့် သောတာပန်အဆင့်နှင့်တူသော ယောဂီပုဂ္ဂိုလ်"
+    },
+    "practiceNote": {
+      "vi": "Duy trì sự tinh tấn trong thực hành; ngay cả những tầng tuệ tạm thời cao cấp cũng cần được ghi nhận cẩn thận để tránh sự chủ quan.",
+      "en": "Maintain vigilance in practice; even advanced temporary insights require continued careful noting to avoid complacency.",
+      "my": "တရားထူးရသော်လည်း သတိမလွတ်ဘဲ ဆက်လက်အားထုတ်ရန် လိုသည်။"
+    },
+    "patterns": [
+      "cūla-sotāpanna",
+      "ဆူလသောတာပန်",
+      "culasotapanna"
+    ]
+  },
+  {
+    "id": "uppada-thiti-bhanga",
+    "pali": "uppāda-ṭhiti-bhaṅga",
+    "burmese": "ဥပ္ပာဒ၊ ဌီ၊ ဘင်",
+    "englishTerm": "arising, abiding, and dissolving",
+    "vietnameseTerm": "sinh, trụ, diệt",
+    "phoneticEn": "uppāda ṭhiti bhaṅga",
+    "phoneticVi": "úp-پا-đa, thị, bهان-ga",
+    "phoneticMy": "ဥပ္ပာဒ ဌီ ဘင်",
+    "category": "insight",
+    "meaning": {
+      "vi": "ba sát-na phụ của sự tồn tại ngắn ngủi trong mỗi pháp hữu vi",
+      "en": "the three sub-moments of any conditioned phenomenon's brief existence",
+      "my": "ဖြစ်ခြင်း၊ တည်ခြင်း၊ ပျက်ခြင်း"
+    },
+    "practiceNote": {
+      "vi": "Chiêm nghiệm ba giai đoạn này trong từng khoảnh khắc trải nghiệm để thấu triệt tính vô thường rốt ráo.",
+      "en": "Contemplate these three phases within every single moment of experience to realize radical impermanence.",
+      "my": "ရုပ်နာမ်တို့၏ ဖြစ်ခြင်း၊ တည်ခြင်း၊ ပျက်ခြင်း သဘောသုံးပါးကို ပိုင်းခြားသိအောင် ရှုပါ။"
+    },
+    "patterns": [
+      "uppāda-ṭhiti-bhaṅga",
+      "ဥပ္ပာဒ၊ ဌီ၊ ဘင်",
+      "uppada thiti bhanga",
+      "ဥပ္ပာဒ",
+      "ဘင်"
+    ]
+  },
+  {
+    "id": "buddha-ratana",
+    "pali": "buddha-ratana",
+    "burmese": "ဗုဒ္ဓရတနာ",
+    "englishTerm": "Jewel of the Buddha",
+    "vietnameseTerm": "Phật Bảo",
+    "phoneticEn": "buddha-ratana",
+    "phoneticVi": "bút-đá-ra-ta-na",
+    "phoneticMy": "buddharatana",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Báu vật của Đức Phật, bậc Giác Ngộ.",
+      "en": "The precious gem of the Buddha, the Enlightened One.",
+      "my": "ဘုရားရတနာ"
+    },
+    "practiceNote": {
+      "vi": "Quán tưởng về các phẩm chất cao tột của Đức Phật để vun bồi đức tin sâu sắc và lòng tôn kính.",
+      "en": "Reflect on the supreme qualities of the Buddha to cultivate deep faith (saddhā) and reverence.",
+      "my": "ဘုရားဂုဏ်တော်များကို ဆင်ခြင်ပွားများပါ။"
+    },
+    "patterns": [
+      "buddha-ratana",
+      "ဗုဒ္ဓရတနာ",
+      "buddharatana"
+    ]
+  },
+  {
+    "id": "dhamma-ratana",
+    "pali": "dhamma-ratana",
+    "burmese": "ဓမ္မရတနာ",
+    "englishTerm": "Jewel of the Dhamma",
+    "vietnameseTerm": "Pháp Bảo",
+    "phoneticEn": "dhamma-ratana",
+    "phoneticVi": "đăm-ma-ra-ta-na",
+    "phoneticMy": "dhammaratana",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Báu vật của Giáo pháp và chân lý tuyệt đối.",
+      "en": "The precious gem of the Teachings and ultimate truth.",
+      "my": "တရားရတနာ"
+    },
+    "practiceNote": {
+      "vi": "Chiêm nghiệm bản chất giải thoát của Giáo pháp như con đường dẫn đến an lạc và Niết-bàn.",
+      "en": "Contemplate the liberating nature of the Dhamma as the path to peace and Nibbāna.",
+      "my": "တရားဂုဏ်တော်များကို ဆင်ခြင်ပွားများပါ။"
+    },
+    "patterns": [
+      "dhamma-ratana",
+      "ဓမ္မရတနာ",
+      "dhammaratana"
+    ]
+  },
+  {
+    "id": "sangha-ratana",
+    "pali": "sangha-ratana",
+    "burmese": "သံဃာရတနာ",
+    "englishTerm": "Jewel of the Sangha",
+    "vietnameseTerm": "Tăng Bảo",
+    "phoneticEn": "sangha-ratana",
+    "phoneticVi": "săng-há-ra-ta-na",
+    "phoneticMy": "sangharatana",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Báu vật của Tăng đoàn các bậc thánh đệ tử.",
+      "en": "The precious gem of the Community of noble disciples.",
+      "my": "သံဃာရတနာ"
+    },
+    "practiceNote": {
+      "vi": "Kính lễ chư Tăng thanh tịnh, những người thực hành và gìn giữ Giáo pháp.",
+      "en": "Honor the noble Sangha who practice purely and preserve the Teachings.",
+      "my": "သံဃာဂုဏ်တော်များကို ဆင်ခြင်ပွားများပါ။"
+    },
+    "patterns": [
+      "sangha-ratana",
+      "သံဃာရတနာ",
+      "sangharatana"
+    ]
+  },
+  {
+    "id": "tisarana",
+    "pali": "tisaraṇa",
+    "burmese": "တိသရဏ",
+    "englishTerm": "Three Refuges",
+    "vietnameseTerm": "Tam Quy",
+    "phoneticEn": "tisarana",
+    "phoneticVi": "ti-sa-ra-na",
+    "phoneticMy": "tisarana",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Ba nơi nương náu gồm Phật, Pháp, Tăng.",
+      "en": "The Triple Refuge consisting of the Buddha, Dhamma, and Sangha.",
+      "my": "တိသရဏ (ရတနာသုံးပါးကို ဆည်းကပ်ခြင်း)"
+    },
+    "practiceNote": {
+      "vi": "Trì tụng và quán niệm hằng ngày về việc quy y Tam Bảo làm nền tảng cho sự tu tập.",
+      "en": "Recite and reflect daily on taking refuge in the Triple Gem as the foundation of Buddhist practice.",
+      "my": "ရတနာသုံးပါးကို ဆည်းကပ်ကိုးကွယ်ပါ။"
+    },
+    "patterns": [
+      "tisaraṇa",
+      "တိသရဏ",
+      "tisarana"
+    ]
+  },
+  {
+    "id": "posatha-sila",
+    "pali": "uposatha-sīla",
+    "burmese": "ဥပုသ်သီလ",
+    "englishTerm": "Uposatha Precepts (Eight Precepts)",
+    "vietnameseTerm": "Bát Quan Trai Giới (Giới Uposatha)",
+    "phoneticEn": "posatha-sila",
+    "phoneticVi": "pô-sa-tha-si-la",
+    "phoneticMy": "posathasila",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Tám giới được thọ trì trong ngày Uposatha để thúc liễm tâm ý.",
+      "en": "The eight precepts observed on observance days for spiritual restraint.",
+      "my": "ဥပုသ်သီလ (ရှစ်ပါးသီလ)"
+    },
+    "practiceNote": {
+      "vi": "Thọ trì bát giới với tâm chí thành để hỗ trợ cho việc hành thiền tinh chuyên và sự viễn ly.",
+      "en": "Undertake the eight precepts with a sincere mind to support intensive meditation and renunciation.",
+      "my": "သီလရှစ်ပါးကို စောင့်ထိန်းဆောက်တည်ပါ။"
+    },
+    "patterns": [
+      "uposatha-sīla",
+      "posatha-sīla",
+      "ဥပုသ်သီလ",
+      "posatha-sila",
+      "posathasila",
+      "ရှစ်ပါးသီလ"
+    ]
+  },
+  {
+    "id": "vikala-bhojana",
+    "pali": "vikāla-bhojanā",
+    "burmese": "ဝိကာလဘောဇနာ",
+    "englishTerm": "Abstaining from eating at improper times",
+    "vietnameseTerm": "Sự tránh ăn phi thời",
+    "phoneticEn": "vikala-bhojana",
+    "phoneticVi": "vi-ca-la-bô-gia-na",
+    "phoneticMy": "vikalabhojana",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Học giới tránh thọ thực thức ăn thô sau ngọ (sau giữa trưa).",
+      "en": "The precept of abstaining from consuming solid food after midday.",
+      "my": "ဝိကာလဘောဇနာ (နေ့လွဲညဉ့်စားခြင်းမှ ရှောင်ကြဉ်ခြင်း)"
+    },
+    "practiceNote": {
+      "vi": "Sử dụng sự chế ngự này để thân tâm nhẹ nhàng, hỗ trợ sự tỉnh giác trong khi hành thiền.",
+      "en": "Use this restraint to lighten the body and mind, aiding alertness in meditation.",
+      "my": "နေ့လွဲစာစားခြင်းမှ ရှောင်ကြဉ်ပါ။"
+    },
+    "patterns": [
+      "vikāla-bhojanā",
+      "ဝိကာလဘောဇနာ",
+      "vikala-bhojana"
+    ]
+  },
+  {
+    "id": "kayakama",
+    "pali": "kāyakamma",
+    "burmese": "ကာယကံ",
+    "englishTerm": "bodily action",
+    "vietnameseTerm": "thân nghiệp",
+    "phoneticEn": "kaya-kamma",
+    "phoneticVi": "ka-da-cám-ma",
+    "phoneticMy": "ka-ya-kan",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Hành động được thực hiện qua thân",
+      "en": "Action performed through the body",
+      "my": "ကိုယ်ဖြင့် ပြုလုပ်သော အမှုကံ"
+    },
+    "practiceNote": {
+      "vi": "Quan sát các hành động thân bằng chánh niệm để đảm bảo chúng thiện và vô hại.",
+      "en": "Observe physical actions with mindfulness to ensure they remain wholesome and harmless.",
+      "my": "ကိုယ်ဖြင့် ပြုမူမှုများကို သတိဖြင့် စောင့်ကြည့်၍ အပြစ်ကင်းစင်အောင် နေပါ။"
+    },
+    "patterns": [
+      "kāyakamma",
+      "kayakamma",
+      "ကာယကံ",
+      "kaya-kamma"
+    ]
+  },
+  {
+    "id": "vacikama",
+    "pali": "vacīkamma",
+    "burmese": "ဝစီကံ",
+    "englishTerm": "verbal action",
+    "vietnameseTerm": "khẩu nghiệp",
+    "phoneticEn": "vaci-kamma",
+    "phoneticVi": "va-xi-cám-ma",
+    "phoneticMy": "wa-si-kan",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Hành động được thực hiện qua lời nói",
+      "en": "Action performed through speech",
+      "my": "နှုတ်ဖြင့် ပြောဆိုသော အမှုကံ"
+    },
+    "practiceNote": {
+      "vi": "Chánh niệm trong lời nói, đảm bảo lời nói chân thật, hòa nhã và đúng lúc.",
+      "en": "Be mindful of speech, ensuring words are truthful, gentle, and timely.",
+      "my": "စကားပြောဆိုရာတွင် သတိထား၍ မှန်ကန်ယဉ်ကျေးသော စကားကို ဆိုပါ။"
+    },
+    "patterns": [
+      "vacīkamma",
+      "ဝစီကံ",
+      "vacikamma",
+      "vaci-kamma"
+    ]
+  },
+  {
+    "id": "manokamma",
+    "pali": "manokamma",
+    "burmese": "မနောကံ",
+    "englishTerm": "mental action",
+    "vietnameseTerm": "ý nghiệp",
+    "phoneticEn": "mano-kamma",
+    "phoneticVi": "ma-no-cám-ma",
+    "phoneticMy": "ma-naw-kan",
+    "category": "mind",
+    "meaning": {
+      "vi": "Hành động được thực hiện qua tâm ý (suy nghĩ, ý định)",
+      "en": "Action performed through the mind (thoughts, intentions)",
+      "my": "စိတ်ဖြင့် တွေးတောကြံစည်သော အမှုကံ"
+    },
+    "practiceNote": {
+      "vi": "Theo dõi sát các trạng thái tâm để ngăn chặn các suy nghĩ bất thiện trước khi chúng biểu hiện qua lời nói hay hành động.",
+      "en": "Monitor mental states closely to intercept unwholesome thoughts before they manifest in speech or action.",
+      "my": "စိတ်၏ အကြံအစည်များကို စောင့်ကြည့်၍ အကုသိုလ်အကြံများကို ပယ်ရှားပါ။"
+    },
+    "patterns": [
+      "manokamma",
+      "မနောကံ",
+      "mano-kamma"
+    ]
+  }
+]

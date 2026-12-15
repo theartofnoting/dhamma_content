@@ -1,0 +1,96 @@
+# DECISION (ADR-010): Automated Daily Free-Quota Runner for Google Drive Folder 01 (235 talks)
+# Runs once per day (or manually via workflow_dispatch) using the free GEMINI_API_KEY secret.
+# Strictly processes Folder 01 ("01 အထွေထွေ") sequentially ("cuốn chiếu"):
+#   - Finishes Talk 001 (text + Pāli flashcards + EN 64kbps MP3 + VI 64kbps MP3) before Talk 002.
+#   - Finishes all 235 talks of Folder 01 before moving to Folder 02.
+#   - Caches `training/.tts_resume/` across daily runs so partial multi-day talks resume cleanly.
+#   - Commits finished `.txt`, `.mp3` (64kbps), `src/data/paliExtracted.json`, and state to GitHub
+#     so audio is generated ONCE and never paid for at runtime.
+
+name: Daily Drive Folder 01 Pipeline (Free Gemini Quota)
+
+on:
+  schedule:
+    # Runs daily at 01:15 UTC (right after Gemini free-tier daily quota resets)
+    - cron: "15 1 * * *"
+  workflow_dispatch:
+    inputs:
+      folder_id:
+        description: "Google Drive Folder ID (default: Folder 01 — 01 အထွေထွေ)"
+        required: false
+        default: "1Z2hI2Qz6ZDDCv7dPpwC75rn3CN9MnGjS"
+      max_tts_requests:
+        description: "Max Gemini TTS requests for this run (safe free-tier daily cap)"
+        required: false
+        default: "15"
+      text_only:
+        description: "Only transcribe/translate & extract Pāli flashcards (skip TTS)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: drive-folder-01-pipeline
+  cancel-in-progress: false
+
+jobs:
+  process-folder-01:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install ffmpeg for audio splitting & 64kbps MP3 encoding
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore partial TTS / transcription resume cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            training/.tts_resume
+            training/.transcribe_resume
+            training/.translate_resume
+          key: drive-pipeline-resume-${{ github.run_id }}
+          restore-keys: |
+            drive-pipeline-resume-
+
+      - name: Run sequential Folder 01 pipeline within free daily quota
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          ARGS="--folder-id ${{ github.event.inputs.folder_id || '1Z2hI2Qz6ZDDCv7dPpwC75rn3CN9MnGjS' }} --max-talks 3 --max-tts-requests ${{ github.event.inputs.max_tts_requests || '15' }}"
+          if [ "${{ github.event.inputs.text_only }}" = "true" ]; then
+            ARGS="$ARGS --text-only"
+          fi
+          npx tsx scripts/process-drive-discourses.ts $ARGS
+
+      - name: Commit completed Folder 01 texts, 64kbps MP3s, and Pāli flashcards
+        run: |
+          git config user.name "dhamma-pipeline-bot"
+          git config user.email "dhamma-pipeline-bot@users.noreply.github.com"
+          git add \
+            "public/assets/discourses/text" \
+            "public/assets/discourses/audio" \
+            "public/content/archive.json" \
+            "src/data/paliExtracted.json" \
+            "training/extracted_pali_terms.json" \
+            "training/drive_pipeline_state.json" || true
+          if git diff --cached --quiet; then
+            echo "No new completed artifacts to commit yet (partial TTS chunks saved in cache)."
+            exit 0
+          fi
+          git commit -m "chore(drive-01): daily free-quota Dhamma transcript, flashcards & 64k MP3 sync"
+          git push

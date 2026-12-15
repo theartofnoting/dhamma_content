@@ -6,8 +6,10 @@ import {
   buildLineageAssetPath,
   cascadeLineageRename,
   cascadeSayadawRename,
+  compareDiscourseRecords,
   findDiscourseByUrlParam,
   mergeDiscourseWithMeta,
+  parseBaseMetadata,
   sanitizePathSegment,
   slugifyUrlPart,
 } from "./catalog.ts";
@@ -332,6 +334,95 @@ describe("catalog discovery & metadata editing", () => {
       }),
       "public/assets/practice/Aung Thu Kha/Thantitharra_002_Walking_Meditation_10.5.2025_viet.mp3"
     );
+  });
+
+  it("supports Folder 1 dotted numbering (1.001..1.235) coexisting with Folder 3 (3.001..3.012) in Aung Thu Kha and sorts strictly numerically", () => {
+    const parsed = parseBaseMetadata("1.001_Dhamma_Talk");
+    assert.equal(parsed.number, "1.001");
+    assert.equal(parsed.slugTitle, "Dhamma Talk");
+    assert.equal(parsed.dateRaw, "");
+
+    const entries = [
+      {
+        path: "public/assets/discourses/text/Aung Thu Kha/001_Ovada_Katha_21.9.2024_viet.txt",
+        source: "local" as const,
+        url: "/assets/discourses/text/Aung%20Thu%20Kha/001_Ovada_Katha_21.9.2024_viet.txt",
+      },
+      {
+        path: "public/assets/discourses/text/Aung Thu Kha/012_Ovada_Katha_24.7.2026_viet.txt",
+        source: "local" as const,
+        url: "/assets/discourses/text/Aung%20Thu%20Kha/012_Ovada_Katha_24.7.2026_viet.txt",
+      },
+      {
+        path: "public/assets/discourses/text/Aung Thu Kha/1.002_Dhamma_Talk_viet.txt",
+        source: "local" as const,
+        url: "/assets/discourses/text/Aung%20Thu%20Kha/1.002_Dhamma_Talk_viet.txt",
+      },
+      {
+        path: "public/assets/discourses/text/Aung Thu Kha/1.001_Dhamma_Talk_viet.txt",
+        source: "local" as const,
+        url: "/assets/discourses/text/Aung%20Thu%20Kha/1.001_Dhamma_Talk_viet.txt",
+      },
+      {
+        path: "public/assets/discourses/audio/Aung Thu Kha/1_eng/1.001_Dhamma_Talk_eng.mp3",
+        size: 1_200_000,
+        source: "local" as const,
+        url: "/assets/discourses/audio/Aung%20Thu%20Kha/1_eng/1.001_Dhamma_Talk_eng.mp3",
+      },
+      {
+        path: "public/assets/discourses/audio/Aung Thu Kha/1_viet/1.001_Dhamma_Talk_viet.mp3",
+        size: 1_100_000,
+        source: "local" as const,
+        url: "/assets/discourses/audio/Aung%20Thu%20Kha/1_viet/1.001_Dhamma_Talk_viet.mp3",
+      },
+    ];
+
+    const catalog = buildCatalogFromEntries(entries, "owner/repo");
+    assert.equal(catalog.teachers.length, 1);
+    const discourses = catalog.teachers[0].discourses;
+    assert.equal(discourses.length, 4);
+
+    const talk1001 = discourses.find((d) => d.id === "Aung Thu Kha::Aung Thu Kha::1.001");
+    assert.ok(talk1001, "Expected canonical ID Aung Thu Kha::Aung Thu Kha::1.001");
+    assert.equal(talk1001.number, "1.001");
+    assert.equal(talk1001.sayadaw, "Aung Thu Kha");
+    assert.equal(talk1001.urlSlug, "aung-thu-kha/1-001");
+    assert.ok(talk1001.textFiles.viet);
+    assert.ok(talk1001.audioFiles.eng);
+    assert.ok(talk1001.audioFiles.viet);
+
+    // Apply archive.json metadata overrides for 001 -> 3.001 and 012 -> 3.012, then sort
+    const metaOverrides: Record<string, { number: string; lineage: string; sayadaw: string }> = {
+      "Aung Thu Kha::Aung Thu Kha::001": {
+        number: "3.001",
+        lineage: "Aung Thu Kha Tradition",
+        sayadaw: "Ven. Thantitharra",
+      },
+      "Aung Thu Kha::Aung Thu Kha::012": {
+        number: "3.012",
+        lineage: "Aung Thu Kha Tradition",
+        sayadaw: "Ven. Thantitharra",
+      },
+      "Aung Thu Kha::Aung Thu Kha::1.001": {
+        number: "1.001",
+        lineage: "Aung Thu Kha Tradition",
+        sayadaw: "Ven. Thantitharra",
+      },
+      "Aung Thu Kha::Aung Thu Kha::1.002": {
+        number: "1.002",
+        lineage: "Aung Thu Kha Tradition",
+        sayadaw: "Ven. Thantitharra",
+      },
+    };
+    const mergedSorted = discourses
+      .map((d) => mergeDiscourseWithMeta(d, metaOverrides[d.id]))
+      .sort(compareDiscourseRecords);
+
+    assert.deepEqual(
+      mergedSorted.map((d) => d.number),
+      ["1.001", "1.002", "3.001", "3.012"]
+    );
+    assert.equal(findDiscourseByUrlParam(mergedSorted, "aung-thu-kha-tradition/1-001")?.id, talk1001.id);
   });
 });
 

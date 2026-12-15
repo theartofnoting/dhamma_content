@@ -1,4 +1,5 @@
 import type { SiteLocale } from "./i18n";
+import extractedPaliTermsRaw from "./paliExtracted.json";
 
 export type PaliCategory = "foundation" | "insight" | "virtue" | "mind" | "path";
 export type PaliAudioLang = "pali" | "burm" | "eng" | "viet";
@@ -1047,6 +1048,22 @@ export const PALI_GLOSSARY: PaliTerm[] = [
     patterns: ["Sādhu", "Sadhu", "သာဓု"],
   },
 ];
+
+const CORE_IDS = new Set(PALI_GLOSSARY.map((t) => t.id));
+const EXTRACTED_PALI_TERMS: PaliTerm[] = (
+  Array.isArray(extractedPaliTermsRaw) ? extractedPaliTermsRaw : []
+)
+  .filter(
+    (item): item is PaliTerm =>
+      Boolean(item) &&
+      typeof item === "object" &&
+      typeof (item as PaliTerm).id === "string" &&
+      !CORE_IDS.has((item as PaliTerm).id)
+  );
+
+if (EXTRACTED_PALI_TERMS.length > 0) {
+  PALI_GLOSSARY.push(...EXTRACTED_PALI_TERMS);
+}
 
 const MASTERED_STORAGE_KEY = "tala_pali_mastered_v1";
 const HIGHLIGHT_STORAGE_KEY = "tala_pali_highlight_v1";
