@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-15T19:50:30.428Z",
+  "updatedAt": "2026-12-15T21:57:00.170Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -267,6 +267,86 @@
       "keywords": [],
       "externalAudioUrls": {
         "burm": "https://drive.usercontent.google.com/download?id=1LbmQu1v48P-qYyXU6TTsV8ROH6aLAFvj&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::1.006": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "1.006",
+      "slugTitle": "Offering the Aggregates (Khandhā)",
+      "title": {
+        "vi": "Hiến Dâng Ngũ Uẩn (Khandhā)",
+        "en": "Offering the Aggregates (Khandhā)",
+        "my": "ခန္ဓာလှူ"
+      },
+      "dateRaw": "",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1OeZkl57_2AF0ZHJTkOCSHw4OaPbclC90&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::1.007": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "1.007",
+      "slugTitle": "Sharing of Merit (Anumodanā)",
+      "title": {
+        "vi": "Hồi Hướng Công Đức",
+        "en": "Sharing of Merit (Anumodanā)",
+        "my": "အမျှဝေ"
+      },
+      "dateRaw": "",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=184wDX7Z4coEBg_ZNH2eFq_w5fEgtttuf&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::1.008": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "1.008",
+      "slugTitle": "Homage to the Blessed One (Namo Tassa)",
+      "title": {
+        "vi": "Kệ Đảnh Lễ Đức Thế Tôn (Namo Tassa)",
+        "en": "Homage to the Blessed One (Namo Tassa)",
+        "my": "နမောတဿ"
+      },
+      "dateRaw": "",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1xCabYR8lIC1v1-FXsaAUefgF1uz51bd8&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::1.009": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "1.009",
+      "slugTitle": "Giving Precepts, Monastery Discipline, Saṃsāra, and the Sāsana",
+      "title": {
+        "vi": "Trao Giới, Thanh Quy Thiền Viện, Luân Hồi và Giáo Pháp",
+        "en": "Giving Precepts, Monastery Discipline, Saṃsāra, and the Sāsana",
+        "my": "သီလပေး၊ ကျောင်းတိုက် စည်းကမ်း၊ သံသရာနှင့် သာသနာ"
+      },
+      "dateRaw": "",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1oNJ_e2PiOITTxELc531_LJBAhMIt1As0&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::1.010": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "1.010",
+      "slugTitle": "Saṃsāra and the Sāsana (Continued), the Wealthy Mālukyaputta, and the Unsatisfactory Nature of the Body",
+      "title": {
+        "vi": "Luân Hồi và Giáo Pháp (Tiếp theo), Trưởng Giả Mālukyaputta, và Bản Chất Bất Tịnh Khổ Đau của Thân Xác",
+        "en": "Saṃsāra and the Sāsana (Continued), the Wealthy Mālukyaputta, and the Unsatisfactory Nature of the Body",
+        "my": "သံသရာနှင့် သာသနာအဆက်၊ မာလုကျပုတ္တ သူဌေးကြီး၊ ခန္ဓာကိုယ် မကောင်းပုံ"
+      },
+      "dateRaw": "",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1ErH9DppTUBpV4ZkDhm2Kdj26d7R2bva_&export=download&confirm=t"
       }
     }
   },

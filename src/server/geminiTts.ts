@@ -227,12 +227,6 @@ const PALI_GLOSSARY: PaliPronunciationEntry[] = [
     hintVi: "diṭṭhi đọc là 'đít-thi'",
   },
   {
-    match: paliPattern("sa[mṃ]s[aā]ra"),
-    enDisplay: "saṃsāra",
-    hintEn: "saṃsāra = 'sang-sah-ra' (nasal ng before s, tapped r)",
-    hintVi: "saṃsāra đọc là 'sang-sa-ra' (âm r rung rõ)",
-  },
-  {
     match: paliPattern("pam[aā]da"),
     enDisplay: "pamāda",
     hintEn: "pamāda = 'pa-mah-da'",
@@ -262,7 +256,7 @@ const PALI_GLOSSARY: PaliPronunciationEntry[] = [
     hintEn:
       "saṃsāra = 'sum-SAA-rah' (short 'a' + nasal 'ṃ' before 's', long 'ā', tapped 'r'; NEVER English 'sam-sair-uh' or 'sang-sara')",
     hintVi:
-      "saṃsāra đọc là 'săm-sa-ra' (âm ṃ mũi nhẹ trước s, âm r rung rõ, không đọc 'd/z')",
+      "saṃsāra đọc là 'Săm-sa-ra' (âm ṃ mũi nhẹ trước s, âm r rung rõ, không đọc 'd/z')",
   },
   {
     match: paliPattern("pa[tṭ]iccasamupp[aā]da"),

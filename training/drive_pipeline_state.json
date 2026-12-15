@@ -3,7 +3,7 @@
   "folderCode": "01",
   "folderTitle": "01 အထွေထွေ",
   "seriesFolder": "Aung Thu Kha",
-  "updatedAt": "2026-12-15T19:45:06.077Z",
+  "updatedAt": "2026-12-15T21:57:00.170Z",
   "talks": {
     "001": {
       "number": "001",
@@ -94,6 +94,96 @@
       "completed": false,
       "updatedAt": "2026-12-15T19:38:47.519Z",
       "lastMessage": "Vietnamese translation saved."
+    },
+    "006": {
+      "number": "006",
+      "fileId": "1OeZkl57_2AF0ZHJTkOCSHw4OaPbclC90",
+      "originalTitle": "(006) ခန္ဓာလှူ",
+      "fileStem": "1.006_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/1OeZkl57_2AF0ZHJTkOCSHw4OaPbclC90/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": false,
+        "vietAudio": false
+      },
+      "completed": false,
+      "updatedAt": "2026-12-15T21:57:00.170Z",
+      "lastMessage": "All 3 verbatim transcripts & 3 Pāli flashcards saved (pending EN/VI TTS)."
+    },
+    "007": {
+      "number": "007",
+      "fileId": "184wDX7Z4coEBg_ZNH2eFq_w5fEgtttuf",
+      "originalTitle": "(007) အမျှဝေ",
+      "fileStem": "1.007_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/184wDX7Z4coEBg_ZNH2eFq_w5fEgtttuf/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": false,
+        "vietAudio": false
+      },
+      "completed": false,
+      "updatedAt": "2026-12-15T21:57:00.170Z",
+      "lastMessage": "All 3 verbatim transcripts & 3 Pāli flashcards saved (pending EN/VI TTS)."
+    },
+    "008": {
+      "number": "008",
+      "fileId": "1xCabYR8lIC1v1-FXsaAUefgF1uz51bd8",
+      "originalTitle": "(008) နမောတသ",
+      "fileStem": "1.008_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/1xCabYR8lIC1v1-FXsaAUefgF1uz51bd8/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": false,
+        "vietAudio": false
+      },
+      "completed": false,
+      "updatedAt": "2026-12-15T21:57:00.170Z",
+      "lastMessage": "All 3 verbatim transcripts & 3 Pāli flashcards saved (pending EN/VI TTS)."
+    },
+    "009": {
+      "number": "009",
+      "fileId": "1oNJ_e2PiOITTxELc531_LJBAhMIt1As0",
+      "originalTitle": "(009) သီလပေး၊ ကျောင်းတိုက် စည်းကမ်း သံသရာနှင့် သာသနာ",
+      "fileStem": "1.009_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/1oNJ_e2PiOITTxELc531_LJBAhMIt1As0/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": false,
+        "vietAudio": false
+      },
+      "completed": false,
+      "updatedAt": "2026-12-15T21:57:00.170Z",
+      "lastMessage": "All 3 verbatim transcripts & 6 Pāli flashcards saved (pending EN/VI TTS)."
+    },
+    "010": {
+      "number": "010",
+      "fileId": "1ErH9DppTUBpV4ZkDhm2Kdj26d7R2bva_",
+      "originalTitle": "(010) သံသရာနှင့်သာသနာအဆက်၊ မာလုကျပုတ္တ သူဌေးကြီး၊ ခန္ဓာကိုယ် မကောင်းပုံ။",
+      "fileStem": "1.010_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/1ErH9DppTUBpV4ZkDhm2Kdj26d7R2bva_/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": false,
+        "vietAudio": false
+      },
+      "completed": false,
+      "updatedAt": "2026-12-15T21:57:00.170Z",
+      "lastMessage": "All 3 verbatim transcripts & 5 Pāli flashcards saved (pending EN/VI TTS)."
     }
   },
   "seriesNumber": "1"

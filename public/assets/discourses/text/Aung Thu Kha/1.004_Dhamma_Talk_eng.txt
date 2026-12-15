@@ -1,8 +1,8 @@
 1.004. Administering the Eight Precepts
-[00:00] As stated in the Pāli verse beginning with "Buddhaṃ dhammañca saṅghañca vipassande na cetasā," paying homage with utmost reverence, supreme respect, and profound veneration to the Triple Gem—
-[01:36] Namely, the Buddha Ratana, the Dhamma Ratana, and the Saṅgha Ratana—by virtue of the merit, wholesome kamma, and volition accumulated here, may we be completely freed from the fourfold lower realms, the three calamities, the eight untimely circumstances, the five kinds of enemies, the ninety-six diseases, the four disasters, and the five troubles, time and time again, bringing them to peace;
-[02:37] And may we swiftly and easily attain and realize the noble bliss of mettā, phala, jhāna, and Nibbāna. Dutiyampi buddhaṃ saraṇaṃ gacchāmi, dutiyampi dhammaṃ saraṇaṃ gacchāmi, dutiyampi saṅghaṃ saraṇaṃ gacchāmi.
-[04:40] Tisaraṇa-gamanaṃ paripunnaṃ pāṇātipātā veramaṇī sikkhāpadaṃ samādiyāmi.
+[00:00] As stated in the Pāli verse beginning with "Buddhaṃ dhammañca saṅghañca vippasannena cetasā," paying homage with utmost reverence, supreme respect, and profound veneration to the Triple Gem—
+[01:36] Namely, the Buddha Ratana, the Dhamma Ratana, and the Saṅgha Ratana—by virtue of the merit, wholesome kamma, and volition accumulated here, may we be completely freed from the fourfold lower realms, the three calamities, the eight untimely circumstances, the five kinds of enemies, the ninety-six diseases, the four disasters, and the five misfortunes (byasana), time and time again, bringing them to peace;
+[02:37] And may we swiftly and easily attain and realize the noble bliss of the Path (Magga), Fruition (Phala), and Nibbāna. Dutiyampi buddhaṃ saraṇaṃ gacchāmi, dutiyampi dhammaṃ saraṇaṃ gacchāmi, dutiyampi saṅghaṃ saraṇaṃ gacchāmi.
+[04:40] Tisaraṇa-gamanaṃ paripuṇṇaṃ pāṇātipātā veramaṇī sikkhāpadaṃ samādiyāmi.
 [05:00] Veramaṇī: I abstain; sikkhāpadaṃ: from the noble training rule; samādiyāmi: I undertake well, Venerable Sir. Adinnādānā veramaṇī sikkhāpadaṃ samādiyāmi. Adinnādānā: from taking what is not given, that is, the property of others; veramaṇī: I abstain; sikkhāpadaṃ: from the noble training rule;
 [05:44] samādiyāmi: I undertake well, Venerable Sir. Abrahmacariyā veramaṇī sikkhāpadaṃ samādiyāmi. Abrahmacariyā: from unchaste sexual conduct; veramaṇī: I abstain; sikkhāpadaṃ: from the noble training rule;
 [06:19] samādiyāmi: I undertake well, Venerable Sir. Musāvādā veramaṇī sikkhāpadaṃ samādiyāmi. Musāvādā: from false speech, speaking what is not true; veramaṇī: I abstain; sikkhāpadaṃ: from the noble training rule;
@@ -10,5 +10,5 @@
 [07:30] samādiyāmi: I undertake well, Venerable Sir. Vikāla-bhojanā veramaṇī sikkhāpadaṃ samādiyāmi. Vikāla-bhojanā: from consuming solid foods at improper times (after midday); veramaṇī: I abstain; sikkhāpadaṃ: from the noble training rule;
 [08:06] samādiyāmi: I undertake well, Venerable Sir. Nacca-gīta-vādita-visūka-dassanā mālā-gandha-vilepana-dhāraṇa-maṇḍana-vibhūsaṇa-ṭṭhānā veramaṇī sikkhāpadaṃ samādiyāmi. Nacca-gīta...: from dancing, singing, playing musical instruments, attending entertainments, wearing garlands, using perfumes, and beautifying oneself with cosmetics and adornments; veramaṇī: I abstain; sikkhāpadaṃ: from the noble training rule;
 [09:08] samādiyāmi: I undertake well, Venerable Sir. Uc-cāsayana-mahāsayana veramaṇī sikkhāpadaṃ samādiyāmi. Uc-cāsayana-mahāsayana: from using high and luxurious beds and seats; veramaṇī: I abstain; sikkhāpadaṃ: from the noble training rule;
-[09:46] samādiyāmi: I undertake well, Venerable Sir. Tisaraṇena saha pañcasīlaṃ sammantaṃ taṃ posathā pilaṃ dhamma sārugaṃ.
-[10:00] Tato appamādena sampādetha. Accomplish all your duties with heedfulness.
+[09:46] samādiyāmi: I undertake well, Venerable Sir. Tisaraṇena saha aṭṭhaṅga-samannāgataṃ uposatha-sīlaṃ dhammaṃ sādhukaṃ
+[10:00] katvā appamādena sampādetha. Having well undertaken the Eight Uposatha Precepts together with the Three Refuges, accomplish all your duties with heedfulness.
