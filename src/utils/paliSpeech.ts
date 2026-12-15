@@ -61,6 +61,54 @@ function playAudioUrl(url: string, token: number): Promise<void> {
   });
 }
 
+/**
+ * Normalizes romanized Pāli or Myanmar phonetic guides so built-in `en-US` Web Speech
+ * voices avoid common English spelling traps (e.g., reading "than" as English /ðæn/,
+ * "ti/di" as "tie/die", or "htan" as "h-tan").
+ */
+export function formatPhoneticForBrowserSpeech(
+  phonetic: string,
+  lang: "pali" | "burm"
+): string {
+  const cleaned = phonetic
+    .replace(/·/g, ", ")
+    .replace(/\./g, " ")
+    .trim();
+  if (!cleaned) return "";
+
+  const tokens = cleaned
+    .toLowerCase()
+    .split(/([,\s]+)/)
+    .map((part) => {
+      if (!part || /^[,\s]+$/.test(part)) return part;
+      return part
+        .split("-")
+        .map((syl) => {
+          let s = syl.trim();
+          if (!s) return "";
+          if (lang === "burm") {
+            // Myanmar aspirated 'ht' and 'hs' sound like crisp 't' and 's' to en-US TTS
+            s = s.replace(/^ht/, "t").replace(/^hs/, "s");
+            // Prevent 'en-US' from reading Burmese 'than' as English conjunction 'than'
+            if (s === "than") s = "thun";
+            // Open final '-i' and '-u' vowels so en-US reads 'ee'/'oo' instead of 'eye'/'uh'
+            s = s.replace(/([^aeiou])i$/, "$1ee").replace(/([^aeiou])u$/, "$1oo");
+            s = s.replace(/eik$/, "ayk");
+          } else {
+            // Pāli: keep pure open vowels and prevent 'ng'/'dh' misreads
+            s = s.replace(/aa/g, "ah");
+            if (s === "sahng") s = "sum";
+            s = s.replace(/^dh/, "d");
+          }
+          return s;
+        })
+        .filter(Boolean)
+        .join(" ");
+    });
+
+  return tokens.join("").replace(/\s+/g, " ").trim();
+}
+
 function speakWithBrowserFallback(
   term: PaliTerm,
   lang: PaliAudioLang,
@@ -99,15 +147,15 @@ function speakWithBrowserFallback(
         utterance.lang = "my-MM";
         utterance.voice = myVoice;
       } else {
-        utterance.text = term.phoneticMy.replace(/-/g, " ");
+        utterance.text = formatPhoneticForBrowserSpeech(term.phoneticMy, "burm");
         utterance.lang = "en-US";
       }
-      utterance.rate = 0.85;
-    } else {
-      // Pāli fallback: pronounce phonetic syllables slowly using built-in OS voice
-      utterance.text = term.phoneticEn.toLowerCase().replace(/-/g, " ");
-      utterance.lang = "en-US";
       utterance.rate = 0.82;
+    } else {
+      // Pāli fallback: pronounce normalized phonetic syllables slowly using built-in OS voice
+      utterance.text = formatPhoneticForBrowserSpeech(term.phoneticEn, "pali");
+      utterance.lang = "en-US";
+      utterance.rate = 0.8;
     }
 
     utterance.onend = () => resolve(true);

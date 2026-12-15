@@ -39,6 +39,8 @@ export interface DiscourseMetadataOverride {
   lineage?: string;
   sayadaw?: string;
   summary?: LocalizedText;
+  /** Optional direct HTTPS stream URLs (e.g. public Google Drive Burmese MP3s not committed to GitHub). */
+  externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>>;
 }
 
 export type TipCategory =

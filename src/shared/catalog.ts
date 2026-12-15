@@ -661,12 +661,13 @@ export interface DiscourseMetaLike {
   keywords?: string[];
   lineage?: string;
   sayadaw?: string;
+  externalAudioUrls?: Partial<Record<LanguageKey, string>>;
 }
 
 /**
  * Merges a discovered DiscourseRecord with optional Admin metadata overrides.
  * Allows editing number, title/slugTitle, localized display titles, dateRaw,
- * lineage, sayadaw, and keywords cleanly without hardcoding.
+ * lineage, sayadaw, keywords, and external streaming audio URLs cleanly without hardcoding.
  */
 export function mergeDiscourseWithMeta(
   discourse: DiscourseRecord,
@@ -694,6 +695,30 @@ export function mergeDiscourseWithMeta(
   const nextNumber = meta.number !== undefined ? meta.number : discourse.number;
   const nextSlugTitle = meta.slugTitle || discourse.slugTitle;
 
+  let mergedAudioFiles = discourse.audioFiles;
+  if (meta.externalAudioUrls) {
+    const nextAudioFiles: Partial<Record<LanguageKey, AudioAssetRef>> = {
+      ...discourse.audioFiles,
+    };
+    let changed = false;
+    for (const lang of ["burm", "eng", "viet"] as const) {
+      const extUrl = meta.externalAudioUrls[lang]?.trim();
+      if (extUrl && !nextAudioFiles[lang]) {
+        nextAudioFiles[lang] = {
+          path: "",
+          url: extUrl,
+          filename: `${nextNumber || discourse.baseFilename}_${lang}.mp3`,
+          size: 0,
+          source: "github",
+        };
+        changed = true;
+      }
+    }
+    if (changed) {
+      mergedAudioFiles = nextAudioFiles;
+    }
+  }
+
   return {
     ...discourse,
     urlSlug: buildDiscourseUrlSlug({
@@ -713,6 +738,7 @@ export function mergeDiscourseWithMeta(
     dateDisplayViet: parsedDate.viet,
     dateDisplayMy: parsedDate.my,
     keywords: meta.keywords ?? discourse.keywords,
+    audioFiles: mergedAudioFiles,
   };
 }
 

@@ -256,6 +256,44 @@ const PALI_GLOSSARY: PaliPronunciationEntry[] = [
     hintEn: "anattā = 'a-nat-tah' (geminated t-t)",
     hintVi: "anattā đọc là 'a-nát-ta'",
   },
+  {
+    match: paliPattern("sa[mṁṃ]s[aā]ra"),
+    enDisplay: "saṃsāra",
+    hintEn:
+      "saṃsāra = 'sum-SAA-rah' (short 'a' + nasal 'ṃ' before 's', long 'ā', tapped 'r'; NEVER English 'sam-sair-uh' or 'sang-sara')",
+    hintVi:
+      "saṃsāra đọc là 'săm-sa-ra' (âm ṃ mũi nhẹ trước s, âm r rung rõ, không đọc 'd/z')",
+  },
+  {
+    match: paliPattern("pa[tṭ]iccasamupp[aā]da"),
+    enDisplay: "paṭiccasamuppāda",
+    hintEn: "paṭiccasamuppāda = 'pa-titch-cha sa-moop-pah-da' ('cc' is ALWAYS 'ch-ch')",
+    hintVi: "paṭiccasamuppāda đọc là 'pa-tích-cha-sa-múp-pa-đa'",
+  },
+  {
+    match: paliPattern("kamma[tṭ][tṭ]h[aā]na"),
+    enDisplay: "kammaṭṭhāna",
+    hintEn: "kammaṭṭhāna = 'kam-mat-thah-na'",
+    hintVi: "kammaṭṭhāna đọc là 'căm-mát-tha-na'",
+  },
+  {
+    match: paliPattern("uposatha"),
+    enDisplay: "uposatha",
+    hintEn: "uposatha = 'oo-poh-sa-tha' (aspirated th, open vowels)",
+    hintVi: "uposatha đọc là 'u-pô-sa-tha'",
+  },
+  {
+    match: paliPattern("jh[aā]na"),
+    enDisplay: "jhāna",
+    hintEn: "jhāna = 'jah-na' (soft aspirated jh, long ā)",
+    hintVi: "jhāna đọc là 'gia-na'",
+  },
+  {
+    match: paliPattern("[nñ][aā][nṇ]a"),
+    enDisplay: "ñāṇa",
+    hintEn: "ñāṇa = 'nyah-na' (palatal ñ = ny)",
+    hintVi: "ñāṇa đọc là 'nha-na'",
+  },
 ];
 
 export interface SegmentAudit {
@@ -1070,14 +1108,14 @@ export function buildPaliTermTtsSpec(
     return {
       text: `${term.pali}.`,
       languageCode: "en-US",
-      style: `Speak ONLY this single Pāli Buddhist term slowly (~0.8x), calmly, and clearly using authentic Theravāda Pāli phonetics (pure open vowels, tapped r, soft dental t/d, 'c' always as 'ch', 'ñ' as 'ny'). Pronunciation guide: ${term.pali} = '${term.phoneticEn}'. Do not add any extra words.`,
+      style: `Speak ONLY this single Pāli Buddhist term slowly (~0.8x), calmly, and clearly using authentic Theravāda Pāli phonetics: short 'a' as 'uh' (never English 'æ'), long 'ā' as 'aa', niggahīta 'ṃ' before 's' as a soft nasal 'm/ng' (e.g. Saṃsāra = 'sum-SAA-rah'), pure open vowels, tapped 'r', soft dental t/d, 'c' ALWAYS as 'ch', 'ñ' as 'ny'. Pronunciation guide: ${term.pali} = '${term.phoneticEn}'. Do not add any extra words.`,
     };
   }
   if (lang === "burm") {
     return {
       text: `${term.burmese}။`,
       languageCode: "my-MM",
-      style: `Speak ONLY this Myanmar (Burmese) Theravāda Dhamma term slowly (~0.85x), clearly, and naturally in standard Burmese pronunciation (phonetic guide: '${term.phoneticMy}'). Do not add any explanation.`,
+      style: `Speak ONLY this Myanmar (Burmese) Theravāda Dhamma term slowly (~0.85x), clearly, and naturally in standard spoken Burmese Sayadaw pronunciation (NOT literal Pāli spelling: Myanmar သ = dental 'th/dh', ရ = 'y', stacked -ိစ္စ/-ိဗ္ဗာန် = '-ayk', e.g. သံသရာ = 'thun-dha-ya'). Phonetic guide: '${term.phoneticMy}'. Do not add any explanation.`,
     };
   }
   if (lang === "viet") {

@@ -424,5 +424,46 @@ describe("catalog discovery & metadata editing", () => {
     );
     assert.equal(findDiscourseByUrlParam(mergedSorted, "aung-thu-kha-tradition/1-001")?.id, talk1001.id);
   });
+
+  it("merges externalAudioUrls (e.g. public Google Drive Burmese MP3) without overwriting existing repo audio", () => {
+    const catalog = buildCatalogFromEntries(
+      [
+        {
+          path: "public/assets/discourses/text/Aung Thu Kha/1.005_Dhamma_Talk_burm.txt",
+          source: "local",
+          url: "/assets/discourses/text/Aung%20Thu%20Kha/1.005_Dhamma_Talk_burm.txt",
+        },
+        {
+          path: "public/assets/discourses/audio/Aung Thu Kha/1_viet/1.005_Dhamma_Talk_viet.mp3",
+          size: 450_000,
+          source: "local",
+          url: "/assets/discourses/audio/Aung%20Thu%20Kha/1_viet/1.005_Dhamma_Talk_viet.mp3",
+        },
+      ],
+      "owner/repo"
+    );
+
+    const base = catalog.teachers[0].discourses[0];
+    assert.equal(base.audioFiles.burm, undefined);
+
+    const driveUrl =
+      "https://drive.usercontent.google.com/download?id=1LbmQu1v48P-qYyXU6TTsV8ROH6aLAFvj&export=download&confirm=t";
+    const merged = mergeDiscourseWithMeta(base, {
+      number: "1.005",
+      externalAudioUrls: {
+        burm: driveUrl,
+        viet: "https://example.com/should-not-overwrite-local.mp3",
+      },
+    });
+
+    assert.ok(merged.audioFiles.burm, "Expected external Burmese audio stream to be attached");
+    assert.equal(merged.audioFiles.burm.url, driveUrl);
+    assert.equal(merged.audioFiles.burm.path, "");
+    assert.equal(
+      merged.audioFiles.viet?.url,
+      "/assets/discourses/audio/Aung%20Thu%20Kha/1_viet/1.005_Dhamma_Talk_viet.mp3",
+      "Existing local/repo audio must not be overwritten by externalAudioUrls"
+    );
+  });
 });
 

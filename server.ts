@@ -215,7 +215,7 @@ async function createServer() {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: blob: https://raw.githubusercontent.com https://avatars.githubusercontent.com https://lh3.googleusercontent.com",
-    "media-src 'self' blob: https://raw.githubusercontent.com",
+    "media-src 'self' blob: https://raw.githubusercontent.com https://drive.usercontent.google.com https://*.googleusercontent.com https://drive.google.com",
     "worker-src 'self' blob:",
     "connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss://*.firebaseio.com",
     "frame-src 'self' https://docs.google.com https://*.firebaseapp.com https://accounts.google.com",

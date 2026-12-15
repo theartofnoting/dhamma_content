@@ -311,6 +311,16 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       const sayadaw = clampString(rec.sayadaw, 160);
       const title = sanitizeLocalizedText(rec.title, 300);
       const summary = sanitizeLocalizedText(rec.summary, 2000);
+      const externalAudioUrls: Partial<Record<"burm" | "eng" | "viet", string>> = {};
+      if (rec.externalAudioUrls && typeof rec.externalAudioUrls === "object") {
+        const rawAudioMap = rec.externalAudioUrls as Record<string, unknown>;
+        for (const lang of ["burm", "eng", "viet"] as const) {
+          const url = clampString(rawAudioMap[lang], 1000);
+          if (url && isSafeHttpUrl(url)) {
+            externalAudioUrls[lang] = url;
+          }
+        }
+      }
 
       const entry: DiscourseMetadataOverride = {};
       if (number) entry.number = number;
@@ -323,6 +333,9 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       if (lineage) entry.lineage = lineage;
       if (sayadaw) entry.sayadaw = sayadaw;
       if (Object.keys(summary).length > 0) entry.summary = summary;
+      if (Object.keys(externalAudioUrls).length > 0) {
+        entry.externalAudioUrls = externalAudioUrls;
+      }
       out[key] = entry;
     }
     return { valid: true, result: out };

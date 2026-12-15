@@ -62,12 +62,19 @@ test("buildStyleDirective injects Pāli phonetic hints matched to chunk terms in
   assert.ok(enStyle.includes("pan-nyah"));
 
   const viStyle = buildStyleDirective(
-    "Thiếu sự Tinh tấn kiên trì (viriya) và Tàm (hiri).",
+    "Thiếu sự Tinh tấn kiên trì (viriya), Tàm (hiri), và vòng luân hồi Saṃsāra.",
     "viet"
   );
   assert.ok(viStyle.includes("vi-ri-ya"));
   assert.ok(viStyle.includes("hi-ri"));
+  assert.ok(viStyle.includes("Săm-sa-ra"));
   assert.ok(viStyle.includes("không đọc thành 'd/z'"));
+
+  const samsaraEnStyle = buildStyleDirective(
+    "Escaping the cycle of Saṃsāra through vipassanā.",
+    "eng"
+  );
+  assert.ok(samsaraEnStyle.includes("sum-SAA-rah"));
 });
 
 test("chunkParagraphsForTts packs paragraphs cleanly under maxChars without splitting paragraphs", () => {

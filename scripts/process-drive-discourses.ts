@@ -664,20 +664,31 @@ async function translateBurmeseTranscript(
     fs.writeFileSync(titleResumeFile, `${translatedTitle}\n`, "utf-8");
   }
 
+  const guide = loadCorrectionGuide();
   const batchInstruction =
     target === "eng"
       ? `You are an expert Theravāda Vipassanā Dhamma translator (Mahāsi / Aung Thu Kha tradition). Translate the following Burmese Dhamma transcript batch into calm, clear, 100% faithful English.
 STRICT RULES:
 - Translate EVERY SINGLE [MM:SS] paragraph completely and faithfully (1-to-1). NEVER summarize, NEVER shorten, NEVER merge, and NEVER drop any paragraph.
 - Keep the EXACT SAME [MM:SS] timestamp at the start of every matching paragraph, one paragraph per line.
-- Use accurate Pāli diacritics where appropriate (Satipaṭṭhāna, Vipassanā, Nibbāna, saṅkhāra, anicca, dukkha, anattā, yoniso manasikāra, sīla, samādhi, paññā).
-- Output ONLY the translated timestamped lines — no headers, no commentary, no markdown fences.`
+- Use accurate Pāli diacritics where appropriate (Satipaṭṭhāna, Vipassanā, Nibbāna, saṃsāra, saṅkhāra, anicca, dukkha, anattā, yoniso manasikāra, sīla, samādhi, paññā).
+- NEVER insert meta-comments, apologies, or alignment explanations (e.g., no "[Note: ...]" or "[Sorry, ...]").
+- Output ONLY the translated timestamped lines — no headers, no commentary, no markdown fences.${
+          guide
+            ? `\n\nMANDATORY BURMESE DHAMMA CORRECTION & TRANSLATION RULES:\n${guide}`
+            : ""
+        }`
       : `Bạn là dịch giả chuyên sâu về Pháp hành Thiền Tứ Niệm Xứ (truyền thống Mahāsi / Aung Thu Kha). Hãy dịch trọn vẹn đoạn pháp thoại tiếng Miến sau sang tiếng Việt trang nghiêm, rõ ràng, tự nhiên, chuẩn thuật ngữ Phật học Nguyên thủy (Theravāda).
 QUY TẮC NGHIÊM NGẶT:
 - Dịch ĐẦY ĐỦ, TRUNG THỰC 100% TỪNG ĐOẠN [MM:SS] theo đúng tỷ lệ 1-1. TUYỆT ĐỐI KHÔNG tóm tắt, KHÔNG rút gọn, KHÔNG gộp đoạn và KHÔNG bỏ sót bất kỳ câu nào.
 - Giữ nguyên CHÍNH XÁC từng mốc thời gian [MM:SS] đầu mỗi dòng khớp với bản gốc, mỗi đoạn trên 1 dòng.
-- Dùng thuật ngữ Pāli có dấu phụ chuẩn xác khi cần thiết (Satipaṭṭhāna, Vipassanā, Nibbāna, sīla, samādhi, paññā, anicca, dukkha, anattā...).
-- Chỉ xuất các dòng văn bản đã dịch có mốc [MM:SS], không thêm tiêu đề, lời bình hay markdown.`;
+- Dùng thuật ngữ Pāli có dấu phụ chuẩn xác khi cần thiết (Satipaṭṭhāna, Vipassanā, Nibbāna, saṃsāra, sīla, samādhi, paññā, anicca, dukkha, anattā...).
+- TUYỆT ĐỐI KHÔNG chèn lời xin lỗi, ghi chú căn dòng hay lời bình của người dịch (ví dụ KHÔNG viết "[Xin lỗi, đoạn ...]").
+- Chỉ xuất các dòng văn bản đã dịch có mốc [MM:SS], không thêm tiêu đề, lời bình hay markdown.${
+          guide
+            ? `\n\nQUY TẮC SỬA LỖI TIẾNG MIẾN & DỊCH THUẬT BẮT BUỘC (PHẢI TUÂN THỦ):\n${guide}`
+            : ""
+        }`;
 
   const totalParagraphs = burmParsed.paragraphs.length;
   const totalBatches = Math.max(
@@ -866,13 +877,25 @@ async function extractNewPaliTerms(
     required: ["terms"],
   };
 
+  const guide = loadCorrectionGuide();
+  const paliSystemInstruction = [
+    "Extract 4 to 8 important Theravāda Pāli Dhamma terms mentioned in this talk that are NOT already in EXISTING_TERM_IDS.",
+    "Provide accurate canonical Myanmar script (e.g. ဈာန်, ကမ္မဋ္ဌာန်း, ဥဒယဗ္ဗယ, စူဠသောတာပန်), concise English/Vietnamese equivalents, authentic syllable-stressed phonetics, concise meanings, practical meditation notes, and text matching patterns (Pāli with & without diacritics + Burmese script) for yogi flashcards.",
+    "STRICT PHONETIC RULES:",
+    "- phoneticEn MUST use ASCII Latin syllables with hyphens & CAPS stress (e.g. 'sum-SAA-rah', 'pah-TITCH-chah-sah-MOOP-paa-dah'). NEVER leave raw un-syllabified Pāli or diacritics in phoneticEn.",
+    "- phoneticMy MUST use spoken Burmese Sayadaw romanization in ASCII Latin with hyphens (e.g. 'thun-dha-ya', 'thee-la', 'nayk-ban', 'doke-kha'). NEVER output Myanmar script, dots '.', or literal Pāli spelling in phoneticMy.",
+    "- phoneticVi MUST use clean Vietnamese Latin syllables with hyphens (e.g. 'Săm-sa-ra', 'Pa-tích-cha-sa-múp-pa-đa'). NEVER leak Arabic, Persian, Thai, or Myanmar characters.",
+    guide ? `\nREFERENCE PRONUNCIATION & BURMESE SPELLING RULES:\n${guide}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
   const interaction = await callWithRateLimitRetry(
     `Extract Pali terms #${entry.number}`,
     (model) =>
       textAi.interactions.create({
         model,
-        system_instruction:
-          "Extract 4 to 8 important Theravāda Pāli Dhamma terms mentioned in this talk that are NOT already in EXISTING_TERM_IDS. Provide accurate Burmese script, English/Vietnamese equivalents, phonetics, concise meanings, practical meditation notes, and text matching patterns (Pāli with & without diacritics + Burmese script) for yogi flashcards.",
+        system_instruction: paliSystemInstruction,
         input: `EXISTING_TERM_IDS: ${Array.from(existingIds).join(", ")}\n\nBURMESE:\n${sampleAcrossFullText(burmText, 9000)}\n\nENGLISH:\n${sampleAcrossFullText(engText, 9000)}\n\nVIETNAMESE:\n${sampleAcrossFullText(vietText, 9000)}`,
         response_format: {
           type: "text",
@@ -925,15 +948,36 @@ async function extractNewPaliTerms(
           .filter((p): p is string => Boolean(p) && p.length >= 2)
       );
 
+      const sanitizeAsciiPhonetic = (raw: string, fallback: string): string => {
+        const clean = raw
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-zA-Z0-9,\-\s]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        return clean || fallback;
+      };
+      const sanitizeVietPhonetic = (raw: string, fallback: string): string => {
+        const clean = raw
+          .replace(/[\u0600-\u06FF\u0E00-\u0E7F\u1000-\u109F]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        return clean || fallback;
+      };
+
+      const safePhoneticEn = sanitizeAsciiPhonetic(term.phoneticEn, term.pali);
+      const safePhoneticMy = sanitizeAsciiPhonetic(term.phoneticMy, safePhoneticEn);
+      const safePhoneticVi = sanitizeVietPhonetic(term.phoneticVi, safePhoneticEn);
+
       appTerms.push({
         id: cleanId,
         pali: term.pali.trim(),
         burmese: term.burmese.trim(),
         englishTerm: term.englishTerm.trim(),
         vietnameseTerm: term.vietnameseTerm.trim(),
-        phoneticEn: term.phoneticEn.trim(),
-        phoneticVi: term.phoneticVi.trim(),
-        phoneticMy: term.phoneticMy.trim(),
+        phoneticEn: safePhoneticEn,
+        phoneticVi: safePhoneticVi,
+        phoneticMy: safePhoneticMy,
         category,
         meaning: {
           vi: term.meaningVi.trim(),
@@ -954,13 +998,13 @@ async function extractNewPaliTerms(
         burmese: term.burmese,
         englishTerm: term.englishTerm,
         vietnameseTerm: term.vietnameseTerm,
-        phoneticEn: term.phoneticEn,
-        phoneticVi: term.phoneticVi,
-        phoneticMy: term.phoneticMy,
+        phoneticEn: safePhoneticEn,
+        phoneticVi: safePhoneticVi,
+        phoneticMy: safePhoneticMy,
         meaningEn: term.meaningEn,
         meaningVi: term.meaningVi,
         meaningMy: term.meaningMy,
-        sourceTalk: `${entry.number} ${entry.originalTitle}`,
+        sourceTalk: `${SERIES_NUMBER}.${entry.number} ${entry.originalTitle}`,
       });
       added += 1;
     }
@@ -1033,6 +1077,12 @@ function registerDiscourseMetaInArchive(
     const titleVi = cleanDiscourseLineTitle(vietText, `Bài Pháp Thoại ${dottedNumber}`);
 
     const existing = archive.discourseMeta[canonicalId] ?? {};
+    const existingExternalAudio =
+      existing.externalAudioUrls && typeof existing.externalAudioUrls === "object"
+        ? (existing.externalAudioUrls as Record<string, string>)
+        : {};
+    const driveBurmeseStreamUrl = `https://drive.usercontent.google.com/download?id=${entry.fileId}&export=download&confirm=t`;
+
     archive.discourseMeta[canonicalId] = {
       ...existing,
       lineage: DEFAULT_LINEAGE_DISPLAY,
@@ -1046,6 +1096,10 @@ function registerDiscourseMetaInArchive(
       },
       dateRaw: typeof existing.dateRaw === "string" ? existing.dateRaw : "",
       keywords: Array.isArray(existing.keywords) ? existing.keywords : [],
+      externalAudioUrls: {
+        ...existingExternalAudio,
+        burm: driveBurmeseStreamUrl,
+      },
     };
     archive.updatedAt = new Date().toISOString();
 
