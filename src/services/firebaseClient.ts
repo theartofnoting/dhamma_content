@@ -80,11 +80,42 @@ export interface FirestoreErrorInfo {
   };
 }
 
-const app: FirebaseApp = initializeApp(firebaseConfig);
-export const db: Firestore = firebaseConfig.firestoreDatabaseId
-  ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
-  : getFirestore(app);
-export const auth: Auth = getAuth(app);
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId
+);
+
+let app: FirebaseApp | null = null;
+let firestoreInstance: Firestore | null = null;
+let authInstance: Auth | null = null;
+
+if (isFirebaseConfigured) {
+  app = initializeApp(firebaseConfig);
+  firestoreInstance = firebaseConfig.firestoreDatabaseId
+    ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
+    : getFirestore(app);
+  authInstance = getAuth(app);
+}
+
+export const db: Firestore | null = firestoreInstance;
+export const auth: Auth | null = authInstance;
+
+export function requireFirebaseDb(): Firestore {
+  if (!firestoreInstance) {
+    throw new Error(
+      "Firebase is not configured for this environment. Add firebase-applet-config.json or VITE_FIREBASE_* variables to enable proofreading."
+    );
+  }
+  return firestoreInstance;
+}
+
+export function requireFirebaseAuth(): Auth {
+  if (!authInstance) {
+    throw new Error(
+      "Firebase Authentication is not configured for this environment."
+    );
+  }
+  return authInstance;
+}
 
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
@@ -96,10 +127,10 @@ let hasRunConnectionCheck = false;
  * configuration errors cleanly without disrupting public readers.
  */
 export async function testFirebaseConnection(): Promise<void> {
-  if (hasRunConnectionCheck) return;
+  if (!firestoreInstance || hasRunConnectionCheck) return;
   hasRunConnectionCheck = true;
   try {
-    await getDocFromServer(doc(db, "test", "connection"));
+    await getDocFromServer(doc(firestoreInstance, "test", "connection"));
   } catch (error) {
     if (
       error instanceof Error &&
@@ -110,8 +141,6 @@ export async function testFirebaseConnection(): Promise<void> {
   }
 }
 
-void testFirebaseConnection();
-
 /**
  * Structured Firestore error handler conforming to FirestoreErrorInfo.
  */
@@ -120,16 +149,17 @@ export function handleFirestoreError(
   operationType: OperationType,
   path: string | null
 ): never {
+  const currentUser = authInstance?.currentUser;
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
+      userId: currentUser?.uid,
+      email: currentUser?.email,
+      emailVerified: currentUser?.emailVerified,
+      isAnonymous: currentUser?.isAnonymous,
+      tenantId: currentUser?.tenantId,
       providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
+        currentUser?.providerData?.map((provider) => ({
           providerId: provider.providerId,
           email: provider.email,
         })) || [],
@@ -156,10 +186,11 @@ export function formatFirebaseAuthError(error: unknown): string {
 }
 
 export async function signInWithGooglePopup(): Promise<User> {
-  const result = await signInWithPopup(auth, googleProvider);
+  const result = await signInWithPopup(requireFirebaseAuth(), googleProvider);
   return result.user;
 }
 
 export async function signOutFirebase(): Promise<void> {
-  await signOut(auth);
+  if (!authInstance) return;
+  await signOut(authInstance);
 }

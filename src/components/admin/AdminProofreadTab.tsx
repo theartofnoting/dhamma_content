@@ -25,8 +25,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   auth,
   formatFirebaseAuthError,
+  isFirebaseConfigured,
   signInWithGooglePopup,
   signOutFirebase,
+  testFirebaseConnection,
 } from "../../services/firebaseClient";
 import {
   createBatchedBurmeseProofreadPullRequest,
@@ -185,6 +187,14 @@ export function AdminProofreadTab({
   }, []);
 
   useEffect(() => {
+    if (!isFirebaseConfigured || !auth) {
+      setAuthError(
+        "Firebase is not configured in this environment. Add firebase-applet-config.json or VITE_FIREBASE_* variables to manage Burmese proofreaders and review proposals."
+      );
+      setAuthReady(true);
+      return;
+    }
+    void testFirebaseConnection();
     const unsub = onAuthStateChanged(auth, async (user) => {
       if (!user) {
         setFirebaseUser(null);

@@ -98,7 +98,6 @@ export function buildRobotsTxt(siteBase: string): string {
     "Allow: /",
     "Disallow: /admin",
     "Disallow: /proofread",
-    "Disallow: /live/host",
     "",
     `Sitemap: ${cleanBase}/sitemap.xml`,
     "",

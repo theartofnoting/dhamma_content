@@ -46,8 +46,6 @@ import { FormsEmbedSection } from "./components/FormsEmbedSection";
 import { Footer } from "./components/Footer";
 import { AdminPage } from "./components/AdminPage";
 import { BurmeseProofreadPage } from "./components/BurmeseProofreadPage";
-import { LiveViewerPage } from "./components/LiveViewerPage";
-import { LiveHostPage } from "./components/LiveHostPage";
 import { AudioDock, type ActiveAudioTrack } from "./components/AudioDock";
 import { BackToTopButton } from "./components/BackToTopButton";
 
@@ -74,9 +72,7 @@ type AppViewMode =
   | "discourse-reader"
   | "practice-reader"
   | "admin"
-  | "proofread"
-  | "live"
-  | "live-host";
+  | "proofread";
 
 export default function App() {
   const [locale, setLocale] = useState<SiteLocale>("vi");
@@ -96,7 +92,6 @@ export default function App() {
   const [hasPendingAdminChanges, setHasPendingAdminChanges] = useState(false);
 
   const [viewMode, setViewMode] = useState<AppViewMode>("public");
-  const [liveEmbedMode, setLiveEmbedMode] = useState(false);
   const [activePage, setActivePage] = useState<PublicPageId>("home");
 
   const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
@@ -318,17 +313,6 @@ export default function App() {
         setViewMode("admin");
         return;
       }
-      if (relPath === "live/host" || relPath.endsWith("/live/host")) {
-        setLiveEmbedMode(false);
-        setViewMode("live-host");
-        return;
-      }
-      if (relPath === "live" || relPath.endsWith("/live")) {
-        const params = new URLSearchParams(window.location.search);
-        setLiveEmbedMode(params.get("embed") === "1");
-        setViewMode("live");
-        return;
-      }
       if (relPath === "proofread" || relPath.endsWith("/proofread")) {
         const params = new URLSearchParams(window.location.search);
         const colParam = params.get("collection");
@@ -374,27 +358,6 @@ export default function App() {
       if (hash === "admin") {
         setViewMode("admin");
         window.history.replaceState(null, "", resolvePublicUrl("/admin"));
-        return;
-      }
-      if (hash === "live/host") {
-        setLiveEmbedMode(false);
-        setViewMode("live-host");
-        window.history.replaceState(null, "", resolvePublicUrl("/live/host"));
-        return;
-      }
-      if (hash === "live" || hash.startsWith("live?")) {
-        const qIndex = hash.indexOf("?");
-        const params = new URLSearchParams(
-          qIndex >= 0 ? hash.slice(qIndex + 1) : window.location.search
-        );
-        const isEmbed = params.get("embed") === "1";
-        setLiveEmbedMode(isEmbed);
-        setViewMode("live");
-        window.history.replaceState(
-          null,
-          "",
-          resolvePublicUrl(isEmbed ? "/live?embed=1" : "/live")
-        );
         return;
       }
       if (hash === "proofread" || hash.startsWith("proofread?")) {
@@ -572,23 +535,16 @@ export default function App() {
         ? `${dict.navAdmin} — ${dict.brand}`
         : viewMode === "proofread"
           ? `Burmese Proofreading — ${dict.brand}`
-          : viewMode === "live"
-            ? `Live Thai Translation (ภาษาไทย) — ${dict.brand}`
-            : viewMode === "live-host"
-              ? `Live Translation Studio — ${dict.brand}`
-              : activePage === "home"
-                ? dict.pageTitle
-                : sectionTitleMap[activePage];
+          : activePage === "home"
+            ? dict.pageTitle
+            : sectionTitleMap[activePage];
 
     updatePageSeo({
       locale,
       pageTitle,
       pageDescription: dict.pageDescription,
       events: archive.events,
-      noIndex:
-        viewMode === "admin" ||
-        viewMode === "proofread" ||
-        viewMode === "live-host",
+      noIndex: viewMode === "admin" || viewMode === "proofread",
     });
   }, [
     activePage,
@@ -660,13 +616,6 @@ export default function App() {
   const handleOpenAdmin = useCallback(() => {
     setViewMode("admin");
     window.history.pushState(null, "", resolvePublicUrl("/admin"));
-    window.scrollTo({ top: 0, behavior: "auto" });
-  }, []);
-
-  const handleOpenLive = useCallback(() => {
-    setLiveEmbedMode(false);
-    setViewMode("live");
-    window.history.pushState(null, "", resolvePublicUrl("/live"));
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
@@ -827,7 +776,7 @@ export default function App() {
       lang={locale}
       className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-200"
     >
-      {viewMode !== "proofread" && !(viewMode === "live" && liveEmbedMode) && (
+      {viewMode !== "proofread" && (
         <TopBar
           dict={dict}
           locale={locale}
@@ -844,17 +793,7 @@ export default function App() {
       )}
 
       <main className="flex-1">
-        {viewMode === "live" ? (
-          <LiveViewerPage
-            onBackToSite={handleGoHome}
-            embedMode={liveEmbedMode}
-          />
-        ) : viewMode === "live-host" ? (
-          <LiveHostPage
-            onBackToSite={handleGoHome}
-            onOpenPublicLive={handleOpenLive}
-          />
-        ) : viewMode === "admin" ? (
+        {viewMode === "admin" ? (
           <AdminPage
             dict={dict}
             locale={locale}
@@ -1141,8 +1080,6 @@ export default function App() {
 
       {viewMode !== "admin" &&
         viewMode !== "proofread" &&
-        viewMode !== "live" &&
-        viewMode !== "live-host" &&
         !isLoadingInitial &&
         !loadError && (
           <Footer
@@ -1154,10 +1091,7 @@ export default function App() {
           />
         )}
 
-      {viewMode !== "admin" &&
-        viewMode !== "proofread" &&
-        viewMode !== "live" &&
-        viewMode !== "live-host" && (
+      {viewMode !== "admin" && viewMode !== "proofread" && (
           <BackToTopButton
             label={dict.backToTop}
             hasAudioDock={Boolean(activeTrack)}

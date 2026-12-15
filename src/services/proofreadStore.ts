@@ -25,9 +25,9 @@ import {
   normalizeEmailKey,
 } from "../shared/burmeseProofread";
 import {
-  db,
   handleFirestoreError,
   OperationType,
+  requireFirebaseDb,
 } from "./firebaseClient";
 
 export interface AuthorizedProofreaderRecord {
@@ -123,7 +123,9 @@ export async function verifyEditorAuthorization(
   const emailKey = normalizeEmailKey(email);
   const docPath = `authorized_proofreaders/${emailKey}`;
   try {
-    const snap = await getDoc(doc(db, "authorized_proofreaders", emailKey));
+    const snap = await getDoc(
+      doc(requireFirebaseDb(), "authorized_proofreaders", emailKey)
+    );
     if (!snap.exists()) {
       if (isBootstrapProofreaderEmail(email)) {
         return {
@@ -186,7 +188,7 @@ export async function listAuthorizedProofreaders(): Promise<
   const colPath = "authorized_proofreaders";
   try {
     const q = query(
-      collection(db, colPath),
+      collection(requireFirebaseDb(), colPath),
       orderBy("createdAt", "desc"),
       limit(100)
     );
@@ -232,7 +234,7 @@ export async function addAuthorizedProofreader(params: {
   const docPath = `authorized_proofreaders/${emailKey}`;
 
   try {
-    await setDoc(doc(db, "authorized_proofreaders", emailKey), {
+    await setDoc(doc(requireFirebaseDb(), "authorized_proofreaders", emailKey), {
       email: cleanEmail,
       displayName: cleanName,
       active: true,
@@ -264,7 +266,7 @@ export async function updateAuthorizedProofreader(
 ): Promise<void> {
   const docPath = `authorized_proofreaders/${emailKey}`;
   try {
-    await updateDoc(doc(db, "authorized_proofreaders", emailKey), {
+    await updateDoc(doc(requireFirebaseDb(), "authorized_proofreaders", emailKey), {
       displayName: updates.displayName.trim().slice(0, MAX_DISPLAY_NAME_LENGTH),
       active: Boolean(updates.active),
       notes: updates.notes.trim().slice(0, 500),
@@ -280,7 +282,7 @@ export async function removeAuthorizedProofreader(
 ): Promise<void> {
   const docPath = `authorized_proofreaders/${emailKey}`;
   try {
-    await deleteDoc(doc(db, "authorized_proofreaders", emailKey));
+    await deleteDoc(doc(requireFirebaseDb(), "authorized_proofreaders", emailKey));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, docPath);
   }
@@ -323,7 +325,7 @@ export async function submitBurmeseRevision(params: {
   const docPath = `burmese_revisions/${revisionId}`;
 
   try {
-    await setDoc(doc(db, "burmese_revisions", revisionId), {
+    await setDoc(doc(requireFirebaseDb(), "burmese_revisions", revisionId), {
       collection: params.collection,
       itemId: params.itemId.slice(0, 200),
       urlSlug: params.urlSlug.slice(0, 200),
@@ -412,7 +414,7 @@ export async function listMyBurmeseRevisions(
   const colPath = "burmese_revisions";
   try {
     const q = query(
-      collection(db, colPath),
+      collection(requireFirebaseDb(), colPath),
       where("authorUid", "==", authorUid),
       limit(50)
     );
@@ -431,7 +433,7 @@ export async function listAllBurmeseRevisions(): Promise<
   const colPath = "burmese_revisions";
   try {
     const q = query(
-      collection(db, colPath),
+      collection(requireFirebaseDb(), colPath),
       orderBy("createdAt", "desc"),
       limit(100)
     );
@@ -455,7 +457,7 @@ export async function markRevisionPrCreated(
 ): Promise<void> {
   const docPath = `burmese_revisions/${revisionId}`;
   try {
-    await updateDoc(doc(db, "burmese_revisions", revisionId), {
+    await updateDoc(doc(requireFirebaseDb(), "burmese_revisions", revisionId), {
       status: "pr_created",
       prUrl: params.prUrl.trim().slice(0, 300),
       prBranch: params.prBranch.trim().slice(0, 150),
@@ -474,7 +476,7 @@ export async function markRevisionRejected(
 ): Promise<void> {
   const docPath = `burmese_revisions/${revisionId}`;
   try {
-    await updateDoc(doc(db, "burmese_revisions", revisionId), {
+    await updateDoc(doc(requireFirebaseDb(), "burmese_revisions", revisionId), {
       status: "rejected",
       reviewerNote: reviewerNote.trim().slice(0, MAX_NOTE_LENGTH),
       updatedAt: serverTimestamp(),
@@ -487,7 +489,7 @@ export async function markRevisionRejected(
 export async function deleteBurmeseRevision(revisionId: string): Promise<void> {
   const docPath = `burmese_revisions/${revisionId}`;
   try {
-    await deleteDoc(doc(db, "burmese_revisions", revisionId));
+    await deleteDoc(doc(requireFirebaseDb(), "burmese_revisions", revisionId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, docPath);
   }

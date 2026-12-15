@@ -29,8 +29,10 @@ import {
 import {
   auth,
   formatFirebaseAuthError,
+  isFirebaseConfigured,
   signInWithGooglePopup,
   signOutFirebase,
+  testFirebaseConnection,
 } from "../services/firebaseClient";
 import {
   listMyBurmeseRevisions,
@@ -354,6 +356,14 @@ export function BurmeseProofreadPage({
 
   // Listen to Firebase auth & enforce Strict Allowlist (auto sign-out unauthorized accounts!)
   useEffect(() => {
+    if (!isFirebaseConfigured || !auth) {
+      setAuthReady(true);
+      setAuthError(
+        "Firebase Authentication is not configured in this environment. Add firebase-applet-config.json or VITE_FIREBASE_* environment variables to enable Burmese proofreading."
+      );
+      return;
+    }
+    void testFirebaseConnection();
     let active = true;
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!active) return;
