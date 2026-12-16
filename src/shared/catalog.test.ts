@@ -364,6 +364,11 @@ describe("catalog discovery & metadata editing", () => {
         url: "/assets/discourses/text/Aung%20Thu%20Kha/1.001_Dhamma_Talk_viet.txt",
       },
       {
+        path: "public/assets/discourses/text/Aung Thu Kha/2.001_Naya_Katha_18.9.2024_viet.txt",
+        source: "local" as const,
+        url: "/assets/discourses/text/Aung%20Thu%20Kha/2.001_Naya_Katha_18.9.2024_viet.txt",
+      },
+      {
         path: "public/assets/discourses/audio/Aung Thu Kha/1_eng/1.001_Dhamma_Talk_eng.mp3",
         size: 1_200_000,
         source: "local" as const,
@@ -380,7 +385,7 @@ describe("catalog discovery & metadata editing", () => {
     const catalog = buildCatalogFromEntries(entries, "owner/repo");
     assert.equal(catalog.teachers.length, 1);
     const discourses = catalog.teachers[0].discourses;
-    assert.equal(discourses.length, 4);
+    assert.equal(discourses.length, 5);
 
     const talk1001 = discourses.find((d) => d.id === "Aung Thu Kha::Aung Thu Kha::1.001");
     assert.ok(talk1001, "Expected canonical ID Aung Thu Kha::Aung Thu Kha::1.001");
@@ -390,6 +395,12 @@ describe("catalog discovery & metadata editing", () => {
     assert.ok(talk1001.textFiles.viet);
     assert.ok(talk1001.audioFiles.eng);
     assert.ok(talk1001.audioFiles.viet);
+
+    const talk2001 = discourses.find((d) => d.id === "Aung Thu Kha::Aung Thu Kha::2.001");
+    assert.ok(talk2001, "Expected canonical ID Aung Thu Kha::Aung Thu Kha::2.001");
+    assert.equal(talk2001.number, "2.001");
+    assert.equal(talk2001.dateRaw, "18.9.2024");
+    assert.equal(talk2001.urlSlug, "aung-thu-kha/2-001");
 
     // Apply archive.json metadata overrides for 001 -> 3.001 and 012 -> 3.012, then sort
     const metaOverrides: Record<string, { number: string; lineage: string; sayadaw: string }> = {
@@ -413,6 +424,11 @@ describe("catalog discovery & metadata editing", () => {
         lineage: "Aung Thu Kha Tradition",
         sayadaw: "Ven. Thantitharra",
       },
+      "Aung Thu Kha::Aung Thu Kha::2.001": {
+        number: "2.001",
+        lineage: "Aung Thu Kha Tradition",
+        sayadaw: "Ven. Thantitharra",
+      },
     };
     const mergedSorted = discourses
       .map((d) => mergeDiscourseWithMeta(d, metaOverrides[d.id]))
@@ -420,9 +436,10 @@ describe("catalog discovery & metadata editing", () => {
 
     assert.deepEqual(
       mergedSorted.map((d) => d.number),
-      ["1.001", "1.002", "3.001", "3.012"]
+      ["1.001", "1.002", "2.001", "3.001", "3.012"]
     );
     assert.equal(findDiscourseByUrlParam(mergedSorted, "aung-thu-kha-tradition/1-001")?.id, talk1001.id);
+    assert.equal(findDiscourseByUrlParam(mergedSorted, "aung-thu-kha-tradition/2-001")?.id, talk2001.id);
   });
 
   it("merges externalAudioUrls (e.g. public Google Drive Burmese MP3) without overwriting existing repo audio", () => {

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-15T21:57:00.170Z",
+  "updatedAt": "2026-12-16T04:21:00.000Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -347,6 +347,198 @@
       "keywords": [],
       "externalAudioUrls": {
         "burm": "https://drive.usercontent.google.com/download?id=1ErH9DppTUBpV4ZkDhm2Kdj26d7R2bva_&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::2.001": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "2.001",
+      "slugTitle": "Nayakathā — Understanding Dukkha Sacca and Abandoning Samudaya in Vipassanā",
+      "title": {
+        "vi": "Nayakathā: Thấu Suốt Khổ Đế và Đoạn Trừ Tập Đế trong Hành Thiền Minh Sát",
+        "en": "Nayakathā: Understanding Dukkha Sacca and Abandoning Samudaya in Vipassanā",
+        "my": "နယကထာ — ဒုက္ခသစ္စာနှင့် သမုဒယသစ္စာ (၁၈.၉.၂၀၂၄)"
+      },
+      "dateRaw": "18.9.2024",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1cTH8SUUla--rDRsBeIaOTtkarnXzDfyX&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::2.002": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "2.002",
+      "slugTitle": "Nayakathā — The Three Characteristics, Five Path Factors, and Guarding Against Deviation",
+      "title": {
+        "vi": "Nayakathā: Tam Tướng, Ngũ Đạo Chi và Phòng Tránh Sai Lệch Khi Hành Thiền",
+        "en": "Nayakathā: The Three Characteristics, Five Path Factors, and Guarding Against Deviation",
+        "my": "နယကထာ — လက္ခဏာသုံးပါးနှင့် မဂ္ဂင်ငါးပါး (၂၁.၁၁.၂၀၂၄)"
+      },
+      "dateRaw": "21.11.2024",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1h0NmTiXXPBaDmVzLUcg3XNAcav7WkkGX&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::2.003": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "2.003",
+      "slugTitle": "Nayakathā — Applying the Five Path Factors to Contemplating Painful Feeling",
+      "title": {
+        "vi": "Nayakathā: Ứng Dụng Năm Chi Đạo Vào Quán Thọ Khổ",
+        "en": "Nayakathā: Applying the Five Path Factors to Contemplating Painful Feeling",
+        "my": "နယကထာ — ဒုက္ခဝေဒနာရှုမှတ်ပုံနှင့် မဂ္ဂင်ငါးပါး (၂.၄.၂၀၂၅)"
+      },
+      "dateRaw": "2.4.2025",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1ZO3flwmuI-rkd6luF4SgPyeNqo30RhOU&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::2.004": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "2.004",
+      "slugTitle": "Nayakathā — Refining Noting Amid Absence or Abundance of Objects and Separating Concept from Reality",
+      "title": {
+        "vi": "Nayakathā: Điều Chỉnh Ghi Nhận Khi Ít Hay Nhiều Đề Mục và Tách Khái Niệm Khỏi Chân Đế",
+        "en": "Nayakathā: Refining Noting Amid Absence or Abundance of Objects and Separating Concept from Reality",
+        "my": "နယကထာ — ပညတ်နှင့် ပရမတ်ခွဲခြားရှုမှတ်ပုံ (၁၈.၇.၂၀၂၅)"
+      },
+      "dateRaw": "18.7.2025",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1CCxlIMqJJDbN1zylU73xhmcvhz5K1SDn&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::2.005": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "2.005",
+      "slugTitle": "Nayakathā — From Samatha-Samādhi to Lakkhaṇūpanijjhāna in Vipassanā",
+      "title": {
+        "vi": "Nayakathā: Từ Định Chỉ Tịnh Đến Tướng Quán Thiền (Lakkhaṇūpanijjhāna) trong Minh Sát",
+        "en": "Nayakathā: From Samatha-Samādhi to Lakkhaṇūpanijjhāna in Vipassanā",
+        "my": "နယကထာ — သမထသမာဓိနှင့် လက္ခဏူပနိဇ္ဈာန် (၂၀.၈.၂၀၂၅)"
+      },
+      "dateRaw": "20.8.2025",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1uux_iC27ypEz2ajPTUolf4J5lDg-DJEY&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::2.006": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "2.006",
+      "slugTitle": "Nayakathā — Direct Experiential Wisdom, True Nibbidā, and the Mind Inclining Toward Nibbāna",
+      "title": {
+        "vi": "Nayakathā: Trí Tuệ Trực Nghiệm, Chán Nản Chân Chánh (Nibbidā) và Tâm Hướng Về Niết-bàn",
+        "en": "Nayakathā: Direct Experiential Wisdom, True Nibbidā, and the Mind Inclining Toward Nibbāna",
+        "my": "နယကထာ — ဘာဝနာဉာဏ်နှင့် နိဗ္ဗိဒါစစ်မှန်ပုံ (၂၁.၉.၂၀၂၅)"
+      },
+      "dateRaw": "21.9.2025",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1HHLidIHChjrXjCBzcQ0krTr7tHMZ8WvM&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::2.007": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "2.007",
+      "slugTitle": "Nayakathā — Non-Selective Observation, the Three Characteristics, and Earnest Investigation",
+      "title": {
+        "vi": "Nayakathā: Quán Chiếu Không Chọn Lựa, Tam Tướng và Tinh Cần Thẩm Sát",
+        "en": "Nayakathā: Non-Selective Observation, the Three Characteristics, and Earnest Investigation",
+        "my": "နယကထာ — အာရုံမရွေးဘဲ လက္ခဏာသုံးပါး ရှုမှတ်ပုံ (၂၁.၁၀.၂၀၂၅)"
+      },
+      "dateRaw": "21.10.2025",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1-ZKx_jt_-GARfQfBchGUG8Ox7kXmAaeV&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::2.008": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "2.008",
+      "slugTitle": "Nayakathā — The Four Bases of Success (Iddhipāda) and Predominance on the Path to Nibbāna",
+      "title": {
+        "vi": "Nayakathā: Tứ Như Ý Túc (Iddhipāda) và Sự Tăng Thượng Trên Đường Đến Niết-bàn",
+        "en": "Nayakathā: The Four Bases of Success (Iddhipāda) and Predominance on the Path to Nibbāna",
+        "my": "နယကထာ — ဣဒ္ဓိပါဒ်လေးပါးနှင့် အဓိပတိတရား (၂၀.၁၂.၂၀၂၅)"
+      },
+      "dateRaw": "20.12.2025",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1IVbjTndrSul30zpayhqEStAbFlOdN334&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::2.009": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "2.009",
+      "slugTitle": "Nayakathā — Settling Into the Primary Kammaṭṭhāna, Balancing Faculties, and Anchoring on Prolonged Pain",
+      "title": {
+        "vi": "Nayakathā: An Trú Nơi Đề Mục Chính, Quân Bình Các Căn và Giữ Định Trước Thọ Khổ Kéo Dài",
+        "en": "Nayakathā: Settling Into the Primary Kammaṭṭhāna, Balancing Faculties, and Anchoring on Prolonged Pain",
+        "my": "နယကထာ — ပင်တိုင်ကမ္မဋ္ဌာန်းနှင့် ဝေဒနာရှုမှတ်ပုံ (၅.၄.၂၀၂၆)"
+      },
+      "dateRaw": "5.4.2026",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1ifDgNI1sqGt8qJ5V__ESHaExO76_6Q24&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::2.010": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "2.010",
+      "slugTitle": "Nayakathā — Internal and External Satipaṭṭhāna Practice (Ajjhatta, Bahiddhā, and Ajjhattabahiddhā)",
+      "title": {
+        "vi": "Nayakathā: Thực Hành Tứ Niệm Xứ Nội, Ngoại và Cả Nội Lẫn Ngoại",
+        "en": "Nayakathā: Internal and External Satipaṭṭhāna Practice (Ajjhatta, Bahiddhā, and Ajjhattabahiddhā)",
+        "my": "နယကထာ — အဇ္ဈတ္တ ဗဟိဒ္ဓ သတိပဋ္ဌာန်ရှုမှတ်ပုံ (၂၁.၅.၂၀၂၆)"
+      },
+      "dateRaw": "21.5.2026",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1q7o3yh0h_Bdw1f9rGAI5ylvVAMU46MXM&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::2.011": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "2.011",
+      "slugTitle": "Nayakathā — Overview of the Four Satipaṭṭhāna, Internal and External Contemplation",
+      "title": {
+        "vi": "Nayakathā: Tổng Quan Tứ Niệm Xứ và Pháp Quán Nội Ngoại",
+        "en": "Nayakathā: Overview of the Four Satipaṭṭhāna, Internal and External Contemplation",
+        "my": "နယကထာ — သတိပဋ္ဌာန်လေးပါးနှင့် အဇ္ဈတ္တဗဟိဒ္ဓါ (၂၄.၆.၂၀၂၆)"
+      },
+      "dateRaw": "24.6.2026",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1tzMn4pJhwZIdgmp2iF_c8Xi-9foRWFdS&export=download&confirm=t"
+      }
+    },
+    "Aung Thu Kha::Aung Thu Kha::2.012": {
+      "lineage": "Aung Thu Kha Tradition",
+      "sayadaw": "Ven. Thantitharra",
+      "number": "2.012",
+      "slugTitle": "Nayakathā — Contemplating the Five Aggregates as Non-Self (Mahārāhulovāda Sutta)",
+      "title": {
+        "vi": "Nayakathā: Quán Chiếu Năm Uẩn Vô Ngã Theo Kinh Đại Giáo Giới La-hầu-la",
+        "en": "Nayakathā: Contemplating the Five Aggregates as Non-Self (Mahārāhulovāda Sutta)",
+        "my": "နယကထာ — မဟာရာဟုလောဝါဒသုတ် ခန္ဓာငါးပါး အနတ္တရှုပုံ (၂၉.၉.၂၀၂၆)"
+      },
+      "dateRaw": "29.9.2026",
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://drive.usercontent.google.com/download?id=1KAH-yKj2ZzCL4gKFfQrUX1F2uwnOh9Sf&export=download&confirm=t"
       }
     }
   },

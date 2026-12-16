@@ -403,9 +403,9 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
       }
     }
 
-    const folder1Match = baseName.match(/^(1\.\d{3})_.*_burm\.txt$/);
-    if (folder1Match) {
-      const num = folder1Match[1];
+    const driveSeriesMatch = baseName.match(/^((?:1|2)\.\d{3})_.*_burm\.txt$/);
+    if (driveSeriesMatch) {
+      const num = driveSeriesMatch[1];
       const metaKey = `Aung Thu Kha::Aung Thu Kha::${num}`;
       const meta = archive.discourseMeta?.[metaKey];
       if (!meta) {
