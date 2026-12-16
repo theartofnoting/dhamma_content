@@ -33,9 +33,12 @@ export function HeroSection({
   onJumpToSchedule,
 }: HeroSectionProps) {
   return (
-    <section className="bg-gradient-to-b from-[var(--bg-surface)] via-[var(--bg-canvas)] to-[var(--bg-canvas)]">
+    <section
+      className="border-b border-[var(--border-subtle)]/60"
+      style={{ backgroundImage: "var(--hero-wash)" }}
+    >
       <div className="mx-auto max-w-[1240px] px-4 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-16">
-        {/* Serene Editorial Opening — Polished Sương Trúc, Zero Clutter */}
+        {/* Serene Editorial Opening — Vang Đậm Burgundy, Zero Clutter */}
         <div className="mx-auto max-w-[780px] text-center">
           <h1 className="font-serif text-[32px] font-medium leading-[1.2] tracking-[-0.015em] text-[var(--text-primary)] sm:text-[46px]">
             {dict.heroTitle}
@@ -53,7 +56,7 @@ export function HeroSection({
             }}
             className="mx-auto mt-8 flex max-w-[680px] flex-col gap-2.5 sm:flex-row sm:items-center"
           >
-            <div className="flex flex-1 flex-col gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-1.5 transition-colors focus-within:border-[var(--accent)] sm:flex-row sm:items-center sm:gap-0 sm:p-1">
+            <div className="flex flex-1 flex-col gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-1.5 shadow-[var(--shadow-card)] transition-colors focus-within:border-[var(--accent)] sm:flex-row sm:items-center sm:gap-0 sm:p-1">
               <div className="flex flex-1 items-center">
                 <Search
                   className="ml-2.5 h-4 w-4 shrink-0 text-[var(--text-muted)] sm:ml-3"
@@ -70,7 +73,7 @@ export function HeroSection({
               </div>
               <button
                 type="submit"
-                className="inline-flex min-h-[42px] w-full shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)] whitespace-nowrap sm:min-h-[40px] sm:w-auto"
+                className="cta-gradient inline-flex min-h-[42px] w-full shrink-0 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap sm:min-h-[40px] sm:w-auto"
               >
                 {dict.heroBrowseDiscourses}
               </button>
@@ -79,7 +82,7 @@ export function HeroSection({
             <button
               type="button"
               onClick={onJumpToPractice}
-              className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--accent-border)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)] whitespace-nowrap"
+              className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] shadow-[var(--shadow-pill)] transition-colors duration-150 hover:border-[var(--accent-border)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)] whitespace-nowrap"
             >
               <Compass
                 className="h-4 w-4 text-[var(--accent)]"

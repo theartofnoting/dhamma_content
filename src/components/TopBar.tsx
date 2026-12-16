@@ -47,7 +47,7 @@ export function TopBar({
     <>
       <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
         {adminSession.isAuthenticated && viewMode !== "admin" && (
-          <div className="bg-[var(--accent)] text-white">
+          <div className="cta-gradient font-medium">
             <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-1.5 text-xs sm:px-8">
               <div className="flex min-w-0 items-center gap-2 truncate">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -63,7 +63,7 @@ export function TopBar({
                   )}
                 </span>
                 {hasPendingAdminChanges && (
-                  <span className="hidden sm:inline font-mono text-[11px] text-white/85">
+                  <span className="hidden sm:inline font-mono text-[11px] opacity-85">
                     · Unpublished edits
                   </span>
                 )}
@@ -72,14 +72,14 @@ export function TopBar({
                 <button
                   type="button"
                   onClick={onOpenAdmin}
-                  className="font-medium underline decoration-white/60 underline-offset-4 hover:decoration-white whitespace-nowrap"
+                  className="font-semibold underline decoration-current/60 underline-offset-4 hover:decoration-current whitespace-nowrap"
                 >
                   {dict.adminBannerOpen}
                 </button>
                 <button
                   type="button"
                   onClick={onLogoutAdmin}
-                  className="text-white/80 hover:text-white whitespace-nowrap"
+                  className="opacity-80 hover:opacity-100 whitespace-nowrap"
                 >
                   {dict.adminBannerLogout}
                 </button>
@@ -149,7 +149,7 @@ export function TopBar({
                     title={item.native}
                     className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                       isActive
-                        ? "bg-[var(--bg-canvas)] text-[var(--accent)] shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+                        ? "bg-[var(--bg-active-pill)] text-[var(--accent)] shadow-[var(--shadow-pill)]"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
@@ -167,7 +167,7 @@ export function TopBar({
       {viewMode !== "admin" && (
         <nav
           aria-label="Section tabs"
-          className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] lg:hidden"
+          className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] lg:hidden"
         >
           <div className="flex items-center gap-1 overflow-x-auto px-3 sm:px-6 no-scrollbar">
             {navItems.map((item) => {

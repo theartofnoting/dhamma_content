@@ -139,8 +139,8 @@ export function FormsEmbedSection({
                   onClick={() => onSelectTab(tab.id)}
                   className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      ? "cta-gradient border-transparent font-semibold"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
@@ -152,12 +152,12 @@ export function FormsEmbedSection({
         )}
 
         {visibleTabs.length === 0 ? (
-          <div className="mt-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 px-6 py-12 text-center text-sm text-[var(--text-muted)]">
+          <div className="mt-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-6 py-12 text-center text-sm text-[var(--text-muted)] shadow-[var(--shadow-card)]">
             {dict.formNotConfigured}
           </div>
         ) : (
           activeTab && (
-            <div className="mt-6 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+            <div className="mt-6 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[var(--shadow-card)]">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-4">
                 <div>
                   {(activeLineageName || activeSayadawName) && (
@@ -182,7 +182,7 @@ export function FormsEmbedSection({
                     href={validated.cleanRawUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] hover:bg-[var(--accent-soft)] whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] shadow-[var(--shadow-pill)] hover:bg-[var(--accent-soft)] whitespace-nowrap"
                   >
                     <span>{dict.openExternalForm}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
