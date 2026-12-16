@@ -10,6 +10,9 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
+    "test": "tsx --test src/data/*.test.ts src/server/*.test.ts src/services/*.test.ts src/shared/*.test.ts",
+    "audit:site": "tsx scripts/audit-site-integrity.ts",
+    "verify": "npm run lint && npx eslint firestore.rules && npm test && npm run audit:site && npm run build",
     "tts:pali": "tsx scripts/generate-gemini-tts.ts --pali",
     "tts:discourses": "tsx scripts/generate-gemini-tts.ts --missing",
     "drive:process": "tsx scripts/process-drive-discourses.ts"

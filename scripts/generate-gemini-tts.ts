@@ -62,7 +62,16 @@ function discoverMissingJobs(numbersFilter: Set<string> | null, force: boolean):
       folder,
       `${num}_${middle}_${lang}.wav`
     );
-    if (!force && fs.existsSync(outputWavPath) && fs.statSync(outputWavPath).size > 44) {
+    const outputMp3Path = path.join(
+      DEFAULT_AUDIO_ROOT,
+      folder,
+      `${num}_${middle}_${lang}.mp3`
+    );
+    const hasWav =
+      fs.existsSync(outputWavPath) && fs.statSync(outputWavPath).size > 44;
+    const hasMp3 =
+      fs.existsSync(outputMp3Path) && fs.statSync(outputMp3Path).size > 44;
+    if (!force && (hasWav || hasMp3)) {
       continue;
     }
 
@@ -261,9 +270,13 @@ async function main() {
     `[gemini-tts] Found ${jobs.length} file(s) | model=gemini-3.8-flash-lite-tts | voice=${voice}${dryRun ? " (DRY RUN)" : ""}`
   );
 
+  const succeeded: string[] = [];
+  const failed: Array<{ file: string; reason: string }> = [];
+
   for (let i = 0; i < jobs.length; i += 1) {
     const job = jobs[i];
-    const label = `[${i + 1}/${jobs.length}] ${path.basename(job.outputWavPath)}`;
+    const baseName = path.basename(job.outputWavPath);
+    const label = `[${i + 1}/${jobs.length}] ${baseName}`;
     if (dryRun) {
       const raw = fs.readFileSync(job.inputTextPath, "utf-8");
       const paragraphs = prepareTranscriptForTts(raw, job.lang);
@@ -278,15 +291,41 @@ async function main() {
     }
 
     console.log(`${label}: synthesizing...`);
-    const result = await generateDiscourseWav({
-      inputTextPath: job.inputTextPath,
-      outputWavPath: job.outputWavPath,
-      lang: job.lang,
-      voice,
-    });
+    try {
+      const result = await generateDiscourseWav({
+        inputTextPath: job.inputTextPath,
+        outputWavPath: job.outputWavPath,
+        lang: job.lang,
+        voice,
+      });
+      succeeded.push(baseName);
+      console.log(
+        `${label}: OK | ${result.durationSec}s | ${(result.sizeBytes / 1024).toFixed(1)} KB | chunks=${result.chunkCount} | minPeak=${result.minPeakAmp} | maxGap=${result.maxGapSec}s`
+      );
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : String(err);
+      failed.push({ file: baseName, reason });
+      console.error(`${label}: FAILED (${reason})`);
+      if (reason.includes("429") || reason.includes("RESOURCE_EXHAUSTED")) {
+        console.error(
+          "[gemini-tts] Daily/rate quota hit — stopping batch safely so remaining files can be resumed via `--missing`."
+        );
+        break;
+      }
+    }
+  }
+
+  if (!dryRun) {
     console.log(
-      `${label}: OK | ${result.durationSec}s | ${(result.sizeBytes / 1024).toFixed(1)} KB | chunks=${result.chunkCount} | minPeak=${result.minPeakAmp} | maxGap=${result.maxGapSec}s`
+      `[gemini-tts] Summary: ${succeeded.length} succeeded, ${failed.length} failed.`
     );
+    if (failed.length > 0) {
+      console.error(
+        `[gemini-tts] Incomplete/missing files:\n` +
+          failed.map((f) => `  - ${f.file}: ${f.reason}`).join("\n")
+      );
+      process.exit(1);
+    }
   }
 }
 

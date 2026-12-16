@@ -149,6 +149,24 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         'utf-8'
       );
 
+      // DECISION (ADR-012): Emit a static index of existing Pāli pronunciation audio files
+      // so the client checks local/GitHub audio only when a file is committed, eliminating
+      // 404 console spam on ungenerated terms.
+      const paliAudioDir = path.join(publicDir, 'assets', 'pali', 'audio');
+      const paliAudioFiles = fs.existsSync(paliAudioDir)
+        ? fs
+            .readdirSync(paliAudioDir, { withFileTypes: true })
+            .filter((d) => d.isFile() && /\.(mp3|wav)$/i.test(d.name))
+            .filter((d) => fs.statSync(path.join(paliAudioDir, d.name)).size > 44)
+            .map((d) => d.name)
+            .sort()
+        : [];
+      fs.writeFileSync(
+        path.join(distDir, 'pali-audio-manifest.json'),
+        JSON.stringify({ files: paliAudioFiles }, null, 2),
+        'utf-8'
+      );
+
       // 2. Collect merged discourses & practice guides with real transcript summaries
       const discourseLinks: Array<{ path: string; title: string; summary: string }> = [];
       const practiceLinks: Array<{ path: string; title: string; summary: string }> = [];

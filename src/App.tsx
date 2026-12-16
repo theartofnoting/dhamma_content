@@ -701,6 +701,7 @@ export default function App() {
             ? dict.audioEng
             : dict.audioViet;
 
+      setSeekRequest(null);
       setActiveTrack({
         id: `${discourse.id}:${lang}`,
         discourseId: discourse.id,
@@ -1151,7 +1152,13 @@ export default function App() {
       <AudioDock
         track={activeTrack}
         seekRequest={seekRequest}
-        onClose={() => setActiveTrack(null)}
+        onClose={() => {
+          setActiveTrack(null);
+          setSeekRequest(null);
+        }}
+        errorMessage={dict.audioLoadError}
+        retryLabel={dict.retry}
+        openExternalLabel={dict.audioOpenOnDrive}
       />
     </div>
   );

@@ -3,6 +3,7 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  ExternalLink,
   Headphones,
   Highlighter,
   Loader2,
@@ -37,6 +38,11 @@ import {
   verifyEditorAuthorization,
   type EditorAccessResult,
 } from "../services/proofreadStore";
+import {
+  buildGoogleDriveFallbackOpenUrl,
+  buildGoogleDrivePreviewEmbedUrl,
+  resolveAudioCrossOrigin,
+} from "../shared/audioCors";
 import { extractMinimalPhraseChange } from "../shared/burmeseCorrectionLog";
 import {
   applyBurmeseLivePatches,
@@ -1052,10 +1058,43 @@ export function BurmeseProofreadPage({
                     </div>
 
                     {audio.activeAudioSrc ? (
+                      buildGoogleDrivePreviewEmbedUrl(audio.activeAudioSrc) ? (
+                        <div className="mt-4 space-y-3">
+                          <iframe
+                            key={buildGoogleDrivePreviewEmbedUrl(audio.activeAudioSrc)!}
+                            src={buildGoogleDrivePreviewEmbedUrl(audio.activeAudioSrc)!}
+                            title={t.audioHeading}
+                            allow="autoplay; encrypted-media"
+                            className="h-[96px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+                          />
+                          {buildGoogleDriveFallbackOpenUrl(audio.activeAudioSrc) && (
+                            <div className="flex items-center justify-end">
+                              <a
+                                href={
+                                  buildGoogleDriveFallbackOpenUrl(
+                                    audio.activeAudioSrc
+                                  )!
+                                }
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] underline underline-offset-2 hover:opacity-80"
+                              >
+                                <span>Google Drive</span>
+                                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                              </a>
+                            </div>
+                          )}
+                          <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                            {t.audioTip}
+                          </p>
+                        </div>
+                      ) : (
                       <div className="mt-4 space-y-3.5">
                         <audio
+                          key={resolveAudioCrossOrigin(audio.activeAudioSrc) ?? "default"}
                           ref={audio.audioRef}
                           src={audio.activeAudioSrc}
+                          crossOrigin={resolveAudioCrossOrigin(audio.activeAudioSrc)}
                           preload="metadata"
                           onPlay={audio.audioEventHandlers.onPlay}
                           onPause={audio.audioEventHandlers.onPause}
@@ -1170,14 +1209,30 @@ export function BurmeseProofreadPage({
                         </div>
 
                         {audio.audioError && (
-                          <p className="text-xs text-amber-700">
-                            {audio.audioError}
-                          </p>
+                          <div className="space-y-1 text-xs text-amber-700">
+                            <p>{audio.audioError}</p>
+                            {buildGoogleDriveFallbackOpenUrl(audio.activeAudioSrc) && (
+                              <a
+                                href={
+                                  buildGoogleDriveFallbackOpenUrl(
+                                    audio.activeAudioSrc
+                                  )!
+                                }
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-medium underline underline-offset-2 hover:opacity-80"
+                              >
+                                <span>Google Drive</span>
+                                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                              </a>
+                            )}
+                          </div>
                         )}
                         <p className="text-xs leading-relaxed text-[var(--text-muted)]">
                           {t.audioTip}
                         </p>
                       </div>
+                      )
                     ) : (
                       <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
                         {t.audioUnavailable}

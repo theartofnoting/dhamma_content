@@ -218,7 +218,7 @@ async function createServer() {
     "media-src 'self' blob: https://raw.githubusercontent.com https://drive.usercontent.google.com https://*.googleusercontent.com https://drive.google.com",
     "worker-src 'self' blob:",
     "connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss://*.firebaseio.com",
-    "frame-src 'self' https://docs.google.com https://*.firebaseapp.com https://accounts.google.com",
+    "frame-src 'self' https://docs.google.com https://drive.google.com https://*.firebaseapp.com https://accounts.google.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -262,6 +262,21 @@ async function createServer() {
   });
 
   // --- Public Read-Only Catalog & Transcripts ---
+  // DECISION (ADR-012): Mirror static Vite dist/pali-audio-manifest.json in dev mode.
+  app.get("/pali-audio-manifest.json", (_req, res) => {
+    const paliAudioDir = path.resolve(ASSETS_ROOT, "pali", "audio");
+    const files = fs.existsSync(paliAudioDir)
+      ? fs
+          .readdirSync(paliAudioDir, { withFileTypes: true })
+          .filter((d) => d.isFile() && /\.(mp3|wav)$/i.test(d.name))
+          .filter((d) => fs.statSync(path.join(paliAudioDir, d.name)).size > 44)
+          .map((d) => d.name)
+          .sort()
+      : [];
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ files });
+  });
+
   app.get("/api/catalog", async (req, res) => {
     try {
       const forceRefresh = req.query.refresh === "1";

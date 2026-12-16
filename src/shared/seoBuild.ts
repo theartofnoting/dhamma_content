@@ -2,7 +2,7 @@ import type { DiscourseRecord } from "../data/lectures";
 
 export const DEFAULT_SITE_URL = "https://theartofnoting.com";
 export const DEFAULT_OG_IMAGE_PATH =
-  "/assets/aistudio/939650762_122154095133110394_851284189023134808_n_34067edc.jpg";
+  "/assets/aistudio/939705623_122154095427110394_7672531894338171166_n_83643bd7.jpg";
 
 export interface StaticSeoRouteSpec {
   /** Clean path starting with `/`, e.g. `/`, `/discourses`, `/discourse/aung-thu-kha/3-001` */

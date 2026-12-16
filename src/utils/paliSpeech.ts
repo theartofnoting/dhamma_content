@@ -170,6 +170,38 @@ function speakWithBrowserFallback(
   });
 }
 
+const availablePaliFilesPromiseMap = {
+  promise: null as Promise<Set<string> | null> | null,
+};
+
+async function loadAvailablePaliAudioFiles(): Promise<Set<string> | null> {
+  if (typeof fetch !== "function" || typeof window === "undefined") {
+    return null;
+  }
+  if (!availablePaliFilesPromiseMap.promise) {
+    // DECISION (ADR-012): Fetch static manifest emitted by Vite/Express once so
+    // ungenerated clips jump immediately to free browser speech with zero 404 errors.
+    availablePaliFilesPromiseMap.promise = fetch(
+      resolvePublicUrl("/pali-audio-manifest.json"),
+      { cache: "default" }
+    )
+      .then(async (res) => {
+        if (!res.ok) return null;
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (!ct.includes("application/json")) return null;
+        const payload = (await res.json()) as { files?: unknown };
+        if (!Array.isArray(payload.files)) return null;
+        return new Set(
+          payload.files.filter(
+            (f): f is string => typeof f === "string" && f.length > 0
+          )
+        );
+      })
+      .catch(() => null);
+  }
+  return availablePaliFilesPromiseMap.promise;
+}
+
 /**
  * Returns the ordered static candidate URLs for a pre-generated Pāli audio clip:
  * 1. Local / GitHub Pages static path (respecting Vite `BASE_URL`)
@@ -177,14 +209,15 @@ function speakWithBrowserFallback(
  */
 export function buildPaliStaticAudioCandidates(
   termId: string,
-  lang: PaliAudioLang
+  lang: PaliAudioLang,
+  ext: "wav" | "mp3" = "wav"
 ): string[] {
-  const filename = `${encodeURIComponent(termId)}_${lang}.wav`;
+  const filename = `${encodeURIComponent(termId)}_${lang}.${ext}`;
   const relativePublicPath = `/assets/pali/audio/${filename}`;
   const localUrl = resolvePublicUrl(relativePublicPath);
   const rawGitHubUrl = buildRawGitHubUrl(
     detectDefaultRepoTarget(),
-    `public/assets/pali/audio/${termId}_${lang}.wav`,
+    `public/assets/pali/audio/${termId}_${lang}.${ext}`,
     false
   );
   return localUrl === rawGitHubUrl ? [localUrl] : [localUrl, rawGitHubUrl];
@@ -192,7 +225,7 @@ export function buildPaliStaticAudioCandidates(
 
 /**
  * Plays authentic pronunciation for a Pāli glossary term in Pāli, Burmese, English,
- * or Vietnamese using committed static WAVs in GitHub (`public/assets/pali/audio/`),
+ * or Vietnamese using committed static audio in GitHub (`public/assets/pali/audio/`),
  * with zero runtime AI API calls and a free built-in browser speech fallback.
  */
 export async function playPaliPronunciation(
@@ -215,8 +248,24 @@ export async function playPaliPronunciation(
     }
   }
 
-  // 1. Load static pre-generated WAV from GitHub Pages bundle or raw.githubusercontent.com
-  const candidates = buildPaliStaticAudioCandidates(term.id, lang);
+  // 1. Check build/server-generated static index before fetching network audio
+  const availableFiles = await loadAvailablePaliAudioFiles();
+  if (token !== activePlayToken) return "none";
+
+  const mp3Name = `${term.id}_${lang}.mp3`;
+  const wavName = `${term.id}_${lang}.wav`;
+  const candidates: string[] = [];
+
+  if (availableFiles === null) {
+    candidates.push(...buildPaliStaticAudioCandidates(term.id, lang, "wav"));
+  } else {
+    if (availableFiles.has(mp3Name)) {
+      candidates.push(...buildPaliStaticAudioCandidates(term.id, lang, "mp3"));
+    }
+    if (availableFiles.has(wavName)) {
+      candidates.push(...buildPaliStaticAudioCandidates(term.id, lang, "wav"));
+    }
+  }
 
   for (const url of candidates) {
     if (token !== activePlayToken) return "none";
@@ -241,7 +290,7 @@ export async function playPaliPronunciation(
     }
   }
 
-  // 2. Free on-device browser Web Speech API fallback (only if WAV is not yet pushed to GitHub)
+  // 2. Free on-device browser Web Speech API fallback (only if clip is not yet pushed to GitHub)
   if (token !== activePlayToken) return "none";
   options?.onPlaybackStart?.();
   const spoke = await speakWithBrowserFallback(term, lang, token);

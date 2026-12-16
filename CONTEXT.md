@@ -36,6 +36,12 @@ The maintainer has **zero budget for recurring AI API billing**. Every agent MUS
    3. Free on-device browser Web Speech API (`window.speechSynthesis` — $0 cost, no API call) **only** for clips not yet generated and pushed to GitHub.
 5. **Catalog Isolation:**
    - Keep `public/assets/pali/` excluded from discourse catalog scanning in **both** `vite.config.ts` (`walkAssetsDir`) and `server.ts` (`scanLocalAssets` + `fetchGitHubTreeEntries`), while allowing Vite to copy `public/assets/pali/` verbatim into `dist/assets/pali/`.
+6. **Google Drive `/preview` Audio Embeds & Native `no-cors` Audio (`src/shared/audioCors.ts`):**
+   - Google Drive direct download endpoints (`drive.usercontent.google.com/download`, `drive.google.com/uc`) return `HTTP 403` to real browsers sending `Sec-Fetch-Site: cross-site`. Google Drive audio tracks MUST render via Drive's official `/file/d/<id>/preview` `<iframe>` embed (`buildGoogleDrivePreviewEmbedUrl()` in `AudioDock.tsx` and `BurmeseProofreadPage.tsx`) with `frame-src https://drive.google.com`.
+   - `raw.githubusercontent.com` returns `HTTP 403` on `OPTIONS`+`Range` preflight, so `resolveAudioCrossOrigin()` keeps native `<audio>` in default `no-cors` mode (`undefined`) for repo/CDN/future Cloudflare R2 tracks.
+7. **Zero-404 Static Parity & Pāli Audio Manifest (`vite.config.ts` + `paliSpeech.ts`):**
+   - Static production builds (`isStaticProductionBuild()`) MUST skip dev-only `/api/*` probes and skip unauthenticated `api.github.com` tree fetches whenever `assets-manifest.json` already supplies entries.
+   - Vite emits `dist/pali-audio-manifest.json` (and Express serves `/pali-audio-manifest.json` locally) so `paliSpeech.ts` checks generated clips first and routes ungenerated clips directly to on-device Web Speech (`$0` cost, zero 404s).
 
 ---
 
@@ -58,6 +64,11 @@ The maintainer has **zero budget for recurring AI API billing**. Every agent MUS
 3. **Right-sized modularity:** Keep orchestrator components ≤ ~550 lines; split along natural seams (copy, hooks, domain cards), never into trivial pass-through wrappers.
 4. **Strict dependency hygiene:** Prefer Web APIs or existing libraries before installing any npm package.
 5. **Security baseline:** Never hardcode keys/secrets or personal Gmail addresses; validate all file paths with `validateSafeAssetRelativePath`; keep `firestore.rules` strict allowlist intact (`npx eslint firestore.rules` must pass with 0 errors); keep `dist/` sourcemaps off.
+6. **Asset, Transcript & Cleanup Hygiene SOP (Enforced by `npm run audit:site` + CI):**
+   - Never commit `.py`/`.ts`/`.sh`/`.log`/`.tmp` scripts, 0-byte media files, `%20` directory names, or scratch PNGs inside `public/assets/`.
+   - Keep all trilingual transcripts (`*_burm.txt`, `*_eng.txt`, `*_viet.txt`) strictly 1-to-1 line/timestamp aligned, max 1 `Title` header line, zero AI meta-notes, and pure Unicode scripts (zero Myanmar/foreign leaks in `eng`/`viet`).
+   - Keep `phoneticEn`/`phoneticVi`/`phoneticMy` in `src/data/paliExtracted.json` and `training/extracted_pali_terms.json` purely Latin (zero Myanmar/Arabic/Thai/CJK characters or raw `.` dots).
+   - Monitor repository size (`> 750 MB` warning, `> 950 MB` hard CI failure) and offload large media to external object storage (R2 / Internet Archive) before scaling Folder 1 audio.
 
 ---
 
@@ -75,10 +86,9 @@ Whenever you make an architectural, workflow, or cost-affecting decision:
 ## 6. Verification Checklist Before Finishing Any Change
 
 ```bash
-# 1. Unit tests
-npx tsx --test src/data/paliGlossary.test.ts src/server/geminiTts.test.ts src/shared/*.test.ts src/services/catalogClient.test.ts
+# 1. Full local verification gate (type-check + Firestore rules lint + unit tests + integrity audit + production build)
+npm run verify
 
-# 2. Type check & static production build (GitHub Pages parity)
-npm run lint
-npm run build
+# 2. Post-build static output audit (GitHub Pages parity)
+npm run audit:site -- --check-dist
 ```

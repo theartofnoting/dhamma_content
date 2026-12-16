@@ -130,6 +130,8 @@ export interface UiDictionary {
   viewPracticeBySayadaw: string;
   viewEventsByLineage: string;
   viewFormsByLineage: string;
+  audioLoadError: string;
+  audioOpenOnDrive: string;
 }
 
 export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
@@ -150,7 +152,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     heroSubtitle:
       "Đọc và lắng nghe Pháp thoại đối chiếu tiếng Việt, tiếng Anh và tiếng Miến Điện, tra cứu Dòng thiền, Sổ tay thực hành và Lịch các hoạt động cộng đồng.",
     heroImageCaption:
-      "Lối đi kinh hành rợp bóng cây cọ bên mặt hồ tĩnh lặng tại thiền viện Myanmar.",
+      "Lối thiền hành ngập tràn nắng sớm dưới bầu trời trong xanh và tán cây xanh mát tại thiền viện Myanmar.",
     heroBrowseDiscourses: "Tìm kiếm pháp thoại",
     heroViewSchedule: "Lịch các hoạt động",
     discoursesUnit: "pháp thoại",
@@ -281,6 +283,8 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     viewPracticeBySayadaw: "Sổ tay thực hành",
     viewEventsByLineage: "Lịch hoạt động",
     viewFormsByLineage: "Biểu mẫu",
+    audioLoadError: "Không thể phát trực tiếp pháp âm này từ trình duyệt.",
+    audioOpenOnDrive: "Mở trên Google Drive",
   },
   en: {
     brand: "Vipassana Bhavana",
@@ -299,7 +303,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     heroSubtitle:
       "Read and listen to Theravāda discourses across Vietnamese, English, and Burmese, explore meditation lineages, practice tips, and upcoming community activities.",
     heroImageCaption:
-      "A quiet palm-lined walking path beside the tranquil pond at a Myanmar Theravāda monastery.",
+      "A sunlit walking path bathed in bright morning light under clear skies and lush greenery at a Myanmar Theravāda monastery.",
     heroBrowseDiscourses: "Search Discourses",
     heroViewSchedule: "Activities Schedule",
     discoursesUnit: "discourses",
@@ -430,6 +434,8 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     viewPracticeBySayadaw: "Practice Guides",
     viewEventsByLineage: "Activities",
     viewFormsByLineage: "Forms",
+    audioLoadError: "Unable to stream this audio directly in the browser.",
+    audioOpenOnDrive: "Open on Google Drive",
   },
   my: {
     brand: "Vipassana Bhavana",
@@ -448,7 +454,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     heroSubtitle:
       "မြန်မာ၊ အင်္ဂလိပ်နှင့် ဗီယက်နမ် တရားတော်များကို ဖတ်ရှုနားဆင်ပြီး တရားအစဉ်အလာ၊ ရှုမှတ်နည်းများနှင့် လှုပ်ရှားမှု အစီအစဉ်များကို လေ့လာနိုင်ပါသည်။",
     heroImageCaption:
-      "မြန်မာနိုင်ငံ ထေရဝါဒ တရားရိပ်သာရှိ ရေကန်ဘေးမှ အေးချမ်းသော စင်္ကြံလမ်း။",
+      "မြန်မာနိုင်ငံ ထေရဝါဒ တရားရိပ်သာရှိ နံနက်ခင်း နေရောင်ခြည် လွှမ်းခြုံနေသော စိမ်းလန်းအေးချမ်းသည့် စင်္ကြံလမ်း။",
     heroBrowseDiscourses: "တရားတော်များ ရှာဖွေရန်",
     heroViewSchedule: "လှုပ်ရှားမှု အစီအစဉ်",
     discoursesUnit: "တရားတော်",
@@ -579,5 +585,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     viewPracticeBySayadaw: "ရှုမှတ်နည်း",
     viewEventsByLineage: "အစီအစဉ်",
     viewFormsByLineage: "ဖောင်များ",
+    audioLoadError: "ဤအသံဖိုင်ကို ဘရောက်ဆာမှ တိုက်ရိုက် ဖွင့်မရနိုင်ပါ။",
+    audioOpenOnDrive: "Google Drive တွင် ဖွင့်ရန်",
   },
 };

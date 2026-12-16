@@ -3,7 +3,7 @@ import type { UiDictionary } from "../data/i18n";
 import { resolvePublicUrl } from "../services/catalogClient";
 
 const MYANMAR_MONASTERY_HERO_IMAGE =
-  "/assets/aistudio/939650762_122154095133110394_851284189023134808_n_34067edc.jpg";
+  "/assets/aistudio/939705623_122154095427110394_7672531894338171166_n_83643bd7.jpg";
 
 interface HeroSectionProps {
   dict: UiDictionary;
@@ -144,14 +144,14 @@ export function HeroSection({
           </nav>
         </div>
 
-        {/* Authentic Myanmar Theravāda Monastery Palm-Lined Lakeside Pathway */}
+        {/* Authentic Sunlit Myanmar Theravāda Monastery Pathway */}
         <figure className="mt-9 sm:mt-11">
           <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
             <img
               src={resolvePublicUrl(MYANMAR_MONASTERY_HERO_IMAGE)}
               alt={dict.heroImageCaption}
               referrerPolicy="no-referrer"
-              className="aspect-[16/9] max-h-[440px] w-full object-cover object-[center_68%]"
+              className="aspect-[16/9] max-h-[440px] w-full object-cover object-[center_48%]"
             />
           </div>
           <figcaption className="mt-3 text-center font-serif text-xs italic text-[var(--text-muted)] sm:text-left">

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  AlertCircle,
+  ExternalLink,
   Loader2,
   Pause,
   Play,
@@ -10,6 +12,11 @@ import {
   X,
 } from "lucide-react";
 import { formatTimecode } from "../data/lectures";
+import {
+  buildGoogleDriveFallbackOpenUrl,
+  buildGoogleDrivePreviewEmbedUrl,
+  resolveAudioCrossOrigin,
+} from "../shared/audioCors";
 
 export interface ActiveAudioTrack {
   id: string; // "<discourseId>:<lang>"
@@ -26,11 +33,21 @@ interface AudioDockProps {
   track: ActiveAudioTrack | null;
   seekRequest: { seconds: number; nonce: number } | null;
   onClose: () => void;
+  errorMessage?: string;
+  retryLabel?: string;
+  openExternalLabel?: string;
 }
 
 const SPEED_OPTIONS = [0.85, 1, 1.15, 1.25];
 
-export function AudioDock({ track, seekRequest, onClose }: AudioDockProps) {
+export function AudioDock({
+  track,
+  seekRequest,
+  onClose,
+  errorMessage,
+  retryLabel = "Retry",
+  openExternalLabel = "Open on Google Drive",
+}: AudioDockProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
@@ -38,31 +55,80 @@ export function AudioDock({ track, seekRequest, onClose }: AudioDockProps) {
   const [duration, setDuration] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
+  const [driveSeekBadge, setDriveSeekBadge] = useState<{
+    trackId: string;
+    nonce: number;
+    seconds: number;
+  } | null>(null);
+
+  const drivePreviewUrl = track
+    ? buildGoogleDrivePreviewEmbedUrl(track.url)
+    : null;
+  const crossOriginMode = track ? resolveAudioCrossOrigin(track.url) : undefined;
+  const fallbackOpenUrl = track
+    ? buildGoogleDriveFallbackOpenUrl(track.url)
+    : null;
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !track) return;
+    if (!audio || !track || drivePreviewUrl) return;
 
-    audio.src = track.url;
-    audio.playbackRate = playbackRate;
-    audio.muted = isMuted;
+    // DECISION (ADR-011): Native <audio> handles non-Drive hosts in default no-cors mode so
+    // GitHub Raw / CDN hosts never fail `OPTIONS`+`Range` preflight.
+    if (crossOriginMode) {
+      audio.crossOrigin = crossOriginMode;
+    } else {
+      audio.removeAttribute("crossorigin");
+    }
+
+    setAudioError(null);
     setCurrentTime(0);
     setDuration(0);
     setIsBuffering(true);
 
+    audio.src = track.url;
+    audio.playbackRate = playbackRate;
+    audio.muted = isMuted;
+    audio.load();
+
     const playPromise = audio.play();
     if (playPromise !== undefined) {
       playPromise
-        .then(() => setIsPlaying(true))
-        .catch(() => {
+        .then(() => {
+          setIsPlaying(true);
+          setAudioError(null);
+        })
+        .catch((err) => {
+          if (
+            err &&
+            typeof err === "object" &&
+            "name" in err &&
+            err.name === "AbortError"
+          ) {
+            return;
+          }
           setIsPlaying(false);
           setIsBuffering(false);
         });
     }
-  }, [track?.id, track?.url]);
+  }, [track?.id, track?.url, drivePreviewUrl, crossOriginMode, retryNonce]);
 
   useEffect(() => {
-    if (!seekRequest || !audioRef.current || !track) return;
+    if (!seekRequest || !track) {
+      setDriveSeekBadge(null);
+      return;
+    }
+    if (drivePreviewUrl) {
+      setDriveSeekBadge({
+        trackId: track.id,
+        nonce: seekRequest.nonce,
+        seconds: seekRequest.seconds,
+      });
+      return;
+    }
+    if (!audioRef.current) return;
     const audio = audioRef.current;
     const target = Number.isFinite(audio.duration)
       ? Math.min(audio.duration, Math.max(0, seekRequest.seconds))
@@ -72,7 +138,7 @@ export function AudioDock({ track, seekRequest, onClose }: AudioDockProps) {
     if (audio.paused) {
       audio.play().then(() => setIsPlaying(true)).catch(() => {});
     }
-  }, [seekRequest?.nonce]);
+  }, [seekRequest?.nonce, drivePreviewUrl, track?.id]);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -87,6 +153,79 @@ export function AudioDock({ track, seekRequest, onClose }: AudioDockProps) {
   }, [isMuted]);
 
   if (!track) return null;
+
+  if (drivePreviewUrl) {
+    const visibleDriveSeekSeconds =
+      driveSeekBadge && driveSeekBadge.trackId === track.id
+        ? driveSeekBadge.seconds
+        : null;
+    return (
+      <div
+        role="region"
+        aria-label="Audio playback"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md"
+      >
+        <div className="mx-auto flex max-w-[1240px] flex-col gap-2 px-4 py-2 sm:flex-row sm:items-center sm:gap-4 sm:py-2.5 sm:px-8">
+          <div className="flex items-center justify-between gap-2 min-w-0 sm:w-[270px] sm:shrink-0">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                {track.label}
+              </p>
+              <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                <span className="truncate">{track.languageLabel}</span>
+                {visibleDriveSeekSeconds !== null && (
+                  <span
+                    className="inline-flex shrink-0 items-center rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[var(--text-primary)]"
+                    title="Target transcript timestamp"
+                  >
+                    ⏱ {formatTimecode(visibleDriveSeekSeconds)}
+                  </span>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close audio bar"
+              className="sm:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <iframe
+            key={drivePreviewUrl}
+            src={drivePreviewUrl}
+            title={`${track.label} (${track.languageLabel})`}
+            allow="autoplay; encrypted-media"
+            className="h-[96px] w-full flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+          />
+
+          <div className="flex items-center justify-end gap-2 shrink-0">
+            {fallbackOpenUrl && (
+              <a
+                href={fallbackOpenUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 items-center gap-1 rounded-md border border-[var(--border-subtle)] px-2.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] whitespace-nowrap"
+              >
+                <span>{openExternalLabel}</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close audio bar"
+              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const togglePlay = () => {
     const audio = audioRef.current;
@@ -124,7 +263,9 @@ export function AudioDock({ track, seekRequest, onClose }: AudioDockProps) {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md"
     >
       <audio
+        key={crossOriginMode ?? "default"}
         ref={audioRef}
+        crossOrigin={crossOriginMode}
         preload="metadata"
         controlsList="nodownload"
         onContextMenu={(e) => e.preventDefault()}
@@ -132,16 +273,63 @@ export function AudioDock({ track, seekRequest, onClose }: AudioDockProps) {
         onLoadedMetadata={(e) => {
           setDuration(e.currentTarget.duration);
           setIsBuffering(false);
+          setAudioError(null);
         }}
         onWaiting={() => setIsBuffering(true)}
-        onCanPlay={() => setIsBuffering(false)}
+        onCanPlay={() => {
+          setIsBuffering(false);
+          setAudioError(null);
+        }}
         onPlaying={() => {
           setIsBuffering(false);
           setIsPlaying(true);
+          setAudioError(null);
         }}
         onEnded={() => setIsPlaying(false)}
         onPause={() => setIsPlaying(false)}
+        onError={() => {
+          setIsPlaying(false);
+          setIsBuffering(false);
+          setAudioError(
+            errorMessage ||
+              "Unable to stream this audio directly in the browser."
+          );
+        }}
       />
+
+      {audioError && (
+        <div
+          role="alert"
+          className="border-b border-amber-500/30 bg-amber-50/95 px-4 py-1.5 text-xs text-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
+        >
+          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2 sm:px-4">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{audioError}</span>
+            </span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setRetryNonce((n) => n + 1)}
+                className="font-medium underline underline-offset-2 hover:opacity-80"
+              >
+                {retryLabel}
+              </button>
+              {fallbackOpenUrl && (
+                <a
+                  href={fallbackOpenUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-medium underline underline-offset-2 hover:opacity-80"
+                >
+                  <span>{openExternalLabel}</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Mobile thin top progress bar */}
       <div className="h-1 w-full bg-[var(--bg-subtle)] sm:hidden">

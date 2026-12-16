@@ -98,6 +98,10 @@ export function parseTranscript(rawText: string): ParsedTranscript {
       continue;
     }
 
+    if (segments.length === 0 && /^Title\s*(?:\([^)]+\))?\s*:/i.test(line)) {
+      continue;
+    }
+
     if (/^\d+\.\s*(Burmese|English|Vietnamese)/i.test(line)) {
       continue;
     }

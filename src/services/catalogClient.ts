@@ -211,10 +211,14 @@ async function fetchGitHubCatalogDirect(
   }
 }
 
+function isStaticProductionBuild(): boolean {
+  return Boolean(typeof import.meta !== "undefined" && import.meta.env?.PROD);
+}
+
 /**
  * Loads the dynamically discovered catalog.
  * Works both in local dev (/api/catalog) and 100% statically on GitHub Pages
- * (static assets-manifest.json merged with optional live GitHub tree).
+ * (static assets-manifest.json, plus live GitHub tree when Admin/forced/fallback).
  */
 export async function fetchCatalog(
   forceRefresh = false,
@@ -223,28 +227,31 @@ export async function fetchCatalog(
 ): Promise<CatalogResponse> {
   const target = repoTarget ?? detectDefaultRepoTarget();
 
-  // 1. Try local dev/server API if running under Express
-  try {
-    const qs = new URLSearchParams();
-    if (forceRefresh) qs.set("refresh", "1");
-    qs.set("owner", target.owner);
-    qs.set("repo", target.repo);
-    qs.set("branch", target.branch);
-    const res = await fetch(`/api/catalog?${qs.toString()}`, {
-      cache: forceRefresh ? "no-store" : "default",
-    });
-    if (res.ok) {
-      const contentType = res.headers.get("content-type") || "";
-      if (contentType.includes("application/json")) {
-        const data = (await res.json()) as CatalogResponse;
-        return normalizeCatalogUrls(data);
+  // 1. Try local dev/server API only when NOT running static GitHub Pages bundle
+  // DECISION (ADR-012): Avoid guaranteed 404 console error on /api/catalog in production Pages.
+  if (!isStaticProductionBuild()) {
+    try {
+      const qs = new URLSearchParams();
+      if (forceRefresh) qs.set("refresh", "1");
+      qs.set("owner", target.owner);
+      qs.set("repo", target.repo);
+      qs.set("branch", target.branch);
+      const res = await fetch(`/api/catalog?${qs.toString()}`, {
+        cache: forceRefresh ? "no-store" : "default",
+      });
+      if (res.ok) {
+        const contentType = res.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          const data = (await res.json()) as CatalogResponse;
+          return normalizeCatalogUrls(data);
+        }
       }
+    } catch {
+      // Static GitHub Pages mode: fall through cleanly
     }
-  } catch {
-    // Static GitHub Pages mode: fall through cleanly
   }
 
-  // 2. Static GitHub Pages mode: load build-time manifest + optional live GitHub tree merge
+  // 2. Static GitHub Pages mode: load build-time manifest + conditional live GitHub tree merge
   const localEntries: RawAssetEntry[] = [];
   try {
     const manifestRes = await fetch(resolvePublicUrl("/assets-manifest.json"), {
@@ -283,15 +290,18 @@ export async function fetchCatalog(
     // Continue to GitHub tree fallback
   }
 
-  // Always merge live GitHub repository tree with build-time manifest so large
-  // audio files hosted on GitHub (e.g. 3_burmese/*.mp3 and 001 EN/VI .wav) are
-  // never dropped even if a build environment lacked those binaries. Falls back
-  // gracefully to localEntries if GitHub API is offline or rate-limited.
-  const githubEntries = await fetchGitHubCatalogDirect(
-    target,
-    authToken,
-    forceRefresh || Boolean(authToken)
-  );
+  // DECISION (ADR-012): Build-time assets-manifest.json already contains all committed
+  // discourse assets on GitHub Pages. Only hit api.github.com when authenticated in Admin,
+  // explicitly refreshing, or if assets-manifest.json failed/returned empty (prevents 60/hr rate-limit & offline errors).
+  const shouldFetchGitHubTree =
+    Boolean(authToken) || forceRefresh || localEntries.length === 0;
+  const githubEntries = shouldFetchGitHubTree
+    ? await fetchGitHubCatalogDirect(
+        target,
+        authToken,
+        forceRefresh || Boolean(authToken)
+      )
+    : [];
   const merged = buildCatalogFromEntries(
     [...localEntries, ...githubEntries],
     `${target.owner}/${target.repo}`
@@ -450,8 +460,8 @@ async function fetchSingleText(
     if (text) return text;
   }
 
-  // 3. Express dev/server proxy route (/api/text)
-  if (ref.path) {
+  // 3. Express dev/server proxy route (/api/text — dev/Node server only)
+  if (!isStaticProductionBuild() && ref.path) {
     const qs = new URLSearchParams({ path: ref.path });
     if (target) {
       qs.set("owner", target.owner);
