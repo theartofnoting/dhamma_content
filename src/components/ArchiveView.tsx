@@ -362,14 +362,14 @@ export function ArchiveView({
                   onClick={() => onChangeAvailabilityFilter(f.id)}
                   className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1 font-medium transition-colors whitespace-nowrap ${
                     active
-                      ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                      ? "cta-gradient border-transparent font-semibold"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <span>{f.label}</span>
                   <span
                     className={`font-mono text-[11px] tabular-nums ${
-                      active ? "text-white/80" : "text-[var(--text-muted)]"
+                      active ? "opacity-80" : "text-[var(--text-muted)]"
                     }`}
                   >
                     ({f.count})
@@ -425,7 +425,7 @@ export function ArchiveView({
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="mt-4 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface)]"
+                className="mt-4 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface)]"
               >
                 {dict.clearFilters}
               </button>
@@ -544,8 +544,8 @@ export function ArchiveView({
                           title={`${langFullLabel(lang)}${audio.size > 0 ? ` (${formatFileSize(audio.size)})` : ""}`}
                           className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                             isPlayingThis
-                              ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                              : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                              ? "cta-gradient border-transparent font-semibold"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                           }`}
                         >
                           {isPlayingThis ? (

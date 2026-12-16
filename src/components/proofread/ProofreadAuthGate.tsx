@@ -21,7 +21,7 @@ export function ProofreadAuthGate({
 }: ProofreadAuthGateProps) {
   if (isChecking) {
     return (
-      <div className="mx-auto max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
+      <div className="mx-auto max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-8 text-center shadow-[var(--shadow-card)]">
         <Loader2
           className="mx-auto h-7 w-7 animate-spin text-[var(--accent)]"
           aria-hidden="true"
@@ -34,10 +34,10 @@ export function ProofreadAuthGate({
   }
 
   return (
-    <div className="mx-auto max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 sm:p-10">
+    <div className="mx-auto max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-8 shadow-[var(--shadow-card)] sm:p-10">
       {deniedInfo ? (
         <div className="space-y-4">
-          <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+          <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-amber-950/60 text-amber-200">
             <ShieldAlert className="h-5 w-5" aria-hidden="true" />
           </div>
           <h1 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
@@ -47,14 +47,14 @@ export function ProofreadAuthGate({
             {deniedInfo.reason === "inactive" ? t.deniedInactive : t.deniedBody}
           </p>
           {deniedInfo.email && (
-            <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 font-mono text-xs text-[var(--text-secondary)]">
+            <p className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono text-xs text-[var(--text-secondary)]">
               {deniedInfo.email}
             </p>
           )}
           <button
             type="button"
             onClick={onGoogleSignIn}
-            className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+            className="cta-gradient mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold"
           >
             {t.deniedTryAnother}
           </button>
@@ -74,14 +74,14 @@ export function ProofreadAuthGate({
           </div>
           <p className="text-xs text-[var(--text-muted)]">{t.scopeNotice}</p>
           {authError && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+            <p className="rounded-lg border border-rose-400/30 bg-rose-950/50 px-3.5 py-2.5 text-xs text-rose-200">
               {authError}
             </p>
           )}
           <button
             type="button"
             onClick={onGoogleSignIn}
-            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-lg bg-[var(--accent)] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+            className="cta-gradient inline-flex min-h-[46px] w-full items-center justify-center gap-2.5 rounded-lg px-5 py-3 text-sm font-semibold"
           >
             {t.loginButton}
           </button>

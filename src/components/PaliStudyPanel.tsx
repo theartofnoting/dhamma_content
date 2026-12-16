@@ -373,7 +373,7 @@ export function PaliStudyPanel({
     <div
       className={
         mode === "modal"
-          ? "flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] shadow-2xl"
+          ? "flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[var(--shadow-card)]"
           : "mx-auto max-w-[1240px] px-4 py-10 sm:px-8 sm:py-12"
       }
     >
@@ -413,7 +413,7 @@ export function PaliStudyPanel({
               type="button"
               onClick={onClose}
               aria-label={labels.close}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -455,7 +455,7 @@ export function PaliStudyPanel({
                 }}
                 className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? "bg-[var(--accent)] text-white"
+                    ? "cta-gradient font-semibold"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -713,7 +713,7 @@ export function PaliStudyPanel({
                       handleNextCard();
                     }
                   }}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-95"
+                  className="cta-gradient inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold"
                 >
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{labels.markMastered}</span>
@@ -725,7 +725,7 @@ export function PaliStudyPanel({
           /* QUICK 4-CHOICE QUIZ VIEW */
           <div className="mx-auto max-w-2xl">
             {quizFinished || !currentQuestion ? (
-              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 p-8 text-center">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-8 text-center shadow-[var(--shadow-card)]">
                 <p className="text-xs font-medium text-[var(--accent)]">
                   {labels.quizSummaryTitle}
                 </p>
@@ -738,7 +738,7 @@ export function PaliStudyPanel({
                 <button
                   type="button"
                   onClick={resetQuiz}
-                  className="mt-6 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-5 py-2 text-xs font-medium text-white transition-opacity hover:opacity-95"
+                  className="cta-gradient mt-6 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-5 py-2 text-xs font-semibold"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{labels.quizRetry}</span>
@@ -755,7 +755,7 @@ export function PaliStudyPanel({
                   </span>
                 </div>
 
-                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/45 p-6 sm:p-7">
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-card)] sm:p-7">
                   <p className="text-xs font-medium text-[var(--text-muted)]">
                     {currentQuestion.direction === "pali-to-meaning"
                       ? labels.quizPromptPali
@@ -799,17 +799,17 @@ export function PaliStudyPanel({
                         opt.id === currentQuestion.term.id;
 
                       let stateClass =
-                        "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent-border)]";
+                        "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-border)]";
                       if (isAnswered) {
                         if (isCorrectOption) {
                           stateClass =
                             "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]";
                         } else if (isSelected) {
                           stateClass =
-                            "border-red-300 bg-red-50/70 text-[var(--text-secondary)]";
+                            "border-rose-400/40 bg-rose-950/45 text-[var(--text-primary)]";
                         } else {
                           stateClass =
-                            "border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 text-[var(--text-muted)]";
+                            "border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 text-[var(--text-muted)]";
                         }
                       }
 
@@ -887,7 +887,7 @@ export function PaliStudyPanel({
                             setSelectedOptionId(null);
                           }
                         }}
-                        className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-95 whitespace-nowrap"
+                        className="cta-gradient inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold whitespace-nowrap"
                       >
                         <span>
                           {quizIndex + 1 >= quizQuestions.length
@@ -910,7 +910,7 @@ export function PaliStudyPanel({
               return (
                 <article
                   key={term.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5"
+                  className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-card)]"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
@@ -940,7 +940,7 @@ export function PaliStudyPanel({
                         aria-pressed={isMastered}
                         className={`inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
                           isMastered
-                            ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                            ? "cta-gradient border-transparent font-semibold"
                             : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-border)]"
                         }`}
                       >

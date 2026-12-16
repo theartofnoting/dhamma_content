@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<
     if (this.state.hasError) {
       return (
         <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-6 py-12 text-center text-[var(--text-primary)]">
-          <div className="max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
+          <div className="max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-8 shadow-[var(--shadow-card)]">
             <h1 className="font-serif text-2xl font-medium">
               Something went wrong
             </h1>
@@ -37,7 +37,7 @@ export class ErrorBoundary extends Component<
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-5 inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-hover)]"
+              className="cta-gradient mt-5 inline-flex min-h-[40px] items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold"
             >
               Reload page
             </button>

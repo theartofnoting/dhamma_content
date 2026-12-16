@@ -251,7 +251,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           );
 
           const prerenderHtml = [
-            `<main style="max-width:860px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">`,
+            `<main style="max-width:860px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#f8eff3;background:#140b0f">`,
             `<nav aria-label="Breadcrumb"><a href="/">Vipassana Bhavana</a> / <a href="${isPractice ? '/tips' : '/discourses'}">${isPractice ? 'Sổ tay thực hành' : 'Pháp thoại'}</a></nav>`,
             `<h1>${escapeHtml(displayTitle)}</h1>`,
             engSummary.title && engSummary.title !== displayTitle
@@ -324,7 +324,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           priority: '1.0',
           changefreq: 'weekly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Vipassana Bhavana — Pháp Thoại &amp; Sổ Tay Thực Hành Minh Sát</h1><p>Thư viện Pháp thoại Theravāda ba ngôn ngữ Việt, Anh, Miến Điện kèm pháp âm, sổ tay thực hành thiền Minh Sát và lịch các hoạt động cộng đồng.</p><h2>Pháp thoại</h2>${listHtml(discourseLinks)}<h2>Sổ tay thực hành</h2>${listHtml(practiceLinks)}</main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#f8eff3;background:#140b0f">${navLinksHtml}<h1>Vipassana Bhavana — Pháp Thoại &amp; Sổ Tay Thực Hành Minh Sát</h1><p>Thư viện Pháp thoại Theravāda ba ngôn ngữ Việt, Anh, Miến Điện kèm pháp âm, sổ tay thực hành thiền Minh Sát và lịch các hoạt động cộng đồng.</p><h2>Pháp thoại</h2>${listHtml(discourseLinks)}<h2>Sổ tay thực hành</h2>${listHtml(practiceLinks)}</main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'WebSite',
@@ -345,7 +345,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           priority: '0.9',
           changefreq: 'weekly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Pháp thoại Minh Sát</h1>${listHtml(discourseLinks)}</main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#f8eff3;background:#140b0f">${navLinksHtml}<h1>Pháp thoại Minh Sát</h1>${listHtml(discourseLinks)}</main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
@@ -363,7 +363,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           priority: '0.8',
           changefreq: 'monthly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Dòng thiền &amp; Chư vị Thiền sư</h1><p>Truyền thừa giáo pháp và hồ sơ các dòng thiền Minh Sát tại Vipassana Bhavana.</p></main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#f8eff3;background:#140b0f">${navLinksHtml}<h1>Dòng thiền &amp; Chư vị Thiền sư</h1><p>Truyền thừa giáo pháp và hồ sơ các dòng thiền Minh Sát tại Vipassana Bhavana.</p></main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
@@ -381,7 +381,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           priority: '0.9',
           changefreq: 'weekly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Sổ tay thực hành Minh Sát</h1>${listHtml(practiceLinks)}</main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#f8eff3;background:#140b0f">${navLinksHtml}<h1>Sổ tay thực hành Minh Sát</h1>${listHtml(practiceLinks)}</main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
@@ -399,7 +399,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           priority: '0.7',
           changefreq: 'weekly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Lịch các hoạt động</h1><p>Theo dõi lịch khóa thiền và các buổi sinh hoạt cộng đồng tại Vipassana Bhavana.</p></main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#f8eff3;background:#140b0f">${navLinksHtml}<h1>Lịch các hoạt động</h1><p>Theo dõi lịch khóa thiền và các buổi sinh hoạt cộng đồng tại Vipassana Bhavana.</p></main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
@@ -417,7 +417,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           priority: '0.6',
           changefreq: 'monthly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Biểu mẫu</h1><p>Đăng ký tham dự và kết nối cộng đồng thực hành Minh Sát.</p></main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#f8eff3;background:#140b0f">${navLinksHtml}<h1>Biểu mẫu</h1><p>Đăng ký tham dự và kết nối cộng đồng thực hành Minh Sát.</p></main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'WebPage',

@@ -85,7 +85,7 @@ export function GeminiCorrectionDatasetCard({
   };
 
   return (
-    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6">
+    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-card)] sm:p-6">
       <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">
@@ -104,7 +104,7 @@ export function GeminiCorrectionDatasetCard({
             type="button"
             disabled={allCorrectionEntries.length === 0}
             onClick={() => void handleCopyGeminiPrompt()}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+            className="cta-gradient inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold disabled:opacity-50"
           >
             {copiedGeminiPrompt ? (
               <>
@@ -123,7 +123,7 @@ export function GeminiCorrectionDatasetCard({
             type="button"
             disabled={allCorrectionEntries.length === 0}
             onClick={handleDownloadGeminiMarkdown}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] disabled:opacity-50"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] disabled:opacity-50"
           >
             <FileText className="h-3.5 w-3.5 text-[var(--text-muted)]" />
             <span>Download .md Guide</span>
@@ -133,7 +133,7 @@ export function GeminiCorrectionDatasetCard({
             type="button"
             disabled={allCorrectionEntries.length === 0}
             onClick={handleDownloadGeminiJsonl}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] disabled:opacity-50"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)] disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5 text-[var(--text-muted)]" />
             <span>Download .jsonl</span>
@@ -201,17 +201,17 @@ export function GeminiCorrectionDatasetCard({
                 {recurringMistakes.slice(0, 12).map((pattern) => (
                   <tr
                     key={`${pattern.misheard}=>${pattern.corrected}`}
-                    className="bg-[var(--bg-canvas)]"
+                    className="bg-[var(--bg-elevated)]"
                   >
                     <td
                       lang="my"
-                      className="px-3.5 py-2.5 leading-[1.8] text-[#991B1B]"
+                      className="px-3.5 py-2.5 leading-[1.8] text-rose-300"
                     >
                       {pattern.misheard}
                     </td>
                     <td
                       lang="my"
-                      className="px-3.5 py-2.5 font-medium leading-[1.8] text-[#065F46]"
+                      className="px-3.5 py-2.5 font-medium leading-[1.8] text-emerald-300"
                     >
                       {pattern.corrected}
                     </td>
