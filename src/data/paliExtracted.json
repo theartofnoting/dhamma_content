@@ -1603,5 +1603,437 @@
       "အနုလောမဉာဏ်",
       "အနုလောမ"
     ]
+  },
+  {
+    "id": "veramani",
+    "pali": "Veramaṇī",
+    "burmese": "ဝေရမဏိ",
+    "englishTerm": "Abstaining / Refraining",
+    "vietnameseTerm": "Nguyện tránh xa",
+    "phoneticEn": "veh-rah-mah-NEE",
+    "phoneticVi": "Vê-ra-ma-ni",
+    "phoneticMy": "way-ya-ma-nee",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Sự tự nguyện tránh xa, kiêng cữ hành vi bất thiện trong từng điều học giới.",
+      "en": "Intentional abstinence or refraining from unwholesome deeds in each training precept.",
+      "my": "မကောင်းမှု အကုသိုလ်တို့မှ ရှောင်ကြဉ်ခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Trong lễ thọ giới, quán rõ ý nghĩa tránh xa giúp giới hạnh được giữ gìn bằng trí tuệ thay vì hình thức.",
+      "en": "Understanding the vow to refrain deepens moral restraint from habit into mindful intention.",
+      "my": "သီလဆောက်တည်ရာ၌ ရှောင်ကြဉ်လိုသော စေတနာကို ထင်ရှားစွာ နှလုံးသွင်းပါ။"
+    },
+    "patterns": [
+      "Veramaṇī",
+      "veramaṇī",
+      "veramani",
+      "ဝေရမဏိ"
+    ]
+  },
+  {
+    "id": "samadiyami",
+    "pali": "Samādiyāmi",
+    "burmese": "သမာဒိယာမိ",
+    "englishTerm": "I undertake (the precept)",
+    "vietnameseTerm": "Con xin trọn vẹn thọ trì",
+    "phoneticEn": "sah-maa-dee-YAA-mee",
+    "phoneticVi": "Sa-ma-đi-da-mi",
+    "phoneticMy": "tha-ma-dee-ya-mee",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Lời phát nguyện trang nghiêm nhận lãnh và trọn vẹn tuân giữ học giới (không đọc nhầm thành samādhi).",
+      "en": "The liturgical pledge 'I undertake to observe' each moral training precept cleanly.",
+      "my": "သိက္ခာပုဒ်ကို ကောင်းစွာ ခံယူဆောက်တည်ပါ၏ ဟု ကတိသစ္စာပြုခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Phát nguyện rõ ràng từ đáy lòng để từng điều giới trở thành hàng rào bảo vệ tâm thiền.",
+      "en": "Recite the undertaking with sincere resolve so morality protects every moment of mindfulness.",
+      "my": "သမာဒိယာမိ ဟု ရွတ်ဆိုတိုင်း မိမိစိတ်ဖြင့် လေးနက်စွာ ဆောက်တည်ပါ။"
+    },
+    "patterns": [
+      "Samādiyāmi",
+      "samādiyāmi",
+      "samadiyami",
+      "သမာဒိယာမိ"
+    ]
+  },
+  {
+    "id": "byasana",
+    "pali": "Byasana",
+    "burmese": "ဗျသန",
+    "englishTerm": "Misfortune / Loss",
+    "vietnameseTerm": "Ngũ nạn / Điều bất hạnh",
+    "phoneticEn": "byah-SAH-nah",
+    "phoneticVi": "Bia-sa-na",
+    "phoneticMy": "bya-tha-na",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Năm điều suy vong bất hạnh (mất quyến thuộc, mất tài sản, bệnh tật, phá giới, tà kiến) thường được cầu nguyện thoát khỏi trong lễ thọ giới.",
+      "en": "The five misfortunes or losses—of kin, wealth, health, virtue, and right view—from which practitioners pray to be freed.",
+      "my": "ဉာတိ၊ ဘောဂ၊ ရောဂါ၊ သီလ၊ ဒိဋ္ဌိ ဟူသော ပျက်စီးဆုံးရှုံးခြင်း ဗျသနတရားငါးပါး။"
+    },
+    "practiceNote": {
+      "vi": "Tai họa lớn nhất trong năm điều là mất giới hạnh và tà kiến; giữ giới và chánh niệm bảo vệ ta khỏi mọi suy vong.",
+      "en": "Loss of virtue and right view are the gravest misfortunes; steadfast sīla and mindfulness guard against both.",
+      "my": "သီလဗျသနနှင့် ဒိဋ္ဌိဗျသန မဖြစ်စေရန် သီလနှင့် သတိတရားကို အမြဲစောင့်ထိန်းပါ။"
+    },
+    "patterns": [
+      "Byasana",
+      "byasana",
+      "ဗျသန"
+    ]
+  },
+  {
+    "id": "upasampada",
+    "pali": "Upasampadā",
+    "burmese": "ဥပသမ္ပဒါ",
+    "englishTerm": "Higher monastic ordination",
+    "vietnameseTerm": "Lễ Thọ Cụ Túc Giới (Đại giới)",
+    "phoneticEn": "oo-pah-sahm-pah-DAA",
+    "phoneticVi": "U-pa-săm-pa-đa",
+    "phoneticMy": "oo-pa-than-pa-da",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Nghi thức thọ đại giới chính thức trở thành Tỳ-kheo (Bhikkhu) trong Tăng đoàn thanh tịnh theo Luật tạng.",
+      "en": "The formal higher ordination ceremony establishing full status as a Bhikkhu within a valid monastic Sangha.",
+      "my": "သိမ်အတွင်း၌ ရဟန်းအဖြစ်သို့ တရားဝင် မြင့်တက်ခံယူသော ဥပသမ္ပဒကံ။"
+    },
+    "practiceNote": {
+      "vi": "Đại giới là nền tảng giới đức trang nghiêm để hành giả xuất gia chuyên tâm tu tập giải thoát.",
+      "en": "Higher ordination grounds monastic life in Vinaya discipline so insight meditation can mature safely.",
+      "my": "ရဟန်းသိက္ခာကို ရိုသေလေးစား၍ ဝိပဿနာတရားကို ကြိုးစားအားထုတ်ပါ။"
+    },
+    "patterns": [
+      "Upasampadā",
+      "upasampadā",
+      "upasampada",
+      "ဥပသမ္ပဒါ"
+    ]
+  },
+  {
+    "id": "sima",
+    "pali": "Sīmā",
+    "burmese": "သိမ်",
+    "englishTerm": "Ordination boundary / Hall",
+    "vietnameseTerm": "Giới trường (Sīmā)",
+    "phoneticEn": "SEE-maa",
+    "phoneticVi": "Si-ma",
+    "phoneticMy": "thein",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Khu vực ranh giới được Tăng già kiết giới đúng Luật để cử hành các Tăng sự trọng đại như truyền đại giới và Bố-tát.",
+      "en": "A formally consecrated monastic boundary hall established according to the Vinaya for valid Sangha acts and ordinations.",
+      "my": "သံဃာ့ကံကြီးငယ်နှင့် ရဟန်းခံပွဲများ ပြုလုပ်ရန် ဝိနည်းတော်နှင့်အညီ သမုတ်ထားသော သိမ်နယ်မြေ။"
+    },
+    "practiceNote": {
+      "vi": "Sự thanh tịnh của giới trường bảo đảm tính hợp pháp và trang nghiêm của Tăng đoàn trong truyền thống Theravāda.",
+      "en": "Properly demarcated sīmā boundaries preserve unbroken monastic lineage purity across Theravāda history.",
+      "my": "သိမ်သမုတ်မှု စင်ကြယ်ခြင်းသည် သာသနာတော် တည်တံ့စေသော အခြေခံအုတ်မြစ်ဖြစ်သည်။"
+    },
+    "patterns": [
+      "Sīmā",
+      "sīmā",
+      "Saṅghāsīmā",
+      "sima",
+      "သိမ်"
+    ]
+  },
+  {
+    "id": "sanghadisesa",
+    "pali": "Saṅghādisesa",
+    "burmese": "သံဃာဒိသိသ်",
+    "englishTerm": "Severe monastic offense",
+    "vietnameseTerm": "Tội Tăng Tàng (Saṅghādisesa)",
+    "phoneticEn": "sung-gaa-dee-SAY-sah",
+    "phoneticVi": "Săng-ga-đi-sê-sa",
+    "phoneticMy": "thun-ga-dee-thayk",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Nhóm 13 trọng giới đứng sau Pārājika đòi hỏi có sự họp Tăng để sám hối và phục hồi thanh tịnh.",
+      "en": "The class of thirteen serious monastic offenses requiring formal Sangha suspension and rehabilitation procedures.",
+      "my": "ပါရာဇိကပြီးလျှင် အကြီးလေးဆုံးဖြစ်၍ သံဃာအစည်းအဝေးဖြင့် ကုစားရသော သံဃာဒိသိသ်အာပတ်။"
+    },
+    "practiceNote": {
+      "vi": "Hộ trì thân khẩu chặt chẽ giúp người tu giữ giới thể thanh tịnh, không vướng bận hối hận khi ngồi thiền.",
+      "en": "Guarding speech and conduct keeps conscience clear so concentration develops effortlessly.",
+      "my": "အာပတ်ကြီးငယ်များ မသင့်ရအောင် သတိဖြင့် စောင့်စည်းနေထိုင်ပါ။"
+    },
+    "patterns": [
+      "Saṅghādisesa",
+      "saṅghādisesa",
+      "sanghadisesa",
+      "သံဃာဒိသိသ်"
+    ]
+  },
+  {
+    "id": "visuddhimagga",
+    "pali": "Visuddhimagga",
+    "burmese": "ဝိသုဒ္ဓိမဂ်",
+    "englishTerm": "The Path of Purification",
+    "vietnameseTerm": "Thanh Tịnh Đạo",
+    "phoneticEn": "vee-sood-dhee-MAHG-gah",
+    "phoneticVi": "Vi-sút-đi-mắc-ga",
+    "phoneticMy": "wee-thoke-dee-met",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Bộ luận thư kinh điển của Ngài Buddhaghosa hệ thống hóa trọn vẹn Giới, Định, Tuệ và bảy thanh tịnh cùng bốn mươi đề mục thiền.",
+      "en": "The monumental Theravāda treatise by Ācariya Buddhaghosa systematizing morality, concentration, wisdom, forty meditation subjects, and the seven purifications.",
+      "my": "သီလ၊ သမာဓိ၊ ပညာနှင့် ကမ္မဋ္ဌာန်း ၄၀ တို့ကို စနစ်တကျ ဖွင့်ဆိုပြသော ဝိသုဒ္ဓိမဂ်ကျမ်း။"
+    },
+    "practiceNote": {
+      "vi": "Dùng Thanh Tịnh Đạo làm bản đồ kiểm chứng lộ trình tuệ giác sau khi đã trực tiếp thực hành trên thân tâm.",
+      "en": "Use the Visuddhimagga as a clear map of the stages of insight rather than mere academic memorization.",
+      "my": "ဝိသုဒ္ဓိမဂ်ကျမ်းလာ ကျင့်စဉ်အဆင့်ဆင့်ကို လက်တွေ့ရှုမှတ်မှုဖြင့် တိုက်ဆိုင်စစ်ဆေးပါ။"
+    },
+    "patterns": [
+      "Visuddhimagga",
+      "visuddhimagga",
+      "ဝိသုဒ္ဓိမဂ်"
+    ]
+  },
+  {
+    "id": "atthakatha",
+    "pali": "Aṭṭhakathā",
+    "burmese": "အဋ္ဌကထာ",
+    "englishTerm": "Theravāda Commentary",
+    "vietnameseTerm": "Chú giải (Aṭṭhakathā)",
+    "phoneticEn": "aht-thah-kah-THAA",
+    "phoneticVi": "Át-tha-ca-tha",
+    "phoneticMy": "at-hta-ka-hta",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Bộ Chú giải kinh điển Tam Tạng giải thích chi tiết nghĩa lý thâm sâu và pháp hành của các bài kinh Pāli.",
+      "en": "Traditional Theravāda commentaries elucidating the exact doctrinal and practical meaning of the Pāli Canon.",
+      "my": "ပါဠိတော်ကျမ်းဂန်များ၏ အဓိပ္ပာယ်ကို ရှင်းလင်းဖွင့်ဆိုသော အဋ္ဌကထာကျမ်းများ။"
+    },
+    "practiceNote": {
+      "vi": "Đối chiếu kinh nghiệm thực hành với Kinh tạng và Chú giải giúp hành giả đi đúng đường lối chánh thống.",
+      "en": "Cross-checking practice against both the Suttas and Commentaries safeguards authentic Vipassanā realization.",
+      "my": "ပါဠိတော်နှင့် အဋ္ဌကထာတို့ကို မှီငြမ်း၍ မိမိအားထုတ်မှုကို မှန်ကန်စွာ ထိန်းကျောင်းပါ။"
+    },
+    "patterns": [
+      "Aṭṭhakathā",
+      "aṭṭhakathā",
+      "atthakatha",
+      "အဋ္ဌကထာ"
+    ]
+  },
+  {
+    "id": "adhitthana",
+    "pali": "Adhiṭṭhāna",
+    "burmese": "အဓိဋ္ဌာန်",
+    "englishTerm": "Firm determination",
+    "vietnameseTerm": "Quyết định (Nguyện lực)",
+    "phoneticEn": "ah-dit-THAA-nah",
+    "phoneticVi": "A-đít-tha-na",
+    "phoneticMy": "ah-dayk-htan",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Sự phát nguyện kiên cố, không lay chuyển ý chí trước chướng ngại để hoàn thành thời khóa hành thiền hoặc mục tiêu tu tập.",
+      "en": "Unwavering determination and resolute commitment to carry through meditation vows and wholesome practice.",
+      "my": "မဆုတ်မနစ်သော စိတ်ပိုင်းဖြတ်မှုဖြင့် ခိုင်မြဲစွာ ဆောက်တည်သော အဓိဋ္ဌာန်ပါရမီ။"
+    },
+    "practiceNote": {
+      "vi": "Khi giữ tâm quyết định ngồi yên vững chãi và ghi nhận liên tục, năng lượng tinh tấn và định lực tăng trưởng nhanh chóng.",
+      "en": "Sitting with calm resolve for a set period without fidgeting builds patience and steady mindfulness.",
+      "my": "သတ်မှတ်ထားသော အချိန်အတွင်း မလှုပ်မရှား သည်းခံရှုမှတ်ရန် အဓိဋ္ဌာန်ထားပါ။"
+    },
+    "patterns": [
+      "Adhiṭṭhāna",
+      "adhiṭṭhāna",
+      "adhitthana",
+      "အဓိဋ္ဌာန်"
+    ]
+  },
+  {
+    "id": "samatha-yanika",
+    "pali": "Samatha-yānika",
+    "burmese": "သမထယာနိက",
+    "englishTerm": "Vehicle of serenity",
+    "vietnameseTerm": "Hành giả nương Chỉ tu tập",
+    "phoneticEn": "SAH-mah-thah YAA-nee-kah",
+    "phoneticVi": "Sa-ma-tha da-ni-ca",
+    "phoneticMy": "tha-ma-hta ya-nee-ka",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Bậc hành giả lấy thiền chỉ (samatha) hoặc thiền định sâu làm cỗ xe nền tảng trước khi chuyển sang quán tuệ minh sát.",
+      "en": "A practitioner who uses serenity meditation and absorption (samatha) as the initial vehicle before turning to Vipassanā.",
+      "my": "သမထဈာန်သမာဓိကို ဦးစွာတည်ဆောက်၍ ဝိပဿနာသို့ ကူးတက်သော ယောဂီလမ်းစဉ်။"
+    },
+    "practiceNote": {
+      "vi": "Dù khởi đầu bằng thiền chỉ hay thiền quán thuần túy, cuối cùng vẫn phải quán tam tướng nơi danh sắc mới giải thoát.",
+      "en": "Whether starting with deep serenity or bare insight, liberation still requires seeing anicca, dukkha, and anattā directly.",
+      "my": "သမထသမာဓိကို အခြေခံသော်လည်း နိဗ္ဗာန်ရောက်ရန် ဝိပဿနာဉာဏ်သို့ မလွဲမသွေ တက်လှမ်းရမည်။"
+    },
+    "patterns": [
+      "Samatha-yānika",
+      "samatha-yānika",
+      "Samatha-yanika",
+      "သမထယာနိက"
+    ]
+  },
+  {
+    "id": "vipassana-yanika",
+    "pali": "Vipassanā-yānika",
+    "burmese": "ဝိပဿနာယာနိက",
+    "englishTerm": "Vehicle of pure insight",
+    "vietnameseTerm": "Hành giả Thuần quán",
+    "phoneticEn": "vee-PAH-sah-naa YAA-nee-kah",
+    "phoneticVi": "Vi-pát-sa-na da-ni-ca",
+    "phoneticMy": "wee-pa-tha-na ya-nee-ka",
+    "category": "insight",
+    "meaning": {
+      "vi": "Bậc hành giả đi thẳng vào chánh niệm Tứ Niệm Xứ trên bốn đại và danh sắc ngay từ đầu với sát-na định (khaṇika-samādhi).",
+      "en": "A practitioner of pure insight who directly observes changing mind-and-matter phenomena using momentary concentration.",
+      "my": "သမထဈာန်ကို သီးခြားမတည်ဘဲ ခဏိကသမာဓိဖြင့် ရုပ်နာမ်ဖြစ်ပျက်ကို တိုက်ရိုက်ရှုမှတ်သော လမ်းစဉ်။"
+    },
+    "practiceNote": {
+      "vi": "Đây là phương pháp trực tiếp của truyền thống Mahāsi và Aung Thu Kha: hay biết rõ thực tại ngay khi tiếp xúc.",
+      "en": "This direct Satipaṭṭhāna approach notes rising, falling, sensations, and thoughts right as they arise.",
+      "my": "ဖောင်းတယ်၊ ပိန်တယ် စသော ပစ္စုပ္ပန်ရုပ်နာမ်ကို ချက်ချင်း သတိကပ်ရှုမှတ်ခြင်းသည် ဝိပဿနာယာနိက ဖြစ်သည်။"
+    },
+    "patterns": [
+      "Vipassanā-yānika",
+      "vipassanā-yānika",
+      "Vipassana-yanika",
+      "ဝိပဿနာယာနိက"
+    ]
+  },
+  {
+    "id": "sasana",
+    "pali": "Sāsana",
+    "burmese": "သာသနာ",
+    "englishTerm": "Dispensation of the Buddha",
+    "vietnameseTerm": "Giáo pháp / Chánh pháp (Sāsana)",
+    "phoneticEn": "SAA-sah-nah",
+    "phoneticVi": "Sa-sa-na",
+    "phoneticMy": "tha-dha-na",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Toàn bộ di sản Chánh pháp gồm Pháp học (pariyatti), Pháp hành (paṭipatti) và Pháp thành (paṭivedha) do Đức Phật khai mở.",
+      "en": "The Buddha's complete dispensation encompassing scriptural learning, direct meditation practice, and awakening.",
+      "my": "ပရိယတ္တိ၊ ပဋိပတ္တိ၊ ပဋိဝေဓ ဟူသော မြတ်စွာဘုရားရှင်၏ သာသနာတော်သုံးရပ်။"
+    },
+    "practiceNote": {
+      "vi": "Hộ trì và làm hưng thịnh Giáo pháp chân thật nhất chính là tự mình tinh tấn thực hành Tứ Niệm Xứ.",
+      "en": "The highest way to honor and uphold the Sāsana is to practice Satipaṭṭhāna wholeheartedly in daily life.",
+      "my": "သာသနာတော်ကို စောင့်ရှောက်ခြင်းအစစ်မှာ ကိုယ်တိုင် သတိပဋ္ဌာန်တရားကို ကျင့်ကြံအားထုတ်ခြင်းဖြစ်သည်။"
+    },
+    "patterns": [
+      "Sāsana",
+      "sāsana",
+      "sāsanā",
+      "sasana",
+      "သာသနာ"
+    ]
+  },
+  {
+    "id": "vedana",
+    "pali": "Vedanā",
+    "burmese": "ဝေဒနာ",
+    "englishTerm": "Feeling / Sensation",
+    "vietnameseTerm": "Cảm thọ",
+    "phoneticEn": "veh-dah-NAA",
+    "phoneticVi": "Vê-đa-na",
+    "phoneticMy": "way-da-na",
+    "category": "mind",
+    "meaning": {
+      "vi": "Sự cảm nhận dễ chịu (lạc), khó chịu (khổ) hoặc trung tính (xả) phát sinh khi sáu căn tiếp xúc với trần cảnh.",
+      "en": "Pleasant, painful, or neutral feeling tone arising whenever sense doors meet their objects.",
+      "my": "သုခ၊ ဒုက္ခ၊ ဥပေက္ခာ ဟူသော ခံစားမှုသဘော ဝေဒနာတရား။"
+    },
+    "practiceNote": {
+      "vi": "Đừng phản ứng thích hay ghét với cảm thọ; ghi nhận thuần túy sự nóng, nhức, buốt để cắt đứt vòng duyên khởi tại thọ.",
+      "en": "Note pain, heat, or pleasure objectively without craving or aversion to break Dependent Origination right at feeling.",
+      "my": "ဝေဒနာပေါ်လာလျှင် တဏှာဒေါသမကပ်ဘဲ ခံစားမှုသဘောသက်သက်ကိုသာ မှတ်ပါ။"
+    },
+    "patterns": [
+      "Vedanā",
+      "vedanā",
+      "vedana",
+      "ဝေဒနာ"
+    ]
+  },
+  {
+    "id": "patthana",
+    "pali": "Paṭṭhāna",
+    "burmese": "ပဋ္ဌာန်း",
+    "englishTerm": "Conditional Relations",
+    "vietnameseTerm": "Bộ Vị Trí / Duyên Hệ (Paṭṭhāna)",
+    "phoneticEn": "paht-THAA-nah",
+    "phoneticVi": "Pát-tha-na",
+    "phoneticMy": "pa-htan",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Bộ thứ bảy và sâu sắc nhất trong Tạng Vi Diệu Pháp trình bày 24 mối tương quan nhân duyên vận hành giữa danh và sắc.",
+      "en": "The seventh and deepest treatise of the Abhidhamma Piṭaka analyzing the twenty-four conditional relations governing mind and matter.",
+      "my": "အဘိဓမ္မာခုနစ်ကျမ်းတွင် အနက်နဲဆုံးဖြစ်၍ ၂၄ ပစ္စည်းကို ဟောကြားသော ပဋ္ဌာန်းကျမ်းတော်ကြီး။"
+    },
+    "practiceNote": {
+      "vi": "Thấy rõ mọi tâm và sắc đều sinh khởi nương vào nhân duyên giúp phá tan ảo tưởng về một cái tôi độc lập.",
+      "en": "Recognizing that mind and body arise strictly from conditions dissolves the illusion of an independent self.",
+      "my": "အကြောင်းအကျိုး ဆက်စပ်ဖြစ်ပျက်နေသော ပစ္စည်းတရားများကို ဉာဏ်ဖြင့် ဆင်ခြင်ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Paṭṭhāna",
+      "paṭṭhāna",
+      "patthana",
+      "ပဋ္ဌာန်း"
+    ]
+  },
+  {
+    "id": "metta",
+    "pali": "Mettā",
+    "burmese": "မေတ္တာ",
+    "englishTerm": "Loving-kindness",
+    "vietnameseTerm": "Tâm Từ (Mettā)",
+    "phoneticEn": "MET-taa",
+    "phoneticVi": "Mét-ta",
+    "phoneticMy": "myayk-ta",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Tình thương vô điều kiện mong cầu mọi chúng sinh được an vui, không oán hờn hay dính mắc ích kỷ.",
+      "en": "Unconditional goodwill wishing all beings happiness and peace, free from resentment or selfish attachment.",
+      "my": "သတ္တဝါအားလုံး ချမ်းသာပါစေ ဟု စိတ်စေတနာ ဖြူစင်စွာ ပွားများသော မေတ္တာတရား။"
+    },
+    "practiceNote": {
+      "vi": "Rải tâm từ trước và sau mỗi thời thiền giúp làm dịu sân hận, tạo môi trường nội tâm an hòa để tuệ Minh sát phát triển.",
+      "en": "Radiating loving-kindness before and after sitting softens aversion and prepares a calm heart for Vipassanā.",
+      "my": "တရားမထိုင်မီနှင့် ထိုင်ပြီးတိုင်း မေတ္တာပို့သခြင်းဖြင့် ဒေါသကင်းစင်ပြီး စိတ်အေးချမ်းစေပါ။"
+    },
+    "patterns": [
+      "Mettā",
+      "mettā",
+      "metta",
+      "မေတ္တာ"
+    ]
+  },
+  {
+    "id": "ratana",
+    "pali": "Ratanā",
+    "burmese": "ရတနာ",
+    "englishTerm": "Jewel / Triple Gem",
+    "vietnameseTerm": "Bảo vật (Tam Bảo)",
+    "phoneticEn": "rah-tah-NAA",
+    "phoneticVi": "Ra-ta-na",
+    "phoneticMy": "ya-da-na",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Ngôi báu quý giá bậc nhất trong thế gian gồm Phật Bảo, Pháp Bảo và Tăng Bảo là chỗ nương tựa thanh tịnh cho người tu.",
+      "en": "Precious spiritual jewel—referring to the Triple Gem of Buddha, Dhamma, and Sangha as the supreme refuge.",
+      "my": "ဘုရား၊ တရား၊ သံဃာ ဟူသော အမြတ်ဆုံး ရတနာသုံးပါး။"
+    },
+    "practiceNote": {
+      "vi": "Nuôi dưỡng lòng tôn kính sâu xa đối với Tam Bảo trước mỗi buổi lễ thọ giới giúp tâm sáng trong và định tĩnh.",
+      "en": "Cultivating reverence toward the Triple Gem before undertaking precepts steadies faith and clarity.",
+      "my": "ရတနာသုံးပါးကို ရိုသေမြတ်နိုးစိတ်ဖြင့် သီလနှင့် ဘာဝနာကို အားထုတ်ပါ။"
+    },
+    "patterns": [
+      "Ratanā",
+      "ratanā",
+      "ratana",
+      "ရတနာ"
+    ]
   }
 ]

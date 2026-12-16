@@ -47,6 +47,7 @@ export interface RecurringMistakePattern {
   sampleTimestamp: string | null;
   sampleItemTitle: string;
   sampleContext: string;
+  sampleNote?: string;
 }
 
 export interface BatchedBurmeseFileUpdate {
@@ -295,6 +296,9 @@ export function extractRecurringMistakePatterns(
       if (!existing.sampleContext && entry.contextSnippet) {
         existing.sampleContext = entry.contextSnippet;
       }
+      if (!existing.sampleNote && entry.note) {
+        existing.sampleNote = entry.note;
+      }
     } else {
       map.set(key, {
         misheard: pair.misheard,
@@ -304,6 +308,7 @@ export function extractRecurringMistakePatterns(
         sampleTimestamp: entry.timestamp,
         sampleItemTitle: entry.itemTitle,
         sampleContext: entry.contextSnippet ?? "",
+        sampleNote: entry.note || undefined,
       });
     }
   }
@@ -439,38 +444,82 @@ export function buildGeminiBurmeseCorrectionGuideMarkdown(
   const recentExamples = entries.slice(-40).reverse();
 
   const lines: string[] = [
-    `# Gemini Burmese Dhamma Transcription Correction Guide`,
+    `# Gemini Burmese Dhamma Transcription, Translation & Pronunciation Guide`,
     ``,
-    `> Auto-generated from Sayadaw highlight-to-fix proofreading edits (zero PII). Last updated: ${updatedDate}.`,
-    `> Total verified corrections captured: **${entries.length}** (${patterns.length} unique phrase/spelling fixes).`,
+    `> Auto-maintained from Sayadaw highlight-to-fix proofreading edits & linguistic audits (zero PII). Last updated: ${updatedDate}.`,
+    `> Total verified corrections captured: **${entries.length}** (${patterns.length} unique phrase/spelling fixes — fed automatically into Burmese ASR, EN/VI translation, and Pāli flashcard extraction).`,
     ``,
-    `## Instructions for Gemini Transcription Model`,
+    `## Instructions for Gemini Transcription Model (Burmese ASR)`,
     `When transcribing Theravāda Vipassanā Dhamma audio in Burmese (Myanmar Unicode):`,
-    `1. Strictly preserve Myanmar Unicode spelling, stacked Pāli consonants (e.g., ဿ, ဋ္ဌ, ဗ္ဗ, ဏ္ဍ, န္တ, က္ခ), and Dhamma terminology.`,
-    `2. Avoid every recurring AI transcription error listed in the **Glossary of Common Mistakes** below, verifying surrounding context for homophones.`,
-    `3. Follow Myanmar punctuation (\`။\`, \`၊\`) and spoken phrasing shown in the **Sayadaw-Verified Examples**.`,
-    `4. Keep every \`[MM:SS]\` timestamp intact at the start of each segment.`,
+    `1. Strictly preserve Myanmar Unicode spelling, stacked Pāli consonants (e.g., ဿ, ဋ္ဌ, ဗ္ဗ, ဏ္ဍ, န္တ, က္ခ, ဠ), and Dhamma terminology.`,
+    `2. NEVER output Thai, Arabic, Persian, or Latin gibberish inside Burmese text.`,
+    `3. Avoid EVERY recurring AI transcription error listed in **Section 1** below, verifying surrounding Dhamma & monastic context for homophones.`,
+    `4. Use canonical Theravāda Pāli liturgical chants accurately (e.g., \`ဗုဒ္ဓံ ဓမ္မဉ္စ သံဃဉ္စ ဝိပ္ပသန္နေန စေတသာ\`, \`သမာဒိယာမိ\`, \`မဂ်တရား၊ ဖိုလ်တရား၊ နိဗ္ဗာန်\`, \`အနမတဂ္ဂ သံသရာ\`).`,
+    `5. Follow Myanmar punctuation (\`။\`, \`၊\`) and keep every \`[MM:SS]\` timestamp intact at the start of each segment.`,
     ``,
   ];
 
   if (topPatterns.length > 0) {
     lines.push(
-      `## 1. Glossary of Common Burmese / Pāli Mistakes (Avoid → Use)`,
+      `## 1. Glossary of Common Burmese / Pāli ASR Mistakes (Avoid → Use)`,
       ``,
-      `| Avoid (AI Misheard / Misspelled) | Use Instead (Sayadaw Verified) | Category | Occurrences |`,
-      `|---|---|---|---:|`
+      `| Avoid (AI Misheard / Misspelled) | Use Instead (Sayadaw Verified) | Category | Occurrences | Notes |`,
+      `|---|---|---|---:|---|`
     );
     for (const p of topPatterns) {
       const avoid = p.misheard.replace(/\|/g, "\\|").replace(/\n/g, " ");
       const use = p.corrected.replace(/\|/g, "\\|").replace(/\n/g, " ");
-      lines.push(`| ${avoid} | ${use} | \`${p.errorType}\` | ${p.count} |`);
+      const note = (p.sampleNote ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+      lines.push(`| ${avoid} | ${use} | \`${p.errorType}\` | ${p.count} | ${note} |`);
     }
     lines.push(``);
   }
 
+  lines.push(
+    `## 2. Mandatory Burmese → English & Vietnamese Translation Rules`,
+    `When translating Burmese Dhamma transcripts into English or Vietnamese:`,
+    `1. **Theravāda Accuracy:**`,
+    `   - \`ရဟန္တာ\` = **Arahant** / **bậc A-la-hán** (NEVER "ordinary monk / tỳ-kheo").`,
+    `   - \`မဂ်၊ ဖိုလ်၊ နိဗ္ဗာန်\` = **Path (Magga), Fruition (Phala), and Nibbāna** / **Đạo, Quả và Niết-bàn** (NEVER confuse \`မဂ်\` with \`မေတ္တာ\`/Mettā).`,
+    `   - \`ရှစ်ပါးသီလ\` / \`ဥပုသ်သီလ\` = **Eight Precepts / Uposatha Precepts** / **Bát Quan Trai Giới** (NEVER "Bát Giới Trụ" or "Five Precepts").`,
+    `   - \`ဝဋ်ကြွေးချေ\` = **Settling the Debts of Saṃsāra** / **Trả nợ luân hồi** (check spelling: \`luân hồi\`, never \`lu hồi\`).`,
+    `   - \`ဗျသနတရား ငါးပါး\` = **five misfortunes/losses** / **năm điều bất hạnh (ngũ nạn)**.`,
+    `   - \`ကျိန်း\` (monastic honorific) = **rest / sleep** (nghỉ ngơi / an nghỉ).`,
+    `   - \`အစာရှာ\` = **foraging for food** (tìm kiếm thức ăn), NEVER "searching for origin".`,
+    `2. **Myanmar Geography & Calendar Fidelity:**`,
+    `   - **Myanmar Era (ME) → Gregorian Year:** \`Gregorian = ME + 638\` (e.g., \`၁၃၂၅\` ME = **1963 CE**, NOT 1961).`,
+    `   - **Months:** \`ဝါဆို\` = **Waso** (July, Rains Retreat / An cư kiết hạ), NEVER substitute \`Tabaung\`.`,
+    `   - **Townships:** \`လေးမျက်နှာ\` = **Lemyethna** (NEVER replace with \`Myanaung\`); \`ဟင်္သာတ\` = **Hinthada**.`,
+    `3. **Zero Meta-Commentary or Apology Leaks:**`,
+    `   - Output ONLY the translated transcript lines with \`[MM:SS]\` timestamps.`,
+    `   - NEVER insert translator apologies, alignment notes, or meta-comments (e.g., NEVER output \`[Xin lỗi, đoạn ...]\` or \`[Note: ...]\`).`,
+    ``,
+    `## 3. Mandatory Pāli & Burmese Pronunciation Rules (Flashcards & TTS)`,
+    `When generating \`phoneticEn\`, \`phoneticVi\`, and \`phoneticMy\` for Pāli flashcards or TTS prompts:`,
+    `1. **Strict Character Hygiene:**`,
+    `   - \`phoneticEn\` and \`phoneticMy\`: **ASCII Latin letters, hyphens, spaces, and commas ONLY** (NO Myanmar script, NO Arabic/Persian/Thai characters, NO dots \`.\` between syllables).`,
+    `   - \`phoneticVi\`: **Vietnamese Latin letters, hyphens, spaces, and commas ONLY** (NO Arabic/Persian/Thai/Myanmar leaks).`,
+    `2. **Authentic Theravāda Pāli Phonetics (\`phoneticEn\` / \`phoneticVi\`):**`,
+    `   - Short \`a\` = open-mid \`uh\` (\`sum\`, \`pah\`), NEVER English flat \`æ\` (\`sang\`/\`sam\`). Long \`ā\` = \`aa\` (\`SAA\`).`,
+    `   - Niggahīta \`ṃ\` before \`s\`: soft nasal \`m/ng\` — **\`Saṃsāra\` = \`sum-SAA-rah\` (VI: \`Săm-sa-ra\`)**, NEVER \`sahng-SAA-rah\` or English \`sam-sair-uh\`.`,
+    `   - \`c\` / \`cc\` is ALWAYS \`ch\` (\`Anicca\` = \`ah-NITCH-chah\`, \`Cetanā\` = \`CHEH-tah-naa\`, \`Pācittiya\` = \`paa-CHIT-tee-yah\`).`,
+    `   - \`ñ\` / \`ññ\` is ALWAYS \`ny\` (\`Ñāṇa\` = \`NYAA-nah\`, \`Paññā\` = \`PAHN-nyaa\`, \`Pariññā\` = \`pah-RIN-nyaa\`).`,
+    `   - Clear tapped \`r\` (NEVER Vietnamese \`d/z\`).`,
+    `3. **Authentic Spoken Burmese Sayadaw Phonetics (\`phoneticMy\`):**`,
+    `   - Represent **spoken Myanmar phonology**, NOT literal Pāli spelling:`,
+    `     - \`သံသရာ\` (\`Saṃsāra\`) = **\`thun-dha-ya\`** (voiceless dental \`th\` + voiced \`dh\` + \`ya\`; NEVER \`than-tha-ya\` which English TTS reads as *"than"*).`,
+    `     - \`သီလ\` (\`Sīla\`) = **\`thee-la\`** (use \`ee\` not bare \`i\` so TTS never reads *"thigh"*).`,
+    `     - \`သမာဓိ\` (\`Samādhi\`) = **\`tha-ma-dee\`**; \`သန္တိ\` (\`Santi\`) = **\`thun-tee\`**.`,
+    `     - \`ရ\` in spoken Burmese Dhamma terms sounds like **\`y\`**: \`သင်္ခါရ\` = \`thin-kha-ya\`, \`ဗုဒ္ဓရတနာ\` = \`boke-da ya-da-na\`.`,
+    `     - Closed syllables \`-ိစ္စ / -ိဗ္ဗာန် / -ိဋ္ဌိ / -ိမိတ်\` sound like **\`-ayk\`**: \`အနိစ္စ\` = \`ah-nayk-sa\`, \`နိဗ္ဗာန်\` = \`nayk-ban\`, \`ဒိဋ္ဌိ\` = \`dayk-htee\`.`,
+    `     - Closed syllables \`-ုက္ခ / -ုပ် / -ုသ် / -ုပ္ပါဒ်\` sound like **\`-oke\`**: \`ဒုက္ခ\` = \`doke-kha\`, \`ရုပ်နာမ်\` = \`yoke-nan\`, \`ဥပုသ်သီလ\` = \`oo-boke thee-la\`.`,
+    `     - \`သံဃာ\` = \`thun-ga\`, \`ဈာန်\` = \`zan\`, \`စူဠသောတာပန်\` = \`soo-la thaw-ta-pan\`.`,
+    ``
+  );
+
   if (recentExamples.length > 0) {
     lines.push(
-      `## 2. Few-Shot Contextual Corrections (Recent Verified Examples)`,
+      `## 4. Few-Shot Contextual Corrections (Recent Verified Examples)`,
       ``
     );
     recentExamples.forEach((ex, i) => {

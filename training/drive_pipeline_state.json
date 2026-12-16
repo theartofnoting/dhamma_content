@@ -71,11 +71,11 @@
         "vietTxt": true,
         "paliTerms": true,
         "engAudio": false,
-        "vietAudio": false
+        "vietAudio": true
       },
       "completed": false,
-      "updatedAt": "2026-12-15T19:38:18.986Z",
-      "lastMessage": "Extracted 6 new Pāli flashcard terms."
+      "updatedAt": "2026-12-16T07:04:00.000Z",
+      "lastMessage": "Generated full Vietnamese audio via CIT Voice Studio (v3turbo fp32, Thái Sơn, 64k mono)."
     },
     "005": {
       "number": "005",
