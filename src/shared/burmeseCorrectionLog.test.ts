@@ -122,6 +122,8 @@ test("buildCombinedBurmeseCorrectionEntries merges live highlight patches with e
   const md = buildGeminiBurmeseCorrectionGuideMarkdown(combined, "2026-12-15");
   assert.ok(md.includes("| သင်္ခါယ | သင်္ခါရ | `homophone` | 1 |"));
   assert.ok(md.includes("Context:"));
+  assert.ok(md.includes("## 2. Mandatory Burmese → English & Vietnamese Translation Rules"));
+  assert.ok(md.includes("## 3. Mandatory Pāli & Burmese Pronunciation Rules (Flashcards & TTS)"));
 });
 
 test("consolidateRevisionsForBatchPr merges multiple edits to the same file using newest proposed text", () => {

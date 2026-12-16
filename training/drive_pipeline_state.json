@@ -20,8 +20,8 @@
         "vietAudio": false
       },
       "completed": false,
-      "updatedAt": "2026-12-15T18:24:48.018Z",
-      "lastMessage": "EN TTS: Free Gemini TTS daily quota reached at chunk 4/98. Saved progress cleanly (429 Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 12h44m)."
+      "updatedAt": "2026-12-16T08:33:00.000Z",
+      "lastMessage": "Mounted temporary ~2.5-min CIT TTS test sample (v3turbo fp32, Thái Sơn) in 1_viet/ for web QA; pending full Colab GPU render."
     },
     "002": {
       "number": "002",
@@ -38,8 +38,8 @@
         "vietAudio": false
       },
       "completed": false,
-      "updatedAt": "2026-12-15T19:19:23.112Z",
-      "lastMessage": "Extracted 6 new Pāli flashcard terms."
+      "updatedAt": "2026-12-16T08:33:00.000Z",
+      "lastMessage": "Mounted temporary ~2.5-min CIT TTS test sample (v3turbo fp32, Thái Sơn) in 1_viet/ for web QA; pending full Colab GPU render."
     },
     "003": {
       "number": "003",
@@ -71,11 +71,11 @@
         "vietTxt": true,
         "paliTerms": true,
         "engAudio": false,
-        "vietAudio": false
+        "vietAudio": true
       },
       "completed": false,
-      "updatedAt": "2026-12-15T19:38:18.986Z",
-      "lastMessage": "Extracted 6 new Pāli flashcard terms."
+      "updatedAt": "2026-12-16T07:04:00.000Z",
+      "lastMessage": "Generated full Vietnamese audio via CIT Voice Studio (v3turbo fp32, Thái Sơn, 64k mono)."
     },
     "005": {
       "number": "005",
