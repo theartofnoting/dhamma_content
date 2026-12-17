@@ -124,12 +124,12 @@
         "engTxt": true,
         "vietTxt": true,
         "paliTerms": true,
-        "engAudio": false,
-        "vietAudio": false
+        "engAudio": true,
+        "vietAudio": true
       },
-      "completed": false,
-      "updatedAt": "2026-12-15T21:57:00.170Z",
-      "lastMessage": "All 3 verbatim transcripts & 3 Pāli flashcards saved (pending EN/VI TTS)."
+      "completed": true,
+      "updatedAt": "2026-12-17T17:15:00.000Z",
+      "lastMessage": "Updated 1.007_Dhamma_Talk_viet.txt ('hàng thiện nam tín nữ') and completed 64k mono EN/VI MP3s via Gemini TTS with CSV & glossary Pāli hints."
     },
     "008": {
       "number": "008",

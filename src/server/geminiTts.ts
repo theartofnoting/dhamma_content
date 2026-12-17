@@ -637,22 +637,194 @@ export function chunkParagraphsForTts(
   return chunks;
 }
 
+interface CsvPaliHintEntry {
+  word: string;
+  reading: string;
+  regex: RegExp;
+}
+
+interface ExtractedPaliHintEntry {
+  pali: string;
+  phoneticEn: string;
+  phoneticVi: string;
+  regex: RegExp;
+}
+
+let cachedCsvVietDict: CsvPaliHintEntry[] | null = null;
+let cachedExtractedPali: ExtractedPaliHintEntry[] | null = null;
+
+function escapeRegexLiteral(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function parseSimpleCsvLine(line: string): string[] {
+  const cells: string[] = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cur += ch;
+      }
+    } else if (ch === '"' && cur === "") {
+      inQuotes = true;
+    } else if (ch === ",") {
+      cells.push(cur);
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  cells.push(cur);
+  return cells;
+}
+
+function loadCsvVietPaliDict(): CsvPaliHintEntry[] {
+  if (cachedCsvVietDict) return cachedCsvVietDict;
+  const csvPath = path.join(process.cwd(), "training", "pali_viet_tts_dictionary.csv");
+  if (!fs.existsSync(csvPath)) {
+    cachedCsvVietDict = [];
+    return cachedCsvVietDict;
+  }
+  const raw = fs.readFileSync(csvPath, "utf8").replace(/^\uFEFF/, "");
+  const out: CsvPaliHintEntry[] = [];
+  const seen = new Set<string>();
+  const lines = raw.split(/\r?\n/);
+  for (let i = 1; i < lines.length; i += 1) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    const [rawWord = "", rawReading = "", rawCase = "không"] = parseSimpleCsvLine(line);
+    const word = rawWord.normalize("NFC").trim();
+    const reading = rawReading.normalize("NFC").trim();
+    if (!word || !reading || word.length < 3) continue;
+    const key = word.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const flags = /^(có|co|true|1|yes)$/i.test(rawCase.trim()) ? "gu" : "giu";
+    out.push({
+      word,
+      reading,
+      regex: new RegExp(
+        `(?<![\\p{L}\\p{N}])${escapeRegexLiteral(word)}(?![\\p{L}\\p{N}])`,
+        flags
+      ),
+    });
+  }
+  // Prefer longer multi-word/compound entries first
+  out.sort((a, b) => b.word.length - a.word.length);
+  cachedCsvVietDict = out;
+  return out;
+}
+
+function loadExtractedPaliGlossary(): ExtractedPaliHintEntry[] {
+  if (cachedExtractedPali) return cachedExtractedPali;
+  const jsonPath = path.join(process.cwd(), "src", "data", "paliExtracted.json");
+  if (!fs.existsSync(jsonPath)) {
+    cachedExtractedPali = [];
+    return cachedExtractedPali;
+  }
+  try {
+    const parsed = JSON.parse(fs.readFileSync(jsonPath, "utf8")) as Array<{
+      pali?: string;
+      phoneticEn?: string;
+      phoneticVi?: string;
+      patterns?: string[];
+    }>;
+    const out: ExtractedPaliHintEntry[] = [];
+    for (const item of parsed) {
+      if (!item.pali || !item.phoneticEn) continue;
+      const latinPatterns = (item.patterns ?? [item.pali])
+        .map((p) => p.normalize("NFC").trim())
+        .filter((p) => p.length >= 3 && /^[A-Za-zÀ-ỹāīūṅñṭḍṇḷṃṁĀĪŪṄÑṬḌṆḶṂṀ\s'-]+$/.test(p));
+      if (latinPatterns.length === 0) continue;
+      const body = latinPatterns
+        .sort((a, b) => b.length - a.length)
+        .map(escapeRegexLiteral)
+        .join("|");
+      out.push({
+        pali: item.pali,
+        phoneticEn: item.phoneticEn,
+        phoneticVi: item.phoneticVi ?? "",
+        regex: new RegExp(`(?<![\\p{L}\\p{N}])(?:${body})(?![\\p{L}\\p{N}])`, "giu"),
+      });
+    }
+    out.sort((a, b) => b.pali.length - a.pali.length);
+    cachedExtractedPali = out;
+    return out;
+  } catch {
+    cachedExtractedPali = [];
+    return cachedExtractedPali;
+  }
+}
+
 /**
  * Build a contemplative Theravāda style prompt with dynamic Pāli phonetic cues
- * matched to the exact terms present in the current chunk.
+ * matched to the exact terms present in the current chunk (combining core PALI_GLOSSARY,
+ * training/pali_viet_tts_dictionary.csv, and src/data/paliExtracted.json).
  */
 export function buildStyleDirective(chunkText: string, lang: TtsTargetLang): string {
+  const normalizedChunk = chunkText.normalize("NFC");
   const matchedHints: string[] = [];
+  const seenTerms = new Set<string>();
+
   for (const entry of PALI_GLOSSARY) {
     entry.match.lastIndex = 0;
-    if (entry.match.test(chunkText)) {
+    if (entry.match.test(normalizedChunk)) {
       matchedHints.push(lang === "eng" ? entry.hintEn : entry.hintVi);
+      seenTerms.add(entry.enDisplay.toLowerCase());
+    }
+  }
+
+  const MAX_EXTRA_HINTS = 18;
+  let extraAdded = 0;
+
+  if (lang === "viet") {
+    for (const entry of loadCsvVietPaliDict()) {
+      if (extraAdded >= MAX_EXTRA_HINTS) break;
+      const key = entry.word.toLowerCase();
+      if (seenTerms.has(key)) continue;
+      entry.regex.lastIndex = 0;
+      if (entry.regex.test(normalizedChunk)) {
+        seenTerms.add(key);
+        matchedHints.push(`${entry.word} đọc là '${entry.reading}'`);
+        extraAdded += 1;
+      }
+    }
+    for (const entry of loadExtractedPaliGlossary()) {
+      if (extraAdded >= MAX_EXTRA_HINTS) break;
+      if (!entry.phoneticVi) continue;
+      const key = entry.pali.toLowerCase();
+      if (seenTerms.has(key)) continue;
+      entry.regex.lastIndex = 0;
+      if (entry.regex.test(normalizedChunk)) {
+        seenTerms.add(key);
+        matchedHints.push(`${entry.pali} đọc là '${entry.phoneticVi}'`);
+        extraAdded += 1;
+      }
+    }
+  } else {
+    for (const entry of loadExtractedPaliGlossary()) {
+      if (extraAdded >= MAX_EXTRA_HINTS) break;
+      const key = entry.pali.toLowerCase();
+      if (seenTerms.has(key)) continue;
+      entry.regex.lastIndex = 0;
+      if (entry.regex.test(normalizedChunk)) {
+        seenTerms.add(key);
+        matchedHints.push(`${entry.pali} = '${entry.phoneticEn}'`);
+        extraAdded += 1;
+      }
     }
   }
 
   if (lang === "eng") {
     const base =
-      "Calm, warm, reverent Theravāda Buddhist Dhamma narrator speaking slowly (~0.85x pace), clearly, and contemplatively with natural pauses between paragraphs. Never rush or sound robotic. Pronounce all Pāli terms with authentic Theravāda Pāli phonetics (open vowels, tapped r, soft dental t/d, 'c' always as 'ch', 'ñ' as 'ny').";
+      "Calm, warm, reverent Theravāda Buddhist Dhamma narrator speaking slowly (~0.85x pace), clearly, and contemplatively with natural pauses between paragraphs. Never rush or sound robotic. Pronounce all Pāli terms with authentic Theravāda Pāli phonetics (short 'a' as 'uh', long 'ā' as 'aa', tapped 'r', soft dental t/d, 'c' always as 'ch', 'ñ' as 'ny').";
     return matchedHints.length > 0
       ? `${base} Key Pāli pronunciations in this passage: ${matchedHints.join("; ")}.`
       : base;
@@ -1184,6 +1356,7 @@ export async function generateDiscourseAudioResumable(options: {
 
   fs.mkdirSync(resumeDir, { recursive: true });
   const modelsToTry = [GEMINI_TTS_MODEL, GEMINI_TTS_FLASH_MODEL];
+  const exhaustedModels = new Set<string>();
   let newRequestsUsed = 0;
 
   for (let i = 0; i < chunks.length; i += 1) {
@@ -1210,6 +1383,7 @@ export async function generateDiscourseAudioResumable(options: {
     let lastQuotaMsg = "";
 
     for (const model of modelsToTry) {
+      if (exhaustedModels.has(model)) continue;
       try {
         const { wavBuf } = await synthesizeChunkWithRetry(
           chunks[i],
@@ -1225,6 +1399,7 @@ export async function generateDiscourseAudioResumable(options: {
         const msg = err instanceof Error ? err.message : String(err);
         if (msg.includes("429") || msg.includes("RESOURCE_EXHAUSTED")) {
           lastQuotaMsg = msg;
+          exhaustedModels.add(model);
           continue;
         }
         throw err;

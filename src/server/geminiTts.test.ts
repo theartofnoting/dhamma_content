@@ -96,6 +96,22 @@ test("buildStyleDirective injects Pāli phonetic hints matched to chunk terms in
   assert.ok(preceptEnStyle.includes("veh-ra-ma-nee"));
   assert.ok(preceptEnStyle.includes("sa-mah-di-yah-mi"));
   assert.ok(preceptEnStyle.includes("ut-thung-ga"));
+
+  const folder4ViStyle = buildStyleDirective(
+    "Tâm hộ kiếp Bhavaṅga-citta và Ngũ thủ uẩn Upādānakkhandha cùng Tứ Đại Thiên Vương Catulokapāla.",
+    "viet"
+  );
+  assert.ok(folder4ViStyle.includes("ba văng ga"));
+  assert.ok(folder4ViStyle.includes("u pa đa nắc khăn đa"));
+  assert.ok(folder4ViStyle.includes("Bhavaṅga-citta"));
+
+  const folder4EnStyle = buildStyleDirective(
+    "When Bhavaṅga-citta gives way to Vīthi-citta, Upādānakkhandha and Papañca arise.",
+    "eng"
+  );
+  assert.ok(folder4EnStyle.includes("bhah-VUNG-gah"));
+  assert.ok(folder4EnStyle.includes("VEE-thee"));
+  assert.ok(folder4EnStyle.includes("pah-PUN-chah"));
 });
 
 test("chunkParagraphsForTts packs paragraphs cleanly under maxChars without splitting paragraphs", () => {
