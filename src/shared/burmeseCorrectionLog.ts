@@ -483,6 +483,8 @@ export function buildGeminiBurmeseCorrectionGuideMarkdown(
     `   - \`မဂ်၊ ဖိုလ်၊ နိဗ္ဗာန်\` = **Path (Magga), Fruition (Phala), and Nibbāna** / **Đạo, Quả và Niết-bàn** (NEVER confuse \`မဂ်\` with \`မေတ္တာ\`/Mettā).`,
     `   - \`ရှစ်ပါးသီလ\` / \`ဥပုသ်သီလ\` = **Eight Precepts / Uposatha Precepts** / **Bát Quan Trai Giới** (NEVER "Bát Giới Trụ" or "Five Precepts").`,
     `   - \`ဝဋ်ကြွေးချေ\` = **Settling the Debts of Saṃsāra** / **Trả nợ luân hồi** (check spelling: \`luân hồi\`, never \`lu hồi\`).`,
+    `   - \`ဘုရား တပည့်တော် တပည့်တော်မ တို့\` / \`တပည့်တော် တပည့်တော်မ\` / \`ဒါယကာ ဒါယိကာမ\` (male & female lay devotees) = **devoted male and female disciples** / **thiện nam tín nữ** (NEVER "những nam tín nữ", "những nam nữ Phật tử", or "những nam nữ đệ tử").`,
+    `   - \`ဘုရား ရတနာ ၊ တရား ရတနာ ၊ သံဃာ ရတနာ\` / \`ဗုဒ္ဓရတနာ ၊ ဓမ္မရတနာ ၊ သံဃာရတနာ\` (Triple Gem) = **Buddha Ratana, Dhamma Ratana, Saṅgha Ratana** / **Phật Bảo, Pháp Bảo, Tăng Bảo** (NEVER hybrid "Phật Ratanā, Pháp Ratanā, Tăng Ratanā").`,
     `   - \`ဗျသနတရား ငါးပါး\` = **five misfortunes/losses** / **năm điều bất hạnh (ngũ nạn)**.`,
     `   - \`ကျိန်း\` (monastic honorific) = **rest / sleep** (nghỉ ngơi / an nghỉ).`,
     `   - \`အစာရှာ\` = **foraging for food** (tìm kiếm thức ăn), NEVER "searching for origin".`,

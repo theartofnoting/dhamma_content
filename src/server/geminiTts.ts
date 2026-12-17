@@ -288,6 +288,219 @@ const PALI_GLOSSARY: PaliPronunciationEntry[] = [
     hintEn: "ñāṇa = 'nyah-na' (palatal ñ = ny)",
     hintVi: "ñāṇa đọc là 'nha-na'",
   },
+  {
+    match: paliPattern("Namo\\s+tassa\\s+bhagavato\\s+arahato\\s+samm[aā]sambuddhassa"),
+    enDisplay: "Namo tassa bhagavato arahato sammāsambuddhassa",
+    hintEn:
+      "Namo tassa bhagavato arahato sammāsambuddhassa = 'na-moh tas-sa bha-ga-va-toh a-ra-ha-toh sam-mah-sam-bud-dhas-sa' (reverent, steady Pāli chanting rhythm)",
+    hintVi:
+      "Namo tassa bhagavato arahato sammāsambuddhassa đọc trang nghiêm 'na-mô tát-sa ba-ga-va-tô a-ra-ha-tô săm-ma-săm-bút-đát-sa'",
+  },
+  {
+    match: paliPattern("khandh[aā]"),
+    enDisplay: "khandha",
+    hintEn: "khandha = 'khan-dha' (aspirated kh and dh)",
+    hintVi: "khandha đọc là 'khăn-đa'",
+  },
+  {
+    match: paliPattern("r[uū]pa-n[aā]ma"),
+    enDisplay: "rūpa-nāma",
+    hintEn: "rūpa-nāma = 'roo-pa nah-ma' (tapped r, long ū and ā)",
+    hintVi: "rūpa-nāma đọc là 'ru-pa na-ma' (âm r rung rõ)",
+  },
+  {
+    match: paliPattern("bh[aā]van[aā]"),
+    enDisplay: "bhāvanā",
+    hintEn: "bhāvanā = 'bhah-va-nah'",
+    hintVi: "bhāvanā đọc là 'ba-va-na'",
+  },
+  {
+    match: paliPattern("S[aā]sana"),
+    enDisplay: "Sāsana",
+    hintEn: "Sāsana = 'sah-sa-na'",
+    hintVi: "Sāsana đọc là 'sa-sa-na'",
+  },
+  {
+    match: paliPattern("Araha[mṁṃ]"),
+    enDisplay: "Arahaṃ",
+    hintEn: "Arahaṃ = 'a-ra-hum' (tapped r)",
+    hintVi: "Arahaṃ đọc là 'a-ra-hăm' (âm r rung rõ)",
+  },
+  {
+    match: paliPattern("kamma"),
+    enDisplay: "kamma",
+    hintEn: "kamma = 'kam-ma' (geminated m-m)",
+    hintVi: "kamma đọc là 'căm-ma'",
+  },
+  // Curated Eight Precepts / Tisaraṇa / Uposatha liturgical Pāli entries synced from
+  // theartofnoting/dhamma-viet-tts-pipeline/dictionaries/pali_viet_tts_dictionary.csv
+  {
+    match: paliPattern("Buddha[mṁṃ]\\s+dhamma[nñ]ca\\s+sa[nṅ]gha[nñ]ca\\s+vippasannena\\s+cetas[aā]"),
+    enDisplay: "Buddhaṃ dhammañca saṅghañca vippasannena cetasā",
+    hintEn:
+      "Buddhaṃ dhammañca saṅghañca vippasannena cetasā = 'bood-dhum dhum-mun-cha sung-ghun-cha vip-pa-sun-neh-na cheh-ta-sah' (palatal ñc = n-ch, c = ch)",
+    hintVi:
+      "Buddhaṃ dhammañca saṅghañca vippasannena cetasā đọc là 'Bút đăm đăm măn cha săng găn cha víp pa săn nê na chê ta sa'",
+  },
+  {
+    match: paliPattern("Ratana"),
+    enDisplay: "Ratana",
+    hintEn: "Ratana = 'ra-ta-na' (clear tapped r, open vowels)",
+    hintVi: "Ratana đọc là 'Ra ta na'",
+  },
+  {
+    match: paliPattern("byasana"),
+    enDisplay: "byasana",
+    hintEn: "byasana = 'bya-sa-na'",
+    hintVi: "byasana đọc là 'bia sa na'",
+  },
+  {
+    match: paliPattern("Magga"),
+    enDisplay: "Magga",
+    hintEn: "Magga = 'mug-ga' (geminated hard g-g)",
+    hintVi: "Magga đọc là 'mắc ga'",
+  },
+  {
+    match: paliPattern("Phala"),
+    enDisplay: "Phala",
+    hintEn: "Phala = 'pha-la' (aspirated p-h, NEVER English 'f')",
+    hintVi: "Phala đọc là 'pha la'",
+  },
+  {
+    match: paliPattern("Dutiyampi\\s+buddha[mṁṃ]\\s+sara[nṇ]a[mṁṃ]\\s+gacch[aā]mi"),
+    enDisplay: "Dutiyampi buddhaṃ saraṇaṃ gacchāmi",
+    hintEn:
+      "Dutiyampi buddhaṃ saraṇaṃ gacchāmi = 'doo-ti-yum-pi bood-dhum sa-ra-num gut-chah-mi' (cch = t-ch, tapped r)",
+    hintVi:
+      "Dutiyampi buddhaṃ saraṇaṃ gacchāmi đọc là 'Đu ti yăm pi bút đăm sa ra năm gát cha mi'",
+  },
+  {
+    match: paliPattern("dutiyampi\\s+dhamma[mṁṃ]\\s+sara[nṇ]a[mṁṃ]\\s+gacch[aā]mi"),
+    enDisplay: "dutiyampi dhammaṃ saraṇaṃ gacchāmi",
+    hintEn:
+      "dutiyampi dhammaṃ saraṇaṃ gacchāmi = 'doo-ti-yum-pi dhum-mum sa-ra-num gut-chah-mi'",
+    hintVi:
+      "dutiyampi dhammaṃ saraṇaṃ gacchāmi đọc là 'đu ti yăm pi đăm măm sa ra năm gát cha mi'",
+  },
+  {
+    match: paliPattern("dutiyampi\\s+sa[nṅ]gha[mṁṃ]\\s+sara[nṇ]a[mṁṃ]\\s+gacch[aā]mi"),
+    enDisplay: "dutiyampi saṅghaṃ saraṇaṃ gacchāmi",
+    hintEn:
+      "dutiyampi saṅghaṃ saraṇaṃ gacchāmi = 'doo-ti-yum-pi sung-ghum sa-ra-num gut-chah-mi'",
+    hintVi:
+      "dutiyampi saṅghaṃ saraṇaṃ gacchāmi đọc là 'đu ti yăm pi săng găm sa ra năm gát cha mi'",
+  },
+  {
+    match: paliPattern("Tisara[nṇ]a-gamana[mṁṃ]\\s+paripu[nṇ][nṇ]a[mṁṃ]"),
+    enDisplay: "Tisaraṇa-gamanaṃ paripuṇṇaṃ",
+    hintEn:
+      "Tisaraṇa-gamanaṃ paripuṇṇaṃ = 'ti-sa-ra-na ga-ma-num pa-ri-poon-num'",
+    hintVi:
+      "Tisaraṇa-gamanaṃ paripuṇṇaṃ đọc là 'Ti sa ra na ga ma năm pa ri pún năm'",
+  },
+  {
+    match: paliPattern("p[aā][nṇ][aā]tip[aā]t[aā]"),
+    enDisplay: "pāṇātipātā",
+    hintEn: "pāṇātipātā = 'pah-nah-ti-pah-tah'",
+    hintVi: "pāṇātipātā đọc là 'pa na ti pa ta'",
+  },
+  {
+    match: paliPattern("verama[nṇ][iī]"),
+    enDisplay: "veramaṇī",
+    hintEn: "veramaṇī = 'veh-ra-ma-nee' (tapped r, long final ee)",
+    hintVi: "veramaṇī đọc là 'vê ra ma ni'",
+  },
+  {
+    match: paliPattern("sikkh[aā]pada[mṁṃ]"),
+    enDisplay: "sikkhāpadaṃ",
+    hintEn: "sikkhāpadaṃ = 'sik-khah-pa-dum' (aspirated k-kh)",
+    hintVi: "sikkhāpadaṃ đọc là 'sích kha pa đăm'",
+  },
+  {
+    match: paliPattern("sam[aā]diy[aā]mi"),
+    enDisplay: "samādiyāmi",
+    hintEn: "samādiyāmi = 'sa-mah-di-yah-mi'",
+    hintVi: "samādiyāmi đọc là 'sa ma đi ya mi'",
+  },
+  {
+    match: paliPattern("Adinn[aā]d[aā]n[aā]"),
+    enDisplay: "Adinnādānā",
+    hintEn: "Adinnādānā = 'a-din-nah-dah-nah'",
+    hintVi: "Adinnādānā đọc là 'A đin na đa na'",
+  },
+  {
+    match: paliPattern("Abrahmacariy[aā]"),
+    enDisplay: "Abrahmacariyā",
+    hintEn: "Abrahmacariyā = 'ab-brah-ma-cha-ri-yah' ('c' = 'ch', tapped r)",
+    hintVi: "Abrahmacariyā đọc là 'Áp ba ra ma cha ri ya'",
+  },
+  {
+    match: paliPattern("Mus[aā]v[aā]d[aā]"),
+    enDisplay: "Musāvādā",
+    hintEn: "Musāvādā = 'moo-sah-vah-dah'",
+    hintVi: "Musāvādā đọc là 'Mu sa va đa'",
+  },
+  {
+    match: paliPattern("Sur[aā]-meraya-majja-pam[aā]da-[tṭ][tṭ]h[aā]n[aā]"),
+    enDisplay: "Surā-meraya-majja-pamāda-ṭṭhānā",
+    hintEn:
+      "Surā-meraya-majja-pamāda-ṭṭhānā = 'soo-rah meh-ra-ya muj-ja pa-mah-da-tthah-nah'",
+    hintVi:
+      "Surā-meraya-majja-pamāda-ṭṭhānā đọc là 'Su ra mê ra ya mát gia pa ma đa tha na'",
+  },
+  {
+    match: paliPattern("Vik[aā]la-bhojan[aā]"),
+    enDisplay: "Vikāla-bhojanā",
+    hintEn: "Vikāla-bhojanā = 'vi-kah-la bhoh-ja-nah'",
+    hintVi: "Vikāla-bhojanā đọc là 'Vi ca la bô gia na'",
+  },
+  {
+    match: paliPattern("Nacca-g[iī]ta-v[aā]dita-vis[uū]ka-dassan[aā]"),
+    enDisplay: "Nacca-gīta-vādita-visūka-dassanā",
+    hintEn:
+      "Nacca-gīta-vādita-visūka-dassanā = 'nut-cha gee-ta vah-di-ta vi-soo-ka dus-sa-nah' (cc = t-ch, hard g)",
+    hintVi:
+      "Nacca-gīta-vādita-visūka-dassanā đọc là 'Nát cha ghi ta, va đi ta, vi su ca đát sa na'",
+  },
+  {
+    match: paliPattern("m[aā]l[aā]-gandha-vilepana-dh[aā]ra[nṇ]a-ma[nṇ][dḍ]ana-vibh[uū]sa[nṇ]a-[tṭ][tṭ]h[aā]n[aā]"),
+    enDisplay: "mālā-gandha-vilepana-dhāraṇa-maṇḍana-vibhūsaṇa-ṭṭhānā",
+    hintEn:
+      "mālā-gandha-vilepana-dhāraṇa-maṇḍana-vibhūsaṇa-ṭṭhānā = 'mah-lah gun-dha vi-leh-pa-na dhah-ra-na mun-da-na vi-bhoo-sa-na-tthah-nah'",
+    hintVi:
+      "mālā-gandha-vilepana-dhāraṇa-maṇḍana-vibhūsaṇa-ṭṭhānā đọc là 'ma la găn đa, vi lê pa na đa ra na, măn đa na vi bu sa na tha na'",
+  },
+  {
+    match: paliPattern("Uc-?c[aā]sayana-mah[aā]sayana"),
+    enDisplay: "Uccāsayana-mahāsayana",
+    hintEn:
+      "Uccāsayana-mahāsayana = 'oot-chah-sa-ya-na ma-hah-sa-ya-na' (cc = t-ch)",
+    hintVi: "Uccāsayana-mahāsayana đọc là 'Út cha sa ya na, ma ha sa ya na'",
+  },
+  {
+    match: paliPattern("Tisara[nṇ]ena\\s+saha\\s+a[tṭ][tṭ]ha[nṅ]ga-samann[aā]gata[mṁṃ]"),
+    enDisplay: "Tisaraṇena saha aṭṭhaṅga-samannāgataṃ",
+    hintEn:
+      "Tisaraṇena saha aṭṭhaṅga-samannāgataṃ = 'ti-sa-ra-neh-na sa-ha ut-thung-ga sa-mun-nah-ga-tum'",
+    hintVi:
+      "Tisaraṇena saha aṭṭhaṅga-samannāgataṃ đọc là 'Ti sa ra nê na sa ha át thăng ga sa măn na ga tăm'",
+  },
+  {
+    match: paliPattern("uposatha-s[iī]la[mṁṃ]\\s+dhamma[mṁṃ]\\s+s[aā]dhuka[mṁṃ]"),
+    enDisplay: "uposatha-sīlaṃ dhammaṃ sādhukaṃ",
+    hintEn:
+      "uposatha-sīlaṃ dhammaṃ sādhukaṃ = 'oo-poh-sa-tha see-lum dhum-mum sah-dhoo-kum'",
+    hintVi:
+      "uposatha-sīlaṃ dhammaṃ sādhukaṃ đọc là 'u pô sa tha si lăm đăm măm sa đu căng'",
+  },
+  {
+    match: paliPattern("katv[aā]\\s+appam[aā]dena\\s+samp[aā]detha"),
+    enDisplay: "katvā appamādena sampādetha",
+    hintEn:
+      "katvā appamādena sampādetha = 'kut-vah ap-pa-mah-deh-na sum-pah-deh-tha'",
+    hintVi:
+      "katvā appamādena sampādetha đọc là 'cát va áp pa ma đê na săm pa đê tha'",
+  },
 ];
 
 export interface SegmentAudit {
@@ -333,9 +546,9 @@ export function prepareTranscriptForTts(
     // Strip "Title (English/Vietnamese):" prefix
     line = line.replace(/^Title\s*\([^)]+\)\s*:\s*/i, "");
 
-    // Strip "[MM:SS] Speaker N:" or "[MM:SS] Speaker N " prefixes
+    // Strip "[MM:SS]" timestamps with optional "Speaker N:" prefix (covers Series 3 and Folder 1/2)
     line = line.replace(
-      /^\[\d{1,2}:\d{2}(?::\d{2})?\]\s*Speaker\s+\d+\s*:?\s*/i,
+      /^\[\d{1,2}:\d{2}(?::\d{2})?\]\s*(?:Speaker\s+\d+\s*:?\s*)?/i,
       ""
     );
 
@@ -363,7 +576,19 @@ export function prepareTranscriptForTts(
       // Upgrade ASCII Pāli spellings to canonical diacritics for clearer TTS phonetics
       for (const entry of PALI_GLOSSARY) {
         if (entry.match.source.includes("S[aā]dhu")) continue;
-        line = line.replace(entry.match, entry.enDisplay);
+        line = line.replace(entry.match, (matched) => {
+          const firstMatched = matched.charAt(0);
+          const firstDisplay = entry.enDisplay.charAt(0);
+          if (
+            firstMatched &&
+            firstMatched === firstMatched.toUpperCase() &&
+            firstMatched !== firstMatched.toLowerCase() &&
+            firstDisplay === firstDisplay.toLowerCase()
+          ) {
+            return firstDisplay.toUpperCase() + entry.enDisplay.slice(1);
+          }
+          return entry.enDisplay;
+        });
       }
     } else {
       // Gentle pause for closing Vietnamese blessing

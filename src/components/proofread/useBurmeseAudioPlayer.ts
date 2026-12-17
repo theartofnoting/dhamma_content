@@ -3,6 +3,7 @@ import type { DiscourseRecord } from "../../data/lectures";
 import { buildRawGitHubUrl, resolvePublicUrl } from "../../services/catalogClient";
 import type { EditableBurmeseDocument } from "../../shared/burmeseProofread";
 import type { GitHubRepoTarget } from "../../types/archive";
+import { resolvePlayableAudioSource } from "../../utils/driveAudio";
 
 interface UseBurmeseAudioPlayerOptions {
   selectedItem: DiscourseRecord | null;
@@ -25,13 +26,14 @@ export function useBurmeseAudioPlayer({
   const [playbackRate, setPlaybackRate] = useState<number>(1);
   const [audioError, setAudioError] = useState<string | null>(null);
 
-  // Build resilient Burmese audio candidate URLs (local -> raw GitHub fallback for >10MB recordings)
+  // Build resilient Burmese audio candidate URLs (same-origin Drive proxy / local -> raw GitHub fallback)
   const burmeseAudioCandidates = useMemo(() => {
     const audioRefMeta = selectedItem?.audioFiles.burm;
     if (!audioRefMeta) return [];
     const candidates: string[] = [];
     if (audioRefMeta.url) {
-      candidates.push(resolvePublicUrl(audioRefMeta.url));
+      const resolved = resolvePlayableAudioSource(audioRefMeta.url);
+      candidates.push(resolvePublicUrl(resolved.primaryUrl));
     }
     if (audioRefMeta.path) {
       const rawUrl = buildRawGitHubUrl(repoTarget, audioRefMeta.path, false);

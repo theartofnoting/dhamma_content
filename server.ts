@@ -2,7 +2,10 @@ import "dotenv/config";
 import express from "express";
 import fs from "node:fs";
 import path from "node:path";
+import { Readable } from "node:stream";
+import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { fileURLToPath } from "node:url";
+import { isValidGoogleDriveFileId } from "./src/utils/driveAudio.ts";
 import {
   buildCatalogFromEntries,
   encodeAssetPath,
@@ -344,6 +347,79 @@ async function createServer() {
       res.send(text);
     } catch {
       res.status(502).json({ error: "Unable to load transcript from GitHub." });
+    }
+  });
+
+  // Same-origin HTTP Range streaming proxy for public Google Drive Burmese MP3s.
+  // Google Drive sends `cross-origin-resource-policy: same-site` and strips CORS headers
+  // on browser audio requests; proxying validated Drive file IDs enables native <audio>
+  // playback and Range seeking with zero GitHub repo bloat and zero RAM buffering.
+  app.get("/api/drive-audio", async (req, res) => {
+    const fileId =
+      typeof req.query.id === "string" ? req.query.id.trim() : "";
+    if (!isValidGoogleDriveFileId(fileId)) {
+      res.status(400).json({ error: "Invalid Google Drive file ID." });
+      return;
+    }
+
+    const upstreamUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=t`;
+    const forwardHeaders: Record<string, string> = {
+      "User-Agent": "vipassana-bhavana-archive",
+    };
+    const rangeHeader = req.headers.range;
+    if (typeof rangeHeader === "string" && /^bytes=\d*-\d*$/i.test(rangeHeader.trim())) {
+      forwardHeaders.Range = rangeHeader.trim();
+    }
+
+    const controller = new AbortController();
+    req.on("close", () => controller.abort());
+
+    try {
+      const upstream = await fetch(upstreamUrl, {
+        headers: forwardHeaders,
+        redirect: "follow",
+        signal: controller.signal,
+      });
+
+      const contentType = upstream.headers.get("content-type") || "audio/mpeg";
+      if (!upstream.ok || contentType.toLowerCase().includes("text/html")) {
+        res.status(upstream.ok ? 502 : upstream.status).json({
+          error: "Unable to stream Google Drive audio.",
+        });
+        return;
+      }
+
+      res.status(upstream.status);
+      res.setHeader("Content-Type", contentType);
+      res.setHeader("Accept-Ranges", upstream.headers.get("accept-ranges") || "bytes");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      const contentLength = upstream.headers.get("content-length");
+      if (contentLength) res.setHeader("Content-Length", contentLength);
+      const contentRange = upstream.headers.get("content-range");
+      if (contentRange) res.setHeader("Content-Range", contentRange);
+
+      if (!upstream.body) {
+        res.end();
+        return;
+      }
+      const nodeStream = Readable.fromWeb(
+        upstream.body as unknown as WebReadableStream<Uint8Array>
+      );
+      nodeStream.on("error", () => {
+        if (!res.headersSent) {
+          res.status(502).end();
+        } else {
+          res.end();
+        }
+      });
+      nodeStream.pipe(res);
+    } catch (err) {
+      if ((err as { name?: string })?.name === "AbortError") {
+        return;
+      }
+      if (!res.headersSent) {
+        res.status(502).json({ error: "Google Drive audio stream failed." });
+      }
     }
   });
 
