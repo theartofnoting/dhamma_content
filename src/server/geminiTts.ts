@@ -1513,8 +1513,13 @@ export function buildPaliTermTtsSpec(
     };
   }
   if (lang === "viet") {
+    const cleanViet = term.vietnameseTerm
+      .replace(/\s*\([^)]*\)/g, "")
+      .replace(/\s*\/\s*/g, ", ")
+      .replace(/\s+/g, " ")
+      .trim() || term.vietnameseTerm;
     return {
-      text: `${term.vietnameseTerm}.`,
+      text: `${cleanViet}.`,
       languageCode: "vi-VN",
       style:
         "Đọc chậm rãi, rõ ràng, trang nghiêm duy nhất thuật ngữ Phật học tiếng Việt này, không thêm bất kỳ lời giải thích nào.",

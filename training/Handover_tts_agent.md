@@ -57,7 +57,7 @@ Tất cả audio EN/VI đặt theo quy ước `public/assets/discourses/audio/Au
 | **Folder 01** (`1.001`–`1.010`) | 01 အထွေထွေ (Tổng hợp, Drive có ~235 bài) | `1Z2hI2Qz6ZDDCv7dPpwC75rn3CN9MnGjS` | **10/10 xong** (`1.001`–`1.010`) | Đã trích xuất | **4/10 xong** (`1.004, 1.005, 1.006, 1.008`) | **5/10 full** (`1.004–1.008`) + **2 mẫu tạm** (`1.001, 1.002`) | `1.007` đã có VI (1,649 KB), **thiếu mỗi EN (chỉ 2,801 ký tự!)**. `1.001` & `1.002` VI hiện chỉ là bản test ~2.5 phút, cần render full sau |
 | **Folder 02** (`2.001`–`2.012`) | 02 နယကထာ (Naya Kathā) | `1_29B1ZopWsiwOmCal5thD4835MKcmd8U` | **12/12 xong** | Đã trích xuất | **0/12** | **0/12** | Bài dài (33k–50k ký tự/bài), thích hợp chạy Colab GPU / batch dài |
 | **Folder 04** (`4.001`–`4.012`) | Chuyên đề Pháp hành (Kilesa, Upādānakkhandha, 31 cõi, Bhavaṅga, Sacca 4, Papañca…) | `1VXPtPaRY06hp9avf1dHZEugAdtajlvzK` | **12/12 xong** (đã xóa `[P01]` & `*...*`, đăng ký `archive.json`) | **Đã thêm 26 thẻ lõi** (`dict:sync` xanh) | **0/12** | **0/12** | 2 file `.tmp.mp3` bị cắt cụt của `4.004` đã xóa ở local; cần push xóa trên GitHub và render lại sạch |
-| **Pāli Flashcard Audio** | `public/assets/pali/audio/` | Sinh từ `paliGlossary.ts` + `paliExtracted.json` | — | **145 thuật ngữ** (580 clip 4 ngôn ngữ) | Mới có **4 file** tĩnh | — | 576 clip còn lại tự fallback Web Speech ($0). Có thể sinh dần bằng `npm run tts:pali` |
+| **Pāli Flashcard Audio** | `public/assets/pali/audio/` | Sinh từ `paliGlossary.ts` + `paliExtracted.json` (`npm run tts:pali:native`) | — | **145 thuật ngữ** (580 clip 4 ngôn ngữ) | **580/580 MP3 bản xứ xong** (~6.8 MB) | — | Pāli (giọng Sinhala Theravāda `si`), Miến (`my`), Việt (`vi`), Anh (`en`). Khi thêm thẻ Pāli mới chỉ cần chạy `npm run tts:pali:native` |
 
 ---
 
