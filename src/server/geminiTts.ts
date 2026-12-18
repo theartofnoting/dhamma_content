@@ -501,6 +501,127 @@ const PALI_GLOSSARY: PaliPronunciationEntry[] = [
     hintVi:
       "katvā appamādena sampādetha đọc là 'cát va áp pa ma đê na săm pa đê tha'",
   },
+  // Key Folder 01 (1.007) & Folder 04 (4.001–4.004) Pāli phonetic cues for authentic EN/VI TTS
+  {
+    match: paliPattern("pa[nñ][nñ][aā]"),
+    enDisplay: "paññā",
+    hintEn: "paññā = 'pun-nyah' (palatal ññ = n-ny, NEVER 'pan-na')",
+    hintVi: "paññā đọc là 'păn-nha'",
+  },
+  {
+    match: paliPattern("Av[iī]ci"),
+    enDisplay: "Avīci",
+    hintEn: "Avīci = 'ah-vee-chi' ('c' is ALWAYS 'ch', NEVER 's' or 'k')",
+    hintVi: "Avīci đọc là 'a-vi-chi'",
+  },
+  {
+    match: paliPattern("cakkav[aā][lḷ]a"),
+    enDisplay: "cakkavāḷa",
+    hintEn: "cakkavāḷa = 'chuk-ka-vah-la' ('c' = 'ch', geminated k-k)",
+    hintVi: "cakkavāḷa đọc là 'chắc-ca-va-la'",
+  },
+  {
+    match: paliPattern("[aā]k[aā]saso"),
+    enDisplay: "ākāsaso",
+    hintEn: "ākāsaso = 'ah-kah-sa-soh'",
+    hintVi: "ākāsaso đọc là 'a-ca-sa-sô'",
+  },
+  {
+    match: paliPattern("Bhavagga"),
+    enDisplay: "Bhavagga",
+    hintEn: "Bhavagga = 'bha-vug-ga' (geminated hard g-g)",
+    hintVi: "Bhavagga đọc là 'ba-vắc-ga'",
+  },
+  {
+    match: paliPattern("Suy[aā]ma"),
+    enDisplay: "Suyāma",
+    hintEn: "Suyāma = 'soo-yah-ma'",
+    hintVi: "Suyāma đọc là 'su-ya-ma'",
+  },
+  {
+    match: paliPattern("Santussita"),
+    enDisplay: "Santussita",
+    hintEn: "Santussita = 'sun-toos-si-ta'",
+    hintVi: "Santussita đọc là 'săn-tút-si-ta'",
+  },
+  {
+    match: paliPattern("citta"),
+    enDisplay: "citta",
+    hintEn: "citta = 'chit-ta' ('c' is ALWAYS 'ch')",
+    hintVi: "citta đọc là 'chít-ta'",
+  },
+  {
+    match: paliPattern("r[uū]pa"),
+    enDisplay: "rūpa",
+    hintEn: "rūpa = 'roo-pa' (tapped r, long oo)",
+    hintVi: "rūpa đọc là 'ru-pa'",
+  },
+  {
+    match: paliPattern("kal[aā]pa"),
+    enDisplay: "kalāpa",
+    hintEn: "kalāpa = 'ka-lah-pa'",
+    hintVi: "kalāpa đọc là 'ca-la-pa'",
+  },
+  {
+    match: paliPattern("pas[aā]da"),
+    enDisplay: "pasāda",
+    hintEn: "pasāda = 'pa-sah-da'",
+    hintVi: "pasāda đọc là 'pa-sa-đa'",
+  },
+  {
+    match: paliPattern("dv[aā]ra"),
+    enDisplay: "dvāra",
+    hintEn: "dvāra = 'dvah-ra' (tapped r)",
+    hintVi: "dvāra đọc là 'đơ-va-ra'",
+  },
+  {
+    match: paliPattern("vi[nñ][nñ][aā][nṇ]a"),
+    enDisplay: "viññāṇa",
+    hintEn: "viññāṇa = 'vin-nyah-na' (palatal ññ = n-ny)",
+    hintVi: "viññāṇa đọc là 'vinh-nha-na'",
+  },
+  {
+    match: paliPattern("pa[tṭ]isandhi"),
+    enDisplay: "paṭisandhi",
+    hintEn: "paṭisandhi = 'pa-ti-sun-dhi'",
+    hintVi: "paṭisandhi đọc là 'pa-ti-săn-đi'",
+  },
+  {
+    match: paliPattern("sa[nṅ]gha"),
+    enDisplay: "saṅgha",
+    hintEn: "saṅgha = 'sung-gha' (aspirated gh)",
+    hintVi: "saṅgha đọc là 'săng-ga'",
+  },
+  {
+    match: paliPattern("vicikicch[aā]"),
+    enDisplay: "vicikicchā",
+    hintEn: "vicikicchā = 'vi-chi-kit-chah' ('c' = 'ch', 'cch' = 't-ch')",
+    hintVi: "vicikicchā đọc là 'vi-chi-kích-cha'",
+  },
+  {
+    match: paliPattern("c[aā]tummah[aā]r[aā]jika"),
+    enDisplay: "Cātummahārājika",
+    hintEn: "Cātummahārājika = 'chah-toom-ma-hah-rah-ji-ka' ('c' = 'ch')",
+    hintVi: "Cātummahārājika đọc là 'cha-tum-ma-ha-ra-di-ca'",
+  },
+  {
+    match: paliPattern("t[aā]vati[mṁṃ]sa"),
+    enDisplay: "Tāvatiṃsa",
+    hintEn: "Tāvatiṃsa = 'tah-va-tim-sa'",
+    hintVi: "Tāvatiṃsa đọc là 'ta-va-tim-sa'",
+  },
+  {
+    match: paliPattern("suddh[aā]v[aā]sa"),
+    enDisplay: "Suddhāvāsa",
+    hintEn: "Suddhāvāsa = 'sood-dhah-vah-sa'",
+    hintVi: "Suddhāvāsa đọc là 'sút-đa-va-sa'",
+  },
+  {
+    match: paliPattern("n[iī]vara[nṇ]a"),
+    enDisplay: "nīvaraṇa",
+    hintEn: "nīvaraṇa = 'nee-va-ra-na' (tapped r)",
+    hintVi: "nīvaraṇa đọc là 'ni-va-ra-na'",
+  },
 ];
 
 export interface SegmentAudit {

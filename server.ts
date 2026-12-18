@@ -15,6 +15,7 @@ import {
 import { validateSafeAssetRelativePath } from "./src/shared/validation.ts";
 import {
   DEFAULT_GEMINI_VOICE,
+  generateDiscourseAudioResumable,
   generateDiscourseWav,
   type TtsTargetLang,
 } from "./src/server/geminiTts.ts";
@@ -451,6 +452,8 @@ async function createServer() {
         voice?: unknown;
         model?: unknown;
         maxChars?: unknown;
+        paceDelayMs?: unknown;
+        resumeKey?: unknown;
       };
       const rawInput = typeof body.inputPath === "string" ? body.inputPath.trim() : "";
       const rawOutput = typeof body.outputPath === "string" ? body.outputPath.trim() : "";
@@ -464,13 +467,21 @@ async function createServer() {
         body.model === "gemini-3.8-flash-tts"
           ? "gemini-3.8-flash-tts"
           : "gemini-3.8-flash-lite-tts";
+      const isMp3 = rawOutput.toLowerCase().endsWith(".mp3");
+      const isWav = rawOutput.toLowerCase().endsWith(".wav");
       const maxChars =
-        typeof body.maxChars === "number" && body.maxChars >= 300 && body.maxChars <= 1200
+        typeof body.maxChars === "number" && body.maxChars >= 300 && body.maxChars <= 2600
           ? body.maxChars
-          : 680;
+          : isMp3
+            ? 2000
+            : 680;
+      const paceDelayMs =
+        typeof body.paceDelayMs === "number" && body.paceDelayMs >= 0 && body.paceDelayMs <= 15000
+          ? body.paceDelayMs
+          : 2200;
 
-      if (!lang || !rawInput.toLowerCase().endsWith(".txt") || !rawOutput.toLowerCase().endsWith(".wav")) {
-        res.status(400).json({ error: "Valid .txt inputPath, .wav outputPath, and lang ('eng'|'viet') are required." });
+      if (!lang || !rawInput.toLowerCase().endsWith(".txt") || (!isWav && !isMp3)) {
+        res.status(400).json({ error: "Valid .txt inputPath, .wav/.mp3 outputPath, and lang ('eng'|'viet') are required." });
         return;
       }
 
@@ -482,6 +493,24 @@ async function createServer() {
       }
 
       try {
+        if (isMp3) {
+          const rawResumeKey =
+            typeof body.resumeKey === "string" && /^[A-Za-z0-9._-]{1,80}$/.test(body.resumeKey.trim())
+              ? body.resumeKey.trim()
+              : path.basename(resolvedOutput, ".mp3").replace(/[^A-Za-z0-9._-]+/g, "_");
+          const resumeDir = path.resolve(__dirname, "training", ".tts_resume", rawResumeKey);
+          const result = await generateDiscourseAudioResumable({
+            inputTextPath: resolvedInput,
+            outputAudioPath: resolvedOutput,
+            resumeDir,
+            lang,
+            voice,
+            maxChars,
+            paceDelayMs,
+          });
+          res.json({ ok: result.completed, ...result });
+          return;
+        }
         const result = await generateDiscourseWav({
           inputTextPath: resolvedInput,
           outputWavPath: resolvedOutput,
