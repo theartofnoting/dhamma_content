@@ -3,7 +3,7 @@
   "folderCode": "01",
   "folderTitle": "01 အထွေထွေ",
   "seriesFolder": "Aung Thu Kha",
-  "updatedAt": "2026-12-17T06:38:00.000Z",
+  "updatedAt": "2026-12-18T06:20:24.000Z",
   "talks": {
     "001": {
       "number": "001",
@@ -35,11 +35,11 @@
         "vietTxt": true,
         "paliTerms": true,
         "engAudio": false,
-        "vietAudio": false
+        "vietAudio": true
       },
       "completed": false,
-      "updatedAt": "2026-12-16T08:33:00.000Z",
-      "lastMessage": "Mounted temporary ~2.5-min CIT TTS test sample (v3turbo fp32, Thái Sơn) in 1_viet/ for web QA; pending full Colab GPU render."
+      "updatedAt": "2026-12-18T06:20:24.000Z",
+      "lastMessage": "Published full Vietnamese audio via Google Drive externalAudioUrls.viet (30.87 MB, CIT v3turbo fp32 Thái Sơn)."
     },
     "003": {
       "number": "003",
