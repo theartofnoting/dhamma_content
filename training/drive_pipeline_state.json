@@ -124,12 +124,12 @@
         "engTxt": true,
         "vietTxt": true,
         "paliTerms": true,
-        "engAudio": true,
+        "engAudio": false,
         "vietAudio": true
       },
-      "completed": true,
-      "updatedAt": "2026-12-17T17:15:00.000Z",
-      "lastMessage": "Updated 1.007_Dhamma_Talk_viet.txt ('hàng thiện nam tín nữ') and completed 64k mono EN/VI MP3s via Gemini TTS with CSV & glossary Pāli hints."
+      "completed": false,
+      "updatedAt": "2026-12-17T18:18:00.000Z",
+      "lastMessage": "Updated 1.007_Dhamma_Talk_viet.txt ('hàng thiện nam tín nữ') and completed 1.007_Dhamma_Talk_viet.mp3 (1,649 KB); 1.007_Dhamma_Talk_eng.mp3 pending re-synthesis."
     },
     "008": {
       "number": "008",
