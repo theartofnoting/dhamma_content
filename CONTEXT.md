@@ -73,6 +73,9 @@ The maintainer has **zero budget for recurring AI API billing**. Every agent MUS
    - Keep all trilingual transcripts (`*_burm.txt`, `*_eng.txt`, `*_viet.txt`) strictly 1-to-1 line/timestamp aligned, max 1 `Title` header line, zero AI meta-notes, and pure Unicode scripts (zero Myanmar/foreign leaks in `eng`/`viet`).
    - Keep `phoneticEn`/`phoneticVi`/`phoneticMy` in `src/data/paliExtracted.json` and `training/extracted_pali_terms.json` purely Latin (zero Myanmar/Arabic/Thai/CJK characters or raw `.` dots).
    - Monitor repository size (`> 750 MB` warning, `> 950 MB` hard CI failure) and offload large media to external object storage (R2 / Internet Archive) before scaling Folder 1 audio.
+7. **TTS Pre-Flight Existence Guard & Storage Routing (ADR-016):**
+   - **Always verify existing audio BEFORE running TTS:** Check all 3 sources — (1) local disk (`public/assets/discourses/audio/...`), (2) GitHub `main`, and (3) `public/content/archive.json` (`externalAudioUrls`). Strictly skip any discourse already present in any of the 3 stores.
+   - **Short/medium files (`< 18 MB`, e.g., Folder 01 short talks, Folder 03, Folder 04) stay directly in GitHub** under `public/assets/discourses/audio/...`. **Long files (`>= 18 MB`, e.g., Folder 02 and long Folder 01 talks) upload to Archive.org** (`vipassana-bhavana-discourses`) and register their public `https://archive.org/download/...` URL in `public/content/archive.json`.
 
 ---
 

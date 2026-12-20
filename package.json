@@ -15,8 +15,9 @@
     "dict:sync": "tsx scripts/sync-dictionaries.ts",
     "verify": "npm run lint && npx eslint firestore.rules && npm test && npm run audit:site && npm run build",
     "tts:pali": "tsx scripts/generate-gemini-tts.ts --pali",
-    "tts:pali:native": "tsx scripts/generate-pali-native-audio.ts",
     "tts:discourses": "tsx scripts/generate-gemini-tts.ts --missing",
+    "tts:chirp": "tsx scripts/generate-chirp-tts.ts",
+    "archive:upload": "tsx scripts/upload-archive-org.ts",
     "drive:process": "tsx scripts/process-drive-discourses.ts"
   },
   "dependencies": {

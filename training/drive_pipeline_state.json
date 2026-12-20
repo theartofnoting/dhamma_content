@@ -3,7 +3,7 @@
   "folderCode": "01",
   "folderTitle": "01 အထွေထွေ",
   "seriesFolder": "Aung Thu Kha",
-  "updatedAt": "2026-12-18T06:20:24.000Z",
+  "updatedAt": "2026-12-17T06:38:00.000Z",
   "talks": {
     "001": {
       "number": "001",
@@ -17,11 +17,11 @@
         "vietTxt": true,
         "paliTerms": true,
         "engAudio": false,
-        "vietAudio": true
+        "vietAudio": false
       },
       "completed": false,
-      "updatedAt": "2026-12-18T06:20:06.000Z",
-      "lastMessage": "Published full Vietnamese audio via Google Drive externalAudioUrls.viet (27.55 MB, CIT v3turbo fp32 Thái Sơn)."
+      "updatedAt": "2026-12-16T08:33:00.000Z",
+      "lastMessage": "Mounted temporary ~2.5-min CIT TTS test sample (v3turbo fp32, Thái Sơn) in 1_viet/ for web QA; pending full Colab GPU render."
     },
     "002": {
       "number": "002",
@@ -35,11 +35,11 @@
         "vietTxt": true,
         "paliTerms": true,
         "engAudio": false,
-        "vietAudio": true
+        "vietAudio": false
       },
       "completed": false,
-      "updatedAt": "2026-12-18T06:20:24.000Z",
-      "lastMessage": "Published full Vietnamese audio via Google Drive externalAudioUrls.viet (30.87 MB, CIT v3turbo fp32 Thái Sơn)."
+      "updatedAt": "2026-12-16T08:33:00.000Z",
+      "lastMessage": "Mounted temporary ~2.5-min CIT TTS test sample (v3turbo fp32, Thái Sơn) in 1_viet/ for web QA; pending full Colab GPU render."
     },
     "003": {
       "number": "003",
@@ -124,12 +124,12 @@
         "engTxt": true,
         "vietTxt": true,
         "paliTerms": true,
-        "engAudio": false,
+        "engAudio": true,
         "vietAudio": true
       },
-      "completed": false,
-      "updatedAt": "2026-12-17T18:18:00.000Z",
-      "lastMessage": "Updated 1.007_Dhamma_Talk_viet.txt ('hàng thiện nam tín nữ') and completed 1.007_Dhamma_Talk_viet.mp3 (1,649 KB); 1.007_Dhamma_Talk_eng.mp3 pending re-synthesis."
+      "completed": true,
+      "updatedAt": "2026-12-17T17:15:00.000Z",
+      "lastMessage": "Updated 1.007_Dhamma_Talk_viet.txt ('hàng thiện nam tín nữ') and completed 64k mono EN/VI MP3s via Gemini TTS with CSV & glossary Pāli hints."
     },
     "008": {
       "number": "008",

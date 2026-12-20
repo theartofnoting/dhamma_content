@@ -1,0 +1,1415 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+export type ChirpTargetLang = "eng" | "viet";
+
+export const CHIRP_TTS_ENDPOINT =
+  "https://texttospeech.googleapis.com/v1/text:synthesize";
+export const CHIRP_VOICES_ENDPOINT =
+  "https://texttospeech.googleapis.com/v1/voices";
+
+/**
+ * Default warm, expressive storytelling Chirp 3: HD voices.
+ * - Charon: warm, grounded, calm narrator (matches the steady warmth of 1.005).
+ * - Algieba: rich, smooth storytelling voice with gentle cadence.
+ */
+export const DEFAULT_CHIRP_VOICES: Record<ChirpTargetLang, string> = {
+  eng: "en-US-Chirp3-HD-Charon",
+  viet: "vi-VN-Chirp3-HD-Charon",
+};
+
+export const ALTERNATIVE_STORYTELLING_VOICES: Record<ChirpTargetLang, string> = {
+  eng: "en-US-Chirp3-HD-Algieba",
+  viet: "vi-VN-Chirp3-HD-Algieba",
+};
+
+export const DEFAULT_SPEAKING_RATE: Record<ChirpTargetLang, number> = {
+  eng: 0.92,
+  viet: 0.93,
+};
+
+export const TARGET_SAMPLE_RATE = 24000;
+export const TARGET_MP3_BITRATE = "64k";
+
+export interface CustomPronunciationEntry {
+  phrase: string;
+  phoneticEncoding: "PHONETIC_ENCODING_IPA";
+  pronunciation: string;
+}
+
+export interface VietPaliCsvEntry {
+  word: string;
+  reading: string;
+  matchCase: boolean;
+}
+
+/**
+ * Curated ASCII Pāli & Burmese loanword pronunciation map for Vietnamese Chirp 3: HD.
+ * Covers non-diacritic Pāli terms that appear in Vietnamese transcripts (e.g. inside
+ * parentheticals or inline explanations) where Vietnamese orthography would otherwise
+ * misread Pāli 'c' as 'x'/'k', 'j' as 'gi'/'d', 'th' as 't', 'ph' as 'f', etc.
+ *
+ * Strictly excludes ordinary Vietnamese words.
+ */
+export const EXTRA_VIET_PALI_READINGS: Record<string, string> = {
+  "ma-thi-seit": "ma thi xết",
+  "bhavaṅga-citta": "ba văng ga chít ta",
+  "paṭisandhi-citta": "pa ti săn đi chít ta",
+  "cuti-citta": "chu ti chít ta",
+  "hadaya-vatthu": "ha đa ya vát thu",
+  "hadaya": "ha đa ya",
+  "vatthu": "vát thu",
+  "cetasika": "chê ta si ca",
+  "citta": "chít ta",
+  "cuti": "chu ti",
+  "cakkhu": "chắc khu",
+  "sacca": "sát cha",
+  "uddhacca": "út đát cha",
+  "kukkucca": "cúc cút cha",
+  "uccheda": "út chê đa",
+  "macchariya": "mát cha ri ya",
+  "acinteyya": "a chin tây ya",
+  "tejo": "tê giô",
+  "javana": "gia va na",
+  "somanassa": "sô ma nát sa",
+  "domanassa": "đô ma nát sa",
+  "sammuti": "săm mu ti",
+  "paramattha": "pa ra mát tha",
+  "nipphanna": "níp păn na",
+  "ussada": "út sa đa",
+  "niraya": "ni ra ya",
+  "bhummaso": "bum ma sô",
+  "rukkhaso": "rúc kha sô",
+  "yakkha": "yắc kha",
+  "peta": "pê ta",
+  "deva": "đê va",
+  "sugati": "su ga ti",
+  "sukhita": "su khi ta",
+  "dukkhita": "đúc khi ta",
+  "satta": "sát ta",
+  "satti": "sát ti",
+  "sati": "sa ti",
+  "sassata": "sát sa ta",
+  "ahirika": "a hi ri ca",
+  "anottappa": "a nót táp pa",
+  "asesa": "a sê sa",
+  "mutti": "mút ti",
+  "gati": "ga ti",
+  "kappa": "cáp pa",
+  "loka": "lô ca",
+  "mano": "ma nô",
+  "middha": "mít đa",
+  "rasa": "ra sa",
+  "sota": "sô ta",
+  "sahagata": "sa ha ga ta",
+  "utuja": "u tu gia",
+  "veneyya": "vê nây ya",
+  "vikasantu": "vi ca săn tu",
+  "vinassantu": "vi nát săn tu",
+  "vipupphantu": "vi púp păn tu",
+  "bhava": "ba va",
+  "bhavagga": "ba vắc ga",
+  "buddhavisaya": "bút đa vi sa ya",
+  "arahato": "a ra ha tô",
+  "arahatta": "a ra hát ta",
+  "nirodha": "ni rô đa",
+  "samudaya": "sa mu đa ya",
+  "roruva": "rô ru va",
+  "sakka": "sắc ca",
+  "ajjhattika": "át giát ti ca",
+  "adukkhamasukha": "a đúc kha ma su kha",
+  "ananta": "a năn ta",
+  "kilesa": "ci lê sa",
+  "lobha": "lô ba",
+  "dosa": "đô sa",
+  "moha": "mô ha",
+  "kamma": "căm ma",
+  "khandha": "khăn đa",
+  "dukkha": "đúc kha",
+  "sukha": "su kha",
+  "dhamma": "đăm ma",
+  "magga": "mắc ga",
+  "phala": "pa la",
+  "anusaya": "a nu sa ya",
+  "samatha": "sa ma tha",
+  "anicca": "a nít cha",
+  "kusala": "cu sa la",
+  "akusala": "a cu sa la",
+  "nimitta": "ni mít ta",
+  "sayadaw": "xa ya đo",
+  "yogi": "yô ghi",
+  "theravada": "thê ra va đa",
+  "abhidhamma": "a bi đăm ma",
+  "avici": "a vi chi",
+  "asurakaya": "a su ra ca ya",
+  "nikubbetha": "ni cúp bê tha",
+  "katthaci": "cát tha chi",
+  "dukkhamiccheyya": "đúc kha mít chây ya",
+};
+
+/**
+ * Curated authentic Theravāda Pāli IPA pronunciations for English Chirp 3: HD
+ * (`PHONETIC_ENCODING_IPA`). Overrides the deterministic Pali->IPA rules for
+ * high-frequency words and multi-part proper names.
+ */
+export const CURATED_EN_PALI_IPA: Record<string, string> = {
+  "dhamma": "dʌm.mʌ",
+  "dhammakathā": "dʌm.mʌ.kʌ.tɑː",
+  "nibbāna": "nɪb.bɑː.nʌ",
+  "nibbana": "nɪb.bɑː.nʌ",
+  "vipassanā": "vɪ.pʌs.sʌ.nɑː",
+  "vipassana": "vɪ.pʌs.sʌ.nɑː",
+  "saṃsāra": "sʌm.sɑː.ɹʌ",
+  "samsara": "sʌm.sɑː.ɹʌ",
+  "sādhu": "sɑː.du",
+  "sadhu": "sɑː.du",
+  "kamma": "kʌm.mʌ",
+  "kilesa": "kɪ.leɪ.sʌ",
+  "kilesas": "kɪ.leɪ.sʌz",
+  "khandha": "kʌn.dʌ",
+  "khandhas": "kʌn.dʌz",
+  "citta": "tʃɪt.tʌ",
+  "cetasika": "tʃeɪ.tʌ.sɪ.kʌ",
+  "cetasikas": "tʃeɪ.tʌ.sɪ.kʌz",
+  "bhavaṅga": "bʌ.vʌŋ.ɡʌ",
+  "bhavanga": "bʌ.vʌŋ.ɡʌ",
+  "paṭisandhi": "pʌ.tɪ.sʌn.dɪ",
+  "cuti": "tʃu.tɪ",
+  "hadaya": "hʌ.dʌ.jʌ",
+  "vatthu": "vʌt.tu",
+  "javana": "dʒʌ.vʌ.nʌ",
+  "nimitta": "nɪ.mɪt.tʌ",
+  "upādāna": "u.pɑː.dɑː.nʌ",
+  "upādānas": "u.pɑː.dɑː.nʌz",
+  "upādānakkhandha": "u.pɑː.dɑː.nʌk.kʌn.dʌ",
+  "pañcupādānakkhandha": "pʌn.tʃu.pɑː.dɑː.nʌk.kʌn.dʌ",
+  "nāma": "nɑː.mʌ",
+  "rūpa": "ɹuː.pʌ",
+  "vedanā": "veɪ.dʌ.nɑː",
+  "vedana": "veɪ.dʌ.nɑː",
+  "saññā": "sʌn.jɑː",
+  "saṅkhāra": "sʌŋ.kɑː.ɹʌ",
+  "saṅkhārā": "sʌŋ.kɑː.ɹɑː",
+  "viññāṇa": "vɪn.jɑː.nʌ",
+  "paññā": "pʌn.jɑː",
+  "ñāṇa": "njɑː.nʌ",
+  "taṇhā": "tʌn.hɑː",
+  "lobha": "loʊ.bʌ",
+  "dosa": "doʊ.sʌ",
+  "moha": "moʊ.hʌ",
+  "māna": "mɑː.nʌ",
+  "diṭṭhi": "dɪt.tɪ",
+  "vicikicchā": "vɪ.tʃɪ.kɪt.tʃɑː",
+  "sīla": "siː.lʌ",
+  "samādhi": "sʌ.mɑː.dɪ",
+  "dāna": "dɑː.nʌ",
+  "sati": "sʌ.tɪ",
+  "viriya": "vɪ.ɹɪ.jʌ",
+  "saddhā": "sʌd.dɑː",
+  "jhāna": "dʒɑː.nʌ",
+  "jhānas": "dʒɑː.nʌz",
+  "samatha": "sʌ.mʌ.tʌ",
+  "anicca": "ʌ.nɪt.tʃʌ",
+  "dukkha": "dʊk.kʌ",
+  "anattā": "ʌ.nʌt.tɑː",
+  "attā": "ʌt.tɑː",
+  "sacca": "sʌt.tʃʌ",
+  "magga": "mʌɡ.ɡʌ",
+  "phala": "pʌ.lʌ",
+  "nirodha": "nɪ.ɹoʊ.dʌ",
+  "samudaya": "sʌ.mu.dʌ.jʌ",
+  "saṅgha": "sʌŋ.ɡʌ",
+  "sangha": "sʌŋ.ɡʌ",
+  "sotāpanna": "soʊ.tɑː.pʌn.nʌ",
+  "sotāpannas": "soʊ.tɑː.pʌn.nʌz",
+  "sakadāgāmī": "sʌ.kʌ.dɑː.ɡɑː.miː",
+  "sakadāgāmīs": "sʌ.kʌ.dɑː.ɡɑː.miːz",
+  "anāgāmī": "ʌ.nɑː.ɡɑː.miː",
+  "anāgāmīs": "ʌ.nɑː.ɡɑː.miːz",
+  "arahant": "ʌ.ɹʌ.hʌnt",
+  "arahants": "ʌ.ɹʌ.hʌnts",
+  "arahato": "ʌ.ɹʌ.hʌ.toʊ",
+  "arahatta": "ʌ.ɹʌ.hʌt.tʌ",
+  "brahmā": "bɹʌh.mɑː",
+  "brahmās": "bɹʌh.mɑːz",
+  "deva": "deɪ.vʌ",
+  "devas": "deɪ.vʌz",
+  "peta": "peɪ.tʌ",
+  "petas": "peɪ.tʌz",
+  "asurakāya": "ʌ.su.ɹʌ.kɑː.jʌ",
+  "asurakāyas": "ʌ.su.ɹʌ.kɑː.jʌz",
+  "avīci": "ʌ.viː.tʃɪ",
+  "tāvatiṃsa": "tɑː.vʌ.tɪm.sʌ",
+  "cātummahārājika": "tʃɑː.tʊm.mʌ.hɑː.ɹɑː.dʒɪ.kʌ",
+  "suddhāvāsa": "sʊd.dɑː.vɑː.sʌ",
+  "nevasaññānāsaññāyatana": "neɪ.vʌ.sʌn.jɑː.nɑː.sʌn.jɑː.jʌ.tʌ.nʌ",
+  "paṭiccasamuppāda": "pʌ.tɪt.tʃʌ.sʌ.mʊp.pɑː.dʌ",
+  "upekkhā": "u.peɪk.kɑː",
+  "somanassa": "soʊ.mʌ.nʌs.sʌ",
+  "domanassa": "doʊ.mʌ.nʌs.sʌ",
+  "vītikkama": "viː.tɪk.kʌ.mʌ",
+  "pariyuṭṭhāna": "pʌ.ɹɪ.jʊt.tɑː.nʌ",
+  "anusaya": "ʌ.nu.sʌ.jʌ",
+  "acinteyya": "ʌ.tʃɪn.teɪ.jʌ",
+  "uccheda": "ʊt.tʃeɪ.dʌ",
+  "sassata": "sʌs.sʌ.tʌ",
+  "macchariya": "mʌt.tʃʌ.ɹɪ.jʌ",
+  "kukkucca": "kʊk.kʊt.tʃʌ",
+  "uddhacca": "ʊd.dʌt.tʃʌ",
+  "cakkhu": "tʃʌk.ku",
+  "tejo": "teɪ.dʒoʊ",
+  "paṭhavī": "pʌ.tʌ.viː",
+  "āpo": "ɑː.poʊ",
+  "vāyo": "vɑː.joʊ",
+  "kalāpa": "kʌ.lɑː.pʌ",
+  "kalāpas": "kʌ.lɑː.pʌz",
+  "paramattha": "pʌ.ɹʌ.mʌt.tʌ",
+  "sammuti": "sʌm.mu.tɪ",
+  "kusala": "ku.sʌ.lʌ",
+  "akusala": "ʌ.ku.sʌ.lʌ",
+  "sayadaw": "sʌ.jɑː.dɔː",
+  "theravāda": "teɪ.ɹʌ.vɑː.dʌ",
+  "pāli": "pɑː.lɪ",
+  "ma-thi-seit": "mʌ.tiː.seɪt",
+  "sāriputta": "sɑː.ɹɪ.pʊt.tʌ",
+  "moggallāna": "moʊɡ.ɡʌl.lɑː.nʌ",
+  "yojana": "joʊ.dʒʌ.nʌ",
+  "yojanas": "joʊ.dʒʌ.nʌz",
+};
+
+/**
+ * ASCII Pāli words (without diacritics) that frequently occur in English Dhamma
+ * transcripts and benefit from authentic Theravāda Pāli IPA guidance.
+ */
+const ASCII_PALI_WORDS_EN = new Set<string>([
+  "dhamma",
+  "kamma",
+  "kilesa",
+  "kilesas",
+  "khandha",
+  "khandhas",
+  "citta",
+  "cetasika",
+  "cetasikas",
+  "cuti",
+  "hadaya",
+  "vatthu",
+  "javana",
+  "nimitta",
+  "lobha",
+  "dosa",
+  "moha",
+  "sati",
+  "viriya",
+  "samatha",
+  "anicca",
+  "dukkha",
+  "sukha",
+  "sacca",
+  "magga",
+  "phala",
+  "nirodha",
+  "samudaya",
+  "vedana",
+  "nimitta",
+  "arahato",
+  "arahant",
+  "arahants",
+  "arahatta",
+  "deva",
+  "devas",
+  "peta",
+  "petas",
+  "somanassa",
+  "domanassa",
+  "anusaya",
+  "acinteyya",
+  "uccheda",
+  "sassata",
+  "macchariya",
+  "kukkucca",
+  "uddhacca",
+  "cakkhu",
+  "tejo",
+  "paramattha",
+  "sammuti",
+  "kusala",
+  "akusala",
+  "sayadaw",
+  "yojana",
+  "yojanas",
+  "bhavagga",
+  "buddhavisaya",
+  "roruva",
+  "sakka",
+  "ussada",
+  "niraya",
+  "bhummaso",
+  "yakkha",
+  "yakkhas",
+  "ahirika",
+  "anottappa",
+  "asesa",
+  "mutti",
+  "gati",
+  "kappa",
+  "loka",
+  "mano",
+  "middha",
+  "rasa",
+  "sota",
+  "sahagata",
+  "utuja",
+  "nipphanna",
+  "vikasantu",
+  "vinassantu",
+  "nikubbetha",
+  "katthaci",
+  "dukkhamiccheyya",
+  "sukhino",
+  "khemino",
+  "hontu",
+  "sabbe",
+  "bhavantu",
+  "paro",
+  "garukatva",
+  "sugati",
+  "duggati",
+  "hetu",
+  "utu",
+  "kassapa",
+  "gotama",
+  "anuloma",
+  "vaya",
+  "paccayo",
+  "hotu",
+  "nirujjhati",
+  "purohita",
+  "eva",
+  "channa",
+  "devadatta",
+  "dhammacakkappavattana",
+  "sutta",
+  "vimutti",
+  "asura",
+  "chanda",
+  "duccarita",
+  "dvihetuka",
+  "kammanta",
+  "lokadhamma",
+  "nicca",
+  "niyata",
+  "phassa",
+  "sampayutta",
+  "sucarita",
+  "upapatti",
+  "vibhava",
+  "satta",
+  "satti",
+  "natthi",
+]);
+
+const PALI_DIACRITIC_RE = /[āīūṅñṭḍṇḷṃṁĀĪŪṄÑṬḌṆḶṂṀ]/;
+
+/**
+ * Deterministic Theravāda Pāli -> IPA converter for Google Cloud TTS
+ * `PHONETIC_ENCODING_IPA`. Handles single words and hyphenated compounds.
+ */
+export function paliToIpa(rawTerm: string): string {
+  const lower = rawTerm.normalize("NFC").trim().toLowerCase();
+  if (!lower) return "";
+  if (CURATED_EN_PALI_IPA[lower]) {
+    return CURATED_EN_PALI_IPA[lower];
+  }
+
+  if (lower.includes("-")) {
+    const parts = lower
+      .split("-")
+      .filter(Boolean)
+      .map((part) => paliToIpa(part));
+    return parts.join(" ");
+  }
+
+  // Handle English plural suffix on Pāli nouns (e.g. Anāgāmīs, Brahmās)
+  let pluralSuffix = "";
+  let stem = lower;
+  if (
+    stem.length > 4 &&
+    stem.endsWith("s") &&
+    !stem.endsWith("ss") &&
+    CURATED_EN_PALI_IPA[stem.slice(0, -1)]
+  ) {
+    return `${CURATED_EN_PALI_IPA[stem.slice(0, -1)]}z`;
+  }
+  if (stem.length > 5 && /[āīūaeio]s$/.test(stem) && PALI_DIACRITIC_RE.test(stem)) {
+    stem = stem.slice(0, -1);
+    pluralSuffix = "z";
+  }
+
+  let ipa = "";
+  let i = 0;
+  while (i < stem.length) {
+    const two = stem.slice(i, i + 2);
+    const ch = stem[i];
+
+    // Digraph aspirated consonants mapped to pure en-US IPA stops (never θ/ð/f!)
+    if (two === "kh") {
+      ipa += "k";
+      i += 2;
+      continue;
+    }
+    if (two === "gh") {
+      ipa += "ɡ";
+      i += 2;
+      continue;
+    }
+    if (two === "ch") {
+      ipa += "tʃ";
+      i += 2;
+      continue;
+    }
+    if (two === "jh") {
+      ipa += "dʒ";
+      i += 2;
+      continue;
+    }
+    if (two === "ṭh" || two === "th") {
+      ipa += "t";
+      i += 2;
+      continue;
+    }
+    if (two === "ḍh" || two === "dh") {
+      ipa += "d";
+      i += 2;
+      continue;
+    }
+    if (two === "ph") {
+      ipa += "p";
+      i += 2;
+      continue;
+    }
+    if (two === "bh") {
+      ipa += "b";
+      i += 2;
+      continue;
+    }
+    if (two === "ññ") {
+      ipa += "n.j";
+      i += 2;
+      continue;
+    }
+    if (two === "cc") {
+      ipa += "t.tʃ";
+      i += 2;
+      continue;
+    }
+    if (two === "jj") {
+      ipa += "d.dʒ";
+      i += 2;
+      continue;
+    }
+
+    switch (ch) {
+      case "ā":
+        ipa += "ɑː";
+        break;
+      case "a":
+        ipa += "ʌ";
+        break;
+      case "ī":
+        ipa += "iː";
+        break;
+      case "i":
+        ipa += "ɪ";
+        break;
+      case "ū":
+        ipa += "uː";
+        break;
+      case "u":
+        ipa += "u";
+        break;
+      case "e":
+        ipa += "eɪ";
+        break;
+      case "o":
+        ipa += "oʊ";
+        break;
+      case "c":
+        ipa += "tʃ";
+        break;
+      case "j":
+        ipa += "dʒ";
+        break;
+      case "ñ":
+        ipa += "nj";
+        break;
+      case "ṅ":
+        ipa += "ŋ";
+        break;
+      case "ṃ":
+      case "ṁ":
+        ipa += "m";
+        break;
+      case "ṭ":
+      case "t":
+        ipa += "t";
+        break;
+      case "ḍ":
+      case "d":
+        ipa += "d";
+        break;
+      case "ṇ":
+      case "n":
+        ipa += "n";
+        break;
+      case "ḷ":
+      case "l":
+        ipa += "l";
+        break;
+      case "r":
+        ipa += "ɹ";
+        break;
+      case "y":
+        ipa += "j";
+        break;
+      case "g":
+        ipa += "ɡ";
+        break;
+      case "p":
+      case "b":
+      case "m":
+      case "k":
+      case "v":
+      case "s":
+      case "h":
+        ipa += ch;
+        break;
+      default:
+        break;
+    }
+    i += 1;
+  }
+
+  return `${ipa}${pluralSuffix}`;
+}
+
+/**
+ * Parses `training/pali_viet_tts_dictionary.csv` cleanly (RFC 4180 quotes supported).
+ */
+export function parseVietPaliCsv(raw: string): VietPaliCsvEntry[] {
+  const src = raw.startsWith("\uFEFF") ? raw.slice(1) : raw;
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < src.length; i += 1) {
+    const ch = src[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') {
+          cell += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"' && cell === "") {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n") {
+      row.push(cell);
+      if (row.some((c) => c.trim().length > 0)) {
+        rows.push(row);
+      }
+      row = [];
+      cell = "";
+    } else if (ch !== "\r") {
+      cell += ch;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    if (row.some((c) => c.trim().length > 0)) {
+      rows.push(row);
+    }
+  }
+
+  const entries: VietPaliCsvEntry[] = [];
+  for (let i = 1; i < rows.length; i += 1) {
+    const [rawWord = "", rawReading = "", rawCase = "không"] = rows[i];
+    const word = rawWord.normalize("NFC").trim();
+    const reading = rawReading.normalize("NFC").trim();
+    const matchCase = /^(có|co|true|1|yes)$/i.test(rawCase.trim());
+    if (word && reading) {
+      entries.push({ word, reading, matchCase });
+    }
+  }
+  return entries;
+}
+
+let cachedVietPaliDict: Map<string, string> | null = null;
+
+/**
+ * Loads the canonical Vietnamese Pāli TTS phonetic lookup map combining
+ * `training/pali_viet_tts_dictionary.csv` (991+ entries) and
+ * `EXTRA_VIET_PALI_READINGS` (ASCII Pāli & Burmese loanwords).
+ */
+export function loadVietPaliLookupMap(
+  csvPath = path.resolve(process.cwd(), "training", "pali_viet_tts_dictionary.csv")
+): Map<string, string> {
+  if (cachedVietPaliDict && csvPath === path.resolve(process.cwd(), "training", "pali_viet_tts_dictionary.csv")) {
+    return cachedVietPaliDict;
+  }
+  const map = new Map<string, string>();
+  for (const [k, v] of Object.entries(EXTRA_VIET_PALI_READINGS)) {
+    map.set(k.normalize("NFC").toLowerCase(), v.normalize("NFC"));
+  }
+  if (fs.existsSync(csvPath)) {
+    const entries = parseVietPaliCsv(fs.readFileSync(csvPath, "utf8"));
+    for (const entry of entries) {
+      map.set(entry.word.toLowerCase(), entry.reading);
+    }
+  }
+  if (csvPath === path.resolve(process.cwd(), "training", "pali_viet_tts_dictionary.csv")) {
+    cachedVietPaliDict = map;
+  }
+  return map;
+}
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Prepares Vietnamese discourse text for expressive storytelling Cloud TTS Chirp 3: HD:
+ * 1. Strips inline timestamps `[MM:SS]` and discourse numbering prefix (`4.004. `).
+ * 2. Smooths mechanical editorial artifacts (`hôn mê (coma)` -> `hôn mê`).
+ * 3. Replaces Pāli phrases, hyphenated compounds, and single Pāli/Burmese terms
+ *    with natural Vietnamese phonetic syllables from `pali_viet_tts_dictionary.csv`
+ *    + `EXTRA_VIET_PALI_READINGS` WITHOUT mutating source `.txt` files.
+ * 4. Enhances storytelling rhythm (clean pauses around em-dashes and parentheticals).
+ */
+export function prepareVietnameseTextForChirp(
+  rawText: string,
+  lookupMap?: Map<string, string>
+): string {
+  const dict = lookupMap ?? loadVietPaliLookupMap();
+  let text = rawText.normalize("NFC");
+
+  // Strip inline timestamps [MM:SS] or [HH:MM:SS]
+  text = text.replace(/\[\d{1,2}:\d{2}(?::\d{2})?\]\s*/g, "");
+  // Strip leading catalog numbering like "4.004. " or "1.007. "
+  text = text.replace(/^\s*\d+(?:\.\d+)?\.\s+/gm, "");
+  // Remove redundant English parenthetical glosses inside Vietnamese text
+  text = text.replace(/\(\s*coma\s*\)/gi, "");
+
+  // Step 1: Match multi-word Pāli phrases (longest-first)
+  const multiWordKeys = Array.from(dict.keys())
+    .filter((k) => k.includes(" "))
+    .sort((a, b) => b.length - a.length);
+  for (const key of multiWordKeys) {
+    if (!text.toLowerCase().includes(key)) continue;
+    const re = new RegExp(
+      `(?<![\\p{L}\\p{N}])${escapeRegExp(key)}(?![\\p{L}\\p{N}])`,
+      "giu"
+    );
+    text = text.replace(re, dict.get(key)!);
+  }
+
+  // Step 2: Token-by-token replacement supporting hyphenated Pāli compounds
+  // (e.g. "bhavaṅga-citta" -> "ba văng ga chít ta", "Anāgāmi-magga-ñāṇa" -> "a na ga mi mắc ga nha na")
+  text = text.replace(/[\p{L}]+(?:-[\p{L}]+)*/gu, (token) => {
+    const lower = token.toLowerCase();
+    const direct = dict.get(lower);
+    if (direct) return direct;
+
+    if (token.includes("-")) {
+      const parts = token.split("-");
+      let replacedAny = false;
+      const mapped = parts.map((part) => {
+        const hit = dict.get(part.toLowerCase());
+        if (hit) {
+          replacedAny = true;
+          return hit;
+        }
+        return part;
+      });
+      if (replacedAny) {
+        return mapped.join(" ");
+      }
+    }
+    return token;
+  });
+
+  // Step 3: Storytelling punctuation smoothing
+  // Convert parenthetical Pāli readings like "tâm hữu phần (ba văng ga chít ta)" into
+  // natural spoken appositions ", tức ba văng ga chít ta,"? No—subtle commas sound
+  // much cleaner and never add unwanted words: "tâm hữu phần, ba văng ga chít ta,"
+  text = text.replace(/\s*\(([^()]{1,90})\)/g, (_m, inner: string) => {
+    const cleanInner = inner.trim();
+    if (!cleanInner) return "";
+    return `, ${cleanInner},`;
+  });
+
+  // Em-dashes become gentle storytelling breath commas/pauses
+  text = text.replace(/\s*—\s*/g, ", ");
+  text = text.replace(/\s*\/\s*/g, ", ");
+  // Clean doubled punctuation like ", ," or ",."
+  text = text.replace(/,\s*,+/g, ",");
+  text = text.replace(/,\s*([.!?…;:])/g, "$1");
+  text = text.replace(/[ \t]{2,}/g, " ");
+
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+/**
+ * Prepares English discourse text for expressive storytelling Cloud TTS Chirp 3: HD
+ * and extracts matched Pāli terms + IPA `customPronunciations` entries.
+ */
+export function prepareEnglishTextForChirp(rawText: string): {
+  text: string;
+  pronunciations: CustomPronunciationEntry[];
+} {
+  let text = rawText.normalize("NFC");
+
+  // Strip inline timestamps [MM:SS] or [HH:MM:SS]
+  text = text.replace(/\[\d{1,2}:\d{2}(?::\d{2})?\]\s*/g, "");
+  // Strip leading catalog numbering like "1.007. " or "4.004. "
+  text = text.replace(/^\s*\d+(?:\.\d+)?\.\s+/gm, "");
+
+  // Normalize Burmese loanword spacing for clean pronunciation
+  text = text.replace(/\bma-thi-seit\b/gi, "ma-thi-seit");
+
+  // Storytelling punctuation smoothing: make parentheticals read smoothly
+  text = text.replace(/\s*—\s*/g, " — ");
+  text = text.replace(/\s*\/\s*/g, " or ");
+  text = text.replace(/[ \t]{2,}/g, " ");
+
+  const cleanText = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join("\n\n");
+
+  const pronunciations = extractEnglishPaliPronunciations(cleanText);
+  return { text: cleanText, pronunciations };
+}
+
+/**
+ * Scans an English chunk for Pāli terms (any word containing Pāli diacritics OR
+ * matching the curated ASCII Theravāda Pāli set) and builds deduplicated Cloud TTS
+ * IPA `customPronunciations` entries.
+ */
+export function extractEnglishPaliPronunciations(
+  chunkText: string,
+  maxEntries = 45
+): CustomPronunciationEntry[] {
+  const seenLower = new Set<string>();
+  const entries: CustomPronunciationEntry[] = [];
+
+  // Register individual Pāli word tokens (splitting hyphens cleanly so Cloud TTS
+  // receives valid single-word IPA entries with zero multi-word/hyphen rejections).
+  const words = chunkText.match(/[\p{L}]+/gu) ?? [];
+  for (const word of words) {
+    const lower = word.toLowerCase();
+    if (seenLower.has(lower)) continue;
+
+    const isDiacriticPali = PALI_DIACRITIC_RE.test(word);
+    const isAsciiPali =
+      ASCII_PALI_WORDS_EN.has(lower) || Boolean(CURATED_EN_PALI_IPA[lower]);
+
+    if (!isDiacriticPali && !isAsciiPali) continue;
+
+    const ipa = paliToIpa(word);
+    if (!ipa) continue;
+    seenLower.add(lower);
+    entries.push({
+      phrase: word,
+      phoneticEncoding: "PHONETIC_ENCODING_IPA",
+      pronunciation: ipa,
+    });
+    if (entries.length >= maxEntries) break;
+  }
+
+  return entries.sort((a, b) => b.phrase.length - a.phrase.length);
+}
+
+/**
+ * Splits a prepared discourse into sentence-boundary chunks respecting Cloud TTS's
+ * 5,000-byte synchronous input limit (defaulting to <= 1,800 UTF-8 bytes per chunk
+ * for natural pacing and zero mid-sentence cuts). Preserves paragraph boundaries so
+ * the stitcher can insert gentle storytelling breaths between paragraphs.
+ */
+export function splitIntoParagraphChunks(
+  preparedText: string,
+  maxBytes = 1800
+): Array<{ text: string; isParagraphEnd: boolean }> {
+  const paragraphs = preparedText
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const chunks: Array<{ text: string; isParagraphEnd: boolean }> = [];
+
+  for (const para of paragraphs) {
+    if (Buffer.byteLength(para, "utf8") <= maxBytes) {
+      chunks.push({ text: para, isParagraphEnd: true });
+      continue;
+    }
+
+    const sentences = para
+      .split(/(?<=[.!?…])\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    let current = "";
+    for (const sentence of sentences) {
+      const candidate = current ? `${current} ${sentence}` : sentence;
+      if (Buffer.byteLength(candidate, "utf8") <= maxBytes) {
+        current = candidate;
+      } else {
+        if (current) {
+          chunks.push({ text: current, isParagraphEnd: false });
+        }
+        if (Buffer.byteLength(sentence, "utf8") <= maxBytes) {
+          current = sentence;
+        } else {
+          // Rare ultra-long sentence: split on commas/semicolons
+          const clauses = sentence.split(/(?<=[,;:])\s+/);
+          let clauseBuf = "";
+          for (const clause of clauses) {
+            const nextClause = clauseBuf ? `${clauseBuf} ${clause}` : clause;
+            if (Buffer.byteLength(nextClause, "utf8") <= maxBytes) {
+              clauseBuf = nextClause;
+            } else {
+              if (clauseBuf) {
+                chunks.push({ text: clauseBuf, isParagraphEnd: false });
+              }
+              clauseBuf = clause;
+            }
+          }
+          current = clauseBuf;
+        }
+      }
+    }
+    if (current) {
+      chunks.push({ text: current, isParagraphEnd: true });
+    }
+  }
+
+  return chunks;
+}
+
+export interface ChirpSynthesizeChunkOptions {
+  text: string;
+  lang: ChirpTargetLang;
+  voiceName?: string;
+  speakingRate?: number;
+  pronunciations?: CustomPronunciationEntry[];
+  apiKey?: string;
+}
+
+/**
+ * Calls Google Cloud Text-to-Speech v1 `text:synthesize` with a Chirp 3: HD voice,
+ * returning a 24 kHz mono LINEAR16 WAV buffer. Automatically falls back if
+ * `customPronunciations` is rejected by Cloud TTS for any edge-case token.
+ */
+export async function synthesizeChirpChunkWav(
+  opts: ChirpSynthesizeChunkOptions
+): Promise<{
+  wavBuffer: Buffer;
+  usedCustomPronunciations: boolean;
+  customPronunciationWarning?: string;
+}> {
+  const apiKey = (opts.apiKey ?? process.env.GOOGLE_CLOUD_API_KEY ?? "").trim();
+  if (!apiKey) {
+    throw new Error(
+      "Missing GOOGLE_CLOUD_API_KEY environment variable for Cloud TTS Chirp 3: HD."
+    );
+  }
+
+  const voiceName = opts.voiceName || DEFAULT_CHIRP_VOICES[opts.lang];
+  const languageCode = opts.lang === "eng" ? "en-US" : "vi-VN";
+  const speakingRate = opts.speakingRate ?? DEFAULT_SPEAKING_RATE[opts.lang];
+
+  const callApi = async (includePronunciations: boolean): Promise<Response> => {
+    const input: Record<string, unknown> = { text: opts.text };
+    if (
+      includePronunciations &&
+      opts.lang === "eng" &&
+      opts.pronunciations &&
+      opts.pronunciations.length > 0
+    ) {
+      input.customPronunciations = {
+        pronunciations: opts.pronunciations,
+      };
+    }
+
+    const body = {
+      input,
+      voice: {
+        languageCode,
+        name: voiceName,
+      },
+      audioConfig: {
+        audioEncoding: "LINEAR16",
+        sampleRateHertz: TARGET_SAMPLE_RATE,
+        speakingRate,
+      },
+    };
+
+    return fetch(CHIRP_TTS_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(45000),
+    });
+  };
+
+  let usedCustomPronunciations =
+    opts.lang === "eng" &&
+    Boolean(opts.pronunciations && opts.pronunciations.length > 0);
+  let customPronunciationWarning: string | undefined;
+  let resp = await callApi(usedCustomPronunciations);
+
+  // Graceful fallback if Cloud TTS rejects a customPronunciations entry (HTTP 400)
+  if (!resp.ok && resp.status === 400 && usedCustomPronunciations) {
+    const errBody = await resp.text();
+    customPronunciationWarning = errBody.slice(0, 300);
+    console.warn(
+      `[chirp-tts] customPronunciations rejected (${customPronunciationWarning}); retrying chunk cleanly without IPA override.`
+    );
+    usedCustomPronunciations = false;
+    resp = await callApi(false);
+  }
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    throw new Error(
+      `Cloud TTS Chirp 3: HD error (HTTP ${resp.status}): ${errText.slice(0, 400)}`
+    );
+  }
+
+  const data = (await resp.json()) as { audioContent?: string };
+  if (!data.audioContent) {
+    throw new Error("Cloud TTS Chirp 3: HD returned empty audioContent.");
+  }
+
+  return {
+    wavBuffer: Buffer.from(data.audioContent, "base64"),
+    usedCustomPronunciations,
+    ...(customPronunciationWarning ? { customPronunciationWarning } : {}),
+  };
+}
+
+/**
+ * Extracts raw 16-bit PCM bytes from a WAV buffer (locates the `data` subchunk).
+ */
+export function extractPcmFromWav(wavBuffer: Buffer): Buffer {
+  if (wavBuffer.length < 44 || wavBuffer.toString("ascii", 0, 4) !== "RIFF") {
+    return wavBuffer;
+  }
+  let offset = 12;
+  while (offset + 8 <= wavBuffer.length) {
+    const chunkId = wavBuffer.toString("ascii", offset, offset + 4);
+    const chunkSize = wavBuffer.readUInt32LE(offset + 4);
+    if (chunkId === "data") {
+      return wavBuffer.subarray(offset + 8, offset + 8 + chunkSize);
+    }
+    offset += 8 + chunkSize + (chunkSize % 2);
+  }
+  return wavBuffer.subarray(44);
+}
+
+/**
+ * Wraps raw 16-bit mono PCM bytes in a canonical 44-byte RIFF WAV header.
+ */
+export function wrapPcmAsWav(
+  pcmData: Buffer,
+  sampleRate = TARGET_SAMPLE_RATE,
+  channels = 1,
+  bitsPerSample = 16
+): Buffer {
+  const byteRate = (sampleRate * channels * bitsPerSample) / 8;
+  const blockAlign = (channels * bitsPerSample) / 8;
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0, "ascii");
+  header.writeUInt32LE(36 + pcmData.length, 4);
+  header.write("WAVE", 8, "ascii");
+  header.write("fmt ", 12, "ascii");
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(channels, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bitsPerSample, 34);
+  header.write("data", 36, "ascii");
+  header.writeUInt32LE(pcmData.length, 40);
+  return Buffer.concat([header, pcmData]);
+}
+
+export interface AudioQaMetrics {
+  sampleRate: number;
+  channels: number;
+  bitrateKbps: number;
+  durationSec: number;
+  sizeBytes: number;
+  meanVolumeDb: number | null;
+  maxVolumeDb: number | null;
+}
+
+/**
+ * Encodes a stitched 24 kHz mono WAV buffer to a broadcast-normalized 24 kHz mono
+ * 64 kbps MP3 (matching 1.005 & Handover QA spec) and runs ffprobe + volumedetect QA.
+ */
+export function encodeNormalizedMp3AndQa(
+  stitchedWavBuffer: Buffer,
+  outputMp3Path: string
+): AudioQaMetrics {
+  fs.mkdirSync(path.dirname(outputMp3Path), { recursive: true });
+  const tmpWav = `${outputMp3Path}.tmp.wav`;
+  const tmpMp3 = `${outputMp3Path}.tmp.mp3`;
+
+  try {
+    fs.writeFileSync(tmpWav, stitchedWavBuffer);
+    execFileSync(
+      "ffmpeg",
+      [
+        "-y",
+        "-i",
+        tmpWav,
+        "-af",
+        "loudnorm=I=-19:TP=-1.5:LRA=11",
+        "-ar",
+        String(TARGET_SAMPLE_RATE),
+        "-ac",
+        "1",
+        "-b:a",
+        TARGET_MP3_BITRATE,
+        "-codec:a",
+        "libmp3lame",
+        tmpMp3,
+      ],
+      { stdio: "pipe" }
+    );
+    fs.renameSync(tmpMp3, outputMp3Path);
+  } finally {
+    if (fs.existsSync(tmpWav)) fs.unlinkSync(tmpWav);
+    if (fs.existsSync(tmpMp3)) fs.unlinkSync(tmpMp3);
+  }
+
+  return measureMp3Qa(outputMp3Path);
+}
+
+/**
+ * Measures MP3 technical spec & volume loudness via ffprobe + ffmpeg volumedetect.
+ */
+export function measureMp3Qa(mp3Path: string): AudioQaMetrics {
+  const probeRaw = execFileSync(
+    "ffprobe",
+    [
+      "-v",
+      "error",
+      "-select_streams",
+      "a:0",
+      "-show_entries",
+      "stream=sample_rate,channels,bit_rate,duration",
+      "-of",
+      "json",
+      mp3Path,
+    ],
+    { encoding: "utf8" }
+  );
+  const parsed = JSON.parse(probeRaw) as {
+    streams?: Array<{
+      sample_rate?: string;
+      channels?: number;
+      bit_rate?: string;
+      duration?: string;
+    }>;
+  };
+  const stream = parsed.streams?.[0] ?? {};
+
+  let meanVolumeDb: number | null = null;
+  let maxVolumeDb: number | null = null;
+  try {
+    const volOut = execFileSync(
+      "ffmpeg",
+      ["-i", mp3Path, "-af", "volumedetect", "-f", "null", "-"],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
+    );
+    const meanMatch = volOut.match(/mean_volume:\s*([-\d.]+)\s*dB/);
+    const maxMatch = volOut.match(/max_volume:\s*([-\d.]+)\s*dB/);
+    if (meanMatch) meanVolumeDb = Number(meanMatch[1]);
+    if (maxMatch) maxVolumeDb = Number(maxMatch[1]);
+  } catch (err) {
+    // ffmpeg prints volumedetect stats to stderr even on exit 0; capture stderr if exec threw
+    const stderr = (err as { stderr?: Buffer | string })?.stderr?.toString() ?? "";
+    const meanMatch = stderr.match(/mean_volume:\s*([-\d.]+)\s*dB/);
+    const maxMatch = stderr.match(/max_volume:\s*([-\d.]+)\s*dB/);
+    if (meanMatch) meanVolumeDb = Number(meanMatch[1]);
+    if (maxMatch) maxVolumeDb = Number(maxMatch[1]);
+  }
+
+  // Always check stderr via spawnSync-like capture if null
+  if (meanVolumeDb === null) {
+    try {
+      const cmdOut = execFileSync(
+        "sh",
+        [
+          "-c",
+          'ffmpeg -i "$1" -af volumedetect -f null - 2>&1',
+          "_",
+          mp3Path,
+        ],
+        { encoding: "utf8" }
+      );
+      const meanMatch = cmdOut.match(/mean_volume:\s*([-\d.]+)\s*dB/);
+      const maxMatch = cmdOut.match(/max_volume:\s*([-\d.]+)\s*dB/);
+      if (meanMatch) meanVolumeDb = Number(meanMatch[1]);
+      if (maxMatch) maxVolumeDb = Number(maxMatch[1]);
+    } catch {
+      // ignore QA metric fallback failure
+    }
+  }
+
+  return {
+    sampleRate: Number(stream.sample_rate || 0),
+    channels: Number(stream.channels || 0),
+    bitrateKbps: Math.round(Number(stream.bit_rate || 0) / 1000),
+    durationSec: Number(Number(stream.duration || 0).toFixed(2)),
+    sizeBytes: fs.statSync(mp3Path).size,
+    meanVolumeDb,
+    maxVolumeDb,
+  };
+}
+
+export interface GenerateChirpDiscourseOptions {
+  inputTextPath: string;
+  outputMp3Path: string;
+  lang: ChirpTargetLang;
+  voiceName?: string;
+  speakingRate?: number;
+  maxParagraphs?: number;
+  resumeDir?: string;
+  allowOverwrite?: boolean;
+  paragraphPauseMs?: number;
+  sentenceChunkPauseMs?: number;
+  apiKey?: string;
+}
+
+export interface GenerateChirpDiscourseResult {
+  outputMp3Path: string;
+  lang: ChirpTargetLang;
+  voiceName: string;
+  speakingRate: number;
+  chunkCount: number;
+  charCount: number;
+  pronunciationCount: number;
+  usedCustomPronunciationsChunks: number;
+  customPronunciationWarnings: string[];
+  qa: AudioQaMetrics;
+}
+
+/**
+ * Generates a full discourse MP3 (or bounded sample via `maxParagraphs`) using
+ * Google Cloud TTS Chirp 3: HD with resumable WAV chunk caching, authentic Pāli
+ * pronunciation, natural storytelling paragraph pauses, and broadcast MP3 QA.
+ */
+export async function generateChirpDiscourseMp3(
+  opts: GenerateChirpDiscourseOptions
+): Promise<GenerateChirpDiscourseResult> {
+  if (
+    !opts.allowOverwrite &&
+    fs.existsSync(opts.outputMp3Path) &&
+    fs.statSync(opts.outputMp3Path).size > 44
+  ) {
+    throw new Error(
+      `Refusing to overwrite existing audio file: ${opts.outputMp3Path}`
+    );
+  }
+
+  let rawText = fs.readFileSync(opts.inputTextPath, "utf8");
+  if (opts.maxParagraphs && opts.maxParagraphs > 0) {
+    rawText = rawText
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .slice(0, opts.maxParagraphs)
+      .join("\n\n");
+  }
+
+  const voiceName = opts.voiceName || DEFAULT_CHIRP_VOICES[opts.lang];
+  const speakingRate = opts.speakingRate ?? DEFAULT_SPEAKING_RATE[opts.lang];
+
+  let preparedText = "";
+  let totalPronunciations = 0;
+
+  if (opts.lang === "viet") {
+    preparedText = prepareVietnameseTextForChirp(rawText);
+  } else {
+    const enPrep = prepareEnglishTextForChirp(rawText);
+    preparedText = enPrep.text;
+    totalPronunciations = enPrep.pronunciations.length;
+  }
+
+  const chunks = splitIntoParagraphChunks(preparedText, 1800);
+  if (chunks.length === 0) {
+    throw new Error(`No speakable text found in ${opts.inputTextPath}`);
+  }
+
+  if (opts.resumeDir) {
+    fs.mkdirSync(opts.resumeDir, { recursive: true });
+  }
+
+  const pcmParts: Buffer[] = [];
+  const paragraphPauseBytes =
+    Math.round(((opts.paragraphPauseMs ?? 600) / 1000) * TARGET_SAMPLE_RATE) * 2;
+  const chunkPauseBytes =
+    Math.round(((opts.sentenceChunkPauseMs ?? 260) / 1000) * TARGET_SAMPLE_RATE) * 2;
+  const paragraphSilence = Buffer.alloc(paragraphPauseBytes);
+  const chunkSilence = Buffer.alloc(chunkPauseBytes);
+
+  let usedCustomPronunciationsChunks = 0;
+  const customPronunciationWarnings: string[] = [];
+  const wavBuffers: Array<Buffer | null> = new Array(chunks.length).fill(null);
+
+  // Bounded concurrency (3) speeds up long discourses ~3.5x while preserving
+  // deterministic chunk order, resumable cache files, and exact paragraph pauses.
+  const CONCURRENCY = 3;
+  let nextIndex = 0;
+
+  const worker = async (): Promise<void> => {
+    while (true) {
+      const i = nextIndex;
+      if (i >= chunks.length) break;
+      nextIndex += 1;
+
+      const chunk = chunks[i];
+      const cacheFile = opts.resumeDir
+        ? path.join(opts.resumeDir, `chunk_${String(i).padStart(4, "0")}.wav`)
+        : null;
+
+      if (cacheFile && fs.existsSync(cacheFile) && fs.statSync(cacheFile).size > 44) {
+        wavBuffers[i] = fs.readFileSync(cacheFile);
+        continue;
+      }
+
+      const pronunciations =
+        opts.lang === "eng" ? extractEnglishPaliPronunciations(chunk.text, 45) : undefined;
+      const synth = await synthesizeChirpChunkWav({
+        text: chunk.text,
+        lang: opts.lang,
+        voiceName,
+        speakingRate,
+        pronunciations,
+        apiKey: opts.apiKey,
+      });
+      wavBuffers[i] = synth.wavBuffer;
+      if (synth.usedCustomPronunciations) {
+        usedCustomPronunciationsChunks += 1;
+      }
+      if (synth.customPronunciationWarning) {
+        customPronunciationWarnings.push(synth.customPronunciationWarning);
+      }
+      if (cacheFile) {
+        fs.writeFileSync(cacheFile, synth.wavBuffer);
+      }
+    }
+  };
+
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, chunks.length) }, () => worker())
+  );
+
+  for (let i = 0; i < chunks.length; i += 1) {
+    const wavBuffer = wavBuffers[i];
+    if (!wavBuffer) {
+      throw new Error(`Missing synthesized WAV buffer for chunk ${i}.`);
+    }
+    pcmParts.push(extractPcmFromWav(wavBuffer));
+    if (i + 1 < chunks.length) {
+      pcmParts.push(chunks[i].isParagraphEnd ? paragraphSilence : chunkSilence);
+    }
+  }
+
+  const stitchedWav = wrapPcmAsWav(Buffer.concat(pcmParts), TARGET_SAMPLE_RATE, 1, 16);
+  const qa = encodeNormalizedMp3AndQa(stitchedWav, opts.outputMp3Path);
+
+  if (opts.resumeDir && fs.existsSync(opts.resumeDir)) {
+    fs.rmSync(opts.resumeDir, { recursive: true, force: true });
+  }
+
+  return {
+    outputMp3Path: opts.outputMp3Path,
+    lang: opts.lang,
+    voiceName,
+    speakingRate,
+    chunkCount: chunks.length,
+    charCount: preparedText.length,
+    pronunciationCount: totalPronunciations,
+    usedCustomPronunciationsChunks,
+    customPronunciationWarnings,
+    qa,
+  };
+}
+
+/**
+ * Extracts the canonical `archive.json` `discourseMeta` key (e.g.
+ * `Aung Thu Kha::Aung Thu Kha::4.005`) from a repo-relative audio path like
+ * `public/assets/discourses/audio/Aung Thu Kha/4_viet/4.005_Avijja_Tanha_19.8.2025_viet.mp3`.
+ */
+export function resolveDiscourseRecordIdFromAudioPath(
+  repoRelAudioPath: string
+): string | null {
+  const norm = repoRelAudioPath.replace(/^\/+/, "").replace(/\\/g, "/");
+  const match = norm.match(
+    /^public\/assets\/discourses\/audio\/([^/]+)\/[^/]+\/(\d+(?:\.\d+)?)_[^/]+\.(mp3|wav)$/i
+  );
+  if (!match) return null;
+  const [, sayadaw, num] = match;
+  return `${sayadaw}::${sayadaw}::${num}`;
+}
+
+/**
+ * Mandatory Pre-Flight Guard (ADR-016):
+ * Checks whether an audio file is already registered in `public/content/archive.json`
+ * under `discourseMeta[recordId].externalAudioUrls[lang]`, preventing duplicate TTS
+ * synthesis for Archive.org or Google Drive hosted discourses.
+ */
+export function findExistingExternalAudioInArchiveJson(params: {
+  archiveJsonPath: string;
+  repoRelAudioPath: string;
+  lang: ChirpTargetLang | "burm";
+}): string | null {
+  if (!fs.existsSync(params.archiveJsonPath)) return null;
+  const recordId = resolveDiscourseRecordIdFromAudioPath(params.repoRelAudioPath);
+  if (!recordId) return null;
+  try {
+    const raw = JSON.parse(fs.readFileSync(params.archiveJsonPath, "utf8")) as {
+      discourseMeta?: Record<
+        string,
+        { externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }
+      >;
+    };
+    const url = raw.discourseMeta?.[recordId]?.externalAudioUrls?.[params.lang]?.trim();
+    return url || null;
+  } catch {
+    return null;
+  }
+}
+

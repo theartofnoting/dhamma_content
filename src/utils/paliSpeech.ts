@@ -4,11 +4,6 @@ import {
   detectDefaultRepoTarget,
   resolvePublicUrl,
 } from "../services/catalogClient";
-import {
-  formatPaliViForBrowserSpeech,
-  formatVietnameseForSpeech,
-  paliIastToSinhala,
-} from "../shared/paliPhonetics";
 
 /**
  * ARCHITECTURAL DECISION (ADR-008 — GitHub-Backed Static Audio, Zero Runtime AI Cost):
@@ -114,110 +109,52 @@ export function formatPhoneticForBrowserSpeech(
   return tokens.join("").replace(/\s+/g, " ").trim();
 }
 
-function waitForSpeechVoices(
-  synth: SpeechSynthesis,
-  timeoutMs = 700
-): Promise<SpeechSynthesisVoice[]> {
-  const initial = synth.getVoices();
-  if (initial.length > 0) return Promise.resolve(initial);
-  return new Promise((resolve) => {
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      synth.removeEventListener?.("voiceschanged", onChange);
-      resolve(synth.getVoices());
-    };
-    const onChange = () => {
-      if (synth.getVoices().length > 0) finish();
-    };
-    synth.addEventListener?.("voiceschanged", onChange);
-    setTimeout(finish, timeoutMs);
-  });
-}
-
-function pickBestVoice(
-  voices: SpeechSynthesisVoice[],
-  langPrefix: string
-): SpeechSynthesisVoice | undefined {
-  const target = langPrefix.toLowerCase();
-  const matches = voices.filter((v) => {
-    const l = v.lang.toLowerCase();
-    return l === target || l.startsWith(`${target}-`) || l.startsWith(`${target}_`);
-  });
-  if (matches.length === 0) return undefined;
-  // Prefer higher-quality neural/native voices over generic fallback voices
-  return (
-    matches.find((v) => /natural|neural|google|linh|hoaimy|namminh|thiha|nilar/i.test(v.name)) ||
-    matches.find((v) => !v.localService) ||
-    matches[0]
-  );
-}
-
-async function speakWithBrowserFallback(
+function speakWithBrowserFallback(
   term: PaliTerm,
   lang: PaliAudioLang,
   token: number
 ): Promise<boolean> {
-  if (
-    token !== activePlayToken ||
-    typeof window === "undefined" ||
-    !("speechSynthesis" in window)
-  ) {
-    return false;
-  }
-
-  const synth = window.speechSynthesis;
-  const voices = await waitForSpeechVoices(synth);
-  if (token !== activePlayToken) return false;
-
   return new Promise((resolve) => {
+    if (
+      token !== activePlayToken ||
+      typeof window === "undefined" ||
+      !("speechSynthesis" in window)
+    ) {
+      resolve(false);
+      return;
+    }
+
+    const synth = window.speechSynthesis;
+    const voices = synth.getVoices();
     const utterance = new SpeechSynthesisUtterance();
 
     if (lang === "viet") {
-      utterance.text = formatVietnameseForSpeech(term.vietnameseTerm);
+      utterance.text = term.vietnameseTerm;
       utterance.lang = "vi-VN";
-      utterance.rate = 0.88;
-      const viVoice = pickBestVoice(voices, "vi");
+      utterance.rate = 0.9;
+      const viVoice = voices.find((v) => v.lang.toLowerCase().startsWith("vi"));
       if (viVoice) utterance.voice = viVoice;
     } else if (lang === "eng") {
       utterance.text = term.englishTerm;
       utterance.lang = "en-US";
       utterance.rate = 0.9;
-      const enVoice = pickBestVoice(voices, "en-us") ?? pickBestVoice(voices, "en");
+      const enVoice = voices.find((v) => v.lang.toLowerCase().startsWith("en"));
       if (enVoice) utterance.voice = enVoice;
     } else if (lang === "burm") {
-      const myVoice = pickBestVoice(voices, "my");
+      const myVoice = voices.find((v) => v.lang.toLowerCase().startsWith("my"));
       if (myVoice) {
         utterance.text = term.burmese;
         utterance.lang = "my-MM";
         utterance.voice = myVoice;
       } else {
         utterance.text = formatPhoneticForBrowserSpeech(term.phoneticMy, "burm");
-        const enInVoice = pickBestVoice(voices, "en-in");
-        utterance.lang = enInVoice ? enInVoice.lang : "en-US";
-        if (enInVoice) utterance.voice = enInVoice;
+        utterance.lang = "en-US";
       }
       utterance.rate = 0.82;
     } else {
-      // Pāli fallback: avoid American English vowel diphthongs by preferring native
-      // Theravāda Sinhala (si), pure-vowel Vietnamese (vi + phoneticVi), or en-IN first.
-      const siVoice = pickBestVoice(voices, "si");
-      const viVoice = pickBestVoice(voices, "vi");
-      const enInVoice = pickBestVoice(voices, "en-in");
-      if (siVoice) {
-        utterance.text = paliIastToSinhala(term.pali);
-        utterance.lang = siVoice.lang;
-        utterance.voice = siVoice;
-      } else if (viVoice && term.phoneticVi.trim()) {
-        utterance.text = formatPaliViForBrowserSpeech(term.phoneticVi);
-        utterance.lang = viVoice.lang;
-        utterance.voice = viVoice;
-      } else {
-        utterance.text = formatPhoneticForBrowserSpeech(term.phoneticEn, "pali");
-        utterance.lang = enInVoice ? enInVoice.lang : "en-US";
-        if (enInVoice) utterance.voice = enInVoice;
-      }
+      // Pāli fallback: pronounce normalized phonetic syllables slowly using built-in OS voice
+      utterance.text = formatPhoneticForBrowserSpeech(term.phoneticEn, "pali");
+      utterance.lang = "en-US";
       utterance.rate = 0.8;
     }
 

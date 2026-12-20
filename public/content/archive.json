@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-19T05:34:11.000Z",
+  "updatedAt": "2026-12-20T22:25:25.612Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -99,10 +99,7 @@
       "sayadaw": "Ven. Thantitharra",
       "number": "3.001",
       "slugTitle": "Ovādakathā",
-      "dateRaw": "21.9.2024",
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/001_Ovada_Katha_21.9.2024_burm.mp3"
-      }
+      "dateRaw": "21.9.2024"
     },
     "Aung Thu Kha::Aung Thu Kha::003": {
       "keywords": [],
@@ -110,10 +107,7 @@
       "sayadaw": "Ven. Thantitharra",
       "number": "3.003",
       "slugTitle": "Ovādakathā",
-      "dateRaw": "4.4.2025",
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/003_Ovada_Katha_4.4.2025_burm.mp3"
-      }
+      "dateRaw": "4.4.2025"
     },
     "Aung Thu Kha::Aung Thu Kha::004": {
       "keywords": [],
@@ -121,10 +115,7 @@
       "sayadaw": "Ven. Thantitharra",
       "number": "3.004",
       "slugTitle": "Ovādakathā",
-      "dateRaw": "20.7.2025",
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/004_Ovada_Katha_20.7.2025_burm.mp3"
-      }
+      "dateRaw": "20.7.2025"
     },
     "Aung Thu Kha::Aung Thu Kha::002": {
       "lineage": "Aung Thu Kha Tradition",
@@ -132,10 +123,7 @@
       "number": "3.002",
       "slugTitle": "Ovādakathā",
       "dateRaw": "27.11.2024",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/002_Ovada_Katha_27.11.2024_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::006": {
       "lineage": "Aung Thu Kha Tradition",
@@ -143,10 +131,7 @@
       "number": "3.006",
       "slugTitle": "Ovādakathā",
       "dateRaw": "22.9.2025",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/006_Ovada_Katha_22.9.2025_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::007": {
       "lineage": "Aung Thu Kha Tradition",
@@ -154,10 +139,7 @@
       "number": "3.007",
       "slugTitle": "Ovada Katha",
       "dateRaw": "20.11.2025",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/007_Ovada_Katha_20.11.2025_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::009": {
       "lineage": "Aung Thu Kha Tradition",
@@ -165,10 +147,7 @@
       "number": "3.009",
       "slugTitle": "Ovada Katha",
       "dateRaw": "21.12.2025",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/009_Ovada_Katha_21.12.2025_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::005": {
       "lineage": "Aung Thu Kha Tradition",
@@ -176,10 +155,7 @@
       "number": "3.005",
       "slugTitle": "Ovādakathā",
       "dateRaw": "21.8.2025",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/005_Ovada_Katha_21.8.2025_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::008": {
       "lineage": "Aung Thu Kha Tradition",
@@ -187,10 +163,7 @@
       "number": "3.008",
       "slugTitle": "Ovada Katha",
       "dateRaw": "21.12.2025",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/008_Ovada_Katha_21.12.2025_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::010": {
       "lineage": "Aung Thu Kha Tradition",
@@ -198,10 +171,7 @@
       "number": "3.010",
       "slugTitle": "Ovada Katha",
       "dateRaw": "22.12.2025",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/010_Ovada_Katha_22.12.2025_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::011": {
       "lineage": "Aung Thu Kha Tradition",
@@ -209,10 +179,7 @@
       "number": "3.011",
       "slugTitle": "Ovādakathā",
       "dateRaw": "22.12.2025",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/011_Ovada_Katha_22.12.2025_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::012": {
       "lineage": "Aung Thu Kha Tradition",
@@ -220,10 +187,7 @@
       "number": "3.012",
       "slugTitle": "Ovādakathā",
       "dateRaw": "24.7.2026",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/012_Ovada_Katha_24.7.2026_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::1.001": {
       "lineage": "Aung Thu Kha Tradition",
@@ -238,8 +202,7 @@
       "dateRaw": "",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.001_Dhamma_Talk_burm.mp3",
-        "viet": "https://archive.org/download/1.001-dhamma-talk-viet-1/1.001_Dhamma_Talk_viet%20%281%29.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1LpqCSLkX7cxlG1BmtUVvDDO2DHHR0fk6&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.002": {
@@ -255,8 +218,7 @@
       "dateRaw": "",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.002_Dhamma_Talk_burm.mp3",
-        "viet": "https://archive.org/download/theartofnoting-aung-thu-kha-viet/1.002_Dhamma_Talk_viet.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=12WQpRxxtijksJSCsod-N2x8S-D4OG0Kp&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.003": {
@@ -272,7 +234,7 @@
       "dateRaw": "",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.003_Dhamma_Talk_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1tYcZf5sVGfkkrpbHY3ILNJS-SNaIO47V&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.004": {
@@ -288,7 +250,7 @@
       "dateRaw": "",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.004_Dhamma_Talk_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=17q8Ikd2_fykfBKHuxncGU-HdD9Vuij8L&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.005": {
@@ -304,7 +266,7 @@
       "dateRaw": "",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.005_Dhamma_Talk_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1LbmQu1v48P-qYyXU6TTsV8ROH6aLAFvj&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.006": {
@@ -320,7 +282,7 @@
       "dateRaw": "",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.006_Dhamma_Talk_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1OeZkl57_2AF0ZHJTkOCSHw4OaPbclC90&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.007": {
@@ -336,7 +298,7 @@
       "dateRaw": "",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.007_Dhamma_Talk_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=184wDX7Z4coEBg_ZNH2eFq_w5fEgtttuf&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.008": {
@@ -352,7 +314,7 @@
       "dateRaw": "",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.008_Dhamma_Talk_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1xCabYR8lIC1v1-FXsaAUefgF1uz51bd8&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.009": {
@@ -368,7 +330,7 @@
       "dateRaw": "",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.009_Dhamma_Talk_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1oNJ_e2PiOITTxELc531_LJBAhMIt1As0&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.010": {
@@ -384,7 +346,7 @@
       "dateRaw": "",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.010_Dhamma_Talk_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1ErH9DppTUBpV4ZkDhm2Kdj26d7R2bva_&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.001": {
@@ -400,7 +362,7 @@
       "dateRaw": "18.9.2024",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.001_Naya_Katha_18.9.2024_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1cTH8SUUla--rDRsBeIaOTtkarnXzDfyX&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.002": {
@@ -416,7 +378,7 @@
       "dateRaw": "21.11.2024",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.002_Naya_Katha_21.11.2024_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1h0NmTiXXPBaDmVzLUcg3XNAcav7WkkGX&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.003": {
@@ -432,7 +394,7 @@
       "dateRaw": "2.4.2025",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.003_Naya_Katha_2.4.2025_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1ZO3flwmuI-rkd6luF4SgPyeNqo30RhOU&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.004": {
@@ -448,7 +410,7 @@
       "dateRaw": "18.7.2025",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.004_Naya_Katha_18.7.2025_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1CCxlIMqJJDbN1zylU73xhmcvhz5K1SDn&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.005": {
@@ -464,7 +426,7 @@
       "dateRaw": "20.8.2025",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.005_Naya_Katha_20.8.2025_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1uux_iC27ypEz2ajPTUolf4J5lDg-DJEY&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.006": {
@@ -480,7 +442,7 @@
       "dateRaw": "21.9.2025",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.006_Naya_Katha_21.9.2025_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1HHLidIHChjrXjCBzcQ0krTr7tHMZ8WvM&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.007": {
@@ -496,7 +458,7 @@
       "dateRaw": "21.10.2025",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.007_Naya_Katha_21.10.2025_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1-ZKx_jt_-GARfQfBchGUG8Ox7kXmAaeV&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.008": {
@@ -512,7 +474,7 @@
       "dateRaw": "20.12.2025",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.008_Naya_Katha_20.12.2025_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1IVbjTndrSul30zpayhqEStAbFlOdN334&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.009": {
@@ -528,7 +490,7 @@
       "dateRaw": "5.4.2026",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.009_Naya_Katha_5.4.2026_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1ifDgNI1sqGt8qJ5V__ESHaExO76_6Q24&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.010": {
@@ -544,7 +506,7 @@
       "dateRaw": "21.5.2026",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.010_Naya_Katha_21.5.2026_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1q7o3yh0h_Bdw1f9rGAI5ylvVAMU46MXM&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.011": {
@@ -560,7 +522,7 @@
       "dateRaw": "24.6.2026",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.011_Naya_Katha_24.6.2026_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1tzMn4pJhwZIdgmp2iF_c8Xi-9foRWFdS&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.012": {
@@ -576,7 +538,7 @@
       "dateRaw": "29.9.2026",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.012_Naya_Katha_29.9.2026_burm.mp3"
+        "burm": "https://drive.usercontent.google.com/download?id=1KAH-yKj2ZzCL4gKFfQrUX1F2uwnOh9Sf&export=download&confirm=t"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.001": {
@@ -590,10 +552,7 @@
         "my": "ကိလေသာသုံးမျိုး တရားတော် (22.9.2024)"
       },
       "dateRaw": "22.9.2024",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.001_Kilesa_Thone_Myo_22.9.2024_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::4.002": {
       "lineage": "Aung Thu Kha Tradition",
@@ -606,10 +565,7 @@
         "my": "ဥပါဒါနက္ခန္ဓာ ငါးပါး တရားတော် (17.11.2024)"
       },
       "dateRaw": "17.11.2024",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.002_Upadanakkhandha_17.11.2024_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::4.003": {
       "lineage": "Aung Thu Kha Tradition",
@@ -622,10 +578,7 @@
         "my": "ဘုံသုံးဆယ့်တစ်ဘုံ တရားတော် (19.2.2025)"
       },
       "dateRaw": "19.2.2025",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.003_Bhava_31_19.2.2025_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::4.004": {
       "lineage": "Aung Thu Kha Tradition",
@@ -638,10 +591,7 @@
         "my": "ဘဝင်စိတ် တရားတော် (19.7.2025)"
       },
       "dateRaw": "19.7.2025",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.004_Bhavanga_Citta_19.7.2025_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::4.005": {
       "lineage": "Aung Thu Kha Tradition",
@@ -654,10 +604,7 @@
         "my": "အဝိဇ္ဇာနှင့် တဏှာ မူလနှစ်ဖြာ တရားတော် (19.8.2025)"
       },
       "dateRaw": "19.8.2025",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.005_Avijja_Tanha_19.8.2025_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::4.006": {
       "lineage": "Aung Thu Kha Tradition",
@@ -670,10 +617,7 @@
         "my": "ဝဋ်သုံးပါး တရားတော် (20.9.2025)"
       },
       "dateRaw": "20.9.2025",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.006_Vatta_Thone_Pa_20.9.2025_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::4.007": {
       "lineage": "Aung Thu Kha Tradition",
@@ -686,10 +630,7 @@
         "my": "ဒိဋ္ဌိဖြစ်ကြောင်း ရှစ်ပါး တရားတော် (20.10.2025)"
       },
       "dateRaw": "20.10.2025",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.007_Ditthi_8_20.10.2025_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::4.008": {
       "lineage": "Aung Thu Kha Tradition",
@@ -702,10 +643,7 @@
         "my": "ဝေဒနာရှုမှတ်နည်းနှင့် စိတ်လှည့်စားမှု တရားတော် (18.1.2026)"
       },
       "dateRaw": "18.1.2026",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.008_Vedana_Anupassana_18.1.2026_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::4.009": {
       "lineage": "Aung Thu Kha Tradition",
@@ -718,10 +656,7 @@
         "my": "အကြောင်းအကျိုးနှင့် နိဗ္ဗာန်ရောက်ကြောင်း တရားတော် (6.4.2026)"
       },
       "dateRaw": "6.4.2026",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.009_Kamma_Cause_Effect_6.4.2026_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::4.010": {
       "lineage": "Aung Thu Kha Tradition",
@@ -734,10 +669,7 @@
         "my": "သစ္စာလေးပါး တရားတော် (19.5.2026)"
       },
       "dateRaw": "19.5.2026",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.010_Sacca_4_19.5.2026_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::4.011": {
       "lineage": "Aung Thu Kha Tradition",
@@ -750,10 +682,7 @@
         "my": "သစ္စာလေးပါး တရားတော် (ဒုတိယပိုင်း) (20.5.2026)"
       },
       "dateRaw": "20.5.2026",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.011_Sacca_4_Part2_20.5.2026_burm.mp3"
-      }
+      "keywords": []
     },
     "Aung Thu Kha::Aung Thu Kha::4.012": {
       "lineage": "Aung Thu Kha Tradition",
@@ -766,10 +695,7 @@
         "my": "ပပဉ္စတရားသုံးပါး တရားတော် (24.8.2026)"
       },
       "dateRaw": "24.8.2026",
-      "keywords": [],
-      "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.012_Papanca_Thone_Pa_24.8.2026_burm.mp3"
-      }
+      "keywords": []
     }
   },
   "practiceMeta": {

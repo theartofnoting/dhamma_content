@@ -19,6 +19,18 @@ import {
   generateDiscourseWav,
   type TtsTargetLang,
 } from "./src/server/geminiTts.ts";
+import {
+  DEFAULT_CHIRP_VOICES,
+  DEFAULT_SPEAKING_RATE,
+  findExistingExternalAudioInArchiveJson,
+  generateChirpDiscourseMp3,
+  type ChirpTargetLang,
+} from "./src/server/cloudChirpTts.ts";
+import {
+  getArchiveOrgCredentialsFromEnv,
+  registerArchiveOrgUrlInArchiveJson,
+  uploadAudioToArchiveOrg,
+} from "./src/server/archiveOrgUpload.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -219,7 +231,7 @@ async function createServer() {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: blob: https://raw.githubusercontent.com https://avatars.githubusercontent.com https://lh3.googleusercontent.com",
-    "media-src 'self' blob: https://raw.githubusercontent.com https://drive.usercontent.google.com https://*.googleusercontent.com https://drive.google.com",
+    "media-src 'self' blob: https://raw.githubusercontent.com https://drive.usercontent.google.com https://*.googleusercontent.com https://drive.google.com https://archive.org https://*.archive.org",
     "worker-src 'self' blob:",
     "connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss://*.firebaseio.com",
     "frame-src 'self' https://docs.google.com https://drive.google.com https://*.firebaseapp.com https://accounts.google.com",
@@ -433,14 +445,425 @@ async function createServer() {
   // to GitHub under `public/assets/pali/audio/<termId>_<lang>.wav`.
 
   if (!isProd) {
-    app.use("/api/tts", express.json({ limit: "64kb" }));
-    app.post("/api/tts/generate", async (req, res) => {
+    const isLoopbackRequest = (req: express.Request): boolean => {
       const remoteAddr = req.socket.remoteAddress || "";
-      const isLoopback =
+      return (
         remoteAddr === "127.0.0.1" ||
         remoteAddr === "::1" ||
-        remoteAddr === "::ffff:127.0.0.1";
-      if (!isLoopback) {
+        remoteAddr === "::ffff:127.0.0.1"
+      );
+    };
+
+    app.use("/api/tts", express.json({ limit: "64kb" }));
+
+    app.get("/api/tts/status", async (req, res) => {
+      if (!isLoopbackRequest(req)) {
+        res.status(403).json({ error: "Restricted to localhost in dev mode." });
+        return;
+      }
+      const envNames = Object.keys(process.env)
+        .filter((k) =>
+          /^(GOOGLE|GEMINI|CLOUD|TTS|ARCHIVE|IA_|S3_|IAS3)/i.test(k)
+        )
+        .sort();
+      const googleCloudKey = (process.env.GOOGLE_CLOUD_API_KEY || "").trim();
+      const hasArchiveCreds = Boolean(getArchiveOrgCredentialsFromEnv());
+      const payload: Record<string, unknown> = {
+        ok: true,
+        detectedEnvNames: envNames,
+        hasGoogleCloudApiKey: googleCloudKey.length > 0,
+        hasArchiveOrgCredentials: hasArchiveCreds,
+      };
+      if (req.query.voices === "1" && googleCloudKey) {
+        try {
+          const resp = await fetch(
+            "https://texttospeech.googleapis.com/v1/voices",
+            {
+              headers: { "x-goog-api-key": googleCloudKey },
+              signal: AbortSignal.timeout(15000),
+            }
+          );
+          payload.voicesHttpStatus = resp.status;
+          if (resp.ok) {
+            const data = (await resp.json()) as {
+              voices?: Array<{
+                name: string;
+                languageCodes: string[];
+                ssmlGender?: string;
+                naturalSampleRateHertz?: number;
+              }>;
+            };
+            const chirpEn = (data.voices ?? [])
+              .filter(
+                (v) =>
+                  v.name.includes("Chirp3-HD") &&
+                  v.languageCodes.includes("en-US")
+              )
+              .map((v) => ({ name: v.name, gender: v.ssmlGender }));
+            const chirpVi = (data.voices ?? [])
+              .filter(
+                (v) =>
+                  v.name.includes("Chirp3-HD") &&
+                  v.languageCodes.includes("vi-VN")
+              )
+              .map((v) => ({ name: v.name, gender: v.ssmlGender }));
+            payload.chirpEnCount = chirpEn.length;
+            payload.chirpViCount = chirpVi.length;
+            payload.chirpEn = chirpEn;
+            payload.chirpVi = chirpVi;
+          } else {
+            const errText = await resp.text();
+            payload.voicesError = errText.slice(0, 500);
+          }
+        } catch (err) {
+          payload.voicesError =
+            err instanceof Error ? err.message : "Failed to query Cloud TTS voices.";
+        }
+      }
+      res.setHeader("Cache-Control", "no-store");
+      res.json(payload);
+    });
+
+    const SAMPLES_DIR = path.resolve(__dirname, "training", ".tts_samples");
+    const SAFE_SAMPLE_FILENAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{1,120}\.mp3$/;
+
+    app.get("/tts-samples", (_req, res) => {
+      const files = fs.existsSync(SAMPLES_DIR)
+        ? fs
+            .readdirSync(SAMPLES_DIR, { withFileTypes: true })
+            .filter((d) => d.isFile() && SAFE_SAMPLE_FILENAME_RE.test(d.name))
+            .map((d) => {
+              const stat = fs.statSync(path.join(SAMPLES_DIR, d.name));
+              return { name: d.name, kb: Math.round(stat.size / 1024) };
+            })
+            .sort((a, b) => a.name.localeCompare(b.name))
+        : [];
+      const itemsHtml = files
+        .map(
+          (f) =>
+            `<section style="margin:16px 0;padding:16px;border:1px solid #d6d3cb;border-radius:10px;background:#fff;">` +
+            `<div style="font-weight:600;margin-bottom:8px;font-size:15px;">${f.name} <span style="font-weight:400;color:#6b655c;">(${f.kb} KB)</span></div>` +
+            `<audio controls preload="metadata" style="width:100%;" src="/api/tts/samples/${encodeURIComponent(f.name)}"></audio>` +
+            `<div style="margin-top:6px;font-size:13px;"><a href="/api/tts/samples/${encodeURIComponent(f.name)}" download="${f.name}" style="color:#7c4a1d;">Tải file MP3</a></div>` +
+            `</section>`
+        )
+        .join("");
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.send(
+        `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Chirp 3: HD Voice Samples (Dev Preview)</title></head>` +
+          `<body style="font-family:system-ui,-apple-system,sans-serif;max-width:720px;margin:32px auto;padding:0 20px;background:#f8f6f1;color:#2c2823;line-height:1.5;">` +
+          `<h1 style="font-size:22px;margin-bottom:6px;">Nghe thử giọng đọc Cloud TTS Chirp 3: HD</h1>` +
+          `<p style="color:#5c564e;margin-top:0;">Các file mẫu (24 kHz mono, 64 kbps, -20 dB) được tạo để duyệt giọng đọc và phát âm Pāli trước khi xuất toàn bộ bài pháp thoại.</p>` +
+          (itemsHtml || `<p>Chưa có file mẫu nào trong training/.tts_samples/.</p>`) +
+          `<p style="margin-top:24px;font-size:13px;"><a href="/" style="color:#7c4a1d;">← Quay lại trang chính</a></p>` +
+          `</body></html>`
+      );
+    });
+
+    app.get("/api/tts/samples", (_req, res) => {
+      const files = fs.existsSync(SAMPLES_DIR)
+        ? fs
+            .readdirSync(SAMPLES_DIR, { withFileTypes: true })
+            .filter((d) => d.isFile() && SAFE_SAMPLE_FILENAME_RE.test(d.name))
+            .map((d) => {
+              const full = path.join(SAMPLES_DIR, d.name);
+              const stat = fs.statSync(full);
+              return {
+                filename: d.name,
+                sizeBytes: stat.size,
+                url: `/api/tts/samples/${encodeURIComponent(d.name)}`,
+              };
+            })
+            .sort((a, b) => a.filename.localeCompare(b.filename))
+        : [];
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ samples: files });
+    });
+
+    app.get("/api/tts/samples/:filename", (req, res) => {
+      const rawName = typeof req.params.filename === "string" ? req.params.filename.trim() : "";
+      if (!SAFE_SAMPLE_FILENAME_RE.test(rawName) || rawName.includes("..")) {
+        res.status(400).json({ error: "Invalid sample filename." });
+        return;
+      }
+      const resolved = path.resolve(SAMPLES_DIR, rawName);
+      if (
+        !resolved.startsWith(SAMPLES_DIR + path.sep) ||
+        !fs.existsSync(resolved) ||
+        !fs.statSync(resolved).isFile()
+      ) {
+        res.status(404).json({ error: "Sample clip not found." });
+        return;
+      }
+      try {
+        const realRoot = fs.realpathSync(SAMPLES_DIR);
+        const realFile = fs.realpathSync(resolved);
+        if (!realFile.startsWith(realRoot + path.sep)) {
+          res.status(403).end();
+          return;
+        }
+      } catch {
+        res.status(404).end();
+        return;
+      }
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("Content-Type", "audio/mpeg");
+      res.sendFile(resolved);
+    });
+
+    app.post("/api/tts/chirp-sample", async (req, res) => {
+      if (!isLoopbackRequest(req)) {
+        res.status(403).json({ error: "Chirp sample synthesis is restricted to localhost in dev mode." });
+        return;
+      }
+      const body = (req.body ?? {}) as {
+        inputPath?: unknown;
+        sampleFilename?: unknown;
+        lang?: unknown;
+        voiceName?: unknown;
+        speakingRate?: unknown;
+        maxParagraphs?: unknown;
+      };
+      const rawInput = typeof body.inputPath === "string" ? body.inputPath.trim() : "";
+      const sampleFilename =
+        typeof body.sampleFilename === "string" ? body.sampleFilename.trim() : "";
+      const lang: ChirpTargetLang | null =
+        body.lang === "eng" || body.lang === "viet" ? body.lang : null;
+
+      if (
+        !lang ||
+        !rawInput.toLowerCase().endsWith(".txt") ||
+        !SAFE_SAMPLE_FILENAME_RE.test(sampleFilename)
+      ) {
+        res.status(400).json({
+          error:
+            "Valid .txt inputPath, safe .mp3 sampleFilename, and lang ('eng'|'viet') are required.",
+        });
+        return;
+      }
+
+      const resolvedInput = resolveSafeAssetPath(rawInput);
+      if (!resolvedInput || !fs.existsSync(resolvedInput)) {
+        res.status(400).json({ error: "Input transcript path is invalid or missing." });
+        return;
+      }
+
+      const outputMp3Path = path.resolve(SAMPLES_DIR, sampleFilename);
+      if (!outputMp3Path.startsWith(SAMPLES_DIR + path.sep)) {
+        res.status(400).json({ error: "Invalid sample output path." });
+        return;
+      }
+
+      const voiceName =
+        typeof body.voiceName === "string" && /^[a-z]{2}-[A-Z]{2}-Chirp3-HD-[A-Za-z]+$/.test(body.voiceName.trim())
+          ? body.voiceName.trim()
+          : DEFAULT_CHIRP_VOICES[lang];
+      const speakingRate =
+        typeof body.speakingRate === "number" &&
+        body.speakingRate >= 0.7 &&
+        body.speakingRate <= 1.25
+          ? body.speakingRate
+          : DEFAULT_SPEAKING_RATE[lang];
+      const maxParagraphs =
+        typeof body.maxParagraphs === "number" &&
+        body.maxParagraphs >= 1 &&
+        body.maxParagraphs <= 6
+          ? Math.round(body.maxParagraphs)
+          : 3;
+
+      try {
+        const result = await generateChirpDiscourseMp3({
+          inputTextPath: resolvedInput,
+          outputMp3Path,
+          lang,
+          voiceName,
+          speakingRate,
+          maxParagraphs,
+          allowOverwrite: true,
+        });
+        res.json({
+          ok: true,
+          previewUrl: `/api/tts/samples/${encodeURIComponent(sampleFilename)}`,
+          ...result,
+        });
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Cloud TTS Chirp sample failed.";
+        console.error("[dev-chirp-sample]", message);
+        res.status(502).json({ ok: false, error: message });
+      }
+    });
+
+    app.post("/api/tts/chirp-generate", async (req, res) => {
+      if (!isLoopbackRequest(req)) {
+        res.status(403).json({ error: "Chirp TTS generation is restricted to localhost in dev mode." });
+        return;
+      }
+      const body = (req.body ?? {}) as {
+        inputPath?: unknown;
+        outputPath?: unknown;
+        lang?: unknown;
+        voiceName?: unknown;
+        speakingRate?: unknown;
+      };
+      const rawInput = typeof body.inputPath === "string" ? body.inputPath.trim() : "";
+      const rawOutput = typeof body.outputPath === "string" ? body.outputPath.trim() : "";
+      const lang: ChirpTargetLang | null =
+        body.lang === "eng" || body.lang === "viet" ? body.lang : null;
+
+      if (
+        !lang ||
+        !rawInput.toLowerCase().endsWith(".txt") ||
+        !rawOutput.toLowerCase().endsWith(".mp3")
+      ) {
+        res.status(400).json({
+          error: "Valid .txt inputPath, .mp3 outputPath, and lang ('eng'|'viet') are required.",
+        });
+        return;
+      }
+
+      const resolvedInput = resolveSafeAssetPath(rawInput);
+      const resolvedOutput = resolveSafeAssetPath(rawOutput);
+      const safeRelOutput = validateSafeAssetRelativePath(rawOutput);
+      if (!resolvedInput || !resolvedOutput || !safeRelOutput || !fs.existsSync(resolvedInput)) {
+        res.status(400).json({ error: "Input or output asset path is invalid or missing." });
+        return;
+      }
+
+      if (fs.existsSync(resolvedOutput) && fs.statSync(resolvedOutput).size > 44) {
+        res.status(409).json({
+          ok: false,
+          skipped: true,
+          error: `Audio already exists locally (${path.basename(resolvedOutput)}); refusing to overwrite.`,
+        });
+        return;
+      }
+
+      const ghEntries = await fetchGitHubTreeEntries(
+        DEFAULT_GITHUB_OWNER,
+        DEFAULT_GITHUB_REPO,
+        DEFAULT_GITHUB_BRANCH,
+        false
+      );
+      if (ghEntries.some((e) => e.path === safeRelOutput)) {
+        res.status(409).json({
+          ok: false,
+          skipped: true,
+          error: `Audio already exists on GitHub main (${safeRelOutput}); refusing to overwrite.`,
+        });
+        return;
+      }
+
+      const existingExternalUrl = findExistingExternalAudioInArchiveJson({
+        archiveJsonPath: path.resolve(PUBLIC_DIR, "content", "archive.json"),
+        repoRelAudioPath: safeRelOutput,
+        lang,
+      });
+      if (existingExternalUrl) {
+        res.status(409).json({
+          ok: false,
+          skipped: true,
+          error: `Audio already exists via archive.json externalAudioUrls (${existingExternalUrl}); refusing to re-generate.`,
+        });
+        return;
+      }
+
+      const voiceName =
+        typeof body.voiceName === "string" && /^[a-z]{2}-[A-Z]{2}-Chirp3-HD-[A-Za-z]+$/.test(body.voiceName.trim())
+          ? body.voiceName.trim()
+          : DEFAULT_CHIRP_VOICES[lang];
+      const speakingRate =
+        typeof body.speakingRate === "number" &&
+        body.speakingRate >= 0.7 &&
+        body.speakingRate <= 1.25
+          ? body.speakingRate
+          : DEFAULT_SPEAKING_RATE[lang];
+      const resumeKey = path
+        .basename(resolvedOutput, ".mp3")
+        .replace(/[^a-zA-Z0-9._-]+/g, "_");
+      const resumeDir = path.resolve(__dirname, "training", ".tts_resume", resumeKey);
+
+      try {
+        const result = await generateChirpDiscourseMp3({
+          inputTextPath: resolvedInput,
+          outputMp3Path: resolvedOutput,
+          lang,
+          voiceName,
+          speakingRate,
+          resumeDir,
+          allowOverwrite: false,
+        });
+        res.json({ ok: true, ...result });
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Cloud TTS Chirp generation failed.";
+        console.error("[dev-chirp-generate]", message);
+        res.status(502).json({ ok: false, error: message });
+      }
+    });
+
+    app.post("/api/tts/archive-upload", async (req, res) => {
+      if (!isLoopbackRequest(req)) {
+        res.status(403).json({ error: "Archive.org upload is restricted to localhost in dev mode." });
+        return;
+      }
+      const body = (req.body ?? {}) as {
+        localAssetPath?: unknown;
+        itemIdentifier?: unknown;
+        remoteFilename?: unknown;
+        title?: unknown;
+        lang?: unknown;
+        recordId?: unknown;
+      };
+      const rawPath = typeof body.localAssetPath === "string" ? body.localAssetPath.trim() : "";
+      const resolvedFile = resolveSafeAssetPath(rawPath);
+      if (!resolvedFile || !resolvedFile.toLowerCase().endsWith(".mp3") || !fs.existsSync(resolvedFile)) {
+        res.status(400).json({ error: "Valid existing .mp3 localAssetPath is required." });
+        return;
+      }
+      const lang =
+        body.lang === "eng" || body.lang === "viet" || body.lang === "burm"
+          ? body.lang
+          : undefined;
+      try {
+        const upload = await uploadAudioToArchiveOrg({
+          localFilePath: resolvedFile,
+          itemIdentifier:
+            typeof body.itemIdentifier === "string" && body.itemIdentifier.trim()
+              ? body.itemIdentifier.trim()
+              : undefined,
+          remoteFilename:
+            typeof body.remoteFilename === "string" && body.remoteFilename.trim()
+              ? body.remoteFilename.trim()
+              : undefined,
+          title:
+            typeof body.title === "string" && body.title.trim()
+              ? body.title.trim()
+              : path.basename(resolvedFile, ".mp3").replace(/_/g, " "),
+          creator: "Aung Thu Kha Sayadaw (Vipassana Bhavana Archive)",
+          language: lang === "eng" ? "eng" : lang === "viet" ? "vie" : lang === "burm" ? "mya" : undefined,
+        });
+
+        if (typeof body.recordId === "string" && body.recordId.trim() && lang) {
+          registerArchiveOrgUrlInArchiveJson({
+            archiveJsonPath: path.resolve(PUBLIC_DIR, "content", "archive.json"),
+            recordId: body.recordId.trim(),
+            lang,
+            publicUrl: upload.publicDownloadUrl,
+          });
+        }
+        res.json(upload);
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Archive.org upload failed.";
+        console.error("[dev-archive-upload]", message);
+        res.status(502).json({ ok: false, error: message });
+      }
+    });
+
+    app.post("/api/tts/generate", async (req, res) => {
+      if (!isLoopbackRequest(req)) {
         res.status(403).json({ error: "TTS generation is restricted to localhost in dev mode." });
         return;
       }
@@ -454,6 +877,7 @@ async function createServer() {
         maxChars?: unknown;
         paceDelayMs?: unknown;
         resumeKey?: unknown;
+        maxNewRequestsThisRun?: unknown;
       };
       const rawInput = typeof body.inputPath === "string" ? body.inputPath.trim() : "";
       const rawOutput = typeof body.outputPath === "string" ? body.outputPath.trim() : "";
@@ -467,21 +891,11 @@ async function createServer() {
         body.model === "gemini-3.8-flash-tts"
           ? "gemini-3.8-flash-tts"
           : "gemini-3.8-flash-lite-tts";
-      const isMp3 = rawOutput.toLowerCase().endsWith(".mp3");
-      const isWav = rawOutput.toLowerCase().endsWith(".wav");
-      const maxChars =
-        typeof body.maxChars === "number" && body.maxChars >= 300 && body.maxChars <= 2600
-          ? body.maxChars
-          : isMp3
-            ? 2000
-            : 680;
-      const paceDelayMs =
-        typeof body.paceDelayMs === "number" && body.paceDelayMs >= 0 && body.paceDelayMs <= 15000
-          ? body.paceDelayMs
-          : 2200;
+      const isMp3Output = rawOutput.toLowerCase().endsWith(".mp3");
+      const isWavOutput = rawOutput.toLowerCase().endsWith(".wav");
 
-      if (!lang || !rawInput.toLowerCase().endsWith(".txt") || (!isWav && !isMp3)) {
-        res.status(400).json({ error: "Valid .txt inputPath, .wav/.mp3 outputPath, and lang ('eng'|'viet') are required." });
+      if (!lang || !rawInput.toLowerCase().endsWith(".txt") || (!isMp3Output && !isWavOutput)) {
+        res.status(400).json({ error: "Valid .txt inputPath, .mp3/.wav outputPath, and lang ('eng'|'viet') are required." });
         return;
       }
 
@@ -492,13 +906,36 @@ async function createServer() {
         return;
       }
 
+      if (fs.existsSync(resolvedOutput) && fs.statSync(resolvedOutput).size > 44) {
+        res.status(409).json({
+          ok: false,
+          skipped: true,
+          error: `Output audio already exists on disk (${path.basename(resolvedOutput)}); refusing to overwrite.`,
+        });
+        return;
+      }
+
       try {
-        if (isMp3) {
-          const rawResumeKey =
-            typeof body.resumeKey === "string" && /^[A-Za-z0-9._-]{1,80}$/.test(body.resumeKey.trim())
+        if (isMp3Output) {
+          const maxChars =
+            typeof body.maxChars === "number" && body.maxChars >= 500 && body.maxChars <= 2400
+              ? body.maxChars
+              : 1800;
+          const paceDelayMs =
+            typeof body.paceDelayMs === "number" && body.paceDelayMs >= 0 && body.paceDelayMs <= 10000
+              ? body.paceDelayMs
+              : 2200;
+          const maxNewRequestsThisRun =
+            typeof body.maxNewRequestsThisRun === "number" &&
+            body.maxNewRequestsThisRun >= 1 &&
+            body.maxNewRequestsThisRun <= 100
+              ? body.maxNewRequestsThisRun
+              : 100;
+          const safeResumeKey =
+            typeof body.resumeKey === "string" && /^[a-zA-Z0-9._-]+$/.test(body.resumeKey.trim())
               ? body.resumeKey.trim()
-              : path.basename(resolvedOutput, ".mp3").replace(/[^A-Za-z0-9._-]+/g, "_");
-          const resumeDir = path.resolve(__dirname, "training", ".tts_resume", rawResumeKey);
+              : path.basename(resolvedOutput, ".mp3").replace(/[^a-zA-Z0-9._-]+/g, "_");
+          const resumeDir = path.resolve(__dirname, "training", ".tts_resume", safeResumeKey);
           const result = await generateDiscourseAudioResumable({
             inputTextPath: resolvedInput,
             outputAudioPath: resolvedOutput,
@@ -507,10 +944,16 @@ async function createServer() {
             voice,
             maxChars,
             paceDelayMs,
+            maxNewRequestsThisRun,
           });
           res.json({ ok: result.completed, ...result });
           return;
         }
+
+        const maxChars =
+          typeof body.maxChars === "number" && body.maxChars >= 300 && body.maxChars <= 1200
+            ? body.maxChars
+            : 680;
         const result = await generateDiscourseWav({
           inputTextPath: resolvedInput,
           outputWavPath: resolvedOutput,
@@ -522,8 +965,30 @@ async function createServer() {
         res.json({ ok: true, ...result });
       } catch (err) {
         const message = err instanceof Error ? err.message : "Gemini TTS generation failed.";
-        console.error("Gemini TTS generation error:", err);
-        res.status(502).json({ error: message });
+        const isPaymentRequired =
+          /\b402\b|payment_required|prepayment credits are depleted/i.test(message);
+        const isQuotaExhausted = /\b429\b|RESOURCE_EXHAUSTED/i.test(message);
+        if (isPaymentRequired) {
+          console.warn("[dev-tts] Gemini API prepayment credits depleted (HTTP 402).");
+          res.status(402).json({
+            ok: false,
+            code: "payment_required",
+            error:
+              "The configured GEMINI_API_KEY belongs to a prepaid project with depleted credits (HTTP 402). Switch to a Free-tier API key or top up credits in AI Studio.",
+          });
+          return;
+        }
+        if (isQuotaExhausted) {
+          console.warn("[dev-tts] Gemini API free-tier quota reached (HTTP 429).");
+          res.status(429).json({
+            ok: false,
+            code: "quota_exhausted",
+            error: "Gemini TTS free-tier quota reached (HTTP 429). Resume in the next quota window.",
+          });
+          return;
+        }
+        console.error("Gemini TTS generation error:", message);
+        res.status(502).json({ ok: false, error: message });
       }
     });
 

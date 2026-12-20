@@ -1,0 +1,148 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import {
+  extractEnglishPaliPronunciations,
+  extractPcmFromWav,
+  findExistingExternalAudioInArchiveJson,
+  paliToIpa,
+  prepareEnglishTextForChirp,
+  prepareVietnameseTextForChirp,
+  resolveDiscourseRecordIdFromAudioPath,
+  splitIntoParagraphChunks,
+  wrapPcmAsWav,
+} from "./cloudChirpTts.ts";
+
+test("paliToIpa produces authentic Theravada Pali IPA (c=tʃ, stops t/d/p without θ/ð/f)", () => {
+  assert.equal(paliToIpa("citta"), "tʃɪt.tʌ");
+  assert.equal(paliToIpa("Dhamma"), "dʌm.mʌ");
+  assert.equal(paliToIpa("Nibbāna"), "nɪb.bɑː.nʌ");
+  assert.equal(paliToIpa("bhavaṅga"), "bʌ.vʌŋ.ɡʌ");
+  assert.equal(paliToIpa("paṭhavī"), "pʌ.tʌ.viː");
+  // Compound hyphenated Pāli term
+  assert.equal(paliToIpa("bhavaṅga-citta"), "bʌ.vʌŋ.ɡʌ tʃɪt.tʌ");
+  // Rule-based diacritic term not in curated override
+  const veth = paliToIpa("Vetaraṇī");
+  assert.ok(veth.includes("t") && veth.includes("ɹ") && veth.includes("iː"), `unexpected IPA: ${veth}`);
+  // Aspirated ph must be p (never English f)
+  const phala = paliToIpa("Vehapphalā");
+  assert.ok(phala.includes("pp") && !phala.includes("f"), `unexpected IPA: ${phala}`);
+});
+
+test("prepareVietnameseTextForChirp maps diacritic, hyphenated, and ASCII Pali terms cleanly", () => {
+  const sample =
+    "4.004. [00:12] Tâm hữu phần (bhavaṅga-citta) nương vào hadaya-vatthu trong trạng thái hôn mê (coma) — giống như tâm sở (cetasika) và tâm tử (cuti-citta), hay tiếng Miến gọi là ma-thi-seit.";
+  const prepared = prepareVietnameseTextForChirp(sample);
+
+  assert.ok(!prepared.includes("[00:12]"), "timestamps must be stripped");
+  assert.ok(!prepared.startsWith("4.004."), "leading catalog number must be stripped");
+  assert.ok(!/\bcoma\b/i.test(prepared), "redundant English (coma) gloss should be removed");
+  assert.ok(prepared.includes("ba văng ga chít ta"), `expected bhavaṅga-citta reading, got: ${prepared}`);
+  assert.ok(prepared.includes("ha đa ya vát thu"), `expected hadaya-vatthu reading, got: ${prepared}`);
+  assert.ok(prepared.includes("chê ta si ca"), `expected cetasika reading, got: ${prepared}`);
+  assert.ok(prepared.includes("chu ti chít ta"), `expected cuti-citta reading, got: ${prepared}`);
+  assert.ok(prepared.includes("ma thi xết"), `expected ma-thi-seit reading, got: ${prepared}`);
+  // Must NOT corrupt ordinary Vietnamese words
+  assert.ok(prepared.includes("Tâm hữu phần"), "ordinary Vietnamese prose must stay intact");
+});
+
+test("prepareEnglishTextForChirp extracts Pali IPA pronunciations and strips timestamps", () => {
+  const sample =
+    "4.001. [01:05] Today we study vītikkama-kilesa, pariyuṭṭhāna-kilesa, cetasika, and Nibbāna in Theravāda Vipassanā.";
+  const { text, pronunciations } = prepareEnglishTextForChirp(sample);
+
+  assert.ok(!text.includes("[01:05]"));
+  assert.ok(!text.startsWith("4.001."));
+  const phrases = new Set(pronunciations.map((p) => p.phrase.toLowerCase()));
+  assert.ok(phrases.has("vītikkama"), "Pali component vītikkama should be extracted");
+  assert.ok(phrases.has("kilesa"), "Pali component kilesa should be extracted");
+  assert.ok(phrases.has("cetasika"), "ASCII Pali term should be extracted");
+  assert.ok(phrases.has("nibbāna"), "diacritic Pali term should be extracted");
+  assert.ok(phrases.has("vipassanā"), "Vipassanā should be extracted");
+  for (const p of pronunciations) {
+    assert.equal(p.phoneticEncoding, "PHONETIC_ENCODING_IPA");
+    assert.ok(p.pronunciation.length > 0);
+  }
+});
+
+test("extractEnglishPaliPronunciations splits English-prefix hyphenated compounds like first-jhāna", () => {
+  const entries = extractEnglishPaliPronunciations(
+    "The first-jhāna Brahmā planes and Avīci Hell."
+  );
+  const phrases = new Set(entries.map((e) => e.phrase.toLowerCase()));
+  assert.ok(!phrases.has("first-jhāna"), "should not register English prefix in IPA phrase");
+  assert.ok(phrases.has("jhāna"), "should register Pāli jhāna");
+  assert.ok(phrases.has("brahmā"));
+  assert.ok(phrases.has("avīci"));
+});
+
+test("splitIntoParagraphChunks preserves paragraph breaks and respects UTF-8 byte budget", () => {
+  const p1 = "First sentence of paragraph one. Second sentence of paragraph one.";
+  const p2 = "Paragraph two has a calm storytelling pause after paragraph one.";
+  const chunks = splitIntoParagraphChunks(`${p1}\n\n${p2}`, 60);
+  assert.equal(chunks.length, 3);
+  assert.equal(chunks[0].isParagraphEnd, false);
+  assert.equal(chunks[1].isParagraphEnd, true);
+  assert.equal(chunks[2].isParagraphEnd, true);
+  for (const c of chunks) {
+    assert.ok(Buffer.byteLength(c.text, "utf8") <= 90);
+  }
+});
+
+test("wrapPcmAsWav and extractPcmFromWav round-trip raw PCM cleanly", () => {
+  const pcm = Buffer.from([1, 2, 3, 4, 5, 6, 7, 8]);
+  const wav = wrapPcmAsWav(pcm, 24000, 1, 16);
+  assert.equal(wav.toString("ascii", 0, 4), "RIFF");
+  assert.equal(wav.toString("ascii", 8, 12), "WAVE");
+  const extracted = extractPcmFromWav(wav);
+  assert.deepEqual(extracted, pcm);
+});
+
+test("mandatory pre-flight guard detects existing archive.json externalAudioUrls", () => {
+  assert.equal(
+    resolveDiscourseRecordIdFromAudioPath(
+      "public/assets/discourses/audio/Aung Thu Kha/2_viet/2.010_Naya_Katha_21.5.2026_viet.mp3"
+    ),
+    "Aung Thu Kha::Aung Thu Kha::2.010"
+  );
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "chirp-preflight-"));
+  const archiveJson = path.join(tmpDir, "archive.json");
+  fs.writeFileSync(
+    archiveJson,
+    JSON.stringify({
+      discourseMeta: {
+        "Aung Thu Kha::Aung Thu Kha::2.010": {
+          externalAudioUrls: {
+            viet: "https://archive.org/download/vipassana-bhavana-discourses/2.010_Naya_Katha_21.5.2026_viet.mp3",
+          },
+        },
+      },
+    }),
+    "utf8"
+  );
+  try {
+    assert.equal(
+      findExistingExternalAudioInArchiveJson({
+        archiveJsonPath: archiveJson,
+        repoRelAudioPath:
+          "public/assets/discourses/audio/Aung Thu Kha/2_viet/2.010_Naya_Katha_21.5.2026_viet.mp3",
+        lang: "viet",
+      }),
+      "https://archive.org/download/vipassana-bhavana-discourses/2.010_Naya_Katha_21.5.2026_viet.mp3"
+    );
+    assert.equal(
+      findExistingExternalAudioInArchiveJson({
+        archiveJsonPath: archiveJson,
+        repoRelAudioPath:
+          "public/assets/discourses/audio/Aung Thu Kha/2_eng/2.010_Naya_Katha_21.5.2026_eng.mp3",
+        lang: "eng",
+      }),
+      null
+    );
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
