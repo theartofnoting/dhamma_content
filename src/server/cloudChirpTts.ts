@@ -276,6 +276,13 @@ export const CURATED_EN_PALI_IPA: Record<string, string> = {
   "moggallāna": "moʊɡ.ɡʌl.lɑː.nʌ",
   "yojana": "joʊ.dʒʌ.nʌ",
   "yojanas": "joʊ.dʒʌ.nʌz",
+  "bhava": "bʌ.vʌ",
+  "anatta": "ʌ.nʌt.tʌ",
+  "ariya": "ʌ.ɹɪ.jʌ",
+  "ajjhatta": "ʌd.dʒʌt.tʌ",
+  "abhidhamma": "ʌ.bɪ.dʌm.mʌ",
+  "vipupphantu": "vɪ.pʊp.pʌn.tu",
+  "puthujjana": "pu.tʊd.dʒʌ.nʌ",
 };
 
 /**
@@ -408,6 +415,13 @@ const ASCII_PALI_WORDS_EN = new Set<string>([
   "satta",
   "satti",
   "natthi",
+  "bhava",
+  "anatta",
+  "ariya",
+  "ajjhatta",
+  "abhidhamma",
+  "vipupphantu",
+  "puthujjana",
 ]);
 
 const PALI_DIACRITIC_RE = /[āīūṅñṭḍṇḷṃṁĀĪŪṄÑṬḌṆḶṂṀ]/;
