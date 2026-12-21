@@ -188,6 +188,24 @@ Follow these 7 rules on every PR or AI-assisted change:
   3. **Offline CIT Voice Studio Pipeline (`scripts/generate-cit-viet-tts.py`):** Resumable offline Vietnamese synthesis script applying `PronunciationDict` from `training/pali_viet_tts_dictionary.csv`, chunk audio QA + silence trimming/micro-fades, and `ffmpeg` 24 kHz mono `loudnorm` MP3 export directly into `public/assets/discourses/audio/Aung Thu Kha/1_viet/` at `$0` runtime cost.
 - **Consequences:** Dictionary drift and lingering Burmese Pāli-loanword errors fail deterministically in CI instead of silently regressing across new talks, and Vietnamese TTS pronounces Pāli liturgical chants and Burmese Dhamma terms naturally offline.
 
+### ADR-016: Cloud TTS Chirp 3: HD Storytelling Pipeline, 18 MB Storage Split & 3-Way Pre-Flight Guard
+- **Date:** 2026-12-20
+- **Context:** Scaling EN/VI audio across Folder 04 (`4.001`–`4.012`), Folder 02 (`2.001`–`2.012`), and long Folder 01 talks required warmer storytelling narration (`Charon` via Google Cloud TTS Chirp 3: HD), strict Pāli IPA / Vietnamese phonetic fidelity (`training/pali_viet_tts_dictionary.csv`), automatic splitting of overlong sentences (`breakOverlongSentences`), and zero wasted synthesis credits on already-generated tracks. At the same time, GitHub Pages enforces a 1 GB artifact limit (`950 MB` CI hard gate).
+- **Decision:**
+  1. **Mandatory 3-Way Pre-Flight Existence Check:** Before generating any TTS file, always check all 3 stores — (1) local disk (`public/assets/discourses/audio/...`), (2) GitHub `main`, and (3) `public/content/archive.json` (`externalAudioUrls`). Strictly skip any track already present in any store (`HTTP 409` in dev loopback API).
+  2. **18 MB Storage Routing Boundary:** Short/medium audio files (`< 18 MB`, e.g., Folder 01 short talks, Folder 03 EN/VI, Folder 04 EN/VI) stay directly in GitHub (`public/assets/discourses/audio/...`). Long audio files (`>= 18 MB`, e.g., Folder 02, long Folder 01 talks, original Burmese recordings, Practice tracks) upload to Internet Archive (`archive.org`) and register their HTTPS download URL in `public/content/archive.json`.
+  3. **Build-Time Offload Deduplication (`vite.config.ts` + `audit-site-integrity.ts`):** When a `>= 18 MB` local audio copy already has a verified HTTPS `externalAudioUrls` entry in `archive.json`, Vite prunes the duplicate from `dist/` and `dist/assets-manifest.json` so GitHub Pages stays comfortably below 1 GB.
+- **Consequences:** Zero duplicate TTS spending, warm storytelling voices with authentic Theravāda Pāli pronunciation, and predictable GitHub Pages deploys well under 1 GB.
+
+### ADR-017: Mandatory 3-Language Audio Completeness (`burm` + `eng` + `viet`) & Remote `archive.json` Preservation
+- **Date:** 2026-12-20
+- **Context:** A stale local `public/content/archive.json` imported prior to PR #7 (`acc212c`) silently overwrote the Internet Archive Burmese links (`theartofnoting-aung-thu-kha-burmese`) for `4.001`–`4.012` (and reverted `1.xxx`/`2.xxx` back to Google Drive URLs). Because `scripts/audit-site-integrity.ts` previously only checked `externalAudioUrls.burm` on Series `1.xxx`/`2.xxx` (omitting Series `4.xxx`), CI did not block the regression.
+- **Decision:**
+  1. **Full `archive.json` Restoration:** Restored all 46 verified `theartofnoting-aung-thu-kha-burmese` Burmese links (Series 1, 2, 3, and 4) plus `1.001`/`1.002` Vietnamese Archive.org links and `practice::Ang Thu Kha::Ang Thu Kha::001` 3-language Archive.org links.
+  2. **Hard 3-Language CI Gate (`scripts/audit-site-integrity.ts`):** Updated `npm run audit:site` to hard-fail if ANY discourse in Series 1, 2, 3, or 4 lacks Burmese audio (`burm`), OR if ANY completed Series 3 (`001–012`), Series 4 (`4.001–4.012`), or Practice (`001`) talk lacks any of the 3 languages (`burm`, `eng`, `viet`).
+  3. **Mandatory Remote Reconciliation Rule (`CONTEXT.md` Section 4.8):** Before editing `public/content/archive.json`, always reconcile against `main` so previously migrated external links are never lost.
+- **Consequences:** Missing Burmese, English, or Vietnamese audio tracks on any completed series now fail `npm run audit:site` deterministically before deployment.
+
 ---
 
 ## 4. Commit Message Convention (For Human & AI Agent Traceability)

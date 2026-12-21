@@ -375,6 +375,11 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
   const engDir = path.join(audioRoot, "3_eng");
   const vietDir = path.join(audioRoot, "3_viet");
 
+  const engDir4 = path.join(audioRoot, "4_eng");
+  const vietDir4 = path.join(audioRoot, "4_viet");
+  const burmDir4 = path.join(audioRoot, "4_burmese");
+  const practiceDir = path.join(ASSETS_DIR, "practice", "Ang_Thu_Kha");
+
   const archivePath = path.join(PUBLIC_DIR, "content", "archive.json");
   if (!fs.existsSync(archivePath)) {
     recordError("Missing public/content/archive.json");
@@ -386,31 +391,65 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
     visualGuides?: Array<{ panels?: Array<{ imageUrl?: string }> }>;
     discourseMeta?: Record<
       string,
-      { number?: string; externalAudioUrls?: { burm?: string } }
+      { number?: string; externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }
+    >;
+    practiceMeta?: Record<
+      string,
+      { number?: string; externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }
     >;
   };
 
   for (const file of discourseBurmFiles) {
     const baseName = path.basename(file);
 
+    // Series 3 (001-012): MUST have all 3 languages (burm + eng + viet) via local file or HTTPS externalAudioUrls
     const series3Match = baseName.match(/^(\d{3})_Ovada_Katha_.*_burm\.txt$/);
     if (series3Match) {
       const num = series3Match[1];
       const metaKey = `Aung Thu Kha::Aung Thu Kha::${num}`;
-      const extBurm = archive.discourseMeta?.[metaKey]?.externalAudioUrls?.burm;
-      if (!hasNonEmptyPrefixedAudio(burmDir, num) && !extBurm?.startsWith("https://")) {
+      const ext = archive.discourseMeta?.[metaKey]?.externalAudioUrls;
+      if (!hasNonEmptyPrefixedAudio(burmDir, num) && !ext?.burm?.startsWith("https://")) {
         recordError(
           `Series 3 missing Burmese audio for talk ${num} in ${rel(burmDir)} (and no HTTPS externalAudioUrls.burm in archive.json)`,
         );
       }
-      if (!hasNonEmptyPrefixedAudio(engDir, num)) {
+      if (!hasNonEmptyPrefixedAudio(engDir, num) && !ext?.eng?.startsWith("https://")) {
         recordError(`Series 3 missing English audio for talk ${num} in ${rel(engDir)}`);
       }
-      if (!hasNonEmptyPrefixedAudio(vietDir, num)) {
+      if (!hasNonEmptyPrefixedAudio(vietDir, num) && !ext?.viet?.startsWith("https://")) {
         recordError(`Series 3 missing Vietnamese audio for talk ${num} in ${rel(vietDir)}`);
       }
     }
 
+    // Series 4 (4.001-4.012): MUST have all 3 languages (burm + eng + viet) via local file or HTTPS externalAudioUrls
+    const series4Match = baseName.match(/^(4\.\d{3})_.*_burm\.txt$/);
+    if (series4Match) {
+      const num = series4Match[1];
+      const metaKey = `Aung Thu Kha::Aung Thu Kha::${num}`;
+      const meta = archive.discourseMeta?.[metaKey];
+      const ext = meta?.externalAudioUrls;
+      if (!meta) {
+        recordError(`Missing archive.json discourseMeta entry "${metaKey}"`);
+      } else {
+        if (!hasNonEmptyPrefixedAudio(burmDir4, num) && !ext?.burm?.startsWith("https://")) {
+          recordError(
+            `Series 4 missing Burmese audio for "${metaKey}" (neither local file nor HTTPS externalAudioUrls.burm in archive.json)`,
+          );
+        }
+        if (!hasNonEmptyPrefixedAudio(engDir4, num) && !ext?.eng?.startsWith("https://")) {
+          recordError(
+            `Series 4 missing English audio for "${metaKey}" in ${rel(engDir4)} (and no HTTPS externalAudioUrls.eng)`,
+          );
+        }
+        if (!hasNonEmptyPrefixedAudio(vietDir4, num) && !ext?.viet?.startsWith("https://")) {
+          recordError(
+            `Series 4 missing Vietnamese audio for "${metaKey}" in ${rel(vietDir4)} (and no HTTPS externalAudioUrls.viet)`,
+          );
+        }
+      }
+    }
+
+    // Series 1 & 2 (1.xxx, 2.xxx): MUST always preserve HTTPS externalAudioUrls.burm in archive.json
     const driveSeriesMatch = baseName.match(/^((?:1|2)\.\d{3})_.*_burm\.txt$/);
     if (driveSeriesMatch) {
       const num = driveSeriesMatch[1];
@@ -423,6 +462,23 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
           `Missing or non-HTTPS externalAudioUrls.burm for "${metaKey}" in archive.json`,
         );
       }
+    }
+  }
+
+  // Practice 001 (Aloke Pay Tayar): MUST have all 3 languages (burm + eng + viet) via local file or HTTPS practiceMeta.externalAudioUrls
+  const practiceExt =
+    archive.practiceMeta?.["practice::Ang Thu Kha::Ang Thu Kha::001"]?.externalAudioUrls;
+  for (const [langKey, suffix] of [
+    ["burm", "_burm.mp3"],
+    ["eng", "_eng.mp3"],
+    ["viet", "_viet.mp3"],
+  ] as const) {
+    const localPracticeMp3 = path.join(practiceDir, `001_Aloke_Pay_Tayar_4.3.2025${suffix}`);
+    const hasLocal = fs.existsSync(localPracticeMp3) && fs.statSync(localPracticeMp3).size > 0;
+    if (!hasLocal && !practiceExt?.[langKey]?.startsWith("https://")) {
+      recordError(
+        `Practice 001 missing ${langKey} audio (neither local file nor HTTPS practiceMeta.externalAudioUrls.${langKey} in archive.json)`,
+      );
     }
   }
 

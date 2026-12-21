@@ -74,8 +74,12 @@ The maintainer has **zero budget for recurring AI API billing**. Every agent MUS
    - Keep `phoneticEn`/`phoneticVi`/`phoneticMy` in `src/data/paliExtracted.json` and `training/extracted_pali_terms.json` purely Latin (zero Myanmar/Arabic/Thai/CJK characters or raw `.` dots).
    - Monitor repository size (`> 750 MB` warning, `> 950 MB` hard CI failure) and offload large media to external object storage (R2 / Internet Archive) before scaling Folder 1 audio.
 7. **TTS Pre-Flight Existence Guard & Storage Routing (ADR-016):**
-   - **Always verify existing audio BEFORE running TTS:** Check all 3 sources — (1) local disk (`public/assets/discourses/audio/...`), (2) GitHub `main`, and (3) `public/content/archive.json` (`externalAudioUrls`). Strictly skip any discourse already present in any of the 3 stores.
-   - **Short/medium files (`< 18 MB`, e.g., Folder 01 short talks, Folder 03, Folder 04) stay directly in GitHub** under `public/assets/discourses/audio/...`. **Long files (`>= 18 MB`, e.g., Folder 02 and long Folder 01 talks) upload to Archive.org** (`vipassana-bhavana-discourses`) and register their public `https://archive.org/download/...` URL in `public/content/archive.json`.
+   - **ALWAYS check whether audio already exists BEFORE generating any new TTS file:** Check all 3 sources — (1) local disk (`public/assets/discourses/audio/...`), (2) GitHub `main` (`theartofnoting/dhamma_content`), and (3) `public/content/archive.json` (`externalAudioUrls`). Strictly skip any discourse already present in any of the 3 stores (never regenerate or overwrite existing audio).
+   - **Short/medium files (`< 18 MB`, e.g., Folder 01 short talks, Folder 03 EN/VI, Folder 04 EN/VI) stay directly in GitHub** under `public/assets/discourses/audio/...`. **Long files (`>= 18 MB`, e.g., Folder 02, long Folder 01 talks, Burmese originals, Practice recordings) upload to Archive.org** and register their public `https://archive.org/download/...` URL in `public/content/archive.json`.
+8. **Mandatory 3-Language Audio Completeness (`burm` + `eng` + `viet`) & `archive.json` Preservation (ADR-017):**
+   - **ALWAYS verify all 3 languages (Burmese original `burm` + English `eng` + Vietnamese `viet`) are present and linked** for every completed discourse and practice talk before shipping or pushing.
+   - `npm run audit:site` hard-fails if ANY discourse across Series 1, 2, 3, or 4 is missing its Burmese audio (`burm`), OR if ANY completed Series 3 (`001–012`), Series 4 (`4.001–4.012`), or Practice (`001`) entry is missing any of `burm`, `eng`, or `viet`.
+   - **Never silently overwrite remote `archive.json` URLs:** Before modifying `public/content/archive.json` from a local workspace, always reconcile against `main`'s `public/content/archive.json` so previously migrated Internet Archive links (e.g., `theartofnoting-aung-thu-kha-burmese`, `theartofnoting-aung-thu-kha-viet`) are never dropped.
 
 ---
 
