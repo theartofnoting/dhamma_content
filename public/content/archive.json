@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-21T02:24:25.560Z",
+  "updatedAt": "2026-12-21T03:00:17.138Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -496,7 +496,9 @@
       "dateRaw": "21.10.2025",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.007_Naya_Katha_21.10.2025_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.007_Naya_Katha_21.10.2025_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.007_Naya_Katha_21.10.2025_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.007_Naya_Katha_21.10.2025_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.008": {
@@ -544,7 +546,8 @@
       "dateRaw": "21.5.2026",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.010_Naya_Katha_21.5.2026_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.010_Naya_Katha_21.5.2026_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.010_Naya_Katha_21.5.2026_viet.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.011": {
@@ -560,7 +563,8 @@
       "dateRaw": "24.6.2026",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.011_Naya_Katha_24.6.2026_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.011_Naya_Katha_24.6.2026_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.011_Naya_Katha_24.6.2026_viet.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.012": {
@@ -576,7 +580,8 @@
       "dateRaw": "29.9.2026",
       "keywords": [],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.012_Naya_Katha_29.9.2026_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.012_Naya_Katha_29.9.2026_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.012_Naya_Katha_29.9.2026_viet.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.001": {

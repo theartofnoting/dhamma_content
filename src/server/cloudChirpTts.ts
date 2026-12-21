@@ -146,6 +146,37 @@ export const EXTRA_VIET_PALI_READINGS: Record<string, string> = {
   "nikubbetha": "ni cúp bê tha",
   "katthaci": "cát tha chi",
   "dukkhamiccheyya": "đúc kha mít chây ya",
+  "adhicitta": "a đi chít ta",
+  "adhimokkha": "a đi mốc kha",
+  "anicce": "a nít chê",
+  "asubha": "a su ba",
+  "atta": "át ta",
+  "atthi": "át thi",
+  "bhavantu": "ba văn tu",
+  "bhikkhave": "bích kha vê",
+  "bhikkhuvagga": "bích khu vắc ga",
+  "cakkavatti": "chắc ca vát ti",
+  "cittan": "chít tăn",
+  "cittanti": "chít tăn ti",
+  "citte": "chít tê",
+  "dhamme": "đăm mê",
+  "dhammesu": "đăm mê su",
+  "dukkhasahagata": "đúc kha sa ha ga ta",
+  "esohamasmi": "ê sô ha mát mi",
+  "nesohamasmi": "nê sô ha mát mi",
+  "jetavana": "giê ta va na",
+  "jetavane": "giê ta va nê",
+  "khemino": "khê mi nô",
+  "maggo": "mắc gô",
+  "majjhima": "mát gi ma",
+  "nvajja": "nờ vát gia",
+  "panassa": "pa nát sa",
+  "sabba": "sáp ba",
+  "somanassasahagata": "sô ma nát sa sa ha ga ta",
+  "sukhasahagata": "su kha sa ha ga ta",
+  "sukhino": "su khi nô",
+  "viharati": "vi ha ra ti",
+  "vineyya": "vi nây ya",
 };
 
 /**
@@ -285,6 +316,9 @@ export const CURATED_EN_PALI_IPA: Record<string, string> = {
   "puthujjana": "pu.tʊd.dʒʌ.nʌ",
   "brahma": "bɹʌh.mʌ",
   "ajjhattika": "ʌd.dʒʌt.tɪ.kʌ",
+  "adukkhato": "ʌ.dʊk.kʌ.toʊ",
+  "anicce": "ʌ.nɪt.tʃeɪ",
+  "bhante": "bʌn.teɪ",
 };
 
 /**
@@ -426,6 +460,9 @@ const ASCII_PALI_WORDS_EN = new Set<string>([
   "puthujjana",
   "brahma",
   "ajjhattika",
+  "adukkhato",
+  "anicce",
+  "bhante",
 ]);
 
 const PALI_DIACRITIC_RE = /[āīūṅñṭḍṇḷṃṁĀĪŪṄÑṬḌṆḶṂṀ]/;
@@ -722,10 +759,12 @@ export function prepareVietnameseTextForChirp(
 
   // Strip inline timestamps [MM:SS] or [HH:MM:SS]
   text = text.replace(/\[\d{1,2}:\d{2}(?::\d{2})?\]\s*/g, "");
-  // Strip leading catalog numbering like "4.004. " or "1.007. "
-  text = text.replace(/^\s*\d+(?:\.\d+)?\.\s+/gm, "");
+  // Strip leading catalog numbering like "4.004. ", "1.007. ", or "Số 2.010. "
+  text = text.replace(/^\s*(?:Số\s+)?\d+(?:\.\d+)?\.\s+/gim, "");
+  // Strip stray markdown emphasis asterisks (*word*)
+  text = text.replace(/\*+/g, "");
   // Remove redundant English parenthetical glosses inside Vietnamese text
-  text = text.replace(/\(\s*coma\s*\)/gi, "");
+  text = text.replace(/\(\s*(?:coma|inner\s+self)\s*\)/gi, "");
 
   // Step 1: Match multi-word Pāli phrases (longest-first)
   const multiWordKeys = Array.from(dict.keys())
@@ -804,6 +843,8 @@ export function prepareEnglishTextForChirp(rawText: string): {
   text = text.replace(/\[\d{1,2}:\d{2}(?::\d{2})?\]\s*/g, "");
   // Strip leading catalog numbering like "1.007. " or "4.004. "
   text = text.replace(/^\s*\d+(?:\.\d+)?\.\s+/gm, "");
+  // Strip stray markdown emphasis asterisks (*word*)
+  text = text.replace(/\*+/g, "");
 
   // Normalize Burmese loanword spacing for clean pronunciation
   text = text.replace(/\bma-thi-seit\b/gi, "ma-thi-seit");
