@@ -12,9 +12,12 @@
     "lint": "tsc --noEmit",
     "test": "tsx --test src/data/*.test.ts src/server/*.test.ts src/services/*.test.ts src/shared/*.test.ts",
     "audit:site": "tsx scripts/audit-site-integrity.ts",
+    "dict:sync": "tsx scripts/sync-dictionaries.ts",
     "verify": "npm run lint && npx eslint firestore.rules && npm test && npm run audit:site && npm run build",
     "tts:pali": "tsx scripts/generate-gemini-tts.ts --pali",
     "tts:discourses": "tsx scripts/generate-gemini-tts.ts --missing",
+    "tts:chirp": "tsx scripts/generate-chirp-tts.ts",
+    "archive:upload": "tsx scripts/upload-archive-org.ts",
     "drive:process": "tsx scripts/process-drive-discourses.ts"
   },
   "dependencies": {

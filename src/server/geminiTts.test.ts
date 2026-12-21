@@ -50,6 +50,17 @@ test("prepareTranscriptForTts strips cross-language title lines, Speaker prefixe
   assert.ok(paras[1].includes("Pacchima Ovāda"));
   assert.ok(paras[1].includes("Vayadhammā saṅkhārā appamādena sampādetha"));
   assert.equal(paras[2], "Sādhu... Sādhu... Sādhu.");
+
+  const folder1Sample = [
+    "1.008. Homage to the Blessed One (Namo Tassa)",
+    "[00:00] Namo tassa bhagavato arahato sammāsambuddhassa.",
+    "[00:47] Respect to rūpa-nāma and khandha.",
+  ].join("\n");
+  const f1Paras = prepareTranscriptForTts(folder1Sample, "eng");
+  assert.equal(f1Paras.length, 3);
+  assert.ok(!f1Paras[1].includes("[00:00]"));
+  assert.ok(!f1Paras[2].includes("[00:47]"));
+  assert.ok(buildStyleDirective(f1Paras[1], "eng").includes("sam-mah-sam-bud-dhas-sa"));
 });
 
 test("buildStyleDirective injects Pāli phonetic hints matched to chunk terms in EN and VI", () => {
@@ -75,6 +86,32 @@ test("buildStyleDirective injects Pāli phonetic hints matched to chunk terms in
     "eng"
   );
   assert.ok(samsaraEnStyle.includes("sum-SAA-rah"));
+
+  const preceptEnStyle = buildStyleDirective(
+    'Buddhaṃ dhammañca saṅghañca vippasannena cetasā. Uccāsayana-mahāsayana veramaṇī sikkhāpadaṃ samādiyāmi. Tisaraṇena saha aṭṭhaṅga-samannāgataṃ.',
+    "eng"
+  );
+  assert.ok(preceptEnStyle.includes("bood-dhum dhum-mun-cha"));
+  assert.ok(preceptEnStyle.includes("oot-chah-sa-ya-na"));
+  assert.ok(preceptEnStyle.includes("veh-ra-ma-nee"));
+  assert.ok(preceptEnStyle.includes("sa-mah-di-yah-mi"));
+  assert.ok(preceptEnStyle.includes("ut-thung-ga"));
+
+  const folder4ViStyle = buildStyleDirective(
+    "Tâm hộ kiếp Bhavaṅga-citta và Ngũ thủ uẩn Upādānakkhandha cùng Tứ Đại Thiên Vương Catulokapāla.",
+    "viet"
+  );
+  assert.ok(folder4ViStyle.includes("ba văng ga"));
+  assert.ok(folder4ViStyle.includes("u pa đa nắc khăn đa"));
+  assert.ok(folder4ViStyle.includes("Bhavaṅga-citta"));
+
+  const folder4EnStyle = buildStyleDirective(
+    "When Bhavaṅga-citta gives way to Vīthi-citta, Upādānakkhandha and Papañca arise.",
+    "eng"
+  );
+  assert.ok(folder4EnStyle.includes("bhah-VUNG-gah"));
+  assert.ok(folder4EnStyle.includes("VEE-thee"));
+  assert.ok(folder4EnStyle.includes("pah-PUN-chah"));
 });
 
 test("chunkParagraphsForTts packs paragraphs cleanly under maxChars without splitting paragraphs", () => {

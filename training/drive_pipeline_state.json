@@ -3,7 +3,7 @@
   "folderCode": "01",
   "folderTitle": "01 အထွေထွေ",
   "seriesFolder": "Aung Thu Kha",
-  "updatedAt": "2026-12-15T21:57:00.170Z",
+  "updatedAt": "2026-12-17T06:38:00.000Z",
   "talks": {
     "001": {
       "number": "001",
@@ -20,8 +20,8 @@
         "vietAudio": false
       },
       "completed": false,
-      "updatedAt": "2026-12-15T18:24:48.018Z",
-      "lastMessage": "EN TTS: Free Gemini TTS daily quota reached at chunk 4/98. Saved progress cleanly (429 Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 12h44m)."
+      "updatedAt": "2026-12-16T08:33:00.000Z",
+      "lastMessage": "Mounted temporary ~2.5-min CIT TTS test sample (v3turbo fp32, Thái Sơn) in 1_viet/ for web QA; pending full Colab GPU render."
     },
     "002": {
       "number": "002",
@@ -38,8 +38,8 @@
         "vietAudio": false
       },
       "completed": false,
-      "updatedAt": "2026-12-15T19:19:23.112Z",
-      "lastMessage": "Extracted 6 new Pāli flashcard terms."
+      "updatedAt": "2026-12-16T08:33:00.000Z",
+      "lastMessage": "Mounted temporary ~2.5-min CIT TTS test sample (v3turbo fp32, Thái Sơn) in 1_viet/ for web QA; pending full Colab GPU render."
     },
     "003": {
       "number": "003",
@@ -70,12 +70,12 @@
         "engTxt": true,
         "vietTxt": true,
         "paliTerms": true,
-        "engAudio": false,
-        "vietAudio": false
+        "engAudio": true,
+        "vietAudio": true
       },
-      "completed": false,
-      "updatedAt": "2026-12-15T19:38:18.986Z",
-      "lastMessage": "Extracted 6 new Pāli flashcard terms."
+      "completed": true,
+      "updatedAt": "2026-12-17T06:38:00.000Z",
+      "lastMessage": "Updated 1.004_Dhamma_Talk_viet.txt ('Phật Bảo, Pháp Bảo và Tăng Bảo') and completed 64k mono EN/VI MP3s via Gemini TTS with Eight Precepts Pāli pronunciation rules."
     },
     "005": {
       "number": "005",
@@ -88,12 +88,12 @@
         "engTxt": true,
         "vietTxt": true,
         "paliTerms": true,
-        "engAudio": false,
-        "vietAudio": false
+        "engAudio": true,
+        "vietAudio": true
       },
-      "completed": false,
-      "updatedAt": "2026-12-15T19:38:47.519Z",
-      "lastMessage": "Vietnamese translation saved."
+      "completed": true,
+      "updatedAt": "2026-12-17T06:14:00.000Z",
+      "lastMessage": "Updated 1.005_Dhamma_Talk_viet.txt ('thiện nam tín nữ') and regenerated 64k mono EN/VI MP3s via Gemini TTS."
     },
     "006": {
       "number": "006",
@@ -106,12 +106,12 @@
         "engTxt": true,
         "vietTxt": true,
         "paliTerms": true,
-        "engAudio": false,
-        "vietAudio": false
+        "engAudio": true,
+        "vietAudio": true
       },
-      "completed": false,
-      "updatedAt": "2026-12-15T21:57:00.170Z",
-      "lastMessage": "All 3 verbatim transcripts & 3 Pāli flashcards saved (pending EN/VI TTS)."
+      "completed": true,
+      "updatedAt": "2026-12-17T05:51:00.000Z",
+      "lastMessage": "All 3 verbatim transcripts, Pāli flashcards & 64k mono EN/VI MP3s completed."
     },
     "007": {
       "number": "007",
@@ -124,12 +124,12 @@
         "engTxt": true,
         "vietTxt": true,
         "paliTerms": true,
-        "engAudio": false,
-        "vietAudio": false
+        "engAudio": true,
+        "vietAudio": true
       },
-      "completed": false,
-      "updatedAt": "2026-12-15T21:57:00.170Z",
-      "lastMessage": "All 3 verbatim transcripts & 3 Pāli flashcards saved (pending EN/VI TTS)."
+      "completed": true,
+      "updatedAt": "2026-12-17T17:15:00.000Z",
+      "lastMessage": "Updated 1.007_Dhamma_Talk_viet.txt ('hàng thiện nam tín nữ') and completed 64k mono EN/VI MP3s via Gemini TTS with CSV & glossary Pāli hints."
     },
     "008": {
       "number": "008",
@@ -142,12 +142,12 @@
         "engTxt": true,
         "vietTxt": true,
         "paliTerms": true,
-        "engAudio": false,
-        "vietAudio": false
+        "engAudio": true,
+        "vietAudio": true
       },
-      "completed": false,
-      "updatedAt": "2026-12-15T21:57:00.170Z",
-      "lastMessage": "All 3 verbatim transcripts & 3 Pāli flashcards saved (pending EN/VI TTS)."
+      "completed": true,
+      "updatedAt": "2026-12-17T05:49:00.000Z",
+      "lastMessage": "All 3 verbatim transcripts, Pāli flashcards & 64k mono EN/VI MP3s completed."
     },
     "009": {
       "number": "009",

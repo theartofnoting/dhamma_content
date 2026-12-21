@@ -703,7 +703,10 @@
       "kāyakamma",
       "kayakamma",
       "ကာယကံ",
-      "kaya-kamma"
+      "kaya-kamma",
+      "Kāya-kamma",
+      "kāya-kamma",
+      "Kaya-kamma"
     ]
   },
   {
@@ -731,7 +734,10 @@
       "vacīkamma",
       "ဝစီကံ",
       "vacikamma",
-      "vaci-kamma"
+      "vaci-kamma",
+      "Vacī-kamma",
+      "vacī-kamma",
+      "Vaci-kamma"
     ]
   },
   {
@@ -1195,7 +1201,11 @@
     "patterns": [
       "Bahiddha",
       "bahiddha",
-      "ဗဟိဒ္ဓ"
+      "ဗဟိဒ္ဓ",
+      "Bahiddhā",
+      "bahiddhā",
+      "Bāhira",
+      "bāhira"
     ]
   },
   {
@@ -1602,6 +1612,4372 @@
       "Anuloma",
       "အနုလောမဉာဏ်",
       "အနုလောမ"
+    ]
+  },
+  {
+    "id": "veramani",
+    "pali": "Veramaṇī",
+    "burmese": "ဝေရမဏိ",
+    "englishTerm": "Abstaining / Refraining",
+    "vietnameseTerm": "Nguyện tránh xa",
+    "phoneticEn": "veh-rah-mah-NEE",
+    "phoneticVi": "Vê-ra-ma-ni",
+    "phoneticMy": "way-ya-ma-nee",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Sự tự nguyện tránh xa, kiêng cữ hành vi bất thiện trong từng điều học giới.",
+      "en": "Intentional abstinence or refraining from unwholesome deeds in each training precept.",
+      "my": "မကောင်းမှု အကုသိုလ်တို့မှ ရှောင်ကြဉ်ခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Trong lễ thọ giới, quán rõ ý nghĩa tránh xa giúp giới hạnh được giữ gìn bằng trí tuệ thay vì hình thức.",
+      "en": "Understanding the vow to refrain deepens moral restraint from habit into mindful intention.",
+      "my": "သီလဆောက်တည်ရာ၌ ရှောင်ကြဉ်လိုသော စေတနာကို ထင်ရှားစွာ နှလုံးသွင်းပါ။"
+    },
+    "patterns": [
+      "Veramaṇī",
+      "veramaṇī",
+      "veramani",
+      "ဝေရမဏိ"
+    ]
+  },
+  {
+    "id": "samadiyami",
+    "pali": "Samādiyāmi",
+    "burmese": "သမာဒိယာမိ",
+    "englishTerm": "I undertake (the precept)",
+    "vietnameseTerm": "Con xin trọn vẹn thọ trì",
+    "phoneticEn": "sah-maa-dee-YAA-mee",
+    "phoneticVi": "Sa-ma-đi-da-mi",
+    "phoneticMy": "tha-ma-dee-ya-mee",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Lời phát nguyện trang nghiêm nhận lãnh và trọn vẹn tuân giữ học giới (không đọc nhầm thành samādhi).",
+      "en": "The liturgical pledge 'I undertake to observe' each moral training precept cleanly.",
+      "my": "သိက္ခာပုဒ်ကို ကောင်းစွာ ခံယူဆောက်တည်ပါ၏ ဟု ကတိသစ္စာပြုခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Phát nguyện rõ ràng từ đáy lòng để từng điều giới trở thành hàng rào bảo vệ tâm thiền.",
+      "en": "Recite the undertaking with sincere resolve so morality protects every moment of mindfulness.",
+      "my": "သမာဒိယာမိ ဟု ရွတ်ဆိုတိုင်း မိမိစိတ်ဖြင့် လေးနက်စွာ ဆောက်တည်ပါ။"
+    },
+    "patterns": [
+      "Samādiyāmi",
+      "samādiyāmi",
+      "samadiyami",
+      "သမာဒိယာမိ"
+    ]
+  },
+  {
+    "id": "byasana",
+    "pali": "Byasana",
+    "burmese": "ဗျသန",
+    "englishTerm": "Misfortune / Loss",
+    "vietnameseTerm": "Ngũ nạn / Điều bất hạnh",
+    "phoneticEn": "byah-SAH-nah",
+    "phoneticVi": "Bia-sa-na",
+    "phoneticMy": "bya-tha-na",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Năm điều suy vong bất hạnh (mất quyến thuộc, mất tài sản, bệnh tật, phá giới, tà kiến) thường được cầu nguyện thoát khỏi trong lễ thọ giới.",
+      "en": "The five misfortunes or losses—of kin, wealth, health, virtue, and right view—from which practitioners pray to be freed.",
+      "my": "ဉာတိ၊ ဘောဂ၊ ရောဂါ၊ သီလ၊ ဒိဋ္ဌိ ဟူသော ပျက်စီးဆုံးရှုံးခြင်း ဗျသနတရားငါးပါး။"
+    },
+    "practiceNote": {
+      "vi": "Tai họa lớn nhất trong năm điều là mất giới hạnh và tà kiến; giữ giới và chánh niệm bảo vệ ta khỏi mọi suy vong.",
+      "en": "Loss of virtue and right view are the gravest misfortunes; steadfast sīla and mindfulness guard against both.",
+      "my": "သီလဗျသနနှင့် ဒိဋ္ဌိဗျသန မဖြစ်စေရန် သီလနှင့် သတိတရားကို အမြဲစောင့်ထိန်းပါ။"
+    },
+    "patterns": [
+      "Byasana",
+      "byasana",
+      "ဗျသန"
+    ]
+  },
+  {
+    "id": "upasampada",
+    "pali": "Upasampadā",
+    "burmese": "ဥပသမ္ပဒါ",
+    "englishTerm": "Higher monastic ordination",
+    "vietnameseTerm": "Lễ Thọ Cụ Túc Giới (Đại giới)",
+    "phoneticEn": "oo-pah-sahm-pah-DAA",
+    "phoneticVi": "U-pa-săm-pa-đa",
+    "phoneticMy": "oo-pa-than-pa-da",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Nghi thức thọ đại giới chính thức trở thành Tỳ-kheo (Bhikkhu) trong Tăng đoàn thanh tịnh theo Luật tạng.",
+      "en": "The formal higher ordination ceremony establishing full status as a Bhikkhu within a valid monastic Sangha.",
+      "my": "သိမ်အတွင်း၌ ရဟန်းအဖြစ်သို့ တရားဝင် မြင့်တက်ခံယူသော ဥပသမ္ပဒကံ။"
+    },
+    "practiceNote": {
+      "vi": "Đại giới là nền tảng giới đức trang nghiêm để hành giả xuất gia chuyên tâm tu tập giải thoát.",
+      "en": "Higher ordination grounds monastic life in Vinaya discipline so insight meditation can mature safely.",
+      "my": "ရဟန်းသိက္ခာကို ရိုသေလေးစား၍ ဝိပဿနာတရားကို ကြိုးစားအားထုတ်ပါ။"
+    },
+    "patterns": [
+      "Upasampadā",
+      "upasampadā",
+      "upasampada",
+      "ဥပသမ္ပဒါ"
+    ]
+  },
+  {
+    "id": "sima",
+    "pali": "Sīmā",
+    "burmese": "သိမ်",
+    "englishTerm": "Ordination boundary / Hall",
+    "vietnameseTerm": "Giới trường (Sīmā)",
+    "phoneticEn": "SEE-maa",
+    "phoneticVi": "Si-ma",
+    "phoneticMy": "thein",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Khu vực ranh giới được Tăng già kiết giới đúng Luật để cử hành các Tăng sự trọng đại như truyền đại giới và Bố-tát.",
+      "en": "A formally consecrated monastic boundary hall established according to the Vinaya for valid Sangha acts and ordinations.",
+      "my": "သံဃာ့ကံကြီးငယ်နှင့် ရဟန်းခံပွဲများ ပြုလုပ်ရန် ဝိနည်းတော်နှင့်အညီ သမုတ်ထားသော သိမ်နယ်မြေ။"
+    },
+    "practiceNote": {
+      "vi": "Sự thanh tịnh của giới trường bảo đảm tính hợp pháp và trang nghiêm của Tăng đoàn trong truyền thống Theravāda.",
+      "en": "Properly demarcated sīmā boundaries preserve unbroken monastic lineage purity across Theravāda history.",
+      "my": "သိမ်သမုတ်မှု စင်ကြယ်ခြင်းသည် သာသနာတော် တည်တံ့စေသော အခြေခံအုတ်မြစ်ဖြစ်သည်။"
+    },
+    "patterns": [
+      "Sīmā",
+      "sīmā",
+      "Saṅghāsīmā",
+      "sima",
+      "သိမ်"
+    ]
+  },
+  {
+    "id": "sanghadisesa",
+    "pali": "Saṅghādisesa",
+    "burmese": "သံဃာဒိသိသ်",
+    "englishTerm": "Severe monastic offense",
+    "vietnameseTerm": "Tội Tăng Tàng (Saṅghādisesa)",
+    "phoneticEn": "sung-gaa-dee-SAY-sah",
+    "phoneticVi": "Săng-ga-đi-sê-sa",
+    "phoneticMy": "thun-ga-dee-thayk",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Nhóm 13 trọng giới đứng sau Pārājika đòi hỏi có sự họp Tăng để sám hối và phục hồi thanh tịnh.",
+      "en": "The class of thirteen serious monastic offenses requiring formal Sangha suspension and rehabilitation procedures.",
+      "my": "ပါရာဇိကပြီးလျှင် အကြီးလေးဆုံးဖြစ်၍ သံဃာအစည်းအဝေးဖြင့် ကုစားရသော သံဃာဒိသိသ်အာပတ်။"
+    },
+    "practiceNote": {
+      "vi": "Hộ trì thân khẩu chặt chẽ giúp người tu giữ giới thể thanh tịnh, không vướng bận hối hận khi ngồi thiền.",
+      "en": "Guarding speech and conduct keeps conscience clear so concentration develops effortlessly.",
+      "my": "အာပတ်ကြီးငယ်များ မသင့်ရအောင် သတိဖြင့် စောင့်စည်းနေထိုင်ပါ။"
+    },
+    "patterns": [
+      "Saṅghādisesa",
+      "saṅghādisesa",
+      "sanghadisesa",
+      "သံဃာဒိသိသ်"
+    ]
+  },
+  {
+    "id": "visuddhimagga",
+    "pali": "Visuddhimagga",
+    "burmese": "ဝိသုဒ္ဓိမဂ်",
+    "englishTerm": "The Path of Purification",
+    "vietnameseTerm": "Thanh Tịnh Đạo",
+    "phoneticEn": "vee-sood-dhee-MAHG-gah",
+    "phoneticVi": "Vi-sút-đi-mắc-ga",
+    "phoneticMy": "wee-thoke-dee-met",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Bộ luận thư kinh điển của Ngài Buddhaghosa hệ thống hóa trọn vẹn Giới, Định, Tuệ và bảy thanh tịnh cùng bốn mươi đề mục thiền.",
+      "en": "The monumental Theravāda treatise by Ācariya Buddhaghosa systematizing morality, concentration, wisdom, forty meditation subjects, and the seven purifications.",
+      "my": "သီလ၊ သမာဓိ၊ ပညာနှင့် ကမ္မဋ္ဌာန်း ၄၀ တို့ကို စနစ်တကျ ဖွင့်ဆိုပြသော ဝိသုဒ္ဓိမဂ်ကျမ်း။"
+    },
+    "practiceNote": {
+      "vi": "Dùng Thanh Tịnh Đạo làm bản đồ kiểm chứng lộ trình tuệ giác sau khi đã trực tiếp thực hành trên thân tâm.",
+      "en": "Use the Visuddhimagga as a clear map of the stages of insight rather than mere academic memorization.",
+      "my": "ဝိသုဒ္ဓိမဂ်ကျမ်းလာ ကျင့်စဉ်အဆင့်ဆင့်ကို လက်တွေ့ရှုမှတ်မှုဖြင့် တိုက်ဆိုင်စစ်ဆေးပါ။"
+    },
+    "patterns": [
+      "Visuddhimagga",
+      "visuddhimagga",
+      "ဝိသုဒ္ဓိမဂ်"
+    ]
+  },
+  {
+    "id": "atthakatha",
+    "pali": "Aṭṭhakathā",
+    "burmese": "အဋ္ဌကထာ",
+    "englishTerm": "Theravāda Commentary",
+    "vietnameseTerm": "Chú giải (Aṭṭhakathā)",
+    "phoneticEn": "aht-thah-kah-THAA",
+    "phoneticVi": "Át-tha-ca-tha",
+    "phoneticMy": "at-hta-ka-hta",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Bộ Chú giải kinh điển Tam Tạng giải thích chi tiết nghĩa lý thâm sâu và pháp hành của các bài kinh Pāli.",
+      "en": "Traditional Theravāda commentaries elucidating the exact doctrinal and practical meaning of the Pāli Canon.",
+      "my": "ပါဠိတော်ကျမ်းဂန်များ၏ အဓိပ္ပာယ်ကို ရှင်းလင်းဖွင့်ဆိုသော အဋ္ဌကထာကျမ်းများ။"
+    },
+    "practiceNote": {
+      "vi": "Đối chiếu kinh nghiệm thực hành với Kinh tạng và Chú giải giúp hành giả đi đúng đường lối chánh thống.",
+      "en": "Cross-checking practice against both the Suttas and Commentaries safeguards authentic Vipassanā realization.",
+      "my": "ပါဠိတော်နှင့် အဋ္ဌကထာတို့ကို မှီငြမ်း၍ မိမိအားထုတ်မှုကို မှန်ကန်စွာ ထိန်းကျောင်းပါ။"
+    },
+    "patterns": [
+      "Aṭṭhakathā",
+      "aṭṭhakathā",
+      "atthakatha",
+      "အဋ္ဌကထာ"
+    ]
+  },
+  {
+    "id": "adhitthana",
+    "pali": "Adhiṭṭhāna",
+    "burmese": "အဓိဋ္ဌာန်",
+    "englishTerm": "Firm determination",
+    "vietnameseTerm": "Quyết định (Nguyện lực)",
+    "phoneticEn": "ah-dit-THAA-nah",
+    "phoneticVi": "A-đít-tha-na",
+    "phoneticMy": "ah-dayk-htan",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Sự phát nguyện kiên cố, không lay chuyển ý chí trước chướng ngại để hoàn thành thời khóa hành thiền hoặc mục tiêu tu tập.",
+      "en": "Unwavering determination and resolute commitment to carry through meditation vows and wholesome practice.",
+      "my": "မဆုတ်မနစ်သော စိတ်ပိုင်းဖြတ်မှုဖြင့် ခိုင်မြဲစွာ ဆောက်တည်သော အဓိဋ္ဌာန်ပါရမီ။"
+    },
+    "practiceNote": {
+      "vi": "Khi giữ tâm quyết định ngồi yên vững chãi và ghi nhận liên tục, năng lượng tinh tấn và định lực tăng trưởng nhanh chóng.",
+      "en": "Sitting with calm resolve for a set period without fidgeting builds patience and steady mindfulness.",
+      "my": "သတ်မှတ်ထားသော အချိန်အတွင်း မလှုပ်မရှား သည်းခံရှုမှတ်ရန် အဓိဋ္ဌာန်ထားပါ။"
+    },
+    "patterns": [
+      "Adhiṭṭhāna",
+      "adhiṭṭhāna",
+      "adhitthana",
+      "အဓိဋ္ဌာန်"
+    ]
+  },
+  {
+    "id": "samatha-yanika",
+    "pali": "Samatha-yānika",
+    "burmese": "သမထယာနိက",
+    "englishTerm": "Vehicle of serenity",
+    "vietnameseTerm": "Hành giả nương Chỉ tu tập",
+    "phoneticEn": "SAH-mah-thah YAA-nee-kah",
+    "phoneticVi": "Sa-ma-tha da-ni-ca",
+    "phoneticMy": "tha-ma-hta ya-nee-ka",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Bậc hành giả lấy thiền chỉ (samatha) hoặc thiền định sâu làm cỗ xe nền tảng trước khi chuyển sang quán tuệ minh sát.",
+      "en": "A practitioner who uses serenity meditation and absorption (samatha) as the initial vehicle before turning to Vipassanā.",
+      "my": "သမထဈာန်သမာဓိကို ဦးစွာတည်ဆောက်၍ ဝိပဿနာသို့ ကူးတက်သော ယောဂီလမ်းစဉ်။"
+    },
+    "practiceNote": {
+      "vi": "Dù khởi đầu bằng thiền chỉ hay thiền quán thuần túy, cuối cùng vẫn phải quán tam tướng nơi danh sắc mới giải thoát.",
+      "en": "Whether starting with deep serenity or bare insight, liberation still requires seeing anicca, dukkha, and anattā directly.",
+      "my": "သမထသမာဓိကို အခြေခံသော်လည်း နိဗ္ဗာန်ရောက်ရန် ဝိပဿနာဉာဏ်သို့ မလွဲမသွေ တက်လှမ်းရမည်။"
+    },
+    "patterns": [
+      "Samatha-yānika",
+      "samatha-yānika",
+      "Samatha-yanika",
+      "သမထယာနိက"
+    ]
+  },
+  {
+    "id": "vipassana-yanika",
+    "pali": "Vipassanā-yānika",
+    "burmese": "ဝိပဿနာယာနိက",
+    "englishTerm": "Vehicle of pure insight",
+    "vietnameseTerm": "Hành giả Thuần quán",
+    "phoneticEn": "vee-PAH-sah-naa YAA-nee-kah",
+    "phoneticVi": "Vi-pát-sa-na da-ni-ca",
+    "phoneticMy": "wee-pa-tha-na ya-nee-ka",
+    "category": "insight",
+    "meaning": {
+      "vi": "Bậc hành giả đi thẳng vào chánh niệm Tứ Niệm Xứ trên bốn đại và danh sắc ngay từ đầu với sát-na định (khaṇika-samādhi).",
+      "en": "A practitioner of pure insight who directly observes changing mind-and-matter phenomena using momentary concentration.",
+      "my": "သမထဈာန်ကို သီးခြားမတည်ဘဲ ခဏိကသမာဓိဖြင့် ရုပ်နာမ်ဖြစ်ပျက်ကို တိုက်ရိုက်ရှုမှတ်သော လမ်းစဉ်။"
+    },
+    "practiceNote": {
+      "vi": "Đây là phương pháp trực tiếp của truyền thống Mahāsi và Aung Thu Kha: hay biết rõ thực tại ngay khi tiếp xúc.",
+      "en": "This direct Satipaṭṭhāna approach notes rising, falling, sensations, and thoughts right as they arise.",
+      "my": "ဖောင်းတယ်၊ ပိန်တယ် စသော ပစ္စုပ္ပန်ရုပ်နာမ်ကို ချက်ချင်း သတိကပ်ရှုမှတ်ခြင်းသည် ဝိပဿနာယာနိက ဖြစ်သည်။"
+    },
+    "patterns": [
+      "Vipassanā-yānika",
+      "vipassanā-yānika",
+      "Vipassana-yanika",
+      "ဝိပဿနာယာနိက"
+    ]
+  },
+  {
+    "id": "sasana",
+    "pali": "Sāsana",
+    "burmese": "သာသနာ",
+    "englishTerm": "Dispensation of the Buddha",
+    "vietnameseTerm": "Giáo pháp / Chánh pháp (Sāsana)",
+    "phoneticEn": "SAA-sah-nah",
+    "phoneticVi": "Sa-sa-na",
+    "phoneticMy": "tha-dha-na",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Toàn bộ di sản Chánh pháp gồm Pháp học (pariyatti), Pháp hành (paṭipatti) và Pháp thành (paṭivedha) do Đức Phật khai mở.",
+      "en": "The Buddha's complete dispensation encompassing scriptural learning, direct meditation practice, and awakening.",
+      "my": "ပရိယတ္တိ၊ ပဋိပတ္တိ၊ ပဋိဝေဓ ဟူသော မြတ်စွာဘုရားရှင်၏ သာသနာတော်သုံးရပ်။"
+    },
+    "practiceNote": {
+      "vi": "Hộ trì và làm hưng thịnh Giáo pháp chân thật nhất chính là tự mình tinh tấn thực hành Tứ Niệm Xứ.",
+      "en": "The highest way to honor and uphold the Sāsana is to practice Satipaṭṭhāna wholeheartedly in daily life.",
+      "my": "သာသနာတော်ကို စောင့်ရှောက်ခြင်းအစစ်မှာ ကိုယ်တိုင် သတိပဋ္ဌာန်တရားကို ကျင့်ကြံအားထုတ်ခြင်းဖြစ်သည်။"
+    },
+    "patterns": [
+      "Sāsana",
+      "sāsana",
+      "sāsanā",
+      "sasana",
+      "သာသနာ"
+    ]
+  },
+  {
+    "id": "vedana",
+    "pali": "Vedanā",
+    "burmese": "ဝေဒနာ",
+    "englishTerm": "Feeling / Sensation",
+    "vietnameseTerm": "Cảm thọ",
+    "phoneticEn": "veh-dah-NAA",
+    "phoneticVi": "Vê-đa-na",
+    "phoneticMy": "way-da-na",
+    "category": "mind",
+    "meaning": {
+      "vi": "Sự cảm nhận dễ chịu (lạc), khó chịu (khổ) hoặc trung tính (xả) phát sinh khi sáu căn tiếp xúc với trần cảnh.",
+      "en": "Pleasant, painful, or neutral feeling tone arising whenever sense doors meet their objects.",
+      "my": "သုခ၊ ဒုက္ခ၊ ဥပေက္ခာ ဟူသော ခံစားမှုသဘော ဝေဒနာတရား။"
+    },
+    "practiceNote": {
+      "vi": "Đừng phản ứng thích hay ghét với cảm thọ; ghi nhận thuần túy sự nóng, nhức, buốt để cắt đứt vòng duyên khởi tại thọ.",
+      "en": "Note pain, heat, or pleasure objectively without craving or aversion to break Dependent Origination right at feeling.",
+      "my": "ဝေဒနာပေါ်လာလျှင် တဏှာဒေါသမကပ်ဘဲ ခံစားမှုသဘောသက်သက်ကိုသာ မှတ်ပါ။"
+    },
+    "patterns": [
+      "Vedanā",
+      "vedanā",
+      "vedana",
+      "ဝေဒနာ"
+    ]
+  },
+  {
+    "id": "patthana",
+    "pali": "Paṭṭhāna",
+    "burmese": "ပဋ္ဌာန်း",
+    "englishTerm": "Conditional Relations",
+    "vietnameseTerm": "Bộ Vị Trí / Duyên Hệ (Paṭṭhāna)",
+    "phoneticEn": "paht-THAA-nah",
+    "phoneticVi": "Pát-tha-na",
+    "phoneticMy": "pa-htan",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Bộ thứ bảy và sâu sắc nhất trong Tạng Vi Diệu Pháp trình bày 24 mối tương quan nhân duyên vận hành giữa danh và sắc.",
+      "en": "The seventh and deepest treatise of the Abhidhamma Piṭaka analyzing the twenty-four conditional relations governing mind and matter.",
+      "my": "အဘိဓမ္မာခုနစ်ကျမ်းတွင် အနက်နဲဆုံးဖြစ်၍ ၂၄ ပစ္စည်းကို ဟောကြားသော ပဋ္ဌာန်းကျမ်းတော်ကြီး။"
+    },
+    "practiceNote": {
+      "vi": "Thấy rõ mọi tâm và sắc đều sinh khởi nương vào nhân duyên giúp phá tan ảo tưởng về một cái tôi độc lập.",
+      "en": "Recognizing that mind and body arise strictly from conditions dissolves the illusion of an independent self.",
+      "my": "အကြောင်းအကျိုး ဆက်စပ်ဖြစ်ပျက်နေသော ပစ္စည်းတရားများကို ဉာဏ်ဖြင့် ဆင်ခြင်ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Paṭṭhāna",
+      "paṭṭhāna",
+      "patthana",
+      "ပဋ္ဌာန်း"
+    ]
+  },
+  {
+    "id": "metta",
+    "pali": "Mettā",
+    "burmese": "မေတ္တာ",
+    "englishTerm": "Loving-kindness",
+    "vietnameseTerm": "Tâm Từ (Mettā)",
+    "phoneticEn": "MET-taa",
+    "phoneticVi": "Mét-ta",
+    "phoneticMy": "myayk-ta",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Tình thương vô điều kiện mong cầu mọi chúng sinh được an vui, không oán hờn hay dính mắc ích kỷ.",
+      "en": "Unconditional goodwill wishing all beings happiness and peace, free from resentment or selfish attachment.",
+      "my": "သတ္တဝါအားလုံး ချမ်းသာပါစေ ဟု စိတ်စေတနာ ဖြူစင်စွာ ပွားများသော မေတ္တာတရား။"
+    },
+    "practiceNote": {
+      "vi": "Rải tâm từ trước và sau mỗi thời thiền giúp làm dịu sân hận, tạo môi trường nội tâm an hòa để tuệ Minh sát phát triển.",
+      "en": "Radiating loving-kindness before and after sitting softens aversion and prepares a calm heart for Vipassanā.",
+      "my": "တရားမထိုင်မီနှင့် ထိုင်ပြီးတိုင်း မေတ္တာပို့သခြင်းဖြင့် ဒေါသကင်းစင်ပြီး စိတ်အေးချမ်းစေပါ။"
+    },
+    "patterns": [
+      "Mettā",
+      "mettā",
+      "metta",
+      "မေတ္တာ"
+    ]
+  },
+  {
+    "id": "ratana",
+    "pali": "Ratanā",
+    "burmese": "ရတနာ",
+    "englishTerm": "Jewel / Triple Gem",
+    "vietnameseTerm": "Bảo vật (Tam Bảo)",
+    "phoneticEn": "rah-tah-NAA",
+    "phoneticVi": "Ra-ta-na",
+    "phoneticMy": "ya-da-na",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Ngôi báu quý giá bậc nhất trong thế gian gồm Phật Bảo, Pháp Bảo và Tăng Bảo là chỗ nương tựa thanh tịnh cho người tu.",
+      "en": "Precious spiritual jewel—referring to the Triple Gem of Buddha, Dhamma, and Sangha as the supreme refuge.",
+      "my": "ဘုရား၊ တရား၊ သံဃာ ဟူသော အမြတ်ဆုံး ရတနာသုံးပါး။"
+    },
+    "practiceNote": {
+      "vi": "Nuôi dưỡng lòng tôn kính sâu xa đối với Tam Bảo trước mỗi buổi lễ thọ giới giúp tâm sáng trong và định tĩnh.",
+      "en": "Cultivating reverence toward the Triple Gem before undertaking precepts steadies faith and clarity.",
+      "my": "ရတနာသုံးပါးကို ရိုသေမြတ်နိုးစိတ်ဖြင့် သီလနှင့် ဘာဝနာကို အားထုတ်ပါ။"
+    },
+    "patterns": [
+      "Ratanā",
+      "ratanā",
+      "ratana",
+      "ရတနာ"
+    ]
+  },
+  {
+    "id": "vitikkama-kilesa",
+    "pali": "Vītikkama-kilesa",
+    "burmese": "ဝီတိက္ကမကိလေသာ",
+    "englishTerm": "Transgressive defilement",
+    "vietnameseTerm": "Phiền não vi phạm (Vītikkama-kilesa)",
+    "phoneticEn": "vee-TIK-kah-mah kee-LAY-sah",
+    "phoneticVi": "Vi-tíc-ca-ma ki-lê-sa",
+    "phoneticMy": "wee-tayk-ka-ma ki-lay-tha",
+    "category": "mind",
+    "meaning": {
+      "vi": "Phiền não thô đã vượt ranh giới vi phạm thành hành động bất thiện qua thân, khẩu và ý nghiệp.",
+      "en": "Coarse defilements that cross the threshold into actual unwholesome bodily, verbal, or mental kamma.",
+      "my": "ကာယကံ၊ ဝစီကံ၊ မနောကံအဖြစ် လွန်ကျူးဖောက်ဖျက်မိသော ရုန့်ရင်းသည့် ကိလေသာ။"
+    },
+    "practiceNote": {
+      "vi": "Dùng Giới (sīla) để ngăn chặn phiền não vi phạm trước khi nó tạo thành ác nghiệp.",
+      "en": "Restrain transgressive defilements through moral discipline (sīla) before they crystallize into kamma.",
+      "my": "ဝီတိက္ကမကိလေသာကို သီလသိက္ခာဖြင့် ကြိုတင်တားဆီးစောင့်ထိန်းပါ။"
+    },
+    "patterns": [
+      "Vītikkama-kilesa",
+      "vītikkama-kilesa",
+      "vītikkama",
+      "vitikkama",
+      "ဝီတိက္ကမကိလေသာ",
+      "ဝီတိက္ကမ"
+    ]
+  },
+  {
+    "id": "pariyutthana-kilesa",
+    "pali": "Pariyuṭṭhāna-kilesa",
+    "burmese": "ပရိယုဋ္ဌာနကိလေသာ",
+    "englishTerm": "Obsessive / flaring defilement",
+    "vietnameseTerm": "Phiền não bùng khởi (Pariyuṭṭhāna-kilesa)",
+    "phoneticEn": "pah-ree-yoot-THAA-nah kee-LAY-sah",
+    "phoneticVi": "Pa-ri-yút-tha-na ki-lê-sa",
+    "phoneticMy": "pa-yi-yoke-hta-na ki-lay-tha",
+    "category": "mind",
+    "meaning": {
+      "vi": "Phiền não bậc trung đang bùng khởi và chi phối trong dòng tâm như tham, sân, si, ngã mạn, lo âu dù chưa biểu lộ ra hành động bên ngoài.",
+      "en": "Medium-level defilements that actively flare up and obsess the mind—such as greed, anger, conceit, or worry—even without outward action.",
+      "my": "ပြင်ပသို့ မထွက်သေးသော်လည်း စိတ်အတွင်း၌ ထကြွသောင်းကျန်းနေသော အလတ်စား ကိလေသာ။"
+    },
+    "practiceNote": {
+      "vi": "Dùng chánh niệm và định tâm (samādhi) ghi nhận ngay khi phiền não vừa chớm bùng lên trong tâm.",
+      "en": "Meet obsessive defilements with steady mindfulness and concentration the instant they stir in the mind.",
+      "my": "စိတ်ထဲ၌ ကိလေသာထကြွလာသည်နှင့် တစ်ပြိုင်နက် သတိ၊ သမာဓိဖြင့် ချက်ချင်းသိမှတ်ပါ။"
+    },
+    "patterns": [
+      "Pariyuṭṭhāna-kilesa",
+      "pariyuṭṭhāna-kilesa",
+      "pariyuṭṭhāna",
+      "pariyutthana",
+      "ပရိယုဋ္ဌာနကိလေသာ",
+      "ပရိယုဋ္ဌာန"
+    ]
+  },
+  {
+    "id": "anusaya-kilesa",
+    "pali": "Anusaya-kilesa",
+    "burmese": "အနုသယကိလေသာ",
+    "englishTerm": "Latent / dormant defilement",
+    "vietnameseTerm": "Tùy miên phiền não (Anusaya-kilesa)",
+    "phoneticEn": "ah-noo-SAH-yah kee-LAY-sah",
+    "phoneticVi": "A-nu-sa-ya ki-lê-sa",
+    "phoneticMy": "ah-noo-tha-ya ki-lay-tha",
+    "category": "mind",
+    "meaning": {
+      "vi": "Phiền não vi tế nằm ngủ ngầm dưới dạng tiềm lực trong dòng tâm thức, sẵn sàng bùng khởi khi gặp duyên cảnh thích hợp.",
+      "en": "Subtle latent tendencies lying dormant as a potential in the mental continuum, waiting for conditions to flare up.",
+      "my": "စိတ်သန္တာန်၌ အမြဲကိန်းအောင်းငုပ်လျှိုးနေပြီး အာရုံနှင့်တွေ့လျှင် ထကြွတတ်သော အသိမ်မွေ့ဆုံး ကိလေသာ။"
+    },
+    "practiceNote": {
+      "vi": "Chỉ có tuệ Minh sát chín muồi dẫn đến Thánh Đạo (Magga-ñāṇa) mới nhổ tận gốc tùy miên phiền não.",
+      "en": "Only mature Vipassanā culminating in Noble Path wisdom (Magga-ñāṇa) uproots dormant anusaya defilements.",
+      "my": "အနုသယကိလေသာကို ဝိပဿနာပညာနှင့် မဂ်ဉာဏ်ဖြင့်သာ အမြစ်ပြတ်ပယ်သတ်နိုင်သည်။"
+    },
+    "patterns": [
+      "Anusaya-kilesa",
+      "anusaya-kilesa",
+      "Anusaya",
+      "anusaya",
+      "အနုသယကိလေသာ",
+      "အနုသယ"
+    ]
+  },
+  {
+    "id": "upadanakkhandha",
+    "pali": "Upādānakkhandha",
+    "burmese": "ဥပါဒါနက္ခန္ဓာ",
+    "englishTerm": "Five Aggregates of Clinging",
+    "vietnameseTerm": "Năm Thủ Uẩn (Upādānakkhandha)",
+    "phoneticEn": "oo-paa-daa-nuk-KHUN-dhah",
+    "phoneticVi": "U-pa-đa-nắc-khăn-đa",
+    "phoneticMy": "oo-pa-da-nek-khan-da",
+    "category": "insight",
+    "meaning": {
+      "vi": "Năm uẩn (Sắc, Thọ, Tưởng, Hành, Thức) bị chấp thủ làm đối tượng của tham ái và tà kiến — chính là bản chất của Khổ Đế.",
+      "en": "The Five Aggregates (form, feeling, perception, formations, consciousness) subject to clinging—the very reality of Dukkha Sacca.",
+      "my": "ဥပါဒါန်၏ အာရုံဖြစ်သော ရုပ်၊ ဝေဒနာ၊ သညာ၊ သင်္ခါရ၊ ဝိညာဏ် ဟူသော ဥပါဒါနက္ခန္ဓာငါးပါး။"
+    },
+    "practiceNote": {
+      "vi": "Thấy rõ năm thủ uẩn chỉ là pháp sinh diệt vô ngã để buông bỏ chấp thủ 'ta' và 'của ta'.",
+      "en": "Contemplate the five aggregates of clinging directly as arising-and-passing processes to release 'I' and 'mine'.",
+      "my": "ဥပါဒါနက္ခန္ဓာငါးပါးကို ငါဟုမစွဲဘဲ ဖြစ်ပျက်သဘောသက်သက်အဖြစ် ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Upādānakkhandha",
+      "upādānakkhandha",
+      "upadanakkhandha",
+      "ဥပါဒါနက္ခန္ဓာ"
+    ]
+  },
+  {
+    "id": "upadana",
+    "pali": "Upādāna",
+    "burmese": "ဥပါဒါန်",
+    "englishTerm": "Clinging / Grasping",
+    "vietnameseTerm": "Chấp thủ (Upādāna)",
+    "phoneticEn": "oo-paa-DAA-nah",
+    "phoneticVi": "U-pa-đa-na",
+    "phoneticMy": "oo-pa-dan",
+    "category": "mind",
+    "meaning": {
+      "vi": "Sự nắm giữ, bám víu sâu chặt sinh khởi từ tham ái, gồm bốn loại: dục thủ, kiến thủ, giới cấm thủ và ngã luận thủ.",
+      "en": "Intense clinging or grasping born from craving—comprising sensual, wrong-view, rite-and-ritual, and self-doctrine clinging.",
+      "my": "တဏှာကြောင့် ပြင်းပြစွာ စွဲလမ်းကပ်ငြိခြင်း (ကာမုပါဒါန်၊ ဒိဋ္ဌုပါဒါန်၊ သီလဗ္ဗတုပါဒါန်၊ အတ္တဝါဒုပါဒါန်)။"
+    },
+    "practiceNote": {
+      "vi": "Khi chánh niệm soi sáng ngay tại cảm thọ, dây xích từ thọ sang ái và chấp thủ được cắt đứt ngay lập tức.",
+      "en": "When mindfulness illuminates feeling directly, the link from craving to clinging is cut right in the present moment.",
+      "my": "ဝေဒနာပေါ်၌ သတိကပ်နိုင်လျှင် တဏှာနှင့် ဥပါဒါန်အဆက်ကို ဖြတ်တောက်နိုင်သည်။"
+    },
+    "patterns": [
+      "Upādāna",
+      "upādāna",
+      "upadana",
+      "ဥပါဒါန်",
+      "ဥပါဒါန"
+    ]
+  },
+  {
+    "id": "kama-bhava",
+    "pali": "Kāma-bhava",
+    "burmese": "ကာမဘုံ",
+    "englishTerm": "Sensual realm of existence",
+    "vietnameseTerm": "Cõi Dục giới (Kāma-bhava)",
+    "phoneticEn": "KAA-mah BHAH-vah",
+    "phoneticVi": "Ca-ma ba-va",
+    "phoneticMy": "ka-ma bone",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Mười một cõi Dục giới trong 31 cõi hiện hữu, gồm bốn ác đạo, cõi người và sáu tầng trời Dục giới.",
+      "en": "The eleven sensual realms within the thirty-one planes of existence, comprising four lower realms, the human realm, and six heavenly realms.",
+      "my": "အပါယ်လေးဘုံ၊ လူ့ဘုံနှင့် နတ်ပြည်ခြောက်ထပ် ပါဝင်သော ကာမသုဂတိနှင့် ကာမဒုဂ္ဂတိ ၁၁ ဘုံ။"
+    },
+    "practiceNote": {
+      "vi": "Cõi người thuộc Dục giới là nơi quý hiếm nhất để tu tập Minh sát vì vừa có khổ để tỉnh ngộ vừa có trí tuệ để nghe Pháp.",
+      "en": "The human plane in the sensual realm offers the rarest balance of urgency and wisdom to practice Vipassanā.",
+      "my": "လူ့ဘုံသည် ကုသိုလ်နှင့် ဝိပဿနာတရား အားထုတ်ရန် အကောင်းဆုံးအခွင့်အရေးဖြစ်သည်။"
+    },
+    "patterns": [
+      "Kāma-bhava",
+      "kāma-bhava",
+      "Kāma-bhūmi",
+      "kāma-bhūmi",
+      "ကာမဘုံ",
+      "ကာမဘဝ"
+    ]
+  },
+  {
+    "id": "rupa-bhava",
+    "pali": "Rūpa-bhava",
+    "burmese": "ရူပဘုံ",
+    "englishTerm": "Fine-material Brahma realm",
+    "vietnameseTerm": "Cõi Sắc giới (Rūpa-bhava)",
+    "phoneticEn": "ROO-pah BHAH-vah",
+    "phoneticVi": "Ru-pa ba-va",
+    "phoneticMy": "yoo-pa bone",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Mười sáu tầng trời Phạm Thiên Sắc giới, nơi tái sinh của các hành giả thành tựu thiền định Sắc giới (Rūpa-jhāna).",
+      "en": "The sixteen fine-material Brahma planes attained through mastery of Rūpa-jhāna concentration.",
+      "my": "ရူပဈာန်ရရှိသော ပုဂ္ဂိုလ်များ ရောက်ရှိရာ ရူပဗြဟ္မာ ၁၆ ဘုံ။"
+    },
+    "practiceNote": {
+      "vi": "Dù tuổi thọ ở cõi Phạm Thiên Sắc giới vô cùng dài lâu, hết phước thiền vẫn phải luân hồi nếu chưa đoạn tận phiền não bằng tuệ Minh sát.",
+      "en": "Even vast lifespans in the Brahma realms remain impermanent; only Vipassanā leads beyond all thirty-one planes.",
+      "my": "ရူပဗြဟ္မာဘုံ၌ သက်တမ်းမည်မျှရှည်စေကာမူ အနိစ္စသဘောမလွန်မြောက်သေးကြောင်း ဆင်ခြင်ပါ။"
+    },
+    "patterns": [
+      "Rūpa-bhava",
+      "rūpa-bhava",
+      "Rūpa-bhūmi",
+      "rūpa-bhūmi",
+      "ရူပဘုံ",
+      "ရူပဘဝ"
+    ]
+  },
+  {
+    "id": "arupa-bhava",
+    "pali": "Arūpa-bhava",
+    "burmese": "အရူပဘုံ",
+    "englishTerm": "Immaterial Brahma realm",
+    "vietnameseTerm": "Cõi Vô Sắc giới (Arūpa-bhava)",
+    "phoneticEn": "ah-ROO-pah BHAH-vah",
+    "phoneticVi": "A-ru-pa ba-va",
+    "phoneticMy": "ah-yoo-pa bone",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Bốn tầng trời Phạm Thiên Vô Sắc giới chỉ có bốn danh uẩn mà không có sắc thân vật chất, thành quả của thiền Vô Sắc.",
+      "en": "The four immaterial Brahma realms consisting solely of mental aggregates without physical form, born from Arūpa-jhāna.",
+      "my": "ရုပ်ခန္ဓာမရှိဘဲ နာမ်ခန္ဓာလေးပါးသာရှိသော အရူပဗြဟ္မာ ၄ ဘုံ။"
+    },
+    "practiceNote": {
+      "vi": "Chư vị ở cõi Vô Sắc không có nhĩ căn để nghe Pháp mới, nên hãy trân quý kiếp người hiện tại để hành trì Tứ Niệm Xứ.",
+      "en": "Beings in immaterial realms lack ears to hear new Dhamma teachings; treasure your present human opportunity to practice.",
+      "my": "အရူပဘုံ၌ တရားနာရန် နားမရှိသောကြောင့် ယခုလူ့ဘဝတွင် တရားအားထုတ်ခွင့်ကို တန်ဖိုးထားပါ။"
+    },
+    "patterns": [
+      "Arūpa-bhava",
+      "arūpa-bhava",
+      "Arūpa-bhūmi",
+      "arūpa-bhūmi",
+      "အရူပဘုံ",
+      "အရူပဘဝ"
+    ]
+  },
+  {
+    "id": "bhavanga-citta",
+    "pali": "Bhavaṅga-citta",
+    "burmese": "ဘဝင်စိတ်",
+    "englishTerm": "Life-continuum consciousness",
+    "vietnameseTerm": "Tâm Hữu Phần / Tâm Hộ Kiếp (Bhavaṅga-citta)",
+    "phoneticEn": "bhah-VUNG-gah CHIT-tah",
+    "phoneticVi": "Ba-văng-ga chít-ta",
+    "phoneticMy": "ba-win sayk",
+    "category": "mind",
+    "meaning": {
+      "vi": "Dòng tâm nền giữ gìn sự liên tục của kiếp sống khi không có lộ tâm ngũ môn hay ý môn đang diễn ra (ví dụ lúc ngủ say không mộng mị).",
+      "en": "The underlying life-continuum stream of consciousness that sustains existence whenever active cognitive processes are absent, such as in deep dreamless sleep.",
+      "my": "ဝီထိစိတ်များ မဖြစ်ပေါ်သည့်အခါ (ဥပမာ အိပ်မောကျချိန်) ဘဝအစဉ်မပြတ်အောင် ထိန်းသိမ်းပေးသော ဘဝင်စိတ်။"
+    },
+    "practiceNote": {
+      "vi": "Hiểu rõ sự khác biệt giữa tâm hữu phần (ngủ lịm/mê mờ) và chánh niệm tỉnh giác giúp hành giả không nhầm trạng thái rơi vào bhavaṅga với định hay Niết-bàn.",
+      "en": "Distinguishing dull bhavaṅga lapses from clear mindfulness prevents mistaking blank drowsiness for deep concentration or Nibbāna.",
+      "my": "ဘဝင်ကျခြင်းနှင့် သတိရှိရှိ ငြိမ်သက်ခြင်းကို ကွဲပြားစွာသိ၍ မအိပ်ငိုက်အောင် သတိတင်ပါ။"
+    },
+    "patterns": [
+      "Bhavaṅga-citta",
+      "bhavaṅga-citta",
+      "Bhavaṅga",
+      "bhavaṅga",
+      "bhavanga",
+      "ဘဝင်စိတ်",
+      "ဘဝင်"
+    ]
+  },
+  {
+    "id": "vithi-citta",
+    "pali": "Vīthi-citta",
+    "burmese": "ဝီထိစိတ်",
+    "englishTerm": "Cognitive process consciousness",
+    "vietnameseTerm": "Tâm Lộ Trình (Vīthi-citta)",
+    "phoneticEn": "VEE-thee CHIT-tah",
+    "phoneticVi": "Vi-thi chít-ta",
+    "phoneticMy": "wee-hti sayk",
+    "category": "mind",
+    "meaning": {
+      "vi": "Chuỗi tâm thức chủ động sinh khởi theo lộ trình để nhận biết đối tượng qua sáu căn môn (mắt, tai, mũi, lưỡi, thân, ý) khi dòng tâm hữu phần bị rung động.",
+      "en": "Active cognitive-process consciousness arising sequentially through the six sense doors to cognize an object whenever the bhavaṅga stream is stirred.",
+      "my": "ဒွါရခြောက်ပါးမှတစ်ဆင့် အာရုံကို သိမှတ်ခံစားရန် အစဉ်အတိုင်းဖြစ်ပေါ်သော ဝီထိစိတ်အစဉ်။"
+    },
+    "practiceNote": {
+      "vi": "Mọi hành động ghi nhận của hành giả đều diễn ra trên lộ tâm tỉnh giác, giúp chuyển hóa phản ứng bất thiện ngay tại cửa căn.",
+      "en": "Mindful noting operates right inside active cognitive processes, transforming reactive habits at the sense doors.",
+      "my": "အာရုံနှင့် ဒွါရတိုက်တိုင်း ဖြစ်ပေါ်လာသော ဝီထိစိတ်ကို သတိဖြင့် ချက်ချင်းလိုက်မှတ်ပါ။"
+    },
+    "patterns": [
+      "Vīthi-citta",
+      "vīthi-citta",
+      "Vīthi",
+      "vīthi",
+      "vithi",
+      "ဝီထိစိတ်",
+      "ဝီထိ"
+    ]
+  },
+  {
+    "id": "avijja",
+    "pali": "Avijjā",
+    "burmese": "အဝိဇ္ဇာ",
+    "englishTerm": "Ignorance (root of saṃsāra)",
+    "vietnameseTerm": "Vô minh (Avijjā)",
+    "phoneticEn": "ah-VIJ-jaa",
+    "phoneticVi": "A-vít-gia",
+    "phoneticMy": "ah-wayk-za",
+    "category": "mind",
+    "meaning": {
+      "vi": "Sự không thấu hiểu Tứ Diệu Đế và bản chất thật của danh sắc; là một trong hai gốc rễ chính (cùng với tham ái) thúc đẩy vòng luân hồi.",
+      "en": "Fundamental ignorance of the Four Noble Truths and the true nature of mind and matter—one of the two primary roots of saṃsāra.",
+      "my": "သစ္စာလေးပါးအမှန်တရားကို မသိခြင်းဟူသော သံသရာ၏ မူလအကြောင်းရင်း အဝိဇ္ဇာ။"
+    },
+    "practiceNote": {
+      "vi": "Mỗi sát-na ghi nhận tỉnh giác thấy rõ sinh diệt là một sát-na làm suy yếu vô minh và gieo nhân trí tuệ (Vijjā).",
+      "en": "Every clear moment of noting arising and passing weakens ignorance and builds liberating wisdom (Vijjā).",
+      "my": "ဖြစ်ပျက်ကို သတိပညာဖြင့် သိနေသည့်ခဏတိုင်းသည် အဝိဇ္ဇာကို ပယ်ခွာနေခြင်းဖြစ်သည်။"
+    },
+    "patterns": [
+      "Avijjā",
+      "avijjā",
+      "avijja",
+      "အဝိဇ္ဇာ"
+    ]
+  },
+  {
+    "id": "tanha",
+    "pali": "Taṇhā",
+    "burmese": "တဏှာ",
+    "englishTerm": "Craving (root of suffering)",
+    "vietnameseTerm": "Tham ái (Taṇhā)",
+    "phoneticEn": "TUN-haa",
+    "phoneticVi": "Tăn-ha",
+    "phoneticMy": "ta-hna",
+    "category": "mind",
+    "meaning": {
+      "vi": "Sự khát khao, dính mắc vào ngũ dục, sự tồn tại hoặc sự hủy diệt (Dục ái, Hữu ái, Phi hữu ái) — là nguyên nhân trực tiếp sinh ra khổ đau (Tập Đế).",
+      "en": "Restless craving for sensual pleasure, becoming, or non-becoming—the direct cause of suffering (Samudaya Sacca).",
+      "my": "ကာမတဏှာ၊ ဘဝတဏှာ၊ ဝိဘဝတဏှာ ဟူသော ဒုက္ခ၏ အကြောင်းရင်း သမုဒယသစ္စာ တဏှာ။"
+    },
+    "practiceNote": {
+      "vi": "Đừng chống đối hay chạy theo cảm giác thích và ghét; chỉ lặng lẽ ghi nhận 'thích', 'muốn' để tham ái tự rơi rụng.",
+      "en": "Neither chase liking nor fight disliking—note 'wanting' or 'liking' plainly so craving loses its grip.",
+      "my": "လိုချင်မှု၊ သာယာမှု ပေါ်တိုင်း 'လိုချင်တယ်' ဟု ချက်ချင်းရှုမှတ်၍ တဏှာကို ဖြတ်ပါ။"
+    },
+    "patterns": [
+      "Taṇhā",
+      "taṇhā",
+      "tanha",
+      "တဏှာ"
+    ]
+  },
+  {
+    "id": "vatta",
+    "pali": "Vaṭṭa",
+    "burmese": "ဝဋ်သုံးပါး",
+    "englishTerm": "Three Rounds of Existence",
+    "vietnameseTerm": "Tam luân / Ba vòng luân chuyển (Vaṭṭa)",
+    "phoneticEn": "VUT-tah",
+    "phoneticVi": "Vắt-ta",
+    "phoneticMy": "woke-thone-ba",
+    "category": "insight",
+    "meaning": {
+      "vi": "Vòng xoay khép kín của luân hồi gồm ba vòng nối tiếp nhau: Phiền não luân, Nghiệp luân và Quả báo luân.",
+      "en": "The self-perpetuating cycle of saṃsāra turning continuously through three rounds: defilement, kamma, and resultant fruit.",
+      "my": "ကိလေသာဝဋ်၊ ကမ္မဝဋ်၊ ဝိပါကဝဋ် ဟူ၍ အဆက်မပြတ် လည်ပတ်နေသော သံသရာဝဋ်သုံးပါး။"
+    },
+    "practiceNote": {
+      "vi": "Tuệ Minh sát cắt đứt vòng quay ngay tại khoảng nối giữa Quả báo luân (cảm thọ hiện tại) và Phiền não luân (tham ái/chấp thủ).",
+      "en": "Vipassanā breaks the wheel right between resultant experience (vipāka-vaṭṭa) and new craving (kilesa-vaṭṭa).",
+      "my": "ဝိပါကဝဋ်မှ ကိလေသာဝဋ်သို့ မကူးနိုင်အောင် ပစ္စုပ္ပန်အာရုံ၌ သတိမြဲမြဲကပ်ပါ။"
+    },
+    "patterns": [
+      "Vaṭṭa",
+      "vaṭṭa",
+      "vatta",
+      "ဝဋ်သုံးပါး",
+      "ဝဋ်",
+      "Vaṭṭas",
+      "vaṭṭas"
+    ]
+  },
+  {
+    "id": "kilesa-vatta",
+    "pali": "Kilesa-vaṭṭa",
+    "burmese": "ကိလေသာဝဋ်",
+    "englishTerm": "Round of Defilements",
+    "vietnameseTerm": "Phiền não luân (Kilesa-vaṭṭa)",
+    "phoneticEn": "kee-LAY-sah VUT-tah",
+    "phoneticVi": "Ki-lê-sa vắt-ta",
+    "phoneticMy": "ki-lay-tha woke",
+    "category": "mind",
+    "meaning": {
+      "vi": "Vòng luân chuyển của ba phiền não gốc (vô minh, tham ái, chấp thủ) luôn thôi thúc chúng sinh tạo tác nghiệp mới.",
+      "en": "The round of defilements—ignorance (avijjā), craving (taṇhā), and clinging (upādāna)—that drives the creation of new kamma.",
+      "my": "အဝိဇ္ဇာ၊ တဏှာ၊ ဥပါဒါန် ဟူသော ကံအသစ်များကို ဖြစ်စေသည့် ကိလေသာဝဋ်။"
+    },
+    "practiceNote": {
+      "vi": "Khi nhận diện rõ tham ái và chấp thủ đang khởi lên, vòng phiền não ngừng tiếp nhiên liệu cho nghiệp luân.",
+      "en": "Recognizing craving and clinging as they arise starves the round of kamma of its fuel.",
+      "my": "တဏှာနှင့် ဥပါဒါန် မဝင်နိုင်အောင် ရှုမှတ်ခြင်းဖြင့် ကိလေသာဝဋ်ကို ဖြတ်တောက်ပါ။"
+    },
+    "patterns": [
+      "Kilesa-vaṭṭa",
+      "kilesa-vaṭṭa",
+      "kilesa-vatta",
+      "ကိလေသာဝဋ်"
+    ]
+  },
+  {
+    "id": "kamma-vatta",
+    "pali": "Kamma-vaṭṭa",
+    "burmese": "ကမ္မဝဋ်",
+    "englishTerm": "Round of Kamma / Volitional Action",
+    "vietnameseTerm": "Nghiệp luân (Kamma-vaṭṭa)",
+    "phoneticEn": "KUM-mah VUT-tah",
+    "phoneticVi": "Căm-ma vắt-ta",
+    "phoneticMy": "kan-ma woke",
+    "category": "insight",
+    "meaning": {
+      "vi": "Vòng tạo tác các hành động thiện và bất thiện (hành và nghiệp hữu) do phiền não thúc đẩy, gieo nhân cho tái sinh tương lai.",
+      "en": "The round of volitional formations and karmic becoming driven by defilements, planting seeds for future rebirth.",
+      "my": "ကိလေသာဝဋ်ကြောင့် ပြုလုပ်မိသော သင်္ခါရနှင့် ကမ္မဘဝ ဟူသော ကမ္မဝဋ်။"
+    },
+    "practiceNote": {
+      "vi": "Thực hành thiền Minh sát là gieo nhân thiện nghiệp hướng đến giải thoát (vivaṭṭa), không còn trói buộc vào luân hồi.",
+      "en": "Direct wholesome effort toward liberation (vivaṭṭa) through Vipassanā rather than craving future worldly becoming.",
+      "my": "ဝဋ်ဆင်းရဲမှ လွတ်မြောက်စေသော ဝိဝဋ္ဋနိဿိတ ဝိပဿနာကုသိုလ်ကို အဓိကထား ပွားများပါ။"
+    },
+    "patterns": [
+      "Kamma-vaṭṭa",
+      "kamma-vaṭṭa",
+      "kamma-vatta",
+      "ကမ္မဝဋ်"
+    ]
+  },
+  {
+    "id": "vipaka-vatta",
+    "pali": "Vipāka-vaṭṭa",
+    "burmese": "ဝိပါကဝဋ်",
+    "englishTerm": "Round of Karmic Results",
+    "vietnameseTerm": "Quả báo luân (Vipāka-vaṭṭa)",
+    "phoneticEn": "vee-PAA-kah VUT-tah",
+    "phoneticVi": "Vi-pa-ca vắt-ta",
+    "phoneticMy": "wee-pa-ka woke",
+    "category": "insight",
+    "meaning": {
+      "vi": "Vòng thọ hưởng kết quả của nghiệp quá khứ gồm thức, danh sắc, lục nhập, xúc, thọ và sự sinh lão bệnh tử.",
+      "en": "The round of karmic results—consciousness, mind-matter, six sense bases, contact, feeling, and aging-and-death.",
+      "my": "ရှေးကံကြောင့် ဖြစ်ပေါ်လာသော ဝိညာဏ်၊ နာမ်ရုပ်၊ သဠာယတန၊ ဖဿ၊ ဝေဒနာ ဟူသော ဝိပါကဝဋ်။"
+    },
+    "practiceNote": {
+      "vi": "Thấy rõ thân tâm và cảm thọ hiện tại chỉ là quả báo luân đang vận hành để chấp nhận điềm tĩnh, không phản ứng tạo nghiệp mới.",
+      "en": "Meet present sensations as mere karmic results unfolding, observing calmly without reacting to create new kamma.",
+      "my": "ပစ္စုပ္ပန်ဝေဒနာသည် ဝိပါကဝဋ်သာဖြစ်ကြောင်း သိမြင်၍ တုံ့ပြန်မှုမပါဘဲ ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Vipāka-vaṭṭa",
+      "vipāka-vaṭṭa",
+      "vipaka-vatta",
+      "ဝိပါကဝဋ်"
+    ]
+  },
+  {
+    "id": "sassata-ditthi",
+    "pali": "Sassata-diṭṭhi",
+    "burmese": "သဿတဒိဋ္ဌိ",
+    "englishTerm": "Eternalism (wrong view)",
+    "vietnameseTerm": "Thường kiến (Sassata-diṭṭhi)",
+    "phoneticEn": "SUS-sah-tah DIT-thee",
+    "phoneticVi": "Sát-sa-ta đít-thi",
+    "phoneticMy": "tha-tha-ta dayk-htee",
+    "category": "mind",
+    "meaning": {
+      "vi": "Tà kiến chấp có một linh hồn hay tự ngã thường hằng bất biến tồn tại mãi sau khi chết đi từ kiếp này sang kiếp khác.",
+      "en": "The wrong view of eternalism—believing a permanent soul or unchanging self survives death and migrates intact between lives.",
+      "my": "သေပြီးနောက် ဝိညာဉ်အသက်ကောင် မြဲမြံစွာ ကျန်ရစ်ကူးပြောင်းသည်ဟု စွဲယူသော သဿတဒိဋ္ဌိ။"
+    },
+    "practiceNote": {
+      "vi": "Chứng kiến trực tiếp sự diệt mất trọn vẹn của từng sát-na danh sắc trong khi hành thiền giúp tự nhiên phá tan thường kiến.",
+      "en": "Directly witnessing each phenomenon vanish completely in meditation naturally dismantles eternalist wrong view.",
+      "my": "ရုပ်နာမ်တို့၏ ပျက်စီးချုပ်ငြိမ်းမှုကို ကိုယ်တိုင်မြင်ခြင်းဖြင့် သဿတဒိဋ္ဌိကို ပယ်ခွာပါ။"
+    },
+    "patterns": [
+      "Sassata-diṭṭhi",
+      "sassata-diṭṭhi",
+      "sassata-ditthi",
+      "သဿတဒိဋ္ဌိ"
+    ]
+  },
+  {
+    "id": "uccheda-ditthi",
+    "pali": "Uccheda-diṭṭhi",
+    "burmese": "ဥစ္ဆေဒဒိဋ္ဌိ",
+    "englishTerm": "Annihilationism (wrong view)",
+    "vietnameseTerm": "Đoạn kiến (Uccheda-diṭṭhi)",
+    "phoneticEn": "oot-CHAY-dah DIT-thee",
+    "phoneticVi": "Út-chê-đa đít-thi",
+    "phoneticMy": "oke-hsay-da dayk-htee",
+    "category": "mind",
+    "meaning": {
+      "vi": "Tà kiến chấp rằng chết là hết hẳn, không còn nhân quả nghiệp báo hay sự tiếp nối tái sinh nào nữa.",
+      "en": "The wrong view of annihilationism—believing death ends everything completely with no karmic continuity or rebirth.",
+      "my": "သေလျှင် အားလုံးပြတ်စဲသွားပြီး နောင်ဘဝနှင့် ကံအကျိုးမရှိတော့ဟု ယူဆသော ဥစ္ဆေဒဒိဋ္ဌိ။"
+    },
+    "practiceNote": {
+      "vi": "Quán sát trực tiếp sự sinh khởi liên tục của danh sắc mới nối tiếp nhân duyên cũ giúp phá tan đoạn kiến.",
+      "en": "Seeing new phenomena continuously arise from conditions directly dispels annihilationist wrong view.",
+      "my": "အကြောင်းကြောင့် ရုပ်နာမ်အသစ် ဆက်လက်ဖြစ်ပေါ်နေပုံကို ရှုမြင်ခြင်းဖြင့် ဥစ္ဆေဒဒိဋ္ဌိကို ပယ်ခွာပါ။"
+    },
+    "patterns": [
+      "Uccheda-diṭṭhi",
+      "uccheda-diṭṭhi",
+      "uccheda-ditthi",
+      "ဥစ္ဆေဒဒိဋ္ဌိ"
+    ]
+  },
+  {
+    "id": "sukha-vedana",
+    "pali": "Sukha-vedanā",
+    "burmese": "သုခဝေဒနာ",
+    "englishTerm": "Pleasant feeling",
+    "vietnameseTerm": "Lạc thọ (Sukha-vedanā)",
+    "phoneticEn": "SOO-khah vay-dah-NAA",
+    "phoneticVi": "Su-kha vê-đa-na",
+    "phoneticMy": "thoo-kha way-da-na",
+    "category": "insight",
+    "meaning": {
+      "vi": "Cảm thọ dễ chịu, êm ái trên thân hoặc trong tâm; nếu không có chánh niệm sẽ nuôi dưỡng tùy miên tham ái (rāgānusaya).",
+      "en": "Pleasant bodily or mental feeling; when unexamined, it quietly feeds the latent tendency of greed (rāgānusaya).",
+      "my": "ချမ်းသာသာယာသော ခံစားမှု သုခဝေဒနာ (သတိမရှိလျှင် ရာဂါနုသယ ကိန်းတတ်သည်)။"
+    },
+    "practiceNote": {
+      "vi": "Khi lạc thọ xuất hiện, ghi nhận bình thản như một hiện tượng vô thường thay vì đắm say hưởng thụ.",
+      "en": "Note pleasant sensations calmly as fleeting phenomena rather than clinging to or indulging in them.",
+      "my": "ချမ်းသာသော သုခဝေဒနာပေါ်လျှင် မသာယာဘဲ အနိစ္စသဘောအဖြစ် သတိကပ်ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Sukha-vedanā",
+      "sukha-vedanā",
+      "sukha-vedana",
+      "သုခဝေဒနာ"
+    ]
+  },
+  {
+    "id": "dukkha-vedana",
+    "pali": "Dukkha-vedanā",
+    "burmese": "ဒုက္ခဝေဒနာ",
+    "englishTerm": "Painful / unpleasant feeling",
+    "vietnameseTerm": "Khổ thọ (Dukkha-vedanā)",
+    "phoneticEn": "DOOK-khah vay-dah-NAA",
+    "phoneticVi": "Đúc-kha vê-đa-na",
+    "phoneticMy": "doke-kha way-da-na",
+    "category": "insight",
+    "meaning": {
+      "vi": "Cảm thọ đau nhức, tê buốt hoặc khó chịu trên thân tâm; nếu không có chánh niệm sẽ nuôi dưỡng tùy miên sân hận (paṭighānusaya).",
+      "en": "Painful or unpleasant feeling in body or mind; when reacted to without mindfulness, it fuels the latent tendency of aversion.",
+      "my": "နာကျင်ကိုက်ခဲ ဆင်းရဲသော ခံစားမှု ဒုက္ခဝေဒနာ (သတိမရှိလျှင် ပဋိဃာနုသယ ကိန်းတတ်သည်)။"
+    },
+    "practiceNote": {
+      "vi": "Đừng cố gồng ép chịu đựng để mong hết đau; hãy tách tâm sân ra khỏi cảm giác đau và chỉ biết rõ bản chất sinh diệt của nó.",
+      "en": "Do not grit your teeth hoping pain disappears; separate aversion from raw sensation and observe its changing nature directly.",
+      "my": "နာကျင်မှုပျောက်အောင် ကြိတ်မှိတ်သည်းခံမနေဘဲ ဒေါသမပါဘဲ ဝေဒနာ၏ ဖြစ်ပျက်ကို တိုက်ရိုက်ရှုပါ။"
+    },
+    "patterns": [
+      "Dukkha-vedanā",
+      "dukkha-vedanā",
+      "dukkha-vedana",
+      "ဒုက္ခဝေဒနာ"
+    ]
+  },
+  {
+    "id": "kamma-vipaka",
+    "pali": "Kamma-vipāka",
+    "burmese": "ကံနှင့် ဝိပါက",
+    "englishTerm": "Action and its karmic fruit",
+    "vietnameseTerm": "Nhân quả nghiệp báo (Kamma-vipāka)",
+    "phoneticEn": "KUM-mah vee-PAA-kah",
+    "phoneticVi": "Căm-ma vi-pa-ca",
+    "phoneticMy": "kan hnin wee-pa-ka",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Quy luật nhân quả tự nhiên: mọi tác ý thiện hay bất thiện (kamma) đều chín muồi thành quả báo tương ứng (vipāka) khi hội đủ duyên.",
+      "en": "The natural law of cause and effect whereby wholesome and unwholesome volitional actions (kamma) ripen into matching results (vipāka).",
+      "my": "ကုသိုလ်၊ အကုသိုလ် စေတနာကံကြောင့် ထိုက်သင့်သော အကျိုးဝိပါက် ဖြစ်ပေါ်လာသည့် အကြောင်းအကျိုးနိယာမ။"
+    },
+    "practiceNote": {
+      "vi": "Thấu hiểu nhân quả giúp hành giả tự tin làm thiện, tránh ác và tinh tấn gieo nhân giải thoát qua tuệ Minh sát.",
+      "en": "Deep confidence in kamma and vipāka inspires ethical clarity and steady dedication to the path of insight.",
+      "my": "ကံနှင့် ကံ၏အကျိုးကို ယုံကြည်၍ အကုသိုလ်ရှောင်ကာ နိဗ္ဗာန်ရောက်ကြောင်း ကုသိုလ်ကို ကြိုးစားပါ။"
+    },
+    "patterns": [
+      "Kamma-vipāka",
+      "kamma-vipāka",
+      "Vipāka",
+      "vipāka",
+      "vipaka",
+      "ဝိပါက",
+      "ကံနှင့် ဝိပါက"
+    ]
+  },
+  {
+    "id": "dukkha-sacca",
+    "pali": "Dukkha-sacca",
+    "burmese": "ဒုက္ခသစ္စာ",
+    "englishTerm": "Noble Truth of Suffering",
+    "vietnameseTerm": "Khổ Đế (Dukkha-sacca)",
+    "phoneticEn": "DOOK-khah SUT-chah",
+    "phoneticVi": "Đúc-kha sát-cha",
+    "phoneticMy": "doke-kha thayk-sa",
+    "category": "path",
+    "meaning": {
+      "vi": "Chân lý thứ nhất trong Tứ Diệu Đế: năm thủ uẩn vốn mang bốn ý nghĩa bị bức bách (pīḷanaṭṭha), hữu vi tạo tác (saṅkhataṭṭha), thiêu đốt (santāpaṭṭha) và biến hoại (vipariṇāmaṭṭha).",
+      "en": "The First Noble Truth—the five aggregates of clinging characterized by oppression, conditionedness, burning fever, and constant change.",
+      "my": "ဥပါဒါနက္ခန္ဓာငါးပါး၏ နှိပ်စက်ခြင်း၊ ပြုပြင်ခြင်း၊ ပူလောင်ခြင်း၊ ဖောက်ပြန်ခြင်းဟူသော အမှန်တရား ဒုက္ခသစ္စာ။"
+    },
+    "practiceNote": {
+      "vi": "Phận sự đối với Khổ Đế là liễu tri (pariññeyya) — thấy thấu đáo trực tiếp ngay trên thân tâm hiện tại, không trốn chạy.",
+      "en": "The task regarding Dukkha Sacca is full understanding (pariññā)—seeing the truth of the aggregates directly without fleeing.",
+      "my": "ဒုက္ခသစ္စာသည် ပိုင်းခြား၍ သိအပ်သောတရားဖြစ်သောကြောင့် ခန္ဓာကိုယ်၌ တိုက်ရိုက်ရှုမြင်ပါ။"
+    },
+    "patterns": [
+      "Dukkha-sacca",
+      "dukkha-sacca",
+      "Dukkha Sacca",
+      "ဒုက္ခသစ္စာ"
+    ]
+  },
+  {
+    "id": "samudaya-sacca",
+    "pali": "Samudaya-sacca",
+    "burmese": "သမုဒယသစ္စာ",
+    "englishTerm": "Noble Truth of the Origin of Suffering",
+    "vietnameseTerm": "Tập Đế (Samudaya-sacca)",
+    "phoneticEn": "sah-moo-DAH-yah SUT-chah",
+    "phoneticVi": "Sa-mu-đa-ya sát-cha",
+    "phoneticMy": "tha-moo-da-ya thayk-sa",
+    "category": "path",
+    "meaning": {
+      "vi": "Chân lý thứ hai trong Tứ Diệu Đế: tham ái (taṇhā) là nguyên nhân sinh khởi mọi khổ đau và tái sinh luân hồi.",
+      "en": "The Second Noble Truth—craving (taṇhā) as the true origin that generates suffering and renewed becoming.",
+      "my": "ဒုက္ခအပေါင်းကို ဖြစ်ပေါ်စေသော အကြောင်းရင်း တဏှာဟူသည့် သမုဒယသစ္စာ။"
+    },
+    "practiceNote": {
+      "vi": "Phận sự đối với Tập Đế là đoạn trừ (pahātabba) bằng cách ghi nhận tỉnh giác để không còn tham đắm vào các đối tượng trần cảnh.",
+      "en": "The task regarding Samudaya Sacca is abandonment (pahāna)—letting craving subside through clear mindful observation.",
+      "my": "သမုဒယသစ္စာသည် ပယ်အပ်သောတရားဖြစ်၍ အာရုံ၌ တဏှာမကပ်ငြိအောင် ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Samudaya-sacca",
+      "samudaya-sacca",
+      "Samudaya Sacca",
+      "Samudaya",
+      "samudaya",
+      "သမုဒယသစ္စာ",
+      "သမုဒယ"
+    ]
+  },
+  {
+    "id": "nirodha-sacca",
+    "pali": "Nirodha-sacca",
+    "burmese": "နိရောဓသစ္စာ",
+    "englishTerm": "Noble Truth of the Cessation of Suffering",
+    "vietnameseTerm": "Diệt Đế (Nirodha-sacca)",
+    "phoneticEn": "nee-ROH-dhah SUT-chah",
+    "phoneticVi": "Ni-rô-đa sát-cha",
+    "phoneticMy": "nee-yaw-da thayk-sa",
+    "category": "path",
+    "meaning": {
+      "vi": "Chân lý thứ ba trong Tứ Diệu Đế: sự đoạn tận hoàn toàn tham ái và chấm dứt mọi khổ đau luân hồi, tức là Niết-bàn (Nibbāna).",
+      "en": "The Third Noble Truth—the complete cessation of craving and all suffering, namely Nibbāna.",
+      "my": "တဏှာနှင့် ဒုက္ခအားလုံး အကြွင်းမဲ့ ချုပ်ငြိမ်းရာ နိဗ္ဗာန်တည်းဟူသော နိရောဓသစ္စာ။"
+    },
+    "practiceNote": {
+      "vi": "Phận sự đối với Diệt Đế là chứng ngộ (sacchikātabba) nhờ tu tập viên mãn Bát Chánh Đạo, không thể đạt được chỉ qua suy đoán.",
+      "en": "Nirodha Sacca is to be directly realized (sacchikātabba) through fulfilling the Noble Eightfold Path, never by mere speculation.",
+      "my": "နိရောဓသစ္စာသည် မျက်မှောက်ပြုအပ်သောတရားဖြစ်၍ မဂ္ဂင်ရှစ်ပါးကို ကြိုးစားပွားများပါ။"
+    },
+    "patterns": [
+      "Nirodha-sacca",
+      "nirodha-sacca",
+      "Nirodha Sacca",
+      "Nirodha",
+      "nirodha",
+      "နိရောဓသစ္စာ",
+      "နိရောဓ"
+    ]
+  },
+  {
+    "id": "magga-sacca",
+    "pali": "Magga-sacca",
+    "burmese": "မဂ္ဂသစ္စာ",
+    "englishTerm": "Noble Truth of the Path",
+    "vietnameseTerm": "Đạo Đế (Magga-sacca)",
+    "phoneticEn": "MUG-gah SUT-chah",
+    "phoneticVi": "Mắc-ga sát-cha",
+    "phoneticMy": "mek-ga thayk-sa",
+    "category": "path",
+    "meaning": {
+      "vi": "Chân lý thứ tư trong Tứ Diệu Đế: Bát Chánh Đạo (Giới, Định, Tuệ) là con đường thực hành duy nhất đưa đến sự chấm dứt khổ đau.",
+      "en": "The Fourth Noble Truth—the Noble Eightfold Path (sīla, samādhi, paññā) leading directly to the cessation of suffering.",
+      "my": "ဒုက္ခချုပ်ငြိမ်းရာ နိဗ္ဗာန်သို့ ပို့ဆောင်ပေးသော မဂ္ဂင်ရှစ်ပါး အကျင့်မြတ် မဂ္ဂသစ္စာ။"
+    },
+    "practiceNote": {
+      "vi": "Phận sự đối với Đạo Đế là tu tập phát triển (bhāvetabba) trong từng khoảnh khắc ghi nhận chánh niệm hàng ngày.",
+      "en": "The task regarding Magga Sacca is cultivation (bhāvanā)—developing the Path factors in every moment of mindful noting.",
+      "my": "မဂ္ဂသစ္စာသည် ပွားများအပ်သောတရားဖြစ်၍ နေ့စဉ် သတိပဋ္ဌာန်ကို မပြတ်အားထုတ်ပါ။"
+    },
+    "patterns": [
+      "Magga-sacca",
+      "magga-sacca",
+      "Magga Sacca",
+      "မဂ္ဂသစ္စာ"
+    ]
+  },
+  {
+    "id": "papanca",
+    "pali": "Papañca",
+    "burmese": "ပပဉ္စတရား",
+    "englishTerm": "Mental proliferation (delaying liberation)",
+    "vietnameseTerm": "Hý luận / Pháp kéo dài luân hồi (Papañca)",
+    "phoneticEn": "pah-PUN-chah",
+    "phoneticVi": "Pa-păn-cha",
+    "phoneticMy": "pa-pyin-sa ta-ya",
+    "category": "mind",
+    "meaning": {
+      "vi": "Ba pháp hý luận — Tham ái (taṇhā), Ngã mạn (māna) và Tà kiến (diṭṭhi) — khiến tâm phóng dật suy diễn và kéo dài cuộc luân hồi bất tận.",
+      "en": "The three proliferating defilements—craving (taṇhā), conceit (māna), and wrong view (diṭṭhi)—that spin conceptual stories and prolong saṃsāra.",
+      "my": "သံသရာကို ရှည်လျားချဲ့ထွင်စေသော တဏှာ၊ မာန၊ ဒိဋ္ဌိ ဟူသည့် ပပဉ္စတရားသုံးပါး။"
+    },
+    "practiceNote": {
+      "vi": "Dừng ngay tại cái thấy, cái nghe thuần túy không thêm câu chuyện 'ta', 'của ta' là cách thiết thực nhất để chấm dứt hý luận.",
+      "en": "Stopping at bare seeing, hearing, and sensing without adding stories of 'me' or 'mine' cuts papañca at its root.",
+      "my": "မြင်ကာမတ္တ၊ ကြားကာမတ္တ၌ ရပ်တန့်ရှုမှတ်၍ တဏှာ၊ မာန၊ ဒိဋ္ဌိ ချဲ့ထွင်မှုကို ဖြတ်ပါ။"
+    },
+    "patterns": [
+      "Papañca",
+      "papañca",
+      "papanca",
+      "ပပဉ္စတရား",
+      "ပပဉ္စ",
+      "Papañca-dhamma",
+      "papañca-dhamma"
+    ]
+  },
+  {
+    "id": "kamma-bhava",
+    "pali": "Kamma-bhava",
+    "burmese": "ကမ္မဘဝ",
+    "englishTerm": "Kammic process of becoming",
+    "vietnameseTerm": "Nghiệp hữu",
+    "phoneticEn": "KAHM-mah BAH-vah",
+    "phoneticVi": "Cam-ma ba-va",
+    "phoneticMy": "kan-ma ba-wa",
+    "category": "insight",
+    "meaning": {
+      "vi": "Nghiệp hữu — quá trình tạo tác nghiệp thiện hoặc bất thiện do thủ (upādāna) thúc đẩy, là nhân trực tiếp sinh ra tái sinh mới trong Duyên Khởi.",
+      "en": "The active kammic process of becoming — wholesome or unwholesome volitional actions driven by clinging that propel future rebirth.",
+      "my": "ဥပါဒါန်ကြောင့် ပြုလုပ်သော ကုသိုလ်၊ အကုသိုလ် ကံတရား — ဘဝသစ်ဖြစ်စေသော အကြောင်းတရား။"
+    },
+    "practiceNote": {
+      "vi": "Nhận diện tác ý tạo nghiệp ngay khoảnh khắc hiện tại giúp cắt đứt vòng nghiệp hữu ngay tại cửa giác quan.",
+      "en": "Noting volitional impulses the moment they arise cuts kamma-bhava right at the sense door.",
+      "my": "စေတနာဖြစ်ပေါ်ခိုက် ချက်ချင်းသိမှတ်ခြင်းဖြင့် ကမ္မဘဝအဆက်ကို ဖြတ်တောက်နိုင်သည်။"
+    },
+    "patterns": [
+      "Kamma-bhava",
+      "kamma-bhava",
+      "Kammabhava",
+      "kammabhava",
+      "ကမ္မဘဝ"
+    ]
+  },
+  {
+    "id": "upapatti-bhava",
+    "pali": "Upapatti-bhava",
+    "burmese": "ဥပပတ္တိဘဝ",
+    "englishTerm": "Rebirth process of becoming",
+    "vietnameseTerm": "Sinh hữu",
+    "phoneticEn": "oo-pah-PAHT-tee BAH-vah",
+    "phoneticVi": "U-pa-pát-ti ba-va",
+    "phoneticMy": "u-pa-pat-ti ba-wa",
+    "category": "insight",
+    "meaning": {
+      "vi": "Sinh hữu — đời sống ngũ uẩn được tái sinh làm quả của nghiệp hữu (kamma-bhava) trong cõi Dục, Sắc hoặc Vô Sắc.",
+      "en": "The rebirth process of becoming — the resultant five aggregates arising in a new realm as the fruit of kamma-bhava.",
+      "my": "ကမ္မဘဝ၏ အကျိုးဆက်အဖြစ် ဘဝသစ်၌ ဖြစ်ပေါ်လာသော ခန္ဓာငါးပါး။"
+    },
+    "practiceNote": {
+      "vi": "Quán rõ thân ngũ uẩn hiện tại chính là quả sinh hữu của nghiệp quá khứ để buông xả chấp thủ tự ngã.",
+      "en": "See this present body-mind simply as the resultant fruit of past kamma rather than an owned self.",
+      "my": "ယခုရရှိထားသော ခန္ဓာသည် အတိတ်ကံ၏အကျိုး ဥပပတ္တိဘဝမျှသာဟု ရှုမြင်ပါ။"
+    },
+    "patterns": [
+      "Upapatti-bhava",
+      "upapatti-bhava",
+      "Upapattibhava",
+      "upapattibhava",
+      "ဥပပတ္တိဘဝ"
+    ]
+  },
+  {
+    "id": "vinnana",
+    "pali": "Viññāṇa",
+    "burmese": "ဝိညာဏ်",
+    "englishTerm": "Consciousness",
+    "vietnameseTerm": "Thức",
+    "phoneticEn": "veen-NYAA-nah",
+    "phoneticVi": "Vin-nha-na",
+    "phoneticMy": "win-nyan",
+    "category": "mind",
+    "meaning": {
+      "vi": "Thức — tâm hay biết đối tượng qua sáu căn (nhãn, nhĩ, tỷ, thiệt, thân, ý thức), cũng là chi thứ ba trong Duyên Khởi.",
+      "en": "Consciousness — bare knowing of an object through the six sense doors, and the third link of Dependent Origination.",
+      "my": "အာရုံကို သိတတ်သော စိတ်သဘော — ပဋိစ္စသမုပ္ပါဒ်၏ တတိယအင်္ဂါ။"
+    },
+    "practiceNote": {
+      "vi": "Thức không phải linh hồn thường hằng; nó sinh lên theo từng khoảnh khắc thấy, nghe, xúc chạm rồi diệt ngay.",
+      "en": "Consciousness is not a permanent soul; it arises fresh at each moment of seeing or hearing and vanishes.",
+      "my": "ဝိညာဏ်သည် တည်မြဲသော အသက်ကောင်မဟုတ်၊ မြင်ခိုက်ကြားခိုက် ဖြစ်ပြီးပျက်သွားသော သဘောမျှသာ။"
+    },
+    "patterns": [
+      "Viññāṇa",
+      "viññāṇa",
+      "Viññāṇaṃ",
+      "viññāṇaṃ",
+      "Vinnana",
+      "vinnana",
+      "ဝိညာဏ်"
+    ]
+  },
+  {
+    "id": "salayatana",
+    "pali": "Saḷāyatana",
+    "burmese": "သဠာယတန",
+    "englishTerm": "Six sense bases",
+    "vietnameseTerm": "Lục nhập (Sáu xứ)",
+    "phoneticEn": "sah-laa-YAH-tah-nah",
+    "phoneticVi": "Sa-la-ya-ta-na",
+    "phoneticMy": "tha-la-ya-ta-na",
+    "category": "insight",
+    "meaning": {
+      "vi": "Lục nhập — sáu giác quan căn bản: mắt, tai, mũi, lưỡi, thân và ý, nơi tiếp xúc với sáu trần cảnh.",
+      "en": "The six internal sense bases — eye, ear, nose, tongue, body, and mind — where experience meets the world.",
+      "my": "မျက်စိ၊ နား၊ နှာခေါင်း၊ လျှာ၊ ကိုယ်၊ စိတ် ဟူသော အတွင်းအာယတန ခြောက်ပါး။"
+    },
+    "practiceNote": {
+      "vi": "Phòng hộ sáu căn bằng chánh niệm ngay khi đối tượng vừa chạm vào để phiền não không kịp len lỏi.",
+      "en": "Guard the six sense doors with mindfulness at the exact moment of contact before defilements rush in.",
+      "my": "အာယတနခြောက်ပါး၌ အာရုံတိုက်ခိုက်ခိုက် သတိဖြင့်စောင့်ထိန်းရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Saḷāyatana",
+      "saḷāyatana",
+      "Salayatana",
+      "salayatana",
+      "သဠာယတန"
+    ]
+  },
+  {
+    "id": "phassa",
+    "pali": "Phassa",
+    "burmese": "ဖဿ",
+    "englishTerm": "Sensory contact",
+    "vietnameseTerm": "Xúc",
+    "phoneticEn": "PAHS-sah",
+    "phoneticVi": "Phát-sa",
+    "phoneticMy": "pha-tha",
+    "category": "mind",
+    "meaning": {
+      "vi": "Xúc — sự gặp gỡ của ba yếu tố: căn, trần và thức; là duyên trực tiếp sinh khởi cảm thọ (vedanā).",
+      "en": "Contact — the meeting of sense organ, sense object, and consciousness that immediately conditions feeling.",
+      "my": "ဒွါရ၊ အာရုံနှင့် ဝိညာဏ် သုံးပါးဆုံတွေ့မှု — ဝေဒနာဖြစ်စေသော အကြောင်းတရား။"
+    },
+    "practiceNote": {
+      "vi": "Ghi nhận 'thấy', 'nghe', 'chạm' ngay tại điểm Xúc giúp dừng chuỗi phản ứng thích ghét trước khi ái dục sinh khởi.",
+      "en": "Noting 'seeing', 'hearing', or 'touching' right at contact halts reactivity before craving builds.",
+      "my": "ဖဿဖြစ်ခိုက် မြင်တယ်၊ ကြားတယ်၊ ထိတယ်ဟု မှတ်ခြင်းဖြင့် တဏှာမဖြစ်အောင် တားဆီးနိုင်သည်။"
+    },
+    "patterns": [
+      "Phassa",
+      "phassa",
+      "ဖဿ"
+    ]
+  },
+  {
+    "id": "jati",
+    "pali": "Jāti",
+    "burmese": "ဇာတိ",
+    "englishTerm": "Birth",
+    "vietnameseTerm": "Sinh",
+    "phoneticEn": "JAA-tee",
+    "phoneticVi": "Gia-ti",
+    "phoneticMy": "za-ti",
+    "category": "insight",
+    "meaning": {
+      "vi": "Sinh — sự xuất hiện mới của ngũ uẩn trong một cõi sống do nghiệp hữu dẫn dắt; là nguồn gốc của già, bệnh và chết.",
+      "en": "Birth — the first manifestation of the five aggregates in a realm of existence, bringing aging and death in its wake.",
+      "my": "ဘဝသစ်၌ ခန္ဓာငါးပါး ပထမဆုံးဖြစ်ပေါ်လာခြင်း — အိုနာသေဒုက္ခ၏ အခြေခံအကြောင်း။"
+    },
+    "practiceNote": {
+      "vi": "Thấy rõ mỗi sát-na sinh khởi của danh sắc đều kèm theo diệt vong giúp giảm dần sự ham thích tái sinh.",
+      "en": "Seeing that every arising of mind and matter immediately brings dissolution softens attachment to rebirth.",
+      "my": "ဖြစ်ခြင်းတိုင်း၏နောက်၌ ပျက်ခြင်းကပ်ပါနေသည်ကို ရှုမြင်ခြင်းဖြင့် ဘဝတဏှာလျော့ပါးစေသည်။"
+    },
+    "patterns": [
+      "Jāti",
+      "jāti",
+      "ဇာတိ"
+    ]
+  },
+  {
+    "id": "jara-marana",
+    "pali": "Jarā-maraṇa",
+    "burmese": "ဇရာမရဏ",
+    "englishTerm": "Aging and death",
+    "vietnameseTerm": "Lão tử (Già và chết)",
+    "phoneticEn": "jah-RAA mah-rah-NAH",
+    "phoneticVi": "Gia-ra ma-ra-na",
+    "phoneticMy": "za-ya ma-ya-na",
+    "category": "insight",
+    "meaning": {
+      "vi": "Lão tử — sự suy tàn (già) và hoại diệt (chết) tất yếu theo sau sự sinh, là chi cuối cùng của Duyên Khởi.",
+      "en": "Aging and death — the inevitable decay and breakup of the aggregates following birth, the final link of Dependent Origination.",
+      "my": "ဇာတိကြောင့် မလွဲမသွေဖြစ်ပေါ်လာသော အိုမင်းရင့်ရော်ခြင်းနှင့် သေဆုံးပျက်စီးခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Không đợi cuối đời mới thấy lão tử; từng sát-na thân tâm đang già đi và tan hoại ngay trong hơi thở này.",
+      "en": "Aging and death happen not only at life's end, but in the subtle decay of every passing moment.",
+      "my": "တစ်ခဏချင်း ရင့်ရော်ပျက်စီးနေသော ရုပ်နာမ်ကို ရှုမြင်ခြင်းသည် ဇရာမရဏကို တိုက်ရိုက်သိခြင်းဖြစ်သည်။"
+    },
+    "patterns": [
+      "Jarā-maraṇa",
+      "jarā-maraṇa",
+      "Jara-marana",
+      "jara-marana",
+      "ဇရာမရဏ"
+    ]
+  },
+  {
+    "id": "jara",
+    "pali": "Jarā",
+    "burmese": "ဇရာ",
+    "englishTerm": "Aging and decay",
+    "vietnameseTerm": "Lão (Già yếu)",
+    "phoneticEn": "jah-RAA",
+    "phoneticVi": "Gia-ra",
+    "phoneticMy": "za-ya",
+    "category": "insight",
+    "meaning": {
+      "vi": "Lão — sự hao mòn, suy yếu của các pháp hữu vi, cả ở mức thân thể lẫn từng sát-na trụ (ṭhī) đi tới hoại diệt.",
+      "en": "Aging and decay — the wearing down of conditioned phenomena, both physically over years and moment by moment.",
+      "my": "ရုပ်နာမ်တို့၏ ရင့်ရော်ဆုတ်ယုတ်ခြင်းသဘော။"
+    },
+    "practiceNote": {
+      "vi": "Quán sự đổi thay và mỏi mệt của thân giúp nuôi dưỡng tâm tỉnh thức không phóng dật (appamāda).",
+      "en": "Reflecting on bodily weariness and change fuels diligent mindfulness without procrastination.",
+      "my": "ခန္ဓာ၏ ရင့်ရော်ပျက်စီးမှုကို ဆင်ခြင်ခြင်းဖြင့် မမေ့မလျော့ တရားအားထုတ်လိုစိတ် ဖြစ်ပေါ်စေသည်။"
+    },
+    "patterns": [
+      "Jarā",
+      "jarā",
+      "ဇရာ"
+    ]
+  },
+  {
+    "id": "marana",
+    "pali": "Maraṇa",
+    "burmese": "မရဏ",
+    "englishTerm": "Death and dissolution",
+    "vietnameseTerm": "Tử (Sự chết)",
+    "phoneticEn": "mah-rah-NAH",
+    "phoneticVi": "Ma-ra-na",
+    "phoneticMy": "ma-ya-na",
+    "category": "insight",
+    "meaning": {
+      "vi": "Tử — sự chấm dứt mạng căn của một kiếp sống, cũng như sự hoại diệt từng sát-na (khaṇika-maraṇa) của danh sắc.",
+      "en": "Death — the end of a lifespan's vital faculty, and also the momentary dissolution of mind and matter.",
+      "my": "သက်တမ်းကုန်၍ သေဆုံးခြင်းနှင့် ခဏတိုင်း ရုပ်နာမ်ပျက်စီးချုပ်ငြိမ်းခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Nhớ đến vô thường và cái chết khiến ta trân quý từng phút hành thiền như cơ hội quý giá nhất.",
+      "en": "Remembering death makes every mindful breath feel urgent and deeply worthwhile.",
+      "my": "မရဏဿတိကို ဆင်ခြင်ခြင်းဖြင့် ယခုအခိုက်အတန့် ဝိပဿနာရှုမှတ်မှုကို တန်ဖိုးထားလာစေသည်။"
+    },
+    "patterns": [
+      "Maraṇa",
+      "maraṇa",
+      "မရဏ"
+    ]
+  },
+  {
+    "id": "punnabhisankhara",
+    "pali": "Puññābhisaṅkhāra",
+    "burmese": "ပုညာဘိသင်္ခါရ",
+    "englishTerm": "Meritorious volitional formations",
+    "vietnameseTerm": "Phước hành",
+    "phoneticEn": "poon-nyaa-bee-sung-KHAA-rah",
+    "phoneticVi": "Pun-nha-bi-săng-kha-ra",
+    "phoneticMy": "pone-nya-bi-thin-kha-ya",
+    "category": "insight",
+    "meaning": {
+      "vi": "Phước hành — các tác ý thiện thuộc Dục giới (bố thí, trì giới) và Sắc giới (thiền định), dẫn đến tái sinh cõi người, trời và Phạm thiên Sắc giới.",
+      "en": "Meritorious volitional formations — wholesome kamma of the sense sphere and fine-material jhānas leading to fortunate rebirths.",
+      "my": "လူ၊ နတ်၊ ရူပဗြဟ္မာဘုံသို့ ရောက်စေသော ကာမာဝစရကုသိုလ်နှင့် ရူပါဝစရကုသိုလ် စေတနာများ။"
+    },
+    "practiceNote": {
+      "vi": "Làm việc phước kèm chánh niệm và hướng tâm về giải thoát (vivaṭṭa) thay vì mong cầu hưởng thụ trong luân hồi.",
+      "en": "Perform meritorious deeds with mindfulness dedicated toward liberation rather than clinging to worldly rewards.",
+      "my": "ကုသိုလ်ပြုတိုင်း ဘဝစည်းစိမ်ကို မတောင့်တဘဲ နိဗ္ဗာန်ကို ရည်မှန်း၍ ပြုလုပ်ပါ။"
+    },
+    "patterns": [
+      "Puññābhisaṅkhāra",
+      "puññābhisaṅkhāra",
+      "Punnabhisankhara",
+      "punnabhisankhara",
+      "ပုညာဘိသင်္ခါရ"
+    ]
+  },
+  {
+    "id": "apunnabhisankhara",
+    "pali": "Apuññābhisaṅkhāra",
+    "burmese": "အပုညာဘိသင်္ခါရ",
+    "englishTerm": "Demeritorious volitional formations",
+    "vietnameseTerm": "Phi phước hành",
+    "phoneticEn": "ah-poon-nyaa-bee-sung-KHAA-rah",
+    "phoneticVi": "A-pun-nha-bi-săng-kha-ra",
+    "phoneticMy": "ah-pone-nya-bi-thin-kha-ya",
+    "category": "insight",
+    "meaning": {
+      "vi": "Phi phước hành — 12 tâm bất thiện gốc tham, sân, si tạo tác ác nghiệp, dẫn chúng sinh đọa vào bốn cõi khổ (apāya).",
+      "en": "Demeritorious volitional formations — unwholesome intentions rooted in greed, hatred, and delusion leading to the four woeful realms.",
+      "my": "အပါယ်လေးဘုံသို့ ကျရောက်စေသော လောဘ၊ ဒေါသ၊ မောဟ အကုသိုလ်စေတနာများ။"
+    },
+    "practiceNote": {
+      "vi": "Khi tham hay sân vừa khởi, ghi nhận ngay như một hiện tượng tâm đang diệt để không biến thành hành động bất thiện.",
+      "en": "Note greed or anger the instant it stirs so it dissolves before turning into unwholesome speech or action.",
+      "my": "လောဘဒေါသဖြစ်ခိုက် ချက်ချင်းသတိကပ်မှတ်ခြင်းဖြင့် အကုသိုလ်ကံမမြောက်အောင် ထိန်းသိမ်းပါ။"
+    },
+    "patterns": [
+      "Apuññābhisaṅkhāra",
+      "apuññābhisaṅkhāra",
+      "Apunnabhisankhara",
+      "apunnabhisankhara",
+      "အပုညာဘိသင်္ခါရ"
+    ]
+  },
+  {
+    "id": "anenjabhisankhara",
+    "pali": "Āneñjābhisaṅkhāra",
+    "burmese": "အာနေဉ္ဇာဘိသင်္ခါရ",
+    "englishTerm": "Imperturbable volitional formations",
+    "vietnameseTerm": "Bất động hành",
+    "phoneticEn": "aa-nen-jaa-bee-sung-KHAA-rah",
+    "phoneticVi": "A-nen-gia-bi-săng-kha-ra",
+    "phoneticMy": "ah-nein-za-bi-thin-kha-ya",
+    "category": "insight",
+    "meaning": {
+      "vi": "Bất động hành — tác ý thiện thuộc bốn tầng thiền Vô Sắc kiên cố, dẫn đến tái sinh vào các cõi Phạm thiên Vô Sắc.",
+      "en": "Imperturbable volitional formations — wholesome volitions of the four formless jhānas leading to rebirth in the formless realms.",
+      "my": "အရူပဗြဟ္မာဘုံသို့ ရောက်စေသော အရူပါဝစရကုသိုလ်စေတနာ လေးပါး။"
+    },
+    "practiceNote": {
+      "vi": "Ngay cả sự tĩnh lặng sâu thẳm của định Vô Sắc vẫn thuộc luân hồi; chỉ tuệ Minh Sát mới vượt thoát mọi cõi hữu.",
+      "en": "Even the serene stillness of formless absorption remains within saṃsāra; only liberating insight transcends becoming.",
+      "my": "အရူပဈာန်တိုင်အောင် သံသရာအတွင်း၌သာရှိ၍ ဝိပဿနာဉာဏ်ဖြင့်သာ လွတ်မြောက်နိုင်သည်။"
+    },
+    "patterns": [
+      "Āneñjābhisaṅkhāra",
+      "āneñjābhisaṅkhāra",
+      "Anenjabhisankhara",
+      "anenjabhisankhara",
+      "အာနေဉ္ဇာဘိသင်္ခါရ"
+    ]
+  },
+  {
+    "id": "rupa",
+    "pali": "Rūpa",
+    "burmese": "ရူပ",
+    "englishTerm": "Form / Materiality",
+    "vietnameseTerm": "Sắc pháp",
+    "phoneticEn": "ROO-pah",
+    "phoneticVi": "Ru-pa",
+    "phoneticMy": "yu-pa",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Sắc pháp — yếu tố vật chất (tứ đại và sắc y đại sinh) luôn chịu sự biến hoại bởi nóng, lạnh, đói, khát và vô thường.",
+      "en": "Materiality or form — physical phenomena composed of the four great elements that constantly change and disintegrate.",
+      "my": "အပူအအေးစသော ဆန့်ကျင်ဘက်အကြောင်းတို့ကြောင့် ဖောက်ပြန်ပျက်စီးတတ်သော ရုပ်တရား။"
+    },
+    "practiceNote": {
+      "vi": "Khi cảm nhận cứng, mềm, nóng, lạnh, chuyển động — bạn đang trực tiếp chạm vào bản chất Sắc pháp chân đế.",
+      "en": "Feeling hardness, warmth, tension, or motion directly reveals ultimate materiality beyond body concepts.",
+      "my": "မာခြင်း၊ ပူခြင်း၊ လှုပ်ရှားခြင်းတို့ကို တိုက်ရိုက်သိခြင်းသည် ပရမတ်ရုပ်ကို မြင်ခြင်းဖြစ်သည်။"
+    },
+    "patterns": [
+      "Rūpa",
+      "rūpa",
+      "Rupa",
+      "rupa",
+      "ရူပ"
+    ]
+  },
+  {
+    "id": "nama",
+    "pali": "Nāma",
+    "burmese": "နာမ",
+    "englishTerm": "Mentality / Mind",
+    "vietnameseTerm": "Danh pháp",
+    "phoneticEn": "NAA-mah",
+    "phoneticVi": "Na-ma",
+    "phoneticMy": "na-ma",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Danh pháp — yếu tố tinh thần có đặc tính hướng về và hay biết đối tượng, gồm Thọ, Tưởng, Hành và Thức.",
+      "en": "Mentality — the non-physical aspect of experience that inclines toward and knows objects (feeling, perception, formations, consciousness).",
+      "my": "အာရုံသို့ ညွတ်တတ်၊ သိတတ်သော ဝေဒနာ၊ သညာ၊ သင်္ခါရ၊ ဝိညာဏ် ဟူသော နာမ်တရား။"
+    },
+    "practiceNote": {
+      "vi": "Phân biệt rõ 'phồng xẹp' đang chuyển động là Sắc, còn tâm đang hay biết chuyển động ấy là Danh.",
+      "en": "Clearly distinguish the moving sensation (rūpa) from the awareness knowing that movement (nāma).",
+      "my": "ဖောင်းပိန်လှုပ်ရှားမှုသည် ရုပ်၊ ထိုလှုပ်ရှားမှုကို သိနေသည်မှာ နာမ်ဟု ကွဲပြားစွာ ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Nāma",
+      "nāma",
+      "နာမ"
+    ]
+  },
+  {
+    "id": "sanna",
+    "pali": "Saññā",
+    "burmese": "သညာ",
+    "englishTerm": "Perception / Recognition",
+    "vietnameseTerm": "Tưởng",
+    "phoneticEn": "sahn-NYAA",
+    "phoneticVi": "Săn-nha",
+    "phoneticMy": "thin-nya",
+    "category": "mind",
+    "meaning": {
+      "vi": "Tưởng — tâm sở ghi dấu và nhận diện đối tượng (như màu sắc, tên gọi, quen lạ); một trong năm uẩn.",
+      "en": "Perception — the mental factor that notes distinguishing marks and recognizes familiar shapes, names, and memories.",
+      "my": "အာရုံ၏ အမှတ်အသားကို မှတ်သားသိရှိတတ်သော စေတသိက် — ခန္ဓာငါးပါးတွင် တစ်ပါး။"
+    },
+    "practiceNote": {
+      "vi": "Chánh niệm giúp ta thấy Tưởng thường gán nhãn 'tôi, người, tốt, xấu' lên cảm giác thuần túy.",
+      "en": "Mindfulness exposes how perception overlays 'me', 'mine', or stories onto raw present sensation.",
+      "my": "သညာက ငါ၊ သူတစ်ပါးဟု အမှတ်မှားစွဲလမ်းတတ်ပုံကို သတိဖြင့် ခွဲခြားသိမြင်ပါ။"
+    },
+    "patterns": [
+      "Saññā",
+      "saññā",
+      "Sanna",
+      "sanna",
+      "သညာ"
+    ]
+  },
+  {
+    "id": "citta",
+    "pali": "Citta",
+    "burmese": "စိတ္တ",
+    "englishTerm": "Mind / Consciousness",
+    "vietnameseTerm": "Tâm",
+    "phoneticEn": "CHIT-tah",
+    "phoneticVi": "Chít-ta",
+    "phoneticMy": "seik-ta",
+    "category": "mind",
+    "meaning": {
+      "vi": "Tâm — trạng thái ý thức chủ đạo biết cảnh trong từng sát-na, luôn đi cùng các tâm sở (cetasika) và sinh diệt cực nhanh.",
+      "en": "Mind or consciousness — the primary knowing factor arising momentarily with mental factors and passing away rapidly.",
+      "my": "အာရုံကို အထူးသိတတ်သော စိတ် — စေတသိက်တို့နှင့် ယှဉ်တွဲ၍ အလျင်အမြန် ဖြစ်ပျက်နေသောတရား။"
+    },
+    "practiceNote": {
+      "vi": "Quan sát tâm phóng đi, thích thú hay chán nản mà không đồng hóa 'tâm đó là tôi'.",
+      "en": "Observe wandering, liking, or restless minds clearly without identifying with them as 'my mind'.",
+      "my": "စိတ်ပျံ့လွင့်ခြင်း၊ ပျင်းရိခြင်းဖြစ်ခိုက် ငါ့စိတ်ဟု မစွဲဘဲ စိတ်သဘာဝမျှသာဟု ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Citta",
+      "citta",
+      "စိတ္တ"
+    ]
+  },
+  {
+    "id": "cetasika",
+    "pali": "Cetasika",
+    "burmese": "စေတသိက်",
+    "englishTerm": "Mental factors",
+    "vietnameseTerm": "Tâm sở",
+    "phoneticEn": "cheh-tah-SEE-kah",
+    "phoneticVi": "Chê-ta-si-ca",
+    "phoneticMy": "say-ta-theik",
+    "category": "mind",
+    "meaning": {
+      "vi": "Tâm sở — 52 yếu tố tinh thần đồng sinh, đồng diệt với tâm (như xúc, thọ, tưởng, tư, niệm, tham, sân, trí tuệ), nhuộm màu thiện hay bất thiện cho tâm.",
+      "en": "Mental factors — the 52 concomitant qualities (such as contact, feeling, mindfulness, greed, or wisdom) that arise and cease with consciousness.",
+      "my": "စိတ်နှင့်အတူဖြစ်၊ အတူပျက်၊ အာရုံတူ၊ မှီရာတူသော စိတ်၏အခြံအရံ တရား ၅၂ ပါး။"
+    },
+    "practiceNote": {
+      "vi": "Nhận rõ sân hận hay tham ái chỉ là một tâm sở khách trần ghé qua rồi tan đi giúp tâm hết sợ hãi.",
+      "en": "Recognizing anger or craving as a passing mental factor rather than your identity makes it far easier to let go.",
+      "my": "ဒေါသ၊ လောဘသည် ခဏတာယှဉ်ပေါ်လာသော စေတသိက်မျှသာဟု သိလျှင် စွဲလမ်းမှုလျော့နည်းသည်။"
+    },
+    "patterns": [
+      "Cetasika",
+      "cetasika",
+      "Cetasikas",
+      "cetasikas",
+      "စေတသိက်"
+    ]
+  },
+  {
+    "id": "kamma",
+    "pali": "Kamma",
+    "burmese": "ကမ္မ",
+    "englishTerm": "Intentional action",
+    "vietnameseTerm": "Nghiệp",
+    "phoneticEn": "KAHM-mah",
+    "phoneticVi": "Cam-ma",
+    "phoneticMy": "kan-ma",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Nghiệp — hành động cố ý (tác ý cetanā) qua thân, khẩu, ý; nghiệp thiện sinh quả an lạc, nghiệp bất thiện sinh quả khổ đau.",
+      "en": "Volitional action through body, speech, or mind; wholesome kamma yields pleasant results and unwholesome kamma yields suffering.",
+      "my": "ကိုယ်၊ နှုတ်၊ စိတ်ဖြင့် စေတနာပါစွာ ပြုလုပ်သော ကုသိုလ်၊ အကုသိုလ် အမှုကံ။"
+    },
+    "practiceNote": {
+      "vi": "Đức Phật dạy chính tác ý (cetanā) là nghiệp — hãy giữ tâm trong sạch trước từng lời nói và hành động.",
+      "en": "The Buddha defined intention itself as kamma—check the motive behind each word and gesture.",
+      "my": "စေတနာသည်သာ ကံမည်၏ဟု ဘုရားရှင်ဟောတော်မူ၍ အပြုအမူတိုင်း၌ စေတနာစင်ကြယ်စေပါ။"
+    },
+    "patterns": [
+      "Kamma",
+      "kamma",
+      "ကမ္မ"
+    ]
+  },
+  {
+    "id": "bhava",
+    "pali": "Bhava",
+    "burmese": "ဘဝ",
+    "englishTerm": "Becoming / Existence",
+    "vietnameseTerm": "Hữu (Sự hiện hữu)",
+    "phoneticEn": "BAH-vah",
+    "phoneticVi": "Ba-va",
+    "phoneticMy": "ba-wa",
+    "category": "insight",
+    "meaning": {
+      "vi": "Hữu — tiến trình trở thành gồm Nghiệp hữu (kamma-bhava) và Sinh hữu (upapatti-bhava), là chi thứ mười trong Duyên Khởi.",
+      "en": "Becoming or existence — the dual process of kamma-producing activity and resultant rebirth in the cycle of Dependent Origination.",
+      "my": "ကမ္မဘဝနှင့် ဥပပတ္တိဘဝ နှစ်မျိုးလုံးကို ဆိုလိုသော ဖြစ်တည်မှု — ပဋိစ္စသမုပ္ပါဒ်၏ ဒသမအင်္ဂါ။"
+    },
+    "practiceNote": {
+      "vi": "Hễ còn chấp thủ vào cảm giác hay ý niệm 'tôi', Hữu lại tiếp tục xoay bánh xe luân hồi.",
+      "en": "Wherever clinging grips a sensation or identity, becoming quietly sets up the next round of existence.",
+      "my": "ဥပါဒါန်စွဲလမ်းမှုရှိနေသမျှ ဘဝသစ်ဖြစ်ကြောင်း အဆက်မပြတ် လည်ပတ်နေမည်။"
+    },
+    "patterns": [
+      "Bhava",
+      "bhava",
+      "ဘဝ"
+    ]
+  },
+  {
+    "id": "dhamma",
+    "pali": "Dhamma",
+    "burmese": "ဓမ္မ",
+    "englishTerm": "Truth / Teaching / Phenomenon",
+    "vietnameseTerm": "Pháp",
+    "phoneticEn": "DAHM-mah",
+    "phoneticVi": "Đăm-ma",
+    "phoneticMy": "da-ma",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Pháp — vừa chỉ Giáo pháp chân lý của Đức Phật, vừa chỉ mọi thực tại vận hành theo quy luật tự nhiên (danh sắc và Niết-bàn).",
+      "en": "The Buddha's liberating teaching, natural law, and all conditioned and unconditioned realities.",
+      "my": "မြတ်စွာဘုရား၏ တရားတော်နှင့် သဘာဝအတိုင်း ဖြစ်ပျက်နေသော ရုပ်နာမ်ပရမတ်တရားများ။"
+    },
+    "practiceNote": {
+      "vi": "Pháp không chỉ nằm trong kinh sách mà đang hiển lộ sống động ngay trên thân và tâm trong từng khoảnh khắc.",
+      "en": "Dhamma is not merely in books; it is unfolding vividly in this very body and mind right now.",
+      "my": "ဓမ္မသည် စာအုပ်ထဲ၌သာမဟုတ်၊ မိမိခန္ဓာ၌ ယခုချက်ချင်း ဖြစ်ပျက်ထင်ရှားနေသည်။"
+    },
+    "patterns": [
+      "Dhamma",
+      "dhamma",
+      "Dhammā",
+      "dhammā",
+      "ဓမ္မ"
+    ]
+  },
+  {
+    "id": "sati",
+    "pali": "Sati",
+    "burmese": "သတိ",
+    "englishTerm": "Mindfulness",
+    "vietnameseTerm": "Chánh niệm",
+    "phoneticEn": "SAH-tee",
+    "phoneticVi": "Sa-ti",
+    "phoneticMy": "tha-ti",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Niệm — sự hay biết sáng suốt, có mặt trọn vẹn và ghi nhớ đối tượng hiện tại mà không quên lãng hay phán xét.",
+      "en": "Mindfulness — lucid, steady awareness anchored in the present object without forgetfulness or reactivity.",
+      "my": "ပစ္စုပ္ပန်အာရုံ၌ မမေ့မလျော့ အမြဲကပ်၍ သိမှတ်နေသော ကုသိုလ်စေတသိက်။"
+    },
+    "practiceNote": {
+      "vi": "Trong thiền Minh Sát, Sati giống như người gác cổng cẩn mật bảo vệ tâm khỏi tham ưu ở sáu cửa giác quan.",
+      "en": "Like a vigilant gatekeeper, sati guards the six sense doors so greed and grief cannot slip in unnoticed.",
+      "my": "သတိသည် တံခါးစောင့်ကဲ့သို့ ဒွါရခြောက်ပါးကို စောင့်ရှောက်၍ ကိလေသာမဝင်အောင် ကာကွယ်ပေးသည်။"
+    },
+    "patterns": [
+      "Sati",
+      "sati",
+      "သတိ"
+    ]
+  },
+  {
+    "id": "dosa",
+    "pali": "Dosa",
+    "burmese": "ဒေါသ",
+    "englishTerm": "Hatred / Aversion",
+    "vietnameseTerm": "Sân",
+    "phoneticEn": "DOH-sah",
+    "phoneticVi": "Đô-sa",
+    "phoneticMy": "daw-tha",
+    "category": "mind",
+    "meaning": {
+      "vi": "Sân — tâm sở bất thiện mang tính chống đối, bực bội, phẫn nộ, sợ hãi hoặc buồn chán trước đối tượng không vừa ý.",
+      "en": "Hatred or aversion — the unwholesome mental factor of anger, irritation, resistance, fear, or gloom toward unpleasant objects.",
+      "my": "မနှစ်သက်ဖွယ်အာရုံအပေါ် စိတ်ဆိုးခြင်း၊ ခက်ထန်ခြင်း၊ စိုးရိမ်ကြောက်လန့်ခြင်း သဘော။"
+    },
+    "practiceNote": {
+      "vi": "Ngay cả sự bồn chồn hay không thích cơn đau cũng là vi tế của Sân; chỉ cần ghi nhận 'khó chịu, khó chịu'.",
+      "en": "Even subtle impatience with discomfort is a shade of dosa; gently note 'disliking, disliking'.",
+      "my": "ဝေဒနာကို မကြိုက်ခြင်း၊ စိတ်မရှည်ခြင်းသည်လည်း ဒေါသအငယ်စားဖြစ်၍ 'မကြိုက်ဘူး' ဟု မှတ်ပါ။"
+    },
+    "patterns": [
+      "Dosa",
+      "dosa",
+      "ဒေါသ"
+    ]
+  },
+  {
+    "id": "moha",
+    "pali": "Moha",
+    "burmese": "မောဟ",
+    "englishTerm": "Delusion / Ignorance",
+    "vietnameseTerm": "Si",
+    "phoneticEn": "MOH-hah",
+    "phoneticVi": "Mô-ha",
+    "phoneticMy": "maw-ha",
+    "category": "mind",
+    "meaning": {
+      "vi": "Si — sự mờ tối che lấp bản chất chân thực (vô thường, khổ, vô ngã) và Tứ Diệu Đế; gốc rễ chung của mọi tâm bất thiện.",
+      "en": "Delusion — mental blindness that obscures impermanence, suffering, non-self, and the Four Noble Truths.",
+      "my": "ရုပ်နာမ်၏ အမှန်သဘောနှင့် သစ္စာလေးပါးကို ဖုံးကွယ်တွေဝေစေသော အကုသိုလ်မူလ။"
+    },
+    "practiceNote": {
+      "vi": "Mỗi khi tâm lơ mơ, quên đối tượng thiền, chính Si đang có mặt — ghi nhận ngay để ánh sáng chánh niệm trở lại.",
+      "en": "Whenever dullness or forgetfulness clouds awareness, noting it brings the clear light of mindfulness back.",
+      "my": "စိတ်တွေဝေငိုက်မျဉ်းလာလျှင် မောဟဝင်နေပြီဟု သတိကပ်မှတ်၍ စိတ်ကို ကြည်လင်စေပါ။"
+    },
+    "patterns": [
+      "Moha",
+      "moha",
+      "မောဟ"
+    ]
+  },
+  {
+    "id": "khana-ngay",
+    "pali": "Khaṇa-ṅay",
+    "burmese": "ခဏငယ်",
+    "englishTerm": "Sub-moment (of a mind-moment)",
+    "vietnameseTerm": "Tiểu sát-na",
+    "phoneticEn": "KHAH-nah ngay",
+    "phoneticVi": "Kha-na ngay",
+    "phoneticMy": "kha-na nge",
+    "category": "mind",
+    "meaning": {
+      "vi": "Tiểu sát-na — một trong ba phần cực ngắn của một sát-na tâm: sinh (uppāda), trụ (ṭhī) và diệt (bhaṅga).",
+      "en": "A sub-moment — one of the three infinitesimally brief phases (arising, presence, dissolution) composing a single mind-moment.",
+      "my": "စိတ်တစ်ခဏတွင် ပါဝင်သော ဥပါဒ်၊ ဌီ၊ ဘင် ဟူသော အလွန်တိုတောင်းသည့် ခဏငယ်သုံးချက်။"
+    },
+    "practiceNote": {
+      "vi": "Hiểu sự sinh-trụ-diệt chớp nhoáng trong từng tiểu sát-na giúp thấy rõ không có gì đứng yên để bám víu.",
+      "en": "Reflecting on the rapid three-phase pulse of each moment reveals nothing solid to cling to.",
+      "my": "ခဏငယ်သုံးချက်အတွင်း လျင်မြန်စွာ ဖြစ်တည်ပျက်နေပုံကို သိမြင်ခြင်းဖြင့် မမြဲမှုကို နားလည်စေသည်။"
+    },
+    "patterns": [
+      "Khaṇa-ṅay",
+      "khaṇa-ṅay",
+      "Khana-ngay",
+      "khana-ngay",
+      "ခဏငယ်"
+    ]
+  },
+  {
+    "id": "uppada",
+    "pali": "Uppāda",
+    "burmese": "ဥပါဒ်",
+    "englishTerm": "Arising phase",
+    "vietnameseTerm": "Sát-na Sinh (Khởi sinh)",
+    "phoneticEn": "oop-PAA-dah",
+    "phoneticVi": "Up-pa-đa",
+    "phoneticMy": "u-pat",
+    "category": "insight",
+    "meaning": {
+      "vi": "Sinh (Uppāda) — tiểu sát-na đầu tiên khi một pháp danh hoặc sắc vừa khởi hiện lên từ nhân duyên.",
+      "en": "Arising — the initial sub-moment when a mental or physical phenomenon first comes into being.",
+      "my": "ရုပ်နာမ်တရားတို့ စတင်ဖြစ်ပေါ်လာသော ပထမခဏငယ်။"
+    },
+    "practiceNote": {
+      "vi": "Chú ý khoảnh khắc một cảm giác hay suy nghĩ vừa mới chớm khởi giúp phát triển tuệ Sinh Diệt sắc bén.",
+      "en": "Catching the very start of a sensation or thought sharpens the insight of rise and fall.",
+      "my": "ဝေဒနာ သို့မဟုတ် အတွေး စတင်ပေါ်ခိုက်ကို မိမိရရမှတ်ခြင်းဖြင့် ဥဒယဗ္ဗယဉာဏ် ရင့်သန်စေသည်။"
+    },
+    "patterns": [
+      "Uppāda",
+      "uppāda",
+      "Uppada",
+      "uppada",
+      "ဥပါဒ်"
+    ]
+  },
+  {
+    "id": "thi",
+    "pali": "Ṭhī (Ṭhiti)",
+    "burmese": "ဌီ",
+    "englishTerm": "Presence / Aging phase",
+    "vietnameseTerm": "Sát-na Trụ",
+    "phoneticEn": "THEE / THIH-tee",
+    "phoneticVi": "Thi / Thi-ti",
+    "phoneticMy": "hti",
+    "category": "insight",
+    "meaning": {
+      "vi": "Trụ (Ṭhī / Ṭhiti) — tiểu sát-na ở giữa khi pháp hữu vi tồn tại cực ngắn và bắt đầu đi tới già suy trước khi diệt.",
+      "en": "Presence or persistence — the middle sub-moment of a phenomenon as it matures toward dissolution.",
+      "my": "ဖြစ်ပြီးနောက် ပျက်ခြင်းသို့ ရှေးရှုတည်ရှိသော အလယ်ခဏငယ်။"
+    },
+    "practiceNote": {
+      "vi": "Giai đoạn trụ thực chất đã mang sẵn mầm già suy (jarā) hướng thẳng về sát-na hoại diệt.",
+      "en": "The brief phase of presence already carries aging within it, tipping straight into breakup.",
+      "my": "ဌီခဏသည် ငြိမ်သက်တည်နေခြင်းမဟုတ်ဘဲ ပျက်စီးခြင်းဘက်သို့ ရင့်ရော်နေသော အခိုက်အတန့်ဖြစ်သည်။"
+    },
+    "patterns": [
+      "Ṭhī",
+      "ṭhī",
+      "Ṭhiti",
+      "ṭhiti",
+      "ဌီ"
+    ]
+  },
+  {
+    "id": "bhanga",
+    "pali": "Bhaṅga",
+    "burmese": "ဘင်",
+    "englishTerm": "Dissolution / Breakup",
+    "vietnameseTerm": "Sát-na Diệt (Hoại diệt)",
+    "phoneticEn": "BAHNG-gah",
+    "phoneticVi": "Băng-ga",
+    "phoneticMy": "bin",
+    "category": "insight",
+    "meaning": {
+      "vi": "Diệt (Bhaṅga) — tiểu sát-na cuối cùng khi một pháp danh hoặc sắc hoàn toàn tan rã; cũng chỉ Tuệ Diệt (Bhaṅga-ñāṇa) thấy rõ sự tan biến liên tục.",
+      "en": "Dissolution — the final sub-moment when a phenomenon vanishes completely; also the insight knowledge seeing ceaseless breakup.",
+      "my": "ရုပ်နာမ်တရားတို့ လုံးဝပျက်စီးချုပ်ငြိမ်းသွားသော နောက်ဆုံးခဏငယ်။"
+    },
+    "practiceNote": {
+      "vi": "Khi định và niệm chín muồi, hành giả thấy rõ đối tượng tan biến từng đợt kế tiếp nhau không ngừng nghỉ.",
+      "en": "As mindfulness matures, you clearly see each sensation and the knowing mind vanish wave after wave.",
+      "my": "သမာဓိနှင့်သတိ ရင့်ကျက်လာသောအခါ အာရုံနှင့်ရှုစိတ် နှစ်ပါးလုံး တဖြုတ်ဖြုတ်ပျက်နေသည်ကို ထင်ရှားစွာမြင်ရသည်။"
+    },
+    "patterns": [
+      "Bhaṅga",
+      "bhaṅga",
+      "Bhanga",
+      "bhanga",
+      "ဘင်"
+    ]
+  },
+  {
+    "id": "kamavacara",
+    "pali": "Kāmāvacara",
+    "burmese": "ကာမာဝစရ",
+    "englishTerm": "Sense-sphere realm / consciousness",
+    "vietnameseTerm": "Dục giới",
+    "phoneticEn": "kaa-maa-VAH-chah-rah",
+    "phoneticVi": "Ca-ma-va-cha-ra",
+    "phoneticMy": "ka-ma-wa-sa-ya",
+    "category": "mind",
+    "meaning": {
+      "vi": "Dục giới — 11 cõi sống gắn với năm trần dục (4 cõi khổ, cõi người, 6 cõi trời Dục giới) và 54 tâm thường vận hành trong cõi ấy.",
+      "en": "The sense-desire sphere — the 11 realms of sensory existence (woeful planes, human, six heavenly realms) and the 54 mind-states active there.",
+      "my": "ကာမဂုဏ်အာရုံတို့၌ ကျင်လည်သော ဘုံ ၁၁ ဘုံနှင့် စိတ် ၅၄ ပါး။"
+    },
+    "practiceNote": {
+      "vi": "Tâm Dục giới luôn chạy theo sắc, thanh, hương, vị, xúc; chánh niệm kéo tâm về an trú trên thực tại hiện tiền.",
+      "en": "Sense-sphere consciousness habitually chases pleasant sights and sounds; mindfulness anchors it in direct reality.",
+      "my": "ကာမာဝစရစိတ်သည် အာရုံငါးပါးနောက် လိုက်တတ်၍ သတိဖြင့် ပစ္စုပ္ပန်၌ ထိန်းသိမ်းရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Kāmāvacara",
+      "kāmāvacara",
+      "Kamavacara",
+      "kamavacara",
+      "ကာမာဝစရ"
+    ]
+  },
+  {
+    "id": "niyata-micchaditthi",
+    "pali": "Niyata-micchādiṭṭhi",
+    "burmese": "နိယတမိစ္ဆာဒိဋ္ဌိ",
+    "englishTerm": "Fixed wrong view",
+    "vietnameseTerm": "Định tà kiến",
+    "phoneticEn": "nee-yah-tah mitch-chaa-DIT-tee",
+    "phoneticVi": "Ni-ya-ta mích-cha-đít-thi",
+    "phoneticMy": "ni-ya-ta meik-hsa-deik-hti",
+    "category": "insight",
+    "meaning": {
+      "vi": "Định tà kiến — tà kiến cố chấp cực nặng phủ nhận hoàn toàn nhân quả, nghiệp báo và hành động thiện ác, ngăn trở đạo quả và chắc chắn dẫn đến đọa xứ.",
+      "en": "Fixed wrong view — hardened views utterly denying kamma, causality, and moral consequence, obstructing liberation and leading to woeful rebirth.",
+      "my": "ကံနှင့်ကံ၏အကျိုးကို လုံးဝငြင်းပယ်သော အပြစ်အကြီးဆုံး မိစ္ဆာဒိဋ္ဌိသုံးပါး။"
+    },
+    "practiceNote": {
+      "vi": "Nuôi dưỡng niềm tin sáng suốt vào luật nhân quả (kammassakatā-sammādiṭṭhi) làm nền móng vững chắc cho con đường tu tập.",
+      "en": "Cultivate clear understanding of kamma and causality as the indispensable foundation of the path.",
+      "my": "ကံကံ၏အကျိုးကို ယုံကြည်သော သမ္မာဒိဋ္ဌိကို ခိုင်မြဲစွာ တည်ဆောက်ပါ။"
+    },
+    "patterns": [
+      "Niyata-micchādiṭṭhi",
+      "niyata-micchādiṭṭhi",
+      "Niyata-micchaditthi",
+      "niyata-micchaditthi",
+      "နိယတမိစ္ဆာဒိဋ္ဌိ"
+    ]
+  },
+  {
+    "id": "miccha-ditthi",
+    "pali": "Micchā-diṭṭhi",
+    "burmese": "မိစ္ဆာဒိဋ္ဌိ",
+    "englishTerm": "Wrong view",
+    "vietnameseTerm": "Tà kiến",
+    "phoneticEn": "mitch-chaa DIT-tee",
+    "phoneticVi": "Mích-cha đít-thi",
+    "phoneticMy": "meik-hsa deik-hti",
+    "category": "insight",
+    "meaning": {
+      "vi": "Tà kiến — cái thấy sai lệch khỏi sự thật: chấp thường, chấp đoạn, chấp có tự ngã hay phủ nhận nhân quả.",
+      "en": "Wrong view — distorted understanding that clings to self, eternalism, annihilationism, or denies moral causation.",
+      "my": "ရုပ်နာမ်သဘာဝနှင့် ကံအကျိုးတရားတို့ကို မှားယွင်းစွာ မြင်ယူစွဲလမ်းခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Thấy trực tiếp danh sắc sinh diệt theo nhân duyên chính là phương thuốc mạnh nhất nhổ sạch tà kiến.",
+      "en": "Direct experiential seeing of conditioned mind and matter arising and passing uproots wrong view.",
+      "my": "ရုပ်နာမ်တို့ အကြောင်းကြောင့်ဖြစ်ပျက်နေပုံကို ကိုယ်တိုင်မြင်ခြင်းဖြင့် မိစ္ဆာဒိဋ္ဌိကို ပယ်သတ်နိုင်သည်။"
+    },
+    "patterns": [
+      "Micchā-diṭṭhi",
+      "micchā-diṭṭhi",
+      "Micchādiṭṭhi",
+      "micchādiṭṭhi",
+      "Miccha-ditthi",
+      "miccha-ditthi",
+      "မိစ္ဆာဒိဋ္ဌိ"
+    ]
+  },
+  {
+    "id": "rupakkhandha",
+    "pali": "Rūpakkhandha",
+    "burmese": "ရူပက္ခန္ဓာ",
+    "englishTerm": "Aggregate of materiality",
+    "vietnameseTerm": "Sắc uẩn",
+    "phoneticEn": "roo-pahk-KHAHN-dah",
+    "phoneticVi": "Ru-pắc-khăn-đa",
+    "phoneticMy": "yu-pet-khan-da",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Sắc uẩn — toàn thể các yếu tố vật chất quá khứ, hiện tại, vị lai, bên trong hay bên ngoài, thô hay tế; uẩn thứ nhất trong Ngũ Uẩn.",
+      "en": "The aggregate of form — all material phenomena past, present, or future, internal or external; the first of the five aggregates.",
+      "my": "အတိတ်၊ အနာဂတ်၊ ပစ္စုပ္ပန် ရုပ်တရားအစုအဝေး — ခန္ဓာငါးပါးတွင် ပထမခန္ဓာ။"
+    },
+    "practiceNote": {
+      "vi": "Quán rõ thân thể chỉ là tập hợp Sắc uẩn đang đổi thay không ngừng để phá vỡ ảo giác sở hữu thân.",
+      "en": "Contemplating the body as a shifting cluster of material elements loosens identification with it.",
+      "my": "ခန္ဓာကိုယ်သည် ငါမဟုတ်၊ ဖောက်ပြန်နေသော ရူပက္ခန္ဓာအစုမျှသာဟု ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Rūpakkhandha",
+      "rūpakkhandha",
+      "Rupakkhandha",
+      "rupakkhandha",
+      "ရူပက္ခန္ဓာ"
+    ]
+  },
+  {
+    "id": "vedanakkhandha",
+    "pali": "Vedanākkhandha",
+    "burmese": "ဝေဒနာက္ခန္ဓာ",
+    "englishTerm": "Aggregate of feeling",
+    "vietnameseTerm": "Thọ uẩn",
+    "phoneticEn": "veh-dah-naak-KHAHN-dah",
+    "phoneticVi": "Vê-đa-nắc-khăn-đa",
+    "phoneticMy": "way-da-net-khan-da",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Thọ uẩn — toàn thể các cảm giác dễ chịu, khó chịu và trung tính sinh lên qua sáu căn; uẩn thứ hai trong Ngũ Uẩn.",
+      "en": "The aggregate of feeling — all pleasant, painful, and neutral sensations experienced across the six sense doors.",
+      "my": "သုခ၊ ဒုက္ခ၊ ဥပေက္ခာ ခံစားမှု ဝေဒနာအစုအဝေး — ဒုတိယခန္ဓာ။"
+    },
+    "practiceNote": {
+      "vi": "Cảm giác đau hay dễ chịu đều thuộc Thọ uẩn vô thường, không phải 'tôi đang đau' hay 'tôi đang sướng'.",
+      "en": "Pain or pleasure belongs to the impermanent aggregate of feeling, not to a solid 'I' who suffers.",
+      "my": "နာကျင်မှုသည် ငါနာနေခြင်းမဟုတ်၊ ဝေဒနာက္ခန္ဓာ၏ ဖြစ်ပျက်မှုမျှသာဟု ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Vedanākkhandha",
+      "vedanākkhandha",
+      "Vedanakkhandha",
+      "vedanakkhandha",
+      "ဝေဒနာက္ခန္ဓာ"
+    ]
+  },
+  {
+    "id": "sannakkhandha",
+    "pali": "Saññākkhandha",
+    "burmese": "သညာက္ခန္ဓာ",
+    "englishTerm": "Aggregate of perception",
+    "vietnameseTerm": "Tưởng uẩn",
+    "phoneticEn": "sahn-nyaak-KHAHN-dah",
+    "phoneticVi": "Săn-nhắc-khăn-đa",
+    "phoneticMy": "thin-nyet-khan-da",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Tưởng uẩn — toàn thể các tiến trình ghi nhận, nhớ lại và nhận diện hình ảnh, âm thanh, ý niệm; uẩn thứ ba trong Ngũ Uẩn.",
+      "en": "The aggregate of perception — all instances of recognizing, labeling, and remembering sensory or mental objects.",
+      "my": "အာရုံတို့ကို မှတ်သားသိရှိတတ်သော သညာအစုအဝေး — တတိယခန္ဓာ။"
+    },
+    "practiceNote": {
+      "vi": "Khi ký ức hay hình ảnh cũ hiện về lúc ngồi thiền, chỉ cần ghi nhận 'nhớ, nhớ' rồi trở về hơi thở.",
+      "en": "When memories or labels flash up in sitting, note 'remembering' and return to the primary anchor.",
+      "my": "အတိတ်အကြောင်းများ ပေါ်လာလျှင် သညာက္ခန္ဓာဖြစ်ပျက်မှုဟု သိမှတ်၍ ပစ္စုပ္ပန်သို့ ပြန်လာပါ။"
+    },
+    "patterns": [
+      "Saññākkhandha",
+      "saññākkhandha",
+      "Sannakkhandha",
+      "sannakkhandha",
+      "သညာက္ခန္ဓာ"
+    ]
+  },
+  {
+    "id": "sankharakkhandha",
+    "pali": "Saṅkhārakkhandha",
+    "burmese": "သင်္ခါရက္ခန္ဓာ",
+    "englishTerm": "Aggregate of mental formations",
+    "vietnameseTerm": "Hành uẩn",
+    "phoneticEn": "sung-khaa-rahk-KHAHN-dah",
+    "phoneticVi": "Săng-kha-rắc-khăn-đa",
+    "phoneticMy": "thin-kha-yet-khan-da",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Hành uẩn — 50 tâm sở còn lại (trừ thọ và tưởng), đứng đầu là tác ý (cetanā), điều phối mọi phản ứng thiện và bất thiện.",
+      "en": "The aggregate of mental formations — the 50 mental factors led by volition (cetanā) that shape wholesome and unwholesome reactions.",
+      "my": "ဝေဒနာနှင့် သညာမှကြွင်းသော စေတနာအစရှိသည့် စေတသိက် ၅၀ အစုအဝေး — စတုတ္ထခန္ဓာ။"
+    },
+    "practiceNote": {
+      "vi": "Thấy ý định muốn cử động hay muốn nói chính là Hành uẩn sinh lên giúp ta làm chủ phản xạ của mình.",
+      "en": "Catching the impulse to shift or speak as a mere mental formation gives you freedom from habitual reactions.",
+      "my": "လှုပ်ချင်စိတ်၊ ပြောချင်စိတ်ကို သင်္ခါရက္ခန္ဓာမျှသာဟု ကြိုတင်မှတ်သိပါ။"
+    },
+    "patterns": [
+      "Saṅkhārakkhandha",
+      "saṅkhārakkhandha",
+      "Sankharakkhandha",
+      "sankharakkhandha",
+      "သင်္ခါရက္ခန္ဓာ"
+    ]
+  },
+  {
+    "id": "vinnanakhandha",
+    "pali": "Viññāṇakkhandha",
+    "burmese": "ဝိညာဏက္ခန္ဓာ",
+    "englishTerm": "Aggregate of consciousness",
+    "vietnameseTerm": "Thức uẩn",
+    "phoneticEn": "veen-nyaa-nahk-KHAHN-dah",
+    "phoneticVi": "Vin-nha-nắc-khăn-đa",
+    "phoneticMy": "win-nya-net-khan-da",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Thức uẩn — toàn thể các dòng tâm thức hay biết đối tượng qua sáu giác quan; uẩn thứ năm trong Ngũ Uẩn.",
+      "en": "The aggregate of consciousness — all moments of bare awareness knowing objects across the six sense bases.",
+      "my": "အာရုံကို သိတတ်သော စိတ်ဝိညာဏ်အစုအဝေး — ပဉ္စမခန္ဓာ။"
+    },
+    "practiceNote": {
+      "vi": "Ngay cả tâm đang hành thiền và hay biết đối tượng cũng thuộc Thức uẩn vô thường, không phải tự ngã cố định.",
+      "en": "Even the noting mind itself belongs to the changing aggregate of consciousness, never a fixed self.",
+      "my": "ရှုမှတ်နေသော သိစိတ်သည်ပင် ဖြစ်ပျက်နေသော ဝိညာဏက္ခန္ဓာမျှသာဟု သိမြင်ပါ။"
+    },
+    "patterns": [
+      "Viññāṇakkhandha",
+      "viññāṇakkhandha",
+      "Vinnanakkhandha",
+      "vinnanakkhandha",
+      "ဝိညာဏက္ခန္ဓာ"
+    ]
+  },
+  {
+    "id": "ruparammana",
+    "pali": "Rūpārammaṇa",
+    "burmese": "ရူပါရုံ",
+    "englishTerm": "Visible form object",
+    "vietnameseTerm": "Sắc trần",
+    "phoneticEn": "roo-paa-rahm-MAH-nah",
+    "phoneticVi": "Ru-pa-răm-ma-na",
+    "phoneticMy": "yu-pa-yone",
+    "category": "mind",
+    "meaning": {
+      "vi": "Sắc trần — đối tượng màu sắc và hình ảnh đập vào nhãn căn (mắt), tạo nên tiến trình thấy.",
+      "en": "Visible object — color and visual form striking the eye-sensitivity to condition eye-consciousness.",
+      "my": "မျက်စိအကြည်ဓာတ်၌ ထင်ဟပ်တိုက်ခိုက်သော အဆင်းအရောင်အာရုံ။"
+    },
+    "practiceNote": {
+      "vi": "Khi mở mắt thấy cảnh vật, ghi nhận 'thấy, thấy' để không bị cuốn vào câu chuyện đẹp xấu của sắc trần.",
+      "en": "When sights appear, note 'seeing, seeing' so visual objects do not pull the mind into craving or aversion.",
+      "my": "အဆင်းအာရုံမြင်ခိုက် လှတယ်မလှတယ် မတွေးဘဲ 'မြင်တယ်' ဟုသာ ရိုးရိုးမှတ်ပါ။"
+    },
+    "patterns": [
+      "Rūpārammaṇa",
+      "rūpārammaṇa",
+      "Ruparammana",
+      "ruparammana",
+      "ရူပါရုံ"
+    ]
+  },
+  {
+    "id": "dhammarammana",
+    "pali": "Dhammārammaṇa",
+    "burmese": "ဓမ္မာရုံ",
+    "englishTerm": "Mental / Dhamma object",
+    "vietnameseTerm": "Pháp trần",
+    "phoneticEn": "dahm-maa-rahm-MAH-nah",
+    "phoneticVi": "Đăm-ma-răm-ma-na",
+    "phoneticMy": "da-ma-yone",
+    "category": "mind",
+    "meaning": {
+      "vi": "Pháp trần — đối tượng của ý căn (tâm), bao gồm ý nghĩ, ký ức, cảm xúc, tâm sở, sắc vi tế, khái niệm và Niết-bàn.",
+      "en": "Mental object — anything cognized directly by the mind-door, including thoughts, emotions, subtle matter, concepts, and Nibbāna.",
+      "my": "မနောဒွါရ (စိတ်) ၌ ထင်ပေါ်လာသော အတွေးအကြံ၊ စေတသိက်နှင့် ပရမတ်တရားအာရုံများ။"
+    },
+    "practiceNote": {
+      "vi": "Suy nghĩ xuất hiện ở ý môn cũng tự nhiên như tiếng chim ở tai — cứ ghi nhận 'đang nghĩ' rồi buông nhẹ.",
+      "en": "Thoughts at the mind-door are as natural as sounds at the ear—note 'thinking' calmly without struggle.",
+      "my": "စိတ်ထဲအတွေးပေါ်လာခြင်းသည် ဓမ္မာရုံတိုက်ခိုက်မှုမျှသာဖြစ်၍ 'တွေးတယ်' ဟု ငြိမ်းအေးစွာ မှတ်ပါ။"
+    },
+    "patterns": [
+      "Dhammārammaṇa",
+      "dhammārammaṇa",
+      "Dhammarammana",
+      "dhammarammana",
+      "ဓမ္မာရုံ"
+    ]
+  },
+  {
+    "id": "cakkhu",
+    "pali": "Cakkhu",
+    "burmese": "စက္ခု",
+    "englishTerm": "Eye / Eye-base",
+    "vietnameseTerm": "Nhãn căn (Mắt)",
+    "phoneticEn": "CHAHK-khoo",
+    "phoneticVi": "Chắc-khu",
+    "phoneticMy": "sek-khu",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Nhãn căn — sắc thần kinh nhãn (cakkhu-pasāda) có khả năng tiếp nhận ánh sáng và sắc trần; cũng dùng chỉ tuệ nhãn (Dhamma-cakkhu).",
+      "en": "The eye or eye-sensitivity capable of receiving visible forms; also used figuratively for the eye of wisdom.",
+      "my": "အဆင်းအာရုံကို ခံယူနိုင်သော မျက်စိအကြည်ဓာတ် — ဉာဏ်မျက်စိကိုလည်း တင်စားခေါ်သည်။"
+    },
+    "practiceNote": {
+      "vi": "Thu thúc mắt khi đi kinh hành bằng cách nhìn xuống phía trước vài bước để giữ định tâm sâu lắng.",
+      "en": "Keep the gaze lowered softly a few paces ahead while walking to protect calm concentration.",
+      "my": "စင်္ကြံလျှောက်စဉ် မျက်လွှာချ၍ ရှေ့တစ်လံခန့်သာကြည့်ခြင်းဖြင့် စက္ခုဒွါရကို စောင့်ထိန်းပါ။"
+    },
+    "patterns": [
+      "Cakkhu",
+      "cakkhu",
+      "စက္ခု"
+    ]
+  },
+  {
+    "id": "sota",
+    "pali": "Sota",
+    "burmese": "သောတ",
+    "englishTerm": "Ear / Stream",
+    "vietnameseTerm": "Nhĩ căn (Tai) / Dòng chảy",
+    "phoneticEn": "SOH-tah",
+    "phoneticVi": "Sô-ta",
+    "phoneticMy": "thaw-ta",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Nhĩ căn — sắc thần kinh tai tiếp nhận âm thanh (saddārammaṇa); trong từ Sotāpanna, Sota còn nghĩa là dòng Thánh đạo.",
+      "en": "The ear-sensitivity receiving sound; in compounds like Sotāpanna, sota also means the stream of the Noble Path.",
+      "my": "အသံအာရုံကို ခံယူသော နားအကြည်ဓာတ် — သောတာပန်ဟူသောပုဒ်၌ မဂ်ရေစီးကြောင်းကို ဆိုလိုသည်။"
+    },
+    "practiceNote": {
+      "vi": "Khi có tiếng ồn bên ngoài, ghi nhận ngay 'nghe, nghe' để âm thanh trở thành trợ duyên thay vì chướng ngại.",
+      "en": "When outside noise arises, note 'hearing, hearing' so sound becomes an object of insight rather than annoyance.",
+      "my": "အသံကြားခိုက် စိတ်အနှောင့်အယှက်မဖြစ်ဘဲ 'ကြားတယ်၊ ကြားတယ်' ဟု တိုက်ရိုက်ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Sota",
+      "sota",
+      "သောတ"
+    ]
+  },
+  {
+    "id": "ghana",
+    "pali": "Ghāna",
+    "burmese": "ဃာန",
+    "englishTerm": "Nose / Nose-base",
+    "vietnameseTerm": "Tỷ căn (Mũi)",
+    "phoneticEn": "GAA-nah",
+    "phoneticVi": "Ga-na",
+    "phoneticMy": "ga-na",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Tỷ căn — sắc thần kinh mũi tiếp nhận hương trần (mùi thơm, mùi hôi) làm duyên sinh tỷ thức.",
+      "en": "The nose-sensitivity capable of receiving odors and conditioning olfactory consciousness.",
+      "my": "အနံ့အာရုံကို ခံယူနိုင်သော နှာခေါင်းအကြည်ဓာတ်။"
+    },
+    "practiceNote": {
+      "vi": "Khi ngửi thấy mùi thơm hay khó chịu, chỉ ghi nhận 'ngửi, ngửi' rồi buông, không chạy theo ưa ghét.",
+      "en": "When a scent arises, simply note 'smelling, smelling' without chasing pleasant smells or resisting unpleasant ones.",
+      "my": "အနံ့ရခိုက် မွှေးတယ်နံတယ်ဟု မစွဲဘဲ 'နံတယ်၊ သိတယ်' ဟုသာ မှတ်လိုက်ပါ။"
+    },
+    "patterns": [
+      "Ghāna",
+      "ghāna",
+      "ဃာန"
+    ]
+  },
+  {
+    "id": "jivha",
+    "pali": "Jivhā",
+    "burmese": "ဇိဝှါ",
+    "englishTerm": "Tongue / Tongue-base",
+    "vietnameseTerm": "Thiệt căn (Lưỡi)",
+    "phoneticEn": "JEEV-haa",
+    "phoneticVi": "Gi-va",
+    "phoneticMy": "zei-wa",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Thiệt căn — sắc thần kinh lưỡi tiếp nhận vị trần (ngọt, chua, đắng, cay, mặn) làm duyên sinh thiệt thức.",
+      "en": "The tongue-sensitivity receiving tastes and conditioning gustatory consciousness.",
+      "my": "အရသာအာရုံကို ခံယူနိုင်သော လျှာအကြည်ဓာတ်။"
+    },
+    "practiceNote": {
+      "vi": "Trong bữa ăn, ghi nhận 'nếm, biết vị' giúp nhận diện tham vị giác ngay lúc thức ăn chạm lưỡi.",
+      "en": "During meals, noting 'tasting, knowing taste' reveals subtle craving the moment food touches the tongue.",
+      "my": "ဆွမ်းစားစဉ် 'အရသာသိတယ်' ဟု မှတ်ခြင်းဖြင့် ရသတဏှာမဝင်အောင် စောင့်ထိန်းနိုင်သည်။"
+    },
+    "patterns": [
+      "Jivhā",
+      "jivhā",
+      "Jivha",
+      "jivha",
+      "ဇိဝှါ"
+    ]
+  },
+  {
+    "id": "kaya",
+    "pali": "Kāya",
+    "burmese": "ကာယ",
+    "englishTerm": "Body / Tactile sense-base",
+    "vietnameseTerm": "Thân",
+    "phoneticEn": "KAA-yah",
+    "phoneticVi": "Ca-ya",
+    "phoneticMy": "ka-ya",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Thân — thân thể tứ đại (rūpa-kāya) và sắc thần kinh thân (kāya-pasāda) trải khắp cơ thể để tiếp nhận cảm giác xúc chạm.",
+      "en": "The physical body and the tactile sensitivity pervading it that registers touch, temperature, and pressure.",
+      "my": "ရုပ်အပေါင်းအစုဖြစ်သော ခန္ဓာကိုယ်နှင့် အတွေ့အထိကို ခံယူသော ကိုယ်အကြည်ဓာတ်။"
+    },
+    "practiceNote": {
+      "vi": "Thân là điểm neo gần gũi nhất của chánh niệm — cảm nhận rõ chạm ngồi, bước chân và phồng xẹp của bụng.",
+      "en": "The body is mindfulness's closest anchor—feel sitting touch, footsteps, and the rising-falling abdomen clearly.",
+      "my": "ထိုင်ထိမှု၊ ခြေလှမ်းမှုနှင့် ဝမ်းဗိုက်ဖောင်းပိန်မှုတို့ကို အခြေပြု၍ ကာယ၌ သတိမြဲစေပါ။"
+    },
+    "patterns": [
+      "Kāya",
+      "kāya",
+      "ကာယ"
+    ]
+  },
+  {
+    "id": "brahma",
+    "pali": "Brahmā",
+    "burmese": "ဗြဟ္မာ",
+    "englishTerm": "Brahmā (sublime celestial being)",
+    "vietnameseTerm": "Phạm thiên",
+    "phoneticEn": "BRAHM-maa",
+    "phoneticVi": "Bram-ma",
+    "phoneticMy": "byan-ma",
+    "category": "insight",
+    "meaning": {
+      "vi": "Phạm thiên — chúng sinh tái sinh ở các cõi Sắc giới và Vô Sắc giới nhờ thành tựu thiền định (jhāna) và Tứ Vô Lượng Tâm.",
+      "en": "A lofty celestial being reborn in the fine-material or formless realms through attaining jhāna absorption.",
+      "my": "ဈာန်သမာပတ်ကြောင့် ရူပဘုံ၊ အရူပဘုံတို့၌ ဖြစ်ပေါ်သော အဆင့်မြင့်ဗြဟ္မာသတ္တဝါ။"
+    },
+    "practiceNote": {
+      "vi": "Dù tuổi thọ Phạm thiên kéo dài hàng ngàn đại kiếp, khi hết phước định vẫn phải rơi vào vòng sinh diệt nếu chưa đắc Thánh đạo.",
+      "en": "Even Brahmā lifespans spanning vast eons eventually end; only the Noble Path secures freedom from rebirth.",
+      "my": "ဗြဟ္မာသက်တမ်း မည်မျှရှည်စေကာမူ အရိယာမဖြစ်သေးလျှင် သံသရာဘေးမှ မလွတ်မြောက်နိုင်သေး။"
+    },
+    "patterns": [
+      "Brahmā",
+      "brahmā",
+      "Brahmās",
+      "brahmās",
+      "Brahma",
+      "brahma",
+      "Brahmas",
+      "brahmas",
+      "ဗြဟ္မာ"
+    ]
+  },
+  {
+    "id": "suddhavasa",
+    "pali": "Suddhāvāsa",
+    "burmese": "သုဒ္ဓါဝါသ",
+    "englishTerm": "Pure Abodes",
+    "vietnameseTerm": "Cõi Tịnh Cư Thiên",
+    "phoneticEn": "sood-daa-VAA-sah",
+    "phoneticVi": "Sút-đa-va-sa",
+    "phoneticMy": "thoke-da-wa-tha",
+    "category": "path",
+    "meaning": {
+      "vi": "Tịnh Cư Thiên — năm cõi Phạm thiên thanh tịnh tối thượng chỉ dành riêng cho bậc Thánh Bất Lai (Anāgāmī) tái sinh và nhập Niết-bàn tại đó.",
+      "en": "The five Pure Abodes — supreme fine-material realms inhabited exclusively by Non-Returners (Anāgāmīs), who attain final liberation there.",
+      "my": "အနာဂါမ်အရိယာပုဂ္ဂိုလ်များသာ ဖြစ်ခွင့်ရှိ၍ ထိုဘုံ၌ပင် ပရိနိဗ္ဗာန်စံရာ ဗြဟ္မာဘုံ ၅ ဘုံ။"
+    },
+    "practiceNote": {
+      "vi": "Bậc Anāgāmī sinh về cõi Tịnh Cư không bao giờ quay lại cõi Dục giới nữa, chứng tỏ sức mạnh đoạn trừ dục ái và sân hận.",
+      "en": "Non-Returners reborn in the Pure Abodes never fall back into sensory craving or lower realms.",
+      "my": "ကာမရာဂနှင့် ဗျာပါဒကို ပယ်ပြီးသော အနာဂါမ်ပုဂ္ဂိုလ်တို့၏ စင်ကြယ်ရာဘုံဖြစ်သည်။"
+    },
+    "patterns": [
+      "Suddhāvāsa",
+      "suddhāvāsa",
+      "Suddhavasa",
+      "suddhavasa",
+      "သုဒ္ဓါဝါသ"
+    ]
+  },
+  {
+    "id": "anagami",
+    "pali": "Anāgāmī",
+    "burmese": "အနာဂါမ်",
+    "englishTerm": "Non-Returner",
+    "vietnameseTerm": "Bậc Bất Lai (A-na-hàm)",
+    "phoneticEn": "ah-naa-GAA-mee",
+    "phoneticVi": "A-na-ga-mi",
+    "phoneticMy": "ah-na-gan",
+    "category": "path",
+    "meaning": {
+      "vi": "Bậc Bất Lai — bậc Thánh quả thứ ba đã đoạn sạch năm hạ phần kiết sử (kể cả dục ái và sân hận), không bao giờ tái sinh trở lại cõi Dục.",
+      "en": "Non-Returner — the third stage of awakening, having completely eradicated the five lower fetters including sensual desire and ill-will.",
+      "my": "ကာမရာဂနှင့် ဗျာပါဒအပါအဝင် အောက်သံယောဇဉ် ၅ ပါးကို အကြွင်းမဲ့ပယ်ပြီး ကာမဘုံသို့ ပြန်မလာတော့သော အရိယာ။"
+    },
+    "practiceNote": {
+      "vi": "Tấm gương bậc Bất Lai nhắc nhở ta rằng sân hận và dục ái hoàn toàn có thể được nhổ tận gốc nhờ tuệ Minh Sát.",
+      "en": "The Non-Returner shows that sensual craving and anger can be completely uprooted through insight.",
+      "my": "ဝိပဿနာကျင့်စဉ်ဖြင့် ဒေါသနှင့် ကာမရာဂကို အမြစ်ပြတ်ပယ်သတ်နိုင်ကြောင်း သတိရအားယူပါ။"
+    },
+    "patterns": [
+      "Anāgāmī",
+      "anāgāmī",
+      "Anāgāmīs",
+      "anāgāmīs",
+      "Anagami",
+      "anagami",
+      "Anagamis",
+      "anagamis",
+      "အနာဂါမ်"
+    ]
+  },
+  {
+    "id": "cakkavala",
+    "pali": "Cakkavāḷa",
+    "burmese": "စကြဝဠာ",
+    "englishTerm": "World-system / Universe",
+    "vietnameseTerm": "Thế giới (Thiết Vi sơn / Vũ trụ)",
+    "phoneticEn": "chahk-kah-VAA-lah",
+    "phoneticVi": "Chắc-ca-va-la",
+    "phoneticMy": "sek-kya-wa-la",
+    "category": "insight",
+    "meaning": {
+      "vi": "Một hệ thế giới hoàn chỉnh (gồm 31 cõi từ địa ngục đến Phạm thiên) trong vô số hệ thế giới của vũ trụ theo vũ trụ luận Phật giáo.",
+      "en": "A complete world-system encompassing the 31 planes of existence within the countless universes of Buddhist cosmology.",
+      "my": "၃၁ ဘုံအပြည့်အစုံပါဝင်သော လောကဓာတ်စကြဝဠာ တစ်ခု။"
+    },
+    "practiceNote": {
+      "vi": "Dù vũ trụ rộng lớn vô biên, toàn bộ thế giới khổ và diệt khổ đều nằm gọn trong tấm thân một sải tay có tưởng và thức này.",
+      "en": "Vast as the cosmos is, the Buddha taught that suffering and its end are found right within this fathom-long body.",
+      "my": "စကြဝဠာမည်မျှကျယ်ဝန်းစေကာမူ ဒုက္ခနှင့် ဒုက္ခချုပ်ရာသည် မိမိ၏ တစ်လံမျှသော ခန္ဓာ၌သာရှိသည်။"
+    },
+    "patterns": [
+      "Cakkavāḷa",
+      "cakkavāḷa",
+      "Cakkavala",
+      "cakkavala",
+      "စကြဝဠာ"
+    ]
+  },
+  {
+    "id": "lokadhatu",
+    "pali": "Lokadhātu",
+    "burmese": "လောကဓာတ်",
+    "englishTerm": "World-element / Cosmic realm",
+    "vietnameseTerm": "Thế giới giới (Vũ trụ giới)",
+    "phoneticEn": "loh-kah-DAA-too",
+    "phoneticVi": "Lô-ca-đa-tu",
+    "phoneticMy": "law-ka-dat",
+    "category": "insight",
+    "meaning": {
+      "vi": "Thế giới giới — cấu trúc vật lý và không gian của một hay muôn ngàn hệ thế giới cũng tuân theo quy luật thành, trụ, hoại, không.",
+      "en": "A world-system or cosmic realm, subject like all conditioned things to formation, persistence, and dissolution.",
+      "my": "ဖြစ်ပေါ်၊ တည်ရှိ၊ ပျက်စီးနေသော လောကစကြဝဠာ အစုအဝေး။"
+    },
+    "practiceNote": {
+      "vi": "Không chỉ thân người mà cả thế giới vũ trụ rộng lớn cũng vô thường, sinh diệt theo nhân duyên.",
+      "en": "Not only human bodies but entire world-systems arise and dissolve under impermanence.",
+      "my": "လောကဓာတ်ကြီးတစ်ခုလုံးပင် အနိစ္စသဘောအတိုင်း ဖြစ်ပျက်နေသည်ကို ဆင်ခြင်ပါ။"
+    },
+    "patterns": [
+      "Lokadhātu",
+      "lokadhātu",
+      "Lokadhatu",
+      "lokadhatu",
+      "လောကဓာတ်"
+    ]
+  },
+  {
+    "id": "koti",
+    "pali": "Koṭi",
+    "burmese": "ကုဋေ",
+    "englishTerm": "Ten million (crore)",
+    "vietnameseTerm": "Mười triệu (Câu-chi)",
+    "phoneticEn": "KOH-tee",
+    "phoneticVi": "Cô-ti",
+    "phoneticMy": "ka-day",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Câu-chi (10 triệu) — đơn vị số lượng lớn thường dùng trong kinh điển Pāli và Miến Điện để diễn tả số lần tâm sinh diệt trong một cái búng tay hay sự rộng lớn của vũ trụ.",
+      "en": "Ten million (one crore) — a classic Pāli numeral used in discourses to illustrate vast spans or the trillions of mind-moments per second.",
+      "my": "တစ်ရာသိန်း (ဆယ်သန်း) — စိတ်၏ ဖြစ်ပျက်မြန်နှုန်းနှင့် လောကအတိုင်းအတာကို ဖော်ပြရာ၌ သုံးသော ကိန်းဂဏန်း။"
+    },
+    "practiceNote": {
+      "vi": "Trong một cái chớp mắt có hàng trăm tỷ sát-na tâm sinh diệt; chánh niệm liên tục giúp ta dần bắt kịp dòng chảy vi tế ấy.",
+      "en": "Billions of mind-moments flash by in the blink of an eye; continuous noting tunes awareness to this rapid stream.",
+      "my": "မျက်စိတစ်မှိတ်အတွင်း ကုဋေတစ်သိန်းမက စိတ်ဖြစ်ပျက်နေပုံကို ဆင်ခြင်၍ သတိမပြတ်ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Koṭi",
+      "koṭi",
+      "Koṭis",
+      "koṭis",
+      "ကုဋေ"
+    ]
+  },
+  {
+    "id": "dhammakatha",
+    "pali": "Dhammakathā",
+    "burmese": "ဓမ္မကထာ",
+    "englishTerm": "Dhamma discourse / Talk on truth",
+    "vietnameseTerm": "Pháp thoại",
+    "phoneticEn": "dahm-mah-kah-THAA",
+    "phoneticVi": "Đăm-ma-ca-tha",
+    "phoneticMy": "da-ma-ka-hta",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Pháp thoại — bài giảng giải chân lý về Giới, Định, Tuệ và con đường giải thoát nhằm khơi sáng chánh kiến cho hành giả.",
+      "en": "A Dhamma discourse — teaching on morality, concentration, wisdom, and liberation that illuminates right view.",
+      "my": "သီလ၊ သမာဓိ၊ ပညာနှင့် နိဗ္ဗာန်ရောက်ကြောင်း တရားတော်ကို ဟောကြားသော တရားစကား။"
+    },
+    "practiceNote": {
+      "vi": "Nghe Pháp thoại với tâm chú tâm và đem ngay lời chỉ dạy vào thực hành trên tọa cụ chính là cách nghe Pháp trọn vẹn nhất.",
+      "en": "Listening attentively to a Dhamma talk and testing it directly on the cushion brings the teaching alive.",
+      "my": "ဓမ္မကထာကို ရိုသေစွာနာယူပြီး ခန္ဓာဉာဏ်ရောက် လက်တွေ့ကျင့်ကြံပါ။"
+    },
+    "patterns": [
+      "Dhammakathā",
+      "dhammakathā",
+      "Dhammakatha",
+      "dhammakatha",
+      "ဓမ္မကထာ"
+    ]
+  },
+  {
+    "id": "sucarita",
+    "pali": "Sucarita",
+    "burmese": "သုစရိုက်",
+    "englishTerm": "Wholesome conduct",
+    "vietnameseTerm": "Thiện hạnh (Thập thiện nghiệp)",
+    "phoneticEn": "soo-chah-REE-tah",
+    "phoneticVi": "Su-cha-ri-ta",
+    "phoneticMy": "thu-sa-yeik",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Thiện hạnh — mười hành vi trong sạch qua thân (3), khẩu (4) và ý (3), xây dựng nền tảng an lạc và dẫn tới thiện thú.",
+      "en": "Wholesome conduct — the ten pure courses of action through body (3), speech (4), and mind (3) leading to peace and fortunate rebirth.",
+      "my": "ကာယကံ ၃ ပါး၊ ဝစီကံ ၄ ပါး၊ မနောကံ ၃ ပါး ဟူသော ကောင်းမြတ်သည့် သုစရိုက်ဆယ်ပါး။"
+    },
+    "practiceNote": {
+      "vi": "Giữ trọn thiện hạnh trong đời sống hằng ngày làm cho tâm không hối hận, dễ đi sâu vào định tuệ khi ngồi thiền.",
+      "en": "Keeping clean wholesome conduct daily leaves the heart free of remorse so meditation settles effortlessly.",
+      "my": "နေ့စဉ်ဘဝ၌ သုစရိုက်တရားကို စောင့်ထိန်းခြင်းသည် သမာဓိဖြစ်စေသော အကောင်းဆုံးအခြေခံဖြစ်သည်။"
+    },
+    "patterns": [
+      "Sucarita",
+      "sucarita",
+      "သုစရိုက်"
+    ]
+  },
+  {
+    "id": "duccarita",
+    "pali": "Duccarita",
+    "burmese": "ဒုစရိုက်",
+    "englishTerm": "Unwholesome conduct / Misconduct",
+    "vietnameseTerm": "Ác hạnh (Thập ác nghiệp)",
+    "phoneticEn": "doot-chah-REE-tah",
+    "phoneticVi": "Đút-cha-ri-ta",
+    "phoneticMy": "du-sa-yeik",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Ác hạnh — mười hành vi bất thiện qua thân, khẩu, ý (sát sinh, trộm cắp, tà dâm, nói dối, tham lam, sân độc, tà kiến) gây khổ đau và đọa xứ.",
+      "en": "Unwholesome conduct — the ten harmful actions of body, speech, and mind that torment oneself and others and lead to woeful realms.",
+      "my": "အပါယ်သို့ ပို့ဆောင်တတ်သော ကာယ၊ ဝစီ၊ မနော မကောင်းမှု ဒုစရိုက်ဆယ်ပါး။"
+    },
+    "practiceNote": {
+      "vi": "Tàm (hiri) và Quý (ottappa) là đôi vệ sĩ ngăn chặn ác hạnh ngay từ trong ý nghĩ trước khi phát ra thân khẩu.",
+      "en": "Moral shame (hiri) and moral dread (ottappa) stop misconduct in thought before it spills into speech or deed.",
+      "my": "ဟိရိဩတ္တပ္ပဖြင့် ဒုစရိုက်အမှုတို့ကို စိတ်အတွင်းမှပင် ကြိုတင်တားဆီးရှောင်ကြဉ်ပါ။"
+    },
+    "patterns": [
+      "Duccarita",
+      "duccarita",
+      "ဒုစရိုက်"
+    ]
+  },
+  {
+    "id": "ahirika",
+    "pali": "Ahirika",
+    "burmese": "အဟိရိက",
+    "englishTerm": "Moral shamelessness",
+    "vietnameseTerm": "Vô tàm",
+    "phoneticEn": "ah-hee-REE-kah",
+    "phoneticVi": "A-hi-ri-ca",
+    "phoneticMy": "ah-hi-ri-ka",
+    "category": "mind",
+    "meaning": {
+      "vi": "Vô tàm — tâm sở bất thiện không biết ghê tởm hay hổ thẹn trước việc ác, luôn có mặt trong mọi tâm bất thiện.",
+      "en": "Moral shamelessness — lack of inner disgust or conscience toward unwholesome actions, present in every unwholesome mind-state.",
+      "my": "မကောင်းမှုဒုစရိုက်ကို ပြုရန် မရှက်ခြင်း — အကုသိုလ်စိတ်တိုင်း၌ ယှဉ်သော စေတသိက်။"
+    },
+    "practiceNote": {
+      "vi": "Tôn trọng phẩm giá của chính mình trong từng hành vi kín đáo là cách chuyển hóa vô tàm thành hiri.",
+      "en": "Honoring your own integrity even when nobody is watching transforms shamelessness into moral conscience.",
+      "my": "မည်သူမျှမမြင်သည့်တိုင် မိမိကိုယ်ကို လေးစား၍ မကောင်းမှုကို ရှက်ကြောက်ရှောင်ကြဉ်ပါ။"
+    },
+    "patterns": [
+      "Ahirika",
+      "ahirika",
+      "အဟိရိက"
+    ]
+  },
+  {
+    "id": "anottappa",
+    "pali": "Anottappa",
+    "burmese": "အနောတ္တပ္ပ",
+    "englishTerm": "Moral recklessness",
+    "vietnameseTerm": "Vô quý",
+    "phoneticEn": "ah-noht-TAHP-pah",
+    "phoneticVi": "A-nốt-tắp-pa",
+    "phoneticMy": "ah-naw-tap-pa",
+    "category": "mind",
+    "meaning": {
+      "vi": "Vô quý — tâm sở bất thiện không biết ghê sợ hậu quả khổ đau của ác nghiệp, giống như con thiêu thân lao vào lửa.",
+      "en": "Moral recklessness — fearlessness toward the painful consequences of unwholesome kamma, like a moth rushing into flame.",
+      "my": "မကောင်းမှု၏ အကျိုးဆက်ကို မကြောက်လန့်ခြင်း — အကုသိုလ်စိတ်တိုင်း၌ ယှဉ်သော စေတသိက်။"
+    },
+    "practiceNote": {
+      "vi": "Quán chiếu rõ quả khổ lâu dài của một phút buông lung giúp nuôi dưỡng lòng ghê sợ tội lỗi (ottappa).",
+      "en": "Reflecting honestly on the long fallout of careless actions awakens healthy moral dread.",
+      "my": "အကုသိုလ်၏ ဆိုးကျိုးကို ဆင်ခြင်ခြင်းဖြင့် အနောတ္တပ္ပကို ပယ်၍ ဩတ္တပ္ပကို မွေးမြူပါ။"
+    },
+    "patterns": [
+      "Anottappa",
+      "anottappa",
+      "အနောတ္တပ္ပ"
+    ]
+  },
+  {
+    "id": "uddhacca",
+    "pali": "Uddhacca",
+    "burmese": "ဥဒ္ဓစ္စ",
+    "englishTerm": "Restlessness / Agitation",
+    "vietnameseTerm": "Trạo cử",
+    "phoneticEn": "ood-DAHT-chah",
+    "phoneticVi": "Út-đắc-cha",
+    "phoneticMy": "oke-dat-sa",
+    "category": "mind",
+    "meaning": {
+      "vi": "Trạo cử — sự xao động, bất an khiến tâm tán loạn không thể yên định trên đối tượng; một trong năm triền cái và mười kiết sử.",
+      "en": "Restlessness — mental agitation that scatters attention and prevents stillness; one of the five hindrances and ten fetters.",
+      "my": "စိတ်မတည်ငြိမ်ဘဲ ပျံ့လွင့်လှုပ်ရှားနေခြင်း — နီဝရဏတရားတစ်ပါး။"
+    },
+    "practiceNote": {
+      "vi": "Đừng gồng mình đánh đuổi tâm phóng dật; cứ nhẹ nhàng ghi nhận 'phóng tâm, bồn chồn' cho đến khi sóng lắng.",
+      "en": "Do not fight restlessness angrily; simply note 'restless, wandering' until the ripples subside on their own.",
+      "my": "စိတ်ပျံ့လွင့်မှုကို ဒေါသဖြင့်မတိုက်ဘဲ 'ပျံ့လွင့်တယ်' ဟု အေးအေးဆေးဆေး သိမှတ်ပါ။"
+    },
+    "patterns": [
+      "Uddhacca",
+      "uddhacca",
+      "ဥဒ္ဓစ္စ"
+    ]
+  },
+  {
+    "id": "kukkucca",
+    "pali": "Kukkucca",
+    "burmese": "ကုက္ကုစ္စ",
+    "englishTerm": "Remorse / Worry",
+    "vietnameseTerm": "Hối quá (Trạo hối)",
+    "phoneticEn": "kook-KOOT-chah",
+    "phoneticVi": "Cúc-cút-cha",
+    "phoneticMy": "koke-koke-sa",
+    "category": "mind",
+    "meaning": {
+      "vi": "Hối quá — sự dằn vặt, ăn năn bất thiện về lỗi lầm đã lỡ làm hoặc việc thiện chưa kịp làm, làm tâm nặng nề và chướng ngại thiền định.",
+      "en": "Remorse and worry — unwholesome brooding over past misdeeds or neglected good deeds, hindering serenity and insight.",
+      "my": "ပြုပြီးသော အကုသိုလ်နှင့် မပြုလိုက်ရသော ကုသိုလ်တို့အပေါ် ပူပန်နောင်တရခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Thay vì chìm trong tự trách, hãy quyết tâm giữ giới trong sạch từ phút này và ghi nhận 'lo lắng, hối tiếc' để buông.",
+      "en": "Instead of brooding in guilt, resolve to act cleanly from now on and note 'worrying' until it passes.",
+      "my": "အတိတ်အမှားကို ပူပန်မနေဘဲ ယခုမှစ၍ ကောင်းမှုပြုမည်ဟု ဆုံးဖြတ်ကာ ပူပန်စိတ်ကို ရှုမှတ်ပယ်ပါ။"
+    },
+    "patterns": [
+      "Kukkucca",
+      "kukkucca",
+      "ကုက္ကုစ္စ"
+    ]
+  },
+  {
+    "id": "thina-middha",
+    "pali": "Thīna-middha",
+    "burmese": "ထိနမိဒ္ဓ",
+    "englishTerm": "Sloth and torpor",
+    "vietnameseTerm": "Hôn trầm thụy miên",
+    "phoneticEn": "THEE-nah MID-dah",
+    "phoneticVi": "Thi-na mít-đa",
+    "phoneticMy": "hti-na meik-da",
+    "category": "mind",
+    "meaning": {
+      "vi": "Hôn trầm thụy miên — sự trì trệ, lười biếng và buồn ngủ nặng nề của tâm lẫn tâm sở; một trong năm triền cái che mờ chánh niệm.",
+      "en": "Sloth and torpor — heaviness, lethargy, and drowsiness of mind and mental factors; one of the five hindrances.",
+      "my": "စိတ်နှင့် စေတသိက်တို့ လေးလံထိုင်းမှိုင်းငိုက်မျဉ်းခြင်း — နီဝရဏတရားတစ်ပါး။"
+    },
+    "practiceNote": {
+      "vi": "Khi buồn ngủ kéo tới, hãy ghi nhận rõ 'buồn ngủ, nặng nề', điều chỉnh lưng thẳng, mở mắt nhẹ hoặc chuyển sang đi kinh hành.",
+      "en": "When drowsiness sets in, note 'sleepy, heavy', straighten the posture, open the eyes slightly, or switch to walking.",
+      "my": "ငိုက်မျဉ်းလာလျှင် 'ငိုက်တယ်' ဟု ကြိုးစားမှတ်ပါ၊ ခါးမတ်၍ သို့မဟုတ် စင်္ကြံလျှောက်၍ ဝီရိယမြှင့်ပါ။"
+    },
+    "patterns": [
+      "Thīna-middha",
+      "thīna-middha",
+      "Thina-middha",
+      "thina-middha",
+      "ထိနမိဒ္ဓ"
+    ]
+  },
+  {
+    "id": "macchariya",
+    "pali": "Macchariya",
+    "burmese": "မစ္ဆရိယ",
+    "englishTerm": "Stinginess / Avarice",
+    "vietnameseTerm": "San tham (Bỏn xẻn)",
+    "phoneticEn": "maht-chah-REE-yah",
+    "phoneticVi": "Mắt-cha-ri-ya",
+    "phoneticMy": "meik-hsa-ri-ya",
+    "category": "mind",
+    "meaning": {
+      "vi": "San tham — tâm sở bất thiện thuộc phần sân, ích kỷ không muốn chia sẻ tài sản, lợi lộc hay sự tôn kính với người khác.",
+      "en": "Stinginess or avarice — narrow possessiveness unwilling to share possessions, gains, or good fortune with others.",
+      "my": "မိမိ၏ စည်းစိမ်ဥစ္စာနှင့် အကျိုးကျေးဇူးကို သူတစ်ပါးနှင့် မမျှဝေလိုသော ဝန်တိုမှု။"
+    },
+    "practiceNote": {
+      "vi": "Tập thực hành bố thí (dāna) và tùy hỷ niềm vui người khác giúp mở rộng trái tim, làm tan chảy tâm bỏn xẻn.",
+      "en": "Practicing generosity and rejoicing in others' good fortune melts away stinginess.",
+      "my": "ဒါနပြုခြင်းနှင့် သူတစ်ပါးအကျိုးကို ဝမ်းမြောက်ခြင်းဖြင့် မစ္ဆရိယကို ပယ်ဖျောက်နိုင်သည်။"
+    },
+    "patterns": [
+      "Macchariya",
+      "macchariya",
+      "မစ္ဆရိယ"
+    ]
+  },
+  {
+    "id": "sugati",
+    "pali": "Sugati",
+    "burmese": "သုဂတိ",
+    "englishTerm": "Fortunate destination / Happy realm",
+    "vietnameseTerm": "Thiện thú",
+    "phoneticEn": "soo-GAH-tee",
+    "phoneticVi": "Su-ga-ti",
+    "phoneticMy": "thu-ga-ti",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Thiện thú — các cõi tái sinh an lành (cõi người, cõi trời và cõi Phạm thiên) có điều kiện thuận lợi để gặp Chánh Pháp và tu tập.",
+      "en": "A fortunate destination — happy planes of rebirth (human, heavenly, and Brahmā realms) resulting from wholesome kamma.",
+      "my": "ကုသိုလ်ကံကြောင့် ရောက်ရှိရသော လူ၊ နတ်၊ ဗြဟ္မာ ဟူသော ကောင်းမြတ်သည့်ဘုံဘဝများ။"
+    },
+    "practiceNote": {
+      "vi": "Đang được làm người và gặp Giáo Pháp là quả lành hiếm quý của thiện thú — đừng để trôi qua vô ích.",
+      "en": "Human birth with access to the Dhamma is a rare fortunate realm—use it wisely for practice.",
+      "my": "လူ့ဘဝနှင့် သာသနာကြုံခိုက် အချည်းနှီးမဖြစ်စေဘဲ မဂ်ဖိုလ်ရအောင် ကြိုးစားအားထုတ်ပါ။"
+    },
+    "patterns": [
+      "Sugati",
+      "sugati",
+      "သုဂတိ"
+    ]
+  },
+  {
+    "id": "duggati",
+    "pali": "Duggati",
+    "burmese": "ဒုဂ္ဂတိ",
+    "englishTerm": "Woeful destination / Unhappy realm",
+    "vietnameseTerm": "Ác thú",
+    "phoneticEn": "doog-GAH-tee",
+    "phoneticVi": "Đúc-ga-ti",
+    "phoneticMy": "doke-ga-ti",
+    "category": "insight",
+    "meaning": {
+      "vi": "Ác thú — bốn cõi khổ (địa ngục, súc sinh, ngạ quỷ, a-tu-la) là nơi quả ác nghiệp chín muồi đầy đau khổ và rất khó tu hành.",
+      "en": "A woeful destination — the four unhappy realms (hell, animal, hungry ghost, asura) where unwholesome kamma ripens in suffering.",
+      "my": "အကုသိုလ်ကံကြောင့် ကျရောက်ရသော အပါယ်လေးဘုံ ဟူသည့် ဆင်းရဲရာဘုံများ။"
+    },
+    "practiceNote": {
+      "vi": "Chứng đắc Sơ quả Dự Lưu (Sotāpanna) là cách duy nhất đóng vĩnh viễn cánh cửa bốn cõi ác thú.",
+      "en": "Attaining Stream-Entry (Sotāpanna) is the only way to close the doors of the woeful realms forever.",
+      "my": "သောတာပန်တည်မှသာ ဒုဂ္ဂတိအပါယ်တံခါးကို ထာဝရပိတ်နိုင်မည်ဖြစ်၍ မပြတ်အားထုတ်ပါ။"
+    },
+    "patterns": [
+      "Duggati",
+      "duggati",
+      "ဒုဂ္ဂတိ"
+    ]
+  },
+  {
+    "id": "lokadhamma",
+    "pali": "Lokadhamma",
+    "burmese": "လောကဓံ",
+    "englishTerm": "Eight worldly conditions",
+    "vietnameseTerm": "Bát phong (Tám pháp thế gian)",
+    "phoneticEn": "loh-kah-DAHM-mah",
+    "phoneticVi": "Lô-ca-đăm-ma",
+    "phoneticMy": "law-ka-dan",
+    "category": "insight",
+    "meaning": {
+      "vi": "Pháp thế gian (Bát phong) — tám cảnh thăng trầm xoay vần trong đời sống: được-mất, khen-chê, danh-nhục, lạc-khổ.",
+      "en": "The eight worldly winds — gain and loss, fame and disrepute, praise and blame, pleasure and pain that constantly cycle through life.",
+      "my": "လာဘ်ရခြင်း-မရခြင်း၊ အခြံအရံရှိ-မရှိ၊ ကဲ့ရဲ့-ချီးမွမ်း၊ ချမ်းသာ-ဆင်းရဲ ဟူသော လောကဓံရှစ်ပါး။"
+    },
+    "practiceNote": {
+      "vi": "Khi gặp được hay mất, khen hay chê, nhìn rõ cả hai đều vô thường giúp tâm đứng vững bình thản giữa sóng gió.",
+      "en": "Meeting praise or blame, gain or loss as passing impermanent weather keeps the mind steady and unshaken.",
+      "my": "လောကဓံအကောင်းအဆိုး ကြုံတိုင်း မမြဲသောသဘောဟု ရှုမြင်၍ စိတ်မတုန်လှုပ်အောင် နေထိုင်ပါ။"
+    },
+    "patterns": [
+      "Lokadhamma",
+      "lokadhamma",
+      "Lokadhammas",
+      "lokadhammas",
+      "လောကဓံ"
+    ]
+  },
+  {
+    "id": "sacca",
+    "pali": "Sacca",
+    "burmese": "သစ္စာ",
+    "englishTerm": "Truth / Noble Truth",
+    "vietnameseTerm": "Sự thật (Đế / Chân lý)",
+    "phoneticEn": "SAHT-chah",
+    "phoneticVi": "Sắt-cha",
+    "phoneticMy": "thit-sa",
+    "category": "path",
+    "meaning": {
+      "vi": "Chân lý (Đế) — sự thật không biến đổi, đặc biệt chỉ Tứ Diệu Đế (Khổ, Tập, Diệt, Đạo) và hạnh chân thật (Sacca-pāramī).",
+      "en": "Truth — unchanging reality, especially the Four Noble Truths (Suffering, Origin, Cessation, Path) and the perfection of truthfulness.",
+      "my": "မဖောက်မပြန် မှန်ကန်သောတရား — အထူးသဖြင့် အရိယသစ္စာလေးပါးနှင့် မှန်ကန်စွာပြောဆိုခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Chân lý Tứ Diệu Đế không phải để thuộc lòng mà để thể nghiệm: hiểu Khổ, đoạn Tập, chứng Diệt và tu Đạo.",
+      "en": "The Four Noble Truths are tasks to live: comprehend suffering, let go of craving, realize cessation, cultivate the path.",
+      "my": "သစ္စာလေးပါးကို စာတွေ့မျှမဟုတ်ဘဲ ခန္ဓာ၌ ကိုယ်တိုင်သိမြင်အောင် ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Sacca",
+      "sacca",
+      "သစ္စာ"
+    ]
+  },
+  {
+    "id": "lakkhana",
+    "pali": "Lakkhaṇa",
+    "burmese": "လက္ခဏာ",
+    "englishTerm": "Characteristic / mark",
+    "vietnameseTerm": "Tướng trạng (Đặc tướng)",
+    "phoneticEn": "lahk-KAH-nah",
+    "phoneticVi": "Lắc-kha-na",
+    "phoneticMy": "let-kha-na",
+    "category": "insight",
+    "meaning": {
+      "vi": "Tướng trạng hay đặc tính của các pháp — bao gồm đặc tướng riêng (sabhāva-lakkhaṇa) và ba tướng chung (tilakkhaṇa: vô thường, khổ, vô ngã).",
+      "en": "Characteristic or mark of phenomena — either an individual intrinsic trait or the three universal marks (impermanence, suffering, non-self).",
+      "my": "တရားသဘောတို့၏ ကိုယ်ပိုင်လက္ခဏာနှင့် အနိစ္စ၊ ဒုက္ခ၊ အနတ္တ ဟူသော သာမညလက္ခဏာ။"
+    },
+    "practiceNote": {
+      "vi": "Quan sát trực tiếp đặc tướng nóng-lạnh, cứng-mềm đang đổi thay từng sát-na để tuệ minh sát tự thấy rõ tam tướng.",
+      "en": "Observe direct traits like heat, hardness, or tension shifting moment by moment so universal marks become self-evident.",
+      "my": "ပူခြင်း၊ မာခြင်း စသော ကိုယ်ပိုင်လက္ခဏာကို ရှုမှတ်ခြင်းဖြင့် အနိစ္စစသော လက္ခဏာရေးသုံးပါး ထင်ရှားလာမည်။"
+    },
+    "patterns": [
+      "Lakkhaṇa",
+      "lakkhaṇa",
+      "Lakkhaṇā",
+      "lakkhaṇā",
+      "Lakkhana",
+      "lakkhana",
+      "လက္ခဏာ"
+    ]
+  },
+  {
+    "id": "atta",
+    "pali": "Attā",
+    "burmese": "အတ္တ",
+    "englishTerm": "Self / ego / soul",
+    "vietnameseTerm": "Tự ngã (Bản ngã)",
+    "phoneticEn": "aht-TAA",
+    "phoneticVi": "Át-ta",
+    "phoneticMy": "at-ta",
+    "category": "insight",
+    "meaning": {
+      "vi": "Tự ngã — quan niệm sai lầm cho rằng có một linh hồn hay cái ta thường hằng, tự chủ và điều khiển được thân tâm.",
+      "en": "Self or soul — the mistaken view that an enduring, autonomous owner controls body and mind.",
+      "my": "ခန္ဓာကိုယ်ကို ပိုင်ဆိုင်အုပ်စိုးသော အသက်ကောင်၊ ငါဟူသော အယူအဆ။"
+    },
+    "practiceNote": {
+      "vi": "Mỗi khi thân đau hay tâm khởi niệm ngoài ý muốn, hãy nhận ra thân tâm vận hành theo duyên, không có cái ta làm chủ.",
+      "en": "Whenever pain or thoughts arise uninvited, recognize how mind and body run by conditions with no owner in charge.",
+      "my": "နာကျင်ခြင်း၊ စိတ်ကူးခြင်းတို့သည် မိမိအလိုသို့မလိုက်ကြောင်း သိမြင်ကာ အတ္တစွဲကို ဖြုတ်ပါ။"
+    },
+    "patterns": [
+      "Attā",
+      "attā",
+      "Atta",
+      "atta",
+      "အတ္တ"
+    ]
+  },
+  {
+    "id": "dana",
+    "pali": "Dāna",
+    "burmese": "ဒါန",
+    "englishTerm": "Generosity / giving",
+    "vietnameseTerm": "Bố thí",
+    "phoneticEn": "DAA-nah",
+    "phoneticVi": "Đa-na",
+    "phoneticMy": "da-na",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Bố thí — hạnh xả ly, san sẻ tài vật, thời gian hay Chánh pháp bằng tâm hoan hỷ, giúp làm mỏng dần tham ái và ích kỷ.",
+      "en": "Generosity or giving — joyful letting go of material support, effort, or Dhamma to weaken greed and self-centeredness.",
+      "my": "လောဘကို ပယ်ခွာ၍ ဝမ်းမြောက်ကြည်လင်စွာ ပေးကမ်းစွန့်ကြဲခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Thực hành bố thí với tâm buông bỏ chấp thủ và hồi hướng đến giải thoát (Nibbāna), không cầu danh lợi.",
+      "en": "Give with a spirit of release aimed toward liberation (Nibbāna) rather than status or reward.",
+      "my": "နိဗ္ဗာန်ကို ရည်မှန်း၍ စွန့်လွှတ်သောစိတ်ဖြင့် ဒါနကုသိုလ်ကို ပြုလုပ်ပါ။"
+    },
+    "patterns": [
+      "Dāna",
+      "dāna",
+      "Dana",
+      "dana",
+      "ဒါန"
+    ]
+  },
+  {
+    "id": "upekkha",
+    "pali": "Upekkhā",
+    "burmese": "ဥပေက္ခာ",
+    "englishTerm": "Equanimity",
+    "vietnameseTerm": "Tâm Xả (Bình thản)",
+    "phoneticEn": "oo-pehk-KHAA",
+    "phoneticVi": "U-pếc-kha",
+    "phoneticMy": "u-pet-kha",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Tâm xả — sự quân bình sáng suốt, không tham đắm khi gặp thuận cảnh và không sân hận khi gặp nghịch cảnh; là một trong Tứ Vô Lượng Tâm và Thất Giác Chi.",
+      "en": "Equanimity — clear-eyed mental balance that neither grasps pleasant states nor resists unpleasant ones; a Brahma-vihāra and Enlightenment Factor.",
+      "my": "ချစ်ခြင်းမုန်းခြင်း အစွန်းနှစ်ဖက်မှ လွတ်၍ အလယ်အလတ် ညီမျှစွာ ရှုမြင်သော တရား။"
+    },
+    "practiceNote": {
+      "vi": "Xả không phải thờ ơ lạnh nhạt mà là thấy rõ nhân quả và vô thường nên tâm vững chãi, không chao đảo.",
+      "en": "Equanimity is not cold indifference; it is steady clarity rooted in seeing kamma and impermanence.",
+      "my": "ဥပေက္ခာသည် လျစ်လျူရှုခြင်းမဟုတ်၊ အမှန်တရားကို ဉာဏ်ဖြင့် ညီမျှစွာ ရှုမြင်ခြင်းဖြစ်သည်။"
+    },
+    "patterns": [
+      "Upekkhā",
+      "upekkhā",
+      "Upekkha",
+      "upekkha",
+      "ဥပေက္ခာ"
+    ]
+  },
+  {
+    "id": "parami",
+    "pali": "Pāramī",
+    "burmese": "ပါရမီ",
+    "englishTerm": "Spiritual perfection",
+    "vietnameseTerm": "Ba-la-mật",
+    "phoneticEn": "PAA-rah-mee",
+    "phoneticVi": "Pa-ra-mi",
+    "phoneticMy": "pa-ra-mi",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Ba-la-mật — mười phẩm hạnh cao thượng (bố thí, trì giới, xuất ly, trí tuệ, tinh tấn, nhẫn nại, chân thật, quyết định, tâm từ, tâm xả) đưa hành giả vượt qua bờ luân hồi.",
+      "en": "The ten spiritual perfections (generosity, virtue, renunciation, wisdom, energy, patience, truthfulness, resolve, loving-kindness, equanimity) that carry one across saṃsāra.",
+      "my": "သံသရာမှ လွတ်မြောက်စေသော ဒါန၊ သီလ စသည့် မြင့်မြတ်သော ပါရမီဆယ်ပါး။"
+    },
+    "practiceNote": {
+      "vi": "Mỗi giờ ngồi thiền kiên trì ghi nhận cơn đau và vọng tưởng chính là đang vun bồi trọn vẹn nhiều pháp Ba-la-mật cùng lúc.",
+      "en": "Each patient sitting of noting discomfort and wandering thoughts quietly ripens several perfections at once.",
+      "my": "ဝေဒနာနှင့် စိတ်ပျံ့လွင့်မှုကို သည်းခံရှုမှတ်ခြင်းသည် ပါရမီများကို တစ်ပြိုင်နက် ဖြည့်ဆည်းခြင်းဖြစ်သည်။"
+    },
+    "patterns": [
+      "Pāramī",
+      "pāramī",
+      "Pāramīs",
+      "pāramīs",
+      "Parami",
+      "parami",
+      "ပါရမီ"
+    ]
+  },
+  {
+    "id": "samma-ditthi",
+    "pali": "Sammā-diṭṭhi",
+    "burmese": "သမ္မာဒိဋ္ဌိ",
+    "englishTerm": "Right View",
+    "vietnameseTerm": "Chánh Kiến",
+    "phoneticEn": "sahm-MAA DEET-tee",
+    "phoneticVi": "Săm-ma đít-thi",
+    "phoneticMy": "than-ma deit-hti",
+    "category": "path",
+    "meaning": {
+      "vi": "Chánh Kiến — chi đầu tiên của Bát Chánh Đạo: thấy biết chân chánh về nhân quả nghiệp báo, Tứ Diệu Đế và bản chất vô thường, khổ, vô ngã của danh sắc.",
+      "en": "Right View — the first factor of the Noble Eightfold Path: clear understanding of kamma, the Four Noble Truths, and the three marks of existence.",
+      "my": "မဂ္ဂင်ရှစ်ပါး၏ ပထမအင်္ဂါ — ကံ-ကံ၏အကျိုးနှင့် သစ္စာလေးပါးကို မှန်ကန်စွာ သိမြင်ခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Chánh kiến là người dẫn đường: trước khi ngồi thiền, hãy xác lập cái thấy đúng rằng ta chỉ quan sát danh sắc sinh diệt chứ không tìm kiếm cái ta.",
+      "en": "Right View leads the path: begin every sitting knowing you are observing conditioned mind-matter, not building a self.",
+      "my": "ရှုမှတ်တိုင်း ရုပ်နာမ်သဘောမျှသာဖြစ်ကြောင်း သမ္မာဒိဋ္ဌိဉာဏ်ဖြင့် ဦးဆောင်ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Sammā-diṭṭhi",
+      "sammā-diṭṭhi",
+      "Sammādiṭṭhi",
+      "sammādiṭṭhi",
+      "Samma-ditthi",
+      "samma-ditthi",
+      "သမ္မာဒိဋ္ဌိ"
+    ]
+  },
+  {
+    "id": "samma-sankappa",
+    "pali": "Sammā-saṅkappa",
+    "burmese": "သမ္မာသင်္ကပ္ပ",
+    "englishTerm": "Right Intention / Thought",
+    "vietnameseTerm": "Chánh Tư Duy",
+    "phoneticEn": "sahm-MAA sahng-KAHP-pah",
+    "phoneticVi": "Săm-ma xăng-cắp-pa",
+    "phoneticMy": "than-ma thin-kap-pa",
+    "category": "path",
+    "meaning": {
+      "vi": "Chánh Tư Duy — suy nghĩ hướng về ly dục (nekkhamma), không sân hận (abyāpāda) và không làm hại (avihiṃsā); hướng tâm thẳng vào đề mục thiền quán.",
+      "en": "Right Intention — thoughts of renunciation, non-ill-will, and harmlessness; aiming the mind cleanly onto the meditation object.",
+      "my": "ကာမမှလွတ်မြောက်လိုခြင်း၊ မေတ္တာ၊ ကရုဏာနှင့် ယှဉ်သော မှန်ကန်သည့် အကြံအစည်။"
+    },
+    "practiceNote": {
+      "vi": "Trong lúc hành thiền, hướng tâm nhẹ nhàng đặt đúng lên cảm giác phồng-xẹp hay bước chân chính là thực hành Chánh Tư Duy.",
+      "en": "Gently aiming awareness onto the rising-falling breath or stepping foot directly cultivates Right Intention.",
+      "my": "ရှုမှတ်စရာ အာရုံပေါ်သို့ စိတ်ကို တည့်မတ်စွာ တင်ပေးခြင်းသည် သမ္မာသင်္ကပ္ပဖြစ်သည်။"
+    },
+    "patterns": [
+      "Sammā-saṅkappa",
+      "sammā-saṅkappa",
+      "Sammāsaṅkappa",
+      "sammāsaṅkappa",
+      "Samma-sankappa",
+      "samma-sankappa",
+      "သမ္မာသင်္ကပ္ပ"
+    ]
+  },
+  {
+    "id": "samma-vaca",
+    "pali": "Sammā-vācā",
+    "burmese": "သမ္မာဝါစာ",
+    "englishTerm": "Right Speech",
+    "vietnameseTerm": "Chánh Ngữ",
+    "phoneticEn": "sahm-MAA VAA-chaa",
+    "phoneticVi": "Săm-ma va-cha",
+    "phoneticMy": "than-ma wa-sa",
+    "category": "path",
+    "meaning": {
+      "vi": "Chánh Ngữ — tránh nói dối, nói chia rẽ, nói lời thô ác và nói nhảm vô ích; chỉ nói lời chân thật, hòa hợp và lợi ích.",
+      "en": "Right Speech — abstaining from falsehood, divisive talk, harsh words, and idle chatter; speaking truthfully and kindly.",
+      "my": "မုသား၊ ကုန်းတိုက်၊ ကြမ်းတမ်း၊ အကျိုးမဲ့စကားတို့မှ ရှောင်ကြဉ်၍ မှန်ကန်စွာ ပြောဆိုခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Giữ tịnh khẩu trong khóa thiền giúp tâm lắng dịu nhanh chóng và bảo vệ năng lượng chánh niệm không bị rò rỉ.",
+      "en": "Keeping noble silence on retreat protects mindfulness and lets the mind settle rapidly.",
+      "my": "တရားစခန်း၌ စကားမပြောဘဲ နေခြင်းသည် သမ္မာဝါစာကို စောင့်ထိန်းပြီး သတိအားကောင်းစေသည်။"
+    },
+    "patterns": [
+      "Sammā-vācā",
+      "sammā-vācā",
+      "Sammāvācā",
+      "sammāvācā",
+      "Samma-vaca",
+      "samma-vaca",
+      "သမ္မာဝါစာ"
+    ]
+  },
+  {
+    "id": "samma-kammanta",
+    "pali": "Sammā-kammanta",
+    "burmese": "သမ္မာကမ္မန္တ",
+    "englishTerm": "Right Action",
+    "vietnameseTerm": "Chánh Nghiệp",
+    "phoneticEn": "sahm-MAA kahm-MAHN-tah",
+    "phoneticVi": "Săm-ma căm-măn-ta",
+    "phoneticMy": "than-ma kan-man-ta",
+    "category": "path",
+    "meaning": {
+      "vi": "Chánh Nghiệp — hành động thân trong sạch: không sát sanh, không trộm cắp và không tà hạnh, làm nền tảng vững chắc cho định và tuệ.",
+      "en": "Right Action — ethical bodily conduct: abstaining from killing, stealing, and sexual misconduct as the ground for stillness and insight.",
+      "my": "သူ့အသက်သတ်ခြင်း၊ ခိုးယူခြင်း၊ ကာမေသုမိစ္ဆာစာရတို့မှ ရှောင်ကြဉ်သော မှန်ကန်သည့် ကိုယ်အမူအရာ။"
+    },
+    "practiceNote": {
+      "vi": "Đời sống không làm tổn hại ai giúp lương tâm trong sáng, không bị hối hận quấy nhiễu khi ngồi xuống hành thiền.",
+      "en": "Blameless daily conduct keeps the conscience clear so remorse never disturbs meditation.",
+      "my": "ကိုယ်အမူအရာ စင်ကြယ်မှသာ တရားထိုင်သည့်အခါ နောင်တကင်း၍ စိတ်တည်ငြိမ်နိုင်မည်။"
+    },
+    "patterns": [
+      "Sammā-kammanta",
+      "sammā-kammanta",
+      "Sammākammanta",
+      "sammākammanta",
+      "Samma-kammanta",
+      "samma-kammanta",
+      "သမ္မာကမ္မန္တ"
+    ]
+  },
+  {
+    "id": "samma-ajiva",
+    "pali": "Sammā-ājīva",
+    "burmese": "သမ္မာအာဇီဝ",
+    "englishTerm": "Right Livelihood",
+    "vietnameseTerm": "Chánh Mạng",
+    "phoneticEn": "sahm-MAA aa-JEE-vah",
+    "phoneticVi": "Săm-ma a-gi-va",
+    "phoneticMy": "than-ma a-zi-wa",
+    "category": "path",
+    "meaning": {
+      "vi": "Chánh Mạng — nuôi sống bản thân bằng nghề nghiệp lương thiện, không lừa đảo và không buôn bán những thứ gây tổn hại chúng sanh.",
+      "en": "Right Livelihood — earning a living honestly without deceit or trades that harm living beings.",
+      "my": "သူတစ်ပါးကို မထိခိုက်စေဘဲ တရားသဖြင့် အသက်မွေးဝမ်းကျောင်းပြုခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Mưu sinh chân chính giúp từng bữa ăn và đời sống hàng ngày trở thành trợ duyên thanh tịnh cho con đường tu tập.",
+      "en": "Honest livelihood turns daily work itself into a clean support for spiritual practice.",
+      "my": "စင်ကြယ်သော အသက်မွေးမှုသည် တရားအားထုတ်မှုအတွက် အခြေခံအထောက်အပံ့ကောင်းဖြစ်သည်။"
+    },
+    "patterns": [
+      "Sammā-ājīva",
+      "sammā-ājīva",
+      "Sammāājīva",
+      "sammāājīva",
+      "Samma-ajiva",
+      "samma-ajiva",
+      "သမ္မာအာဇီဝ"
+    ]
+  },
+  {
+    "id": "samma-vayama",
+    "pali": "Sammā-vāyāma",
+    "burmese": "သမ္မာဝါယာမ",
+    "englishTerm": "Right Effort",
+    "vietnameseTerm": "Chánh Tinh Tấn",
+    "phoneticEn": "sahm-MAA vaa-YAA-mah",
+    "phoneticVi": "Săm-ma va-ya-ma",
+    "phoneticMy": "than-ma wa-ya-ma",
+    "category": "path",
+    "meaning": {
+      "vi": "Chánh Tinh Tấn — nỗ lực chân chánh ngăn ác chưa sinh, diệt ác đã sinh, phát khởi thiện chưa sinh và tăng trưởng thiện đã sinh.",
+      "en": "Right Effort — balanced energy to prevent and abandon unwholesome states while arousing and sustaining wholesome ones.",
+      "my": "အကုသိုလ်ကို ပယ်ဖျောက်၍ ကုသိုလ်တရားများ ဖြစ်ပေါ်တိုးပွားအောင် မှန်ကန်စွာ ကြိုးစားအားထုတ်ခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Giữ tinh tấn đều đặn như dây đàn lên vừa chuẩn — không căng cứng gồng ép cũng không buông lơi giải đãi.",
+      "en": "Keep effort steady like a well-tuned lute string — neither strained nor slack.",
+      "my": "ဝီရိယကို မတင်းလွန်း မလျော့လွန်းဘဲ စဉ်ဆက်မပြတ် မျှတစွာ အားထုတ်ပါ။"
+    },
+    "patterns": [
+      "Sammā-vāyāma",
+      "sammā-vāyāma",
+      "Sammāvāyāma",
+      "sammāvāyāma",
+      "Samma-vayama",
+      "samma-vayama",
+      "သမ္မာဝါယာမ"
+    ]
+  },
+  {
+    "id": "samma-sati",
+    "pali": "Sammā-sati",
+    "burmese": "သမ္မာသတိ",
+    "englishTerm": "Right Mindfulness",
+    "vietnameseTerm": "Chánh Niệm",
+    "phoneticEn": "sahm-MAA SAH-tee",
+    "phoneticVi": "Săm-ma sa-ti",
+    "phoneticMy": "than-ma tha-ti",
+    "category": "path",
+    "meaning": {
+      "vi": "Chánh Niệm — hay biết rõ ràng, liên tục đối tượng hiện tại trên bốn nền tảng Thân, Thọ, Tâm và Pháp không rơi vào tham ái hay ưu phiền.",
+      "en": "Right Mindfulness — continuous, lucid awareness of present experience across body, feelings, mind, and dhammas without craving or aversion.",
+      "my": "ကာယ၊ ဝေဒနာ၊ စိတ္တ၊ ဓမ္မ ဟူသော သတိပဋ္ဌာန်လေးပါး၌ မမေ့မလျော့ အမြဲသတိရှိခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Ghi nhận sát từng khoảnh khắc đang diễn ra ngay bây giờ — không chạy theo quá khứ cũng không phóng tới tương lai.",
+      "en": "Note each unfolding moment right here — neither lingering in the past nor leaping into the future.",
+      "my": "ပစ္စုပ္ပန်တည့်တည့်၌ ဖြစ်ပေါ်နေသော အာရုံကိုသာ မလွတ်တမ်း သတိကပ်ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Sammā-sati",
+      "sammā-sati",
+      "Sammāsati",
+      "sammāsati",
+      "Samma-sati",
+      "samma-sati",
+      "သမ္မာသတိ"
+    ]
+  },
+  {
+    "id": "samma-samadhi",
+    "pali": "Sammā-samādhi",
+    "burmese": "သမ္မာသမာဓိ",
+    "englishTerm": "Right Concentration",
+    "vietnameseTerm": "Chánh Định",
+    "phoneticEn": "sahm-MAA sah-MAA-dee",
+    "phoneticVi": "Săm-ma sa-ma-đi",
+    "phoneticMy": "than-ma tha-ma-di",
+    "category": "path",
+    "meaning": {
+      "vi": "Chánh Định — sự định tĩnh trong sáng của tâm trên đề mục thiện (sát-na định trong minh sát hoặc các tầng thiền chỉ) làm nền cho tuệ thấy rõ như thật.",
+      "en": "Right Concentration — wholesome mental unification (momentary concentration in insight or jhāna) that steadies the mind to see reality clearly.",
+      "my": "ကုသိုလ်အာရုံပေါ်၌ စိတ်တည်ကြည်ငြိမ်သက်ခြင်း — ဝိပဿနာဉာဏ်ဖြစ်ပေါ်ရန် အခြေခံသမာဓိ။"
+    },
+    "practiceNote": {
+      "vi": "Trong Vipassanā, chỉ cần ghi nhận liên tục không gián đoạn thì sát-na định (khaṇika-samādhi) sẽ tự nhiên chín muồi.",
+      "en": "In Vipassanā, continuous uninterrupted noting naturally matures momentary concentration without forcing stillness.",
+      "my": "မပြတ်တမ်း ရှုမှတ်နေလျှင် ခဏိကသမာဓိသည် အလိုလို အားကောင်းတည်ငြိမ်လာမည်။"
+    },
+    "patterns": [
+      "Sammā-samādhi",
+      "sammā-samādhi",
+      "Sammāsamādhi",
+      "sammāsamādhi",
+      "Samma-samadhi",
+      "samma-samadhi",
+      "သမ္မာသမာဓိ"
+    ]
+  },
+  {
+    "id": "panna-magganga",
+    "pali": "Paññā-maggaṅga",
+    "burmese": "ပညာမဂ္ဂင်",
+    "englishTerm": "Wisdom factors of the Path",
+    "vietnameseTerm": "Tuệ Đạo Chi",
+    "phoneticEn": "pahn-NYAA mahg-GAHNG-gah",
+    "phoneticVi": "Păn-nha mắc-găng-ga",
+    "phoneticMy": "pyin-nya meg-gin",
+    "category": "path",
+    "meaning": {
+      "vi": "Tuệ Đạo Chi — nhóm hai chi Trí tuệ trong Bát Chánh Đạo gồm Chánh Kiến (Sammā-diṭṭhi) và Chánh Tư Duy (Sammā-saṅkappa).",
+      "en": "The wisdom group of the Noble Eightfold Path, consisting of Right View (Sammā-diṭṭhi) and Right Intention (Sammā-saṅkappa).",
+      "my": "မဂ္ဂင်ရှစ်ပါးအနက် သမ္မာဒိဋ္ဌိနှင့် သမ္မာသင်္ကပ္ပ ဟူသော ပညာမဂ္ဂင်နှစ်ပါး။"
+    },
+    "practiceNote": {
+      "vi": "Khi định và niệm đứng vững, Tuệ Đạo Chi trực tiếp xuyên thấu bản chất vô thường, khổ, vô ngã của đối tượng đang ghi nhận.",
+      "en": "Supported by mindfulness and stillness, the wisdom path factors penetrate impermanence, suffering, and non-self directly.",
+      "my": "သတိနှင့်သမာဓိ အားကောင်းသောအခါ ပညာမဂ္ဂင်က ရုပ်နာမ်၏အမှန်သဘောကို ထိုးထွင်းသိမြင်သည်။"
+    },
+    "patterns": [
+      "Paññā-maggaṅga",
+      "paññā-maggaṅga",
+      "Panna-magganga",
+      "panna-magganga",
+      "ပညာမဂ္ဂင်"
+    ]
+  },
+  {
+    "id": "miccha-samadhi",
+    "pali": "Micchā-samādhi",
+    "burmese": "မိစ္ဆာသမာဓိ",
+    "englishTerm": "Wrong Concentration",
+    "vietnameseTerm": "Tà Định",
+    "phoneticEn": "meet-CHAA sah-MAA-dee",
+    "phoneticVi": "Mít-cha sa-ma-đi",
+    "phoneticMy": "meit-hsa tha-ma-di",
+    "category": "mind",
+    "meaning": {
+      "vi": "Tà Định — sự tập trung tâm gắn liền với tâm bất thiện (tham, sân, si) hoặc bám chấp vào cảnh định mà không có chánh kiến và trí tuệ giải thoát.",
+      "en": "Wrong Concentration — one-pointed focus paired with unwholesome states or wrong view rather than mindfulness and liberating wisdom.",
+      "my": "အကုသိုလ်စိတ်နှင့်ယှဉ်သော သို့မဟုတ် သမ္မာဒိဋ္ဌိမပါသော မှားယွင်းသည့် စိတ်တည်ကြည်မှု။"
+    },
+    "practiceNote": {
+      "vi": "Đừng đắm chìm vào cảm giác yên lặng mê mờ hay ánh sáng lạ; hãy luôn giữ cái biết tỉnh táo ghi nhận sự sinh diệt.",
+      "en": "Do not sink into dull blankness or chase trance lights; keep alert awareness noting arising and passing.",
+      "my": "ငြိမ်သက်မှု၌ ငိုက်မျဉ်းစွဲလမ်းမနေဘဲ ဖြစ်ပျက်ကို သတိဉာဏ်ဖြင့် ရှင်းလင်းစွာ ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Micchā-samādhi",
+      "micchā-samādhi",
+      "Micchāsamādhi",
+      "micchāsamādhi",
+      "Miccha-samadhi",
+      "miccha-samadhi",
+      "မိစ္ဆာသမာဓိ"
+    ]
+  },
+  {
+    "id": "vipassana-nana",
+    "pali": "Vipassanā-ñāṇa",
+    "burmese": "ဝိပဿနာဉာဏ်",
+    "englishTerm": "Insight Knowledge",
+    "vietnameseTerm": "Tuệ Minh Sát",
+    "phoneticEn": "vee-PAH-sah-naa NYAA-nah",
+    "phoneticVi": "Vi-pát-sa-na nha-na",
+    "phoneticMy": "wee-pa-tha-na nyan",
+    "category": "insight",
+    "meaning": {
+      "vi": "Tuệ Minh Sát — các tầng trí tuệ thực chứng thấy rõ danh sắc, nhân duyên và tiến trình sinh diệt (tam tướng) qua kinh nghiệm thiền quán trực tiếp.",
+      "en": "Insight Knowledge — progressive stages of direct experiential wisdom seeing mind-matter, causality, and impermanence first-hand.",
+      "my": "ရုပ်နာမ်နှင့် အနိစ္စ၊ ဒုက္ခ၊ အနတ္တသဘောကို ကိုယ်တိုင်ထိုးထွင်းသိမြင်သော ဝိပဿနာဉာဏ်စဉ်များ။"
+    },
+    "practiceNote": {
+      "vi": "Đừng đọc sách rồi mong cầu tầng tuệ; chỉ cần ghi nhận chân thực từng khoảnh khắc hiện tại thì Tuệ Minh Sát sẽ tự tuần tự mở ra.",
+      "en": "Never chase named insight stages from books; honest noting of the present moment unfolds insight naturally.",
+      "my": "ဉာဏ်စဉ်ကို မျှော်လင့်မနေဘဲ ပစ္စုပ္ပန်အာရုံကို မှန်မှန်ရှုမှတ်လျှင် ဝိပဿနာဉာဏ် အစဉ်အတိုင်း ဖြစ်ပေါ်မည်။"
+    },
+    "patterns": [
+      "Vipassanā-ñāṇa",
+      "vipassanā-ñāṇa",
+      "Vipassana-nana",
+      "vipassana-nana",
+      "ဝိပဿနာဉာဏ်"
+    ]
+  },
+  {
+    "id": "magga-nana",
+    "pali": "Magga-ñāṇa",
+    "burmese": "မဂ်ဉာဏ်",
+    "englishTerm": "Path Knowledge",
+    "vietnameseTerm": "Đạo Tuệ (Thánh Đạo Trí)",
+    "phoneticEn": "mahg-GAH NYAA-nah",
+    "phoneticVi": "Mắc-ga nha-na",
+    "phoneticMy": "meg nyan",
+    "category": "path",
+    "meaning": {
+      "vi": "Đạo Tuệ — trí tuệ siêu thế chứng ngộ Nibbāna trong một sát-na tâm duy nhất, có công năng đoạn tận kiết sử và phiền não tương ứng với từng tầng Thánh.",
+      "en": "Supramundane Path Knowledge — the single decisive mind-moment realizing Nibbāna that permanently eradicates fetters and defilements.",
+      "my": "နိဗ္ဗာန်ကို မျက်မှောက်ပြု၍ ကိလေသာသံယောဇဉ်တို့ကို အမြစ်ပြတ်ပယ်သတ်သော လောကုတ္တရာမဂ်ဉာဏ်။"
+    },
+    "practiceNote": {
+      "vi": "Đạo Tuệ không thể tạo bằng ý muốn cá nhân; nó tự khởi lên khi tuệ hành xả (saṅkhārupekkhā-ñāṇa) hoàn toàn chín muồi.",
+      "en": "Path Knowledge cannot be willed into existence; it flashes forth naturally when equanimity toward formations ripens.",
+      "my": "သင်္ခါရုပေက္ခာဉာဏ် ရင့်ကျက်သောအခါ မဂ်ဉာဏ်သည် အလိုအလျောက် ဖြစ်ပေါ်လာသည်။"
+    },
+    "patterns": [
+      "Magga-ñāṇa",
+      "magga-ñāṇa",
+      "Magga-nana",
+      "magga-nana",
+      "မဂ်ဉာဏ်"
+    ]
+  },
+  {
+    "id": "phala-nana",
+    "pali": "Phala-ñāṇa",
+    "burmese": "ဖိုလ်ဉာဏ်",
+    "englishTerm": "Fruition Knowledge",
+    "vietnameseTerm": "Quả Tuệ (Thánh Quả Trí)",
+    "phoneticEn": "PAH-lah NYAA-nah",
+    "phoneticVi": "Pha-la nha-na",
+    "phoneticMy": "hpo nyan",
+    "category": "path",
+    "meaning": {
+      "vi": "Quả Tuệ — trí tuệ siêu thế khởi lên ngay lập tức tiếp nối Đạo Tuệ (Magga-ñāṇa), trực tiếp thụ hưởng sự tịch tịnh giải thoát của Nibbāna.",
+      "en": "Supramundane Fruition Knowledge — the peace of Nibbāna experienced immediately after Path Knowledge, tasting the fruit of eradicated defilements.",
+      "my": "မဂ်ဉာဏ်၏ အခြားမဲ့၌ ချက်ချင်းဖြစ်ပေါ်၍ နိဗ္ဗာန်ချမ်းသာကို ခံစားသော လောကုတ္တရာဖိုလ်ဉာဏ်။"
+    },
+    "practiceNote": {
+      "vi": "Đạo Tuệ diệt phiền não, còn Quả Tuệ đem lại sự an tịnh tuyệt đối khi phiền não đã được nhổ tận gốc.",
+      "en": "Path Knowledge cuts the defilements; Fruition Knowledge rests in the unshakable peace of their absence.",
+      "my": "မဂ်ဉာဏ်က ကိလေသာကို ပယ်သတ်ပြီး ဖိုလ်ဉာဏ်က ငြိမ်းအေးသော နိဗ္ဗာန်ကို ခံစားသည်။"
+    },
+    "patterns": [
+      "Phala-ñāṇa",
+      "phala-ñāṇa",
+      "Phala-nana",
+      "phala-nana",
+      "ဖိုလ်ဉာဏ်"
+    ]
+  },
+  {
+    "id": "sakadagami",
+    "pali": "Sakadāgāmī",
+    "burmese": "သကဒါဂါမ်",
+    "englishTerm": "Once-returner",
+    "vietnameseTerm": "Bậc Tư-đà-hàm (Nhất Lai)",
+    "phoneticEn": "sah-kah-daa-GAA-mee",
+    "phoneticVi": "Sa-ca-đa-ga-mi",
+    "phoneticMy": "tha-ka-da-gan",
+    "category": "path",
+    "meaning": {
+      "vi": "Bậc Thánh Nhất Lai (tầng Thánh thứ hai) — đã đoạn trừ ba kiết sử đầu và làm suy yếu rõ rệt tham dục cùng sân hận, chỉ còn trở lại cõi dục tối đa một lần nữa.",
+      "en": "Once-returner — the second stage of awakening, having greatly attenuated sensual craving and ill-will, returning to the human realm at most once more.",
+      "my": "ကာမရာဂနှင့် ဗျာပါဒတို့ကို ခေါင်းပါးစေပြီး ကာမဘုံသို့ တစ်ကြိမ်သာ ပြန်လာမည့် ဒုတိယအရိယာပုဂ္ဂိုလ်။"
+    },
+    "practiceNote": {
+      "vi": "Thấy rõ sự giảm nhẹ của tham và sân qua thực hành liên tục là dấu hiệu thực tế của con đường tiến tu.",
+      "en": "Steadily thinning out greed and anger in daily life reflects genuine progress along the noble path.",
+      "my": "လောဘနှင့် ဒေါသတို့ တဖြည်းဖြည်း ပါးလွှာလာခြင်းသည် တရားတိုးတက်မှု၏ လက္ခဏာဖြစ်သည်။"
+    },
+    "patterns": [
+      "Sakadāgāmī",
+      "sakadāgāmī",
+      "Sakadāgāmīs",
+      "sakadāgāmīs",
+      "Sakadagami",
+      "sakadagami",
+      "သကဒါဂါမ်"
+    ]
+  },
+  {
+    "id": "parinibbana",
+    "pali": "Parinibbāna",
+    "burmese": "ပရိနိဗ္ဗာန်",
+    "englishTerm": "Final Nibbāna",
+    "vietnameseTerm": "Đại Niết-bàn (Nhập Niết-bàn)",
+    "phoneticEn": "pah-ree-neeb-BAA-nah",
+    "phoneticVi": "Pa-ri-níp-ba-na",
+    "phoneticMy": "pa-ri-neik-ban",
+    "category": "path",
+    "meaning": {
+      "vi": "Đại Niết-bàn (Vô dư y Niết-bàn) — sự chấm dứt hoàn toàn ngũ uẩn của Đức Phật hay vị A-la-hán khi hết thọ mạng, vĩnh viễn không còn tái sinh khổ đau.",
+      "en": "Final Nibbāna — the complete cessation of the five aggregates at the passing of a Buddha or Arahant, with no further rebirth.",
+      "my": "ဘုရားရှင်နှင့် ရဟန္တာအရှင်မြတ်တို့ ခန္ဓာဝန်ချ၍ ဘဝသစ်တစ်ဖန် မဖြစ်တော့ဘဲ အပြီးတိုင် ငြိမ်းအေးခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Mọi công phu tu tập Tứ Niệm Xứ đều hướng về mục tiêu tối hậu là chấm dứt hoàn toàn vòng sinh tử luân hồi.",
+      "en": "All Satipaṭṭhāna practice points toward the ultimate goal of complete freedom from the cycle of rebirth.",
+      "my": "သတိပဋ္ဌာန်ကျင့်စဉ်အားလုံးသည် သံသရာဝဋ်ဆင်းရဲ အပြီးတိုင်ချုပ်ငြိမ်းရေးသို့ ဦးတည်သည်။"
+    },
+    "patterns": [
+      "Parinibbāna",
+      "parinibbāna",
+      "Parinibbana",
+      "parinibbana",
+      "ပရိနိဗ္ဗာန်"
+    ]
+  },
+  {
+    "id": "vijja",
+    "pali": "Vijjā",
+    "burmese": "ဝိဇ္ဇာ",
+    "englishTerm": "True knowledge / clear knowing",
+    "vietnameseTerm": "Minh (Trí tuệ sáng suốt)",
+    "phoneticEn": "veed-JAA",
+    "phoneticVi": "Vít-gia",
+    "phoneticMy": "weik-za",
+    "category": "insight",
+    "meaning": {
+      "vi": "Minh — trí tuệ sáng suốt thấy biết chân lý Tứ Diệu Đế và bản chất danh sắc, đối lập hoàn toàn với vô minh (avijjā).",
+      "en": "Clear knowing or liberating knowledge — direct insight into the Four Noble Truths that dispels ignorance (avijjā).",
+      "my": "အဝိဇ္ဇာအမှောင်ကို ပယ်ခွင်း၍ သစ္စာလေးပါးကို ထိုးထွင်းသိမြင်သော ဝိဇ္ဇာဉာဏ်။"
+    },
+    "practiceNote": {
+      "vi": "Mỗi khoảnh khắc chánh niệm tỉnh giác rõ ràng là một tia sáng của Minh xua tan bóng tối si mê.",
+      "en": "Every moment of clear, present-moment mindfulness is a spark of vijjā dispelling delusion.",
+      "my": "ပစ္စုပ္ပန်၌ ရှင်းလင်းစွာ သိမှတ်နေသော သတိဉာဏ်သည် အဝိဇ္ဇာကို ပယ်ခွင်းသော ဝိဇ္ဇာအလင်းရောင်ဖြစ်သည်။"
+    },
+    "patterns": [
+      "Vijjā",
+      "vijjā",
+      "Vijja",
+      "vijja",
+      "ဝိဇ္ဇာ"
+    ]
+  },
+  {
+    "id": "abhinna",
+    "pali": "Abhiññā",
+    "burmese": "အဘိညာဉ်",
+    "englishTerm": "Higher spiritual knowledge",
+    "vietnameseTerm": "Thắng trí (Thần thông)",
+    "phoneticEn": "ah-been-NYAA",
+    "phoneticVi": "A-bin-nha",
+    "phoneticMy": "a-bein-nyan",
+    "category": "path",
+    "meaning": {
+      "vi": "Thắng trí — sáu loại trí tuệ siêu việt (lục thông), trong đó năm thắng trí thế gian sinh từ thiền định sâu và thắng trí tối thượng là Lậu Tận Thông (đoạn tận phiền não).",
+      "en": "Higher knowledges — six supernormal knowledges, five mundane powers rooted in deep jhāna and the supreme sixth: destruction of the taints.",
+      "my": "ဈာန်ကိုအခြေခံသော လောကီအဘိညာဉ်ငါးပါးနှင့် အာသဝေါကုန်ခန်းသော အာသဝက္ခယဉာဏ်။"
+    },
+    "practiceNote": {
+      "vi": "Thiền Minh sát không tìm cầu thần thông thế gian mà đi thẳng vào thắng trí giải thoát khỏi mọi lậu hoặc phiền não.",
+      "en": "Vipassanā does not chase psychic powers; it aims directly at the supreme knowledge of liberation from defilements.",
+      "my": "လောကီတန်ခိုးကို မမျှော်ဘဲ ကိလေသာကုန်ခန်းရေး ဝိပဿနာလမ်းကိုသာ တည့်မတ်စွာ လျှောက်လှမ်းပါ။"
+    },
+    "patterns": [
+      "Abhiññā",
+      "abhiññā",
+      "Abhiññās",
+      "abhiññās",
+      "Abhinna",
+      "abhinna",
+      "အဘိညာဉ်"
+    ]
+  },
+  {
+    "id": "mahasatipatthana",
+    "pali": "Mahāsatipaṭṭhāna",
+    "burmese": "မဟာသတိပဋ္ဌာန်",
+    "englishTerm": "Great Discourse on Foundations of Mindfulness",
+    "vietnameseTerm": "Kinh Đại Niệm Xứ",
+    "phoneticEn": "mah-haa-sah-tee-paht-THAA-nah",
+    "phoneticVi": "Ma-ha sa-ti-pát-tha-na",
+    "phoneticMy": "ma-ha tha-ti-pa-htan",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Kinh Đại Niệm Xứ (Trường Bộ Kinh, DN 22) — bài kinh nền tảng Đức Phật thuyết giảng chi tiết con đường độc nhất (ekāyano maggo) quán Thân, Thọ, Tâm, Pháp để chứng Nibbāna.",
+      "en": "The Great Discourse on the Foundations of Mindfulness (DN 22) — the Buddha's comprehensive manual on contemplating body, feelings, mind, and dhammas.",
+      "my": "မြတ်စွာဘုရားရှင် ဟောကြားတော်မူသော ကာယ၊ ဝေဒနာ၊ စိတ္တ၊ ဓမ္မ ရှုမှတ်နည်း အကျယ်ဟော မဟာသတိပဋ္ဌာန်သုတ်။"
+    },
+    "practiceNote": {
+      "vi": "Mọi chỉ dẫn thực hành trong truyền thống thiền Tứ Niệm Xứ đều bắt nguồn trực tiếp từ Kinh Đại Niệm Xứ.",
+      "en": "Every core instruction in Satipaṭṭhāna meditation traces directly back to this foundational sutta.",
+      "my": "သတိပဋ္ဌာန် ရှုမှတ်နည်းအားလုံးသည် မဟာသတိပဋ္ဌာန်သုတ်တော်ကို အခြေခံထားသည်။"
+    },
+    "patterns": [
+      "Mahāsatipaṭṭhāna",
+      "mahāsatipaṭṭhāna",
+      "Mahasatipatthana",
+      "mahasatipatthana",
+      "မဟာသတိပဋ္ဌာန်"
+    ]
+  },
+  {
+    "id": "anapana",
+    "pali": "Ānāpāna",
+    "burmese": "အာနာပါန",
+    "englishTerm": "Mindfulness of breathing",
+    "vietnameseTerm": "Quán niệm hơi thở (Sổ tức)",
+    "phoneticEn": "aa-naa-PAA-nah",
+    "phoneticVi": "A-na-pa-na",
+    "phoneticMy": "a-na-pa-na",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Quán hơi thở vào ra (Ānāpānassati) — đề mục thiền căn bản dùng hơi thở tự nhiên nơi cửa mũi hoặc bụng để nuôi dưỡng chánh niệm và định lực.",
+      "en": "Mindfulness of in-and-out breathing — a foundational meditation object using natural breath sensation to build calm and clarity.",
+      "my": "ဝင်လေထွက်လေကို သတိကပ်၍ ရှုမှတ်သော အာနာပါနကမ္မဋ္ဌာန်း။"
+    },
+    "practiceNote": {
+      "vi": "Chỉ hay biết hơi thở vào ra tự nhiên như nó đang là, không cố ép thở sâu hay điều chỉnh nhịp thở.",
+      "en": "Simply know each natural in-breath and out-breath as it is without forcing or controlling the breath.",
+      "my": "ဝင်လေထွက်လေကို မပြုပြင်ဘဲ ပင်ကိုသဘာဝအတိုင်း ဖြစ်ပေါ်နေသမျှကို သတိကပ်ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Ānāpāna",
+      "ānāpāna",
+      "Ānāpānassati",
+      "ānāpānassati",
+      "Anapana",
+      "anapana",
+      "အာနာပါန"
+    ]
+  },
+  {
+    "id": "rupa-kalapa",
+    "pali": "Rūpa-kalāpa",
+    "burmese": "ရူပကလာပ်",
+    "englishTerm": "Subatomic material cluster",
+    "vietnameseTerm": "Sắc tụ (Bọn sắc cực vi)",
+    "phoneticEn": "ROO-pah kah-LAA-pah",
+    "phoneticVi": "Ru-pa ca-la-pa",
+    "phoneticMy": "yu-pa ka-lat",
+    "category": "insight",
+    "meaning": {
+      "vi": "Sắc tụ — đơn vị vật chất nhỏ nhất trong Vi Diệu Pháp gồm ít nhất tám sắc bất ly (tứ đại, màu, mùi, vị, dưỡng chất) cùng sinh cùng diệt trong chớp mắt.",
+      "en": "Material cluster — the smallest indivisible unit of matter in Abhidhamma, containing at least eight inseparable material qualities arising and vanishing rapidly.",
+      "my": "အဘိဓမ္မာအလိုအရ မဟာဘုတ်လေးပါးအပါအဝင် အဝိနိဗ္ဘောဂရုပ်ရှစ်ခု ပေါင်းစု၍ ဖြစ်ပျက်နေသော အသေးဆုံးရုပ်အစု။"
+    },
+    "practiceNote": {
+      "vi": "Thân thể tưởng như khối đặc thật ra là dòng chảy liên tục của vô số sắc tụ sinh diệt không ngừng nghỉ.",
+      "en": "What feels like a solid body is actually a rapid stream of tiny material clusters constantly arising and passing away.",
+      "my": "အတုံးအခဲဟု ထင်ရသော ခန္ဓာကိုယ်သည် အမှန်အားဖြင့် ဖြစ်ပျက်နေသော ရူပကလာပ်အစဉ်မျှသာဖြစ်သည်။"
+    },
+    "patterns": [
+      "Rūpa-kalāpa",
+      "rūpa-kalāpa",
+      "Rūpakalāpa",
+      "rūpakalāpa",
+      "Kalāpa",
+      "kalāpa",
+      "Kalāpas",
+      "kalāpas",
+      "Rupa-kalapa",
+      "rupa-kalapa",
+      "ရူပကလာပ်"
+    ]
+  },
+  {
+    "id": "pathavi",
+    "pali": "Paṭhavī",
+    "burmese": "ပထဝီ",
+    "englishTerm": "Earth element (hardness / softness)",
+    "vietnameseTerm": "Địa đại (Tính cứng / mềm)",
+    "phoneticEn": "pah-tah-VEE",
+    "phoneticVi": "Pa-tha-vi",
+    "phoneticMy": "pa-hta-wi",
+    "category": "insight",
+    "meaning": {
+      "vi": "Địa đại — một trong Tứ Đại (mahābhūta), biểu hiện trực tiếp qua đặc tính cứng, mềm, thô, mịn, nặng hay nhẹ trong thân.",
+      "en": "Earth element — one of the four great elements, directly experienced in the body as hardness, softness, roughness, or smoothness.",
+      "my": "မဟာဘုတ်လေးပါးအနက် မာခြင်း၊ ပျော့ခြင်း၊ ကြမ်းခြင်း၊ နုခြင်း သဘောရှိသော ပထဝီဓာတ်။"
+    },
+    "practiceNote": {
+      "vi": "Khi bàn chân chạm sàn hay thân ngồi trên tọa cụ, hãy cảm nhận trực tiếp tính cứng-mềm thay vì nghĩ đến hình dáng bàn chân.",
+      "en": "When the foot touches the floor, feel bare hardness or softness rather than picturing the shape of a foot.",
+      "my": "ခြေဖဝါးမြေထိခိုက် ခြေထောက်ပုံသဏ္ဌာန်ကို မတွေးဘဲ မာမှုပျော့မှု ပထဝီသဘောကိုသာ တိုက်ရိုက်သိပါ။"
+    },
+    "patterns": [
+      "Paṭhavī",
+      "paṭhavī",
+      "Pathavi",
+      "pathavi",
+      "ပထဝီ"
+    ]
+  },
+  {
+    "id": "apo",
+    "pali": "Āpo",
+    "burmese": "အာပေါ",
+    "englishTerm": "Water element (cohesion / fluidity)",
+    "vietnameseTerm": "Thủy đại (Tính kết dính / chảy)",
+    "phoneticEn": "AA-poh",
+    "phoneticVi": "A-pô",
+    "phoneticMy": "a-paw",
+    "category": "insight",
+    "meaning": {
+      "vi": "Thủy đại — một trong Tứ Đại, mang đặc tính kết dính (bandhana) và chảy thấm (paggharaṇa) giúp các phân tử vật chất gắn kết lại với nhau.",
+      "en": "Water element — one of the four great elements, characterized by cohesion and fluidity that binds material particles together.",
+      "my": "မဟာဘုတ်လေးပါးအနက် ယိုစီးခြင်းနှင့် ဖွဲ့စည်းပေါင်းစုခြင်း သဘောရှိသော အာပေါဓာတ်။"
+    },
+    "practiceNote": {
+      "vi": "Thủy đại thuộc pháp trần tinh tế được nhận biết qua ý căn cùng với các đại khác khi quan sát sự kết dính và dịch chuyển trong thân.",
+      "en": "Notice cohesion and fluidity subtly alongside the other elements as the body shifts and settles.",
+      "my": "ခန္ဓာတွင်း ယိုစီးဖွဲ့စည်းမှုသဘောကို အခြားဓာတ်များနှင့်အတူ သဘာဝအတိုင်း သိမှတ်ပါ။"
+    },
+    "patterns": [
+      "Āpo",
+      "āpo",
+      "Apo",
+      "apo",
+      "အာပေါ"
+    ]
+  },
+  {
+    "id": "tejo",
+    "pali": "Tejo",
+    "burmese": "တေဇော",
+    "englishTerm": "Fire element (heat / cold)",
+    "vietnameseTerm": "Hỏa đại (Tính nóng / lạnh)",
+    "phoneticEn": "TAY-joh",
+    "phoneticVi": "Tê-giô",
+    "phoneticMy": "te-zaw",
+    "category": "insight",
+    "meaning": {
+      "vi": "Hỏa đại — một trong Tứ Đại, biểu hiện trực tiếp qua cảm giác nóng, ấm, mát hay lạnh và năng lượng làm chín muồi, già cỗi sắc pháp.",
+      "en": "Fire element — one of the four great elements, directly experienced as heat, warmth, or coldness, and the force that matures matter.",
+      "my": "မဟာဘုတ်လေးပါးအနက် ပူခြင်း၊ အေးခြင်းနှင့် ရင့်ကျက်စေခြင်း သဘောရှိသော တေဇောဓာတ်။"
+    },
+    "practiceNote": {
+      "vi": "Khi thân nóng bừng hay lạnh buốt, chỉ ghi nhận đơn thuần đặc tính nóng-lạnh như một yếu tố tự nhiên, không phải tôi đang nóng.",
+      "en": "When heat or chill arises in the body, note pure temperature as an element rather than I am hot.",
+      "my": "ကိုယ်ပူခြင်း၊ အေးခြင်းဖြစ်ပေါ်လျှင် ငါပူသည်ဟု မယူဘဲ တေဇောဓာတ်သဘောမျှသာဟု ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Tejo",
+      "tejo",
+      "တေဇော"
+    ]
+  },
+  {
+    "id": "vayo",
+    "pali": "Vāyo",
+    "burmese": "ဝါယော",
+    "englishTerm": "Wind element (motion / tension)",
+    "vietnameseTerm": "Phong đại (Tính chuyển động / căng đẩy)",
+    "phoneticEn": "VAA-yoh",
+    "phoneticVi": "Va-yô",
+    "phoneticMy": "wa-yaw",
+    "category": "insight",
+    "meaning": {
+      "vi": "Phong đại — một trong Tứ Đại, biểu hiện qua sự chuyển động, căng đẩy, nâng đỡ, rung động (như chuyển động phồng-xẹp của bụng hay bước chân đi).",
+      "en": "Wind element — one of the four great elements, experienced directly as motion, pressure, tension, and support (such as the rising-falling abdomen).",
+      "my": "မဟာဘုတ်လေးပါးအနက် ထောက်ကန်ခြင်း၊ တွန်းကန်လှုပ်ရှားခြင်း သဘောရှိသော ဝါယောဓာတ်။"
+    },
+    "practiceNote": {
+      "vi": "Quan sát rõ lực căng đẩy khi bụng phồng lên, xẹp xuống chính là trực tiếp quán Phong đại trong Tứ Niệm Xứ.",
+      "en": "Feeling the pushing, stretching motion of the rising and falling abdomen is direct contemplation of the wind element.",
+      "my": "ဝမ်းဗိုက်ဖောင်းခြင်းပိန်ခြင်း၌ တွန်းကန်လှုပ်ရှားသော ဝါယောဓာတ်ကို တိုက်ရိုက်သိအောင် ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Vāyo",
+      "vāyo",
+      "Vayo",
+      "vayo",
+      "ဝါယော"
+    ]
+  },
+  {
+    "id": "dvara",
+    "pali": "Dvāra",
+    "burmese": "ဒွါရ",
+    "englishTerm": "Sense door / gateway",
+    "vietnameseTerm": "Môn (Cửa giác quan)",
+    "phoneticEn": "DVAA-rah",
+    "phoneticVi": "Đờ-va-ra",
+    "phoneticMy": "dwa-ya",
+    "category": "mind",
+    "meaning": {
+      "vi": "Môn (Cửa) — sáu cửa ngõ nơi tâm tiếp xúc với trần cảnh: nhãn môn (mắt), nhĩ môn (tai), tỷ môn (mũi), thiệt môn (lưỡi), thân môn (thân) và ý môn (tâm).",
+      "en": "Sense door — the six gateways through which consciousness meets objects: eye, ear, nose, tongue, body, and mind doors.",
+      "my": "အာရုံနှင့် စိတ်တို့ ဆက်သွယ်ရာ မျက်စိ၊ နား၊ နှာခေါင်း၊ လျှာ၊ ကိုယ်၊ စိတ် ဟူသော ဒွါရခြောက်ပေါက်။"
+    },
+    "practiceNote": {
+      "vi": "Canh giữ sáu cửa giác quan bằng chánh niệm ngay khoảnh khắc thấy, nghe, hay suy nghĩ khởi lên để phiền não không xâm nhập.",
+      "en": "Stand guard at the six sense doors with immediate noting so craving and aversion cannot slip through.",
+      "my": "ဒွါရခြောက်ပေါက်၌ အာရုံဝင်လာခိုက် သတိဖြင့် ချက်ချင်းစောင့်ကြည့် ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Dvāra",
+      "dvāra",
+      "Dvara",
+      "dvara",
+      "ဒွါရ"
+    ]
+  },
+  {
+    "id": "ahara",
+    "pali": "Āhāra",
+    "burmese": "အာဟာရ",
+    "englishTerm": "Nutriment / sustenance",
+    "vietnameseTerm": "Vật thực (Dưỡng tố)",
+    "phoneticEn": "aa-HAA-rah",
+    "phoneticVi": "A-ha-ra",
+    "phoneticMy": "a-ha-ya",
+    "category": "foundation",
+    "meaning": {
+      "vi": "Vật thực — bốn nguồn nuôi dưỡng sự tồn tại của danh sắc: đoàn thực (thức ăn), xúc thực (tiếp xúc), tư niệm thực (tác ý) và thức thực (tâm thức).",
+      "en": "Nutriment — the four kinds of sustenance supporting life: edible food, sensory contact, mental volition, and consciousness.",
+      "my": "ရုပ်နာမ်ကို ထောက်ပံ့သော ကဗဠီကာရာဟာရ (အစာ)၊ ဖဿ၊ မနောသဉ္စေတနာ၊ ဝိညာဏ ဟူသော အာဟာရလေးပါး။"
+    },
+    "practiceNote": {
+      "vi": "Khi thọ thực, quán chiếu ăn để duy trì thân thể tu tập chứ không để thỏa mãn tham dục vị giác.",
+      "en": "Eat mindfully to sustain the body for practice rather than feeding sensual craving.",
+      "my": "အစာစားခိုက် တဏှာမဖြစ်စေဘဲ တရားအားထုတ်နိုင်ရန် ခန္ဓာထောက်ပံ့မှုအဖြစ် ဆင်ခြင်စားသုံးပါ။"
+    },
+    "patterns": [
+      "Āhāra",
+      "āhāra",
+      "Ahara",
+      "ahara",
+      "အာဟာရ"
+    ]
+  },
+  {
+    "id": "pasada",
+    "pali": "Pasāda",
+    "burmese": "ပသာဒ",
+    "englishTerm": "Sensitive matter / serene clarity",
+    "vietnameseTerm": "Tịnh sắc (Giác quan nhạy bén)",
+    "phoneticEn": "pah-SAA-dah",
+    "phoneticVi": "Pa-sa-đa",
+    "phoneticMy": "pa-tha-da",
+    "category": "insight",
+    "meaning": {
+      "vi": "Tịnh sắc — năm loại sắc thần kinh trong sáng nơi mắt, tai, mũi, lưỡi, thân giúp tiếp nhận trần cảnh (pasāda-rūpa); cũng có nghĩa là sự thanh tịnh, hoan hỷ của niềm tin.",
+      "en": "Sensitive matter — the five delicate physical receptors (eye, ear, nose, tongue, body) that receive sense impressions; also serene clarity of faith.",
+      "my": "အာရုံကို ကြည်လင်စွာ လက်ခံနိုင်သော မျက်စိ၊ နား၊ နှာ၊ လျှာ၊ ကိုယ် ပသာဒရုပ်ငါးပါးနှင့် စိတ်ကြည်လင်မှု။"
+    },
+    "practiceNote": {
+      "vi": "Thấy và nghe đơn giản là sự chạm nhau giữa cảnh bên ngoài và tịnh sắc bên trong, không có người thấy hay người nghe.",
+      "en": "Seeing or hearing is simply an external object meeting sensitive matter — no hidden seer or hearer exists.",
+      "my": "မြင်ခြင်းကြားခြင်းသည် အာရုံနှင့် ပသာဒရုပ် တိုက်ဆိုင်မှုမျှသာဖြစ်၍ မြင်သူကြားသူ ပုဂ္ဂိုလ်မရှိကြောင်း သိပါ။"
+    },
+    "patterns": [
+      "Pasāda",
+      "pasāda",
+      "Pasāda-rūpa",
+      "pasāda-rūpa",
+      "Pasada",
+      "pasada",
+      "ပသာဒ"
+    ]
+  },
+  {
+    "id": "manasikara",
+    "pali": "Manasikāra",
+    "burmese": "မနသိကာရ",
+    "englishTerm": "Attention",
+    "vietnameseTerm": "Tác ý (Sự chú tâm)",
+    "phoneticEn": "mah-nah-see-KAA-rah",
+    "phoneticVi": "Ma-na-si-ca-ra",
+    "phoneticMy": "ma-na-thi-ka-ya",
+    "category": "mind",
+    "meaning": {
+      "vi": "Tác ý — tâm sở biến hành hướng tâm về phía đối tượng. Như lý tác ý (yoniso manasikāra) sinh thiện pháp và trí tuệ; phi như lý tác ý nuôi lớn phiền não.",
+      "en": "Attention — the universal mental factor that turns the mind toward an object. Wise attention (yoniso manasikāra) fuels wisdom; unwise attention feeds defilements.",
+      "my": "စိတ်ကို အာရုံဘက်သို့ ညွှတ်စေသော စေတသိက် — ယောနိသောမနသိကာရသည် ကုသိုလ်နှင့် ဉာဏ်ပညာ၏ အကြောင်းရင်းဖြစ်သည်။"
+    },
+    "practiceNote": {
+      "vi": "Khi nghịch cảnh xảy ra, chuyển hướng tác ý từ oán trách sang quan sát cảm giác và tâm phản ứng ngay bên trong mình.",
+      "en": "When difficulty strikes, shift attention from blaming outward to observing the reaction arising inside.",
+      "my": "အဆင်မပြေမှုကြုံတိုင်း အပြင်ကို အပြစ်မတင်ဘဲ မိမိစိတ်အတွင်း ဖြစ်ပေါ်ပုံကို ယောနိသောမနသိကာရဖြင့် ရှုပါ။"
+    },
+    "patterns": [
+      "Manasikāra",
+      "manasikāra",
+      "Manasikara",
+      "manasikara",
+      "မနသိကာရ"
+    ]
+  },
+  {
+    "id": "somanassa",
+    "pali": "Somanassa",
+    "burmese": "သောမနဿ",
+    "englishTerm": "Mental joy / pleasant mental feeling",
+    "vietnameseTerm": "Thọ Hỷ (Vui sướng trong tâm)",
+    "phoneticEn": "soh-mah-NAHS-sah",
+    "phoneticVi": "Sô-ma-nát-sa",
+    "phoneticMy": "thaw-ma-nat-tha",
+    "category": "mind",
+    "meaning": {
+      "vi": "Thọ Hỷ — cảm giác vui mừng, hoan hỷ thuộc về tâm (khác với thọ lạc nơi thân), có thể đi cùng tâm thiện hoặc tâm tham.",
+      "en": "Mental joy — pleasant mental feeling (as distinct from bodily pleasure), which can accompany either wholesome states or greed.",
+      "my": "စိတ်၌ ဖြစ်ပေါ်သော ဝမ်းမြောက်ရွှင်လန်းခြင်း သောမနဿဝေဒနာ။"
+    },
+    "practiceNote": {
+      "vi": "Khi niềm vui nhẹ nhàng sinh khởi trong thiền, hãy ghi nhận vui, vui với tâm quân bình kẻo tham ái dính mắc vào nó.",
+      "en": "When pleasant joy arises in meditation, note joyful, joyful evenly so craving does not cling to it.",
+      "my": "တရားထိုင်စဉ် ဝမ်းမြောက်မှု ဖြစ်ပေါ်လာလျှင် စွဲလမ်းမနေဘဲ သောမနဿဝေဒနာအဖြစ် သိမှတ်ပါ။"
+    },
+    "patterns": [
+      "Somanassa",
+      "somanassa",
+      "Somanassa-vedanā",
+      "somanassa-vedanā",
+      "သောမနဿ"
+    ]
+  },
+  {
+    "id": "domanassa",
+    "pali": "Domanassa",
+    "burmese": "ဒေါမနဿ",
+    "englishTerm": "Mental grief / displeasure",
+    "vietnameseTerm": "Thọ Ưu (Buồn bực trong tâm)",
+    "phoneticEn": "doh-mah-NAHS-sah",
+    "phoneticVi": "Đô-ma-nát-sa",
+    "phoneticMy": "daw-ma-nat-tha",
+    "category": "mind",
+    "meaning": {
+      "vi": "Thọ Ưu — cảm giác buồn khổ, bực bội, bất mãn thuộc về tâm, luôn đi kèm với tâm sân (dosa).",
+      "en": "Mental displeasure or grief — unpleasant mental feeling that always accompanies aversion (dosa).",
+      "my": "ဒေါသစိတ်နှင့် အမြဲယှဉ်တွဲဖြစ်ပေါ်သော စိတ်ဆင်းရဲခြင်း၊ မကျေနပ်ခြင်း ဒေါမနဿဝေဒနာ။"
+    },
+    "practiceNote": {
+      "vi": "Nhận diện ngay vị đắng của sự bực bội hay chán nản như một cảm thọ vô thường giúp cắt đứt chuỗi suy nghĩ sân hận.",
+      "en": "Recognizing displeasure directly as an impermanent feeling breaks the chain of resentful thinking.",
+      "my": "စိတ်မကျေနပ်မှု ဖြစ်ပေါ်ခိုက် ဝေဒနာသဘောမျှသာဟု သိမှတ်ခြင်းဖြင့် ဒေါသအစဉ်ကို ဖြတ်တောက်ပါ။"
+    },
+    "patterns": [
+      "Domanassa",
+      "domanassa",
+      "Domanassa-vedanā",
+      "domanassa-vedanā",
+      "ဒေါမနဿ"
+    ]
+  },
+  {
+    "id": "patisandhi-citta",
+    "pali": "Paṭisandhi-citta",
+    "burmese": "ပဋိသန္ဓေစိတ်",
+    "englishTerm": "Rebirth-linking consciousness",
+    "vietnameseTerm": "Tâm Tái Sinh (Tâm Kiết Sinh)",
+    "phoneticEn": "pah-tee-SAHN-dee CHEET-tah",
+    "phoneticVi": "Pa-ti-săn-đi chít-ta",
+    "phoneticMy": "pa-ti-than-de seit",
+    "category": "mind",
+    "meaning": {
+      "vi": "Tâm Tái Sinh — sát-na tâm đầu tiên của một kiếp sống mới, nối tiếp ngay sau tâm tử (cuti-citta) của kiếp trước do năng lực nghiệp dẫn dắt.",
+      "en": "Rebirth-linking consciousness — the very first mind-moment of a new existence, linking directly from the previous life's death consciousness through kamma.",
+      "my": "ဘဝဟောင်းစုတိစိတ်၏ အခြားမဲ့၌ ဘဝသစ်ကို စတင်ဆက်စပ်ပေးသော ပထမဆုံး ပဋိသန္ဓေစိတ်။"
+    },
+    "practiceNote": {
+      "vi": "Hiểu rõ tiến trình tâm nối tiếp theo nhân duyên nghiệp giúp xóa bỏ cả hai tà kiến: thường kiến (linh hồn bất tử) và đoạn kiến (chết là hết).",
+      "en": "Understanding how consciousness links by kammic condition clears away both eternalism and annihilationism.",
+      "my": "ကံအကြောင်းကြောင့် စိတ်အစဉ်ဆက်ပုံကို သိမြင်ခြင်းဖြင့် သဿတနှင့် ဥစ္ဆေဒဒိဋ္ဌိနှစ်ပါးမှ လွတ်ကင်းသည်။"
+    },
+    "patterns": [
+      "Paṭisandhi-citta",
+      "paṭisandhi-citta",
+      "Paṭisandhi",
+      "paṭisandhi",
+      "Patisandhi-citta",
+      "patisandhi-citta",
+      "ပဋိသန္ဓေစိတ်",
+      "ပဋိသန္ဓေ"
+    ]
+  },
+  {
+    "id": "kaya-vinnana",
+    "pali": "Kāya-viññāṇa",
+    "burmese": "ကာယဝိညာဏ်",
+    "englishTerm": "Body consciousness",
+    "vietnameseTerm": "Thân thức",
+    "phoneticEn": "KAA-yah veen-NYAA-nah",
+    "phoneticVi": "Ca-ya vin-nha-na",
+    "phoneticMy": "ka-ya win-nyan",
+    "category": "mind",
+    "meaning": {
+      "vi": "Thân thức — tâm hay biết trực tiếp các xúc chạm vật lý (cứng, mềm, nóng, lạnh, căng, đau) trên toàn thân, luôn đi kèm thọ khổ hoặc thọ lạc nơi thân.",
+      "en": "Body consciousness — direct awareness of tangible sensations (hardness, heat, tension, pain) across the body, paired with bodily pleasure or pain.",
+      "my": "ကိုယ်ကာယ၌ အတွေ့အထိ (ဖောဋ္ဌဗ္ဗာရုံ) ကို တိုက်ရိုက်သိသော ကာယဝိညာဏ်စိတ်။"
+    },
+    "practiceNote": {
+      "vi": "Thân thức chỉ cảm nhận đau hay dễ chịu nơi thân; còn sự bực bội hay sợ hãi là tâm sân (dosa) khởi lên sau đó ở ý môn.",
+      "en": "Body consciousness feels only bare physical pain; irritation or fear is aversion arising afterward at the mind door.",
+      "my": "ကိုယ်နာခြင်းသည် ကာယဝိညာဏ်မျှသာဖြစ်၍ စိတ်ဆင်းရဲခြင်းမပါအောင် သတိဖြင့် ခွဲခြားရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Kāya-viññāṇa",
+      "kāya-viññāṇa",
+      "Kāyaviññāṇa",
+      "kāyaviññāṇa",
+      "Kaya-vinnana",
+      "kaya-vinnana",
+      "ကာယဝိညာဏ်"
+    ]
+  },
+  {
+    "id": "patighanusaya",
+    "pali": "Paṭighānusaya",
+    "burmese": "ပဋိဃာနုသယ",
+    "englishTerm": "Latent tendency of aversion",
+    "vietnameseTerm": "Sân tùy miên (Khuynh hướng sân ngủ ngầm)",
+    "phoneticEn": "pah-tee-gaa-NOO-sah-yah",
+    "phoneticVi": "Pa-ti-ga-nu-sa-ya",
+    "phoneticMy": "pa-ti-ga-nu-tha-ya",
+    "category": "mind",
+    "meaning": {
+      "vi": "Sân tùy miên — hạt giống sân hận, khó chịu ngủ ngầm sâu kín trong dòng tâm, sẵn sàng bùng lên ngay khi gặp cảm thọ khổ hay nghịch cảnh.",
+      "en": "The latent tendency of aversion — deeply buried seeds of resistance that flare up whenever unpleasant feelings or obstacles appear.",
+      "my": "ဒုက္ခဝေဒနာနှင့် ကြုံတိုင်း ပေါ်ထွက်လာတတ်သော စိတ်အစဉ်၌ ကိန်းအောင်းနေသည့် ဒေါသအနုသယ။"
+    },
+    "practiceNote": {
+      "vi": "Kiên trì quán thọ khổ không phản kháng trong thiền quán chính là phương thuốc trực tiếp bào mòn sân tùy miên.",
+      "en": "Patiently observing painful sensations without reacting directly starves the latent tendency of aversion.",
+      "my": "ဒုက္ခဝေဒနာကို မတွန်းလှန်ဘဲ တည်ငြိမ်စွာ ရှုမှတ်ခြင်းသည် ပဋိဃာနုသယကို ပါးလွှာစေသည်။"
+    },
+    "patterns": [
+      "Paṭighānusaya",
+      "paṭighānusaya",
+      "Patighanusaya",
+      "patighanusaya",
+      "ပဋိဃာနုသယ"
+    ]
+  },
+  {
+    "id": "silabbata-paramasa",
+    "pali": "Sīlabbata-parāmāsa",
+    "burmese": "သီလဗ္ဗတပရာမာသ",
+    "englishTerm": "Clinging to rites and rituals",
+    "vietnameseTerm": "Giới cấm thủ",
+    "phoneticEn": "see-lahb-BAH-tah pah-raa-MAA-sah",
+    "phoneticVi": "Si-láp-ba-ta pa-ra-ma-sa",
+    "phoneticMy": "thi-lat-ba-ta pa-ya-ma-tha",
+    "category": "mind",
+    "meaning": {
+      "vi": "Giới cấm thủ — một trong ba kiết sử bị đoạn tận ở tầng Nhập Lưu: tin lầm rằng chỉ cần cúng tế, nghi thức hay khổ hạnh bên ngoài là giải thoát khỏi khổ đau.",
+      "en": "Clinging to rites and rituals — one of the first three fetters cut at Stream-entry: mistakenly believing external rituals alone bring liberation.",
+      "my": "မဂ္ဂင်ရှစ်ပါးမှတစ်ပါး အခြားအကျင့်၊ ဓလေ့ထုံးတမ်းများဖြင့် စင်ကြယ်နိုင်သည်ဟု မှားယွင်းစွဲလမ်းခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Sự thanh tịnh chân thật đến từ việc tự mình quán sát và chuyển hóa phiền não qua Bát Chánh Đạo, không đến từ cầu xin bên ngoài.",
+      "en": "Genuine purification comes from cultivating the Noble Eightfold Path within, not from external superstition.",
+      "my": "အပြင်ပန်း အဆောင်အယောင်ထက် မဂ္ဂင်ရှစ်ပါးကို ကိုယ်တိုင်ကျင့်ကြံမှသာ စစ်မှန်စွာ စင်ကြယ်နိုင်သည်။"
+    },
+    "patterns": [
+      "Sīlabbata-parāmāsa",
+      "sīlabbata-parāmāsa",
+      "Sīlabbataparāmāsa",
+      "sīlabbataparāmāsa",
+      "Silabbata-paramasa",
+      "silabbata-paramasa",
+      "သီလဗ္ဗတပရာမာသ"
+    ]
+  },
+  {
+    "id": "mannana",
+    "pali": "Maññanā",
+    "burmese": "မညနာ",
+    "englishTerm": "Conceiving / ego-imagining",
+    "vietnameseTerm": "Tưởng tượng chấp ngã (Vọng chấp)",
+    "phoneticEn": "mahn-nyah-NAA",
+    "phoneticVi": "Măn-nha-na",
+    "phoneticMy": "man-nya-na",
+    "category": "mind",
+    "meaning": {
+      "vi": "Vọng chấp — thói quen của ái (taṇhā), mạn (māna) và kiến (diṭṭhi) thêu dệt danh sắc thành của ta, là ta, tự ngã của ta.",
+      "en": "Conceiving or ego-construction — how craving, conceit, and wrong view weave bare experience into mine, I am, and my self.",
+      "my": "တဏှာ၊ မာန၊ ဒိဋ္ဌိတို့ဖြင့် ရုပ်နာမ်ကို ငါ့ဟာ၊ ငါ၊ ငါ့အတ္တဟု မှားယွင်းထင်မှတ်ဖန်တီးခြင်း။"
+    },
+    "practiceNote": {
+      "vi": "Giữ cái biết trần trụi thấy chỉ là thấy, đau chỉ là đau sẽ cắt đứt ngay thói quen thêu dệt bản ngã.",
+      "en": "Keep experience bare — in the seen just the seen — to cut ego-conceiving at its root.",
+      "my": "မြင်ကာမတ္တ၊ ကြားကာမတ္တအတိုင်း ရှုမှတ်ခြင်းဖြင့် ငါဟုထင်မှတ်သော မညနာကို ဖြတ်တောက်ပါ။"
+    },
+    "patterns": [
+      "Maññanā",
+      "maññanā",
+      "Mannana",
+      "mannana",
+      "မညနာ"
+    ]
+  },
+  {
+    "id": "pancanantariya-kamma",
+    "pali": "Pañcānantariya-kamma",
+    "burmese": "ပဉ္စာနန္တရိယကံ",
+    "englishTerm": "Five heinous kammic deeds",
+    "vietnameseTerm": "Ngũ nghịch trọng tội",
+    "phoneticEn": "pahn-chaa-nahn-tah-REE-yah KAHM-mah",
+    "phoneticVi": "Păn-cha-năn-ta-ri-ya căm-ma",
+    "phoneticMy": "pyin-sa-nan-ta-ri-ya kan",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Ngũ nghịch trọng tội — năm nghiệp cực nặng cho quả tái sinh địa ngục ngay kiếp kế tiếp (giết mẹ, giết cha, giết A-la-hán, làm Phật chảy máu, chia rẽ Tăng đoàn) và ngăn trở chứng đắc Đạo Quả ngay đời này.",
+      "en": "The five heinous deeds yielding immediate rebirth in hell (matricide, patricide, killing an Arahant, wounding a Buddha, causing a Saṅgha schism) that block awakening in this life.",
+      "my": "အမိသတ်၊ အဖသတ်၊ ရဟန္တာသတ်၊ ဘုရားရှင်သွေးစိမ်းတည်စေ၊ သံဃာသင်းခွဲ ဟူသော အကြီးလေးဆုံး ကံကြီးငါးပါး။"
+    },
+    "practiceNote": {
+      "vi": "Không mắc ngũ nghịch trọng tội và tà kiến cố định là điều kiện thuận lợi quý báu để hành giả có thể chứng ngộ Chánh pháp ngay kiếp này.",
+      "en": "Being free from heinous kamma and fixed wrong view is a precious condition that leaves the door to awakening open now.",
+      "my": "ပဉ္စာနန္တရိယကံ ကင်းစင်နေခြင်းသည် ယခုဘဝ၌ တရားထူးရနိုင်သော အဖိုးတန်အခွင့်အရေးဖြစ်သည်။"
+    },
+    "patterns": [
+      "Pañcānantariya-kamma",
+      "pañcānantariya-kamma",
+      "Pañcānantariya",
+      "pañcānantariya",
+      "Pancanantariya-kamma",
+      "pancanantariya-kamma",
+      "ပဉ္စာနန္တရိယကံ"
+    ]
+  },
+  {
+    "id": "kusala",
+    "pali": "Kusala",
+    "burmese": "ကုသိုလ်",
+    "englishTerm": "Wholesome / skillful",
+    "vietnameseTerm": "Thiện pháp (Thiện nghiệp)",
+    "phoneticEn": "koo-SAH-lah",
+    "phoneticVi": "Cu-sa-la",
+    "phoneticMy": "ku-tho",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Thiện (Lành) — tâm và hành động trong sạch bắt nguồn từ vô tham, vô sân, vô si, đem lại quả an lạc và nâng đỡ trí tuệ giải thoát.",
+      "en": "Wholesome or skillful — mental states and actions rooted in non-greed, non-hatred, and non-delusion that yield peace and clarity.",
+      "my": "အလောဘ၊ အဒေါသ၊ အမောဟတို့နှင့် ယှဉ်၍ အပြစ်ကင်းကာ ကောင်းကျိုးပေးသော ကုသိုလ်တရား။"
+    },
+    "practiceNote": {
+      "vi": "Mỗi sát-na chánh niệm tỉnh giác ghi nhận danh sắc chính là thiện pháp cao quý bậc nhất (tu tập minh sát).",
+      "en": "Every lucid moment of Vipassanā mindfulness is among the highest forms of wholesome kamma.",
+      "my": "သတိပဋ္ဌာန် ရှုမှတ်နေသော စိတ်တိုင်းသည် အမြတ်ဆုံးသော ဘာဝနာကုသိုလ်ဖြစ်သည်။"
+    },
+    "patterns": [
+      "Kusala",
+      "kusala",
+      "ကုသိုလ်"
+    ]
+  },
+  {
+    "id": "akusala",
+    "pali": "Akusala",
+    "burmese": "အကုသိုလ်",
+    "englishTerm": "Unwholesome / unskillful",
+    "vietnameseTerm": "Bất thiện pháp (Ác nghiệp)",
+    "phoneticEn": "ah-koo-SAH-lah",
+    "phoneticVi": "A-cu-sa-la",
+    "phoneticMy": "a-ku-tho",
+    "category": "mind",
+    "meaning": {
+      "vi": "Bất thiện — tâm và hành động bị chi phối bởi tham (lobha), sân (dosa) hay si (moha), gây tổn hại cho mình và người và kéo dài khổ đau luân hồi.",
+      "en": "Unwholesome or unskillful — mental states and actions driven by greed, hatred, or delusion that breed suffering.",
+      "my": "လောဘ၊ ဒေါသ၊ မောဟတို့နှင့် ယှဉ်၍ အပြစ်ရှိကာ ဆင်းရဲကျိုးပေးသော အကုသိုလ်တရား။"
+    },
+    "practiceNote": {
+      "vi": "Khi thấy tâm bất thiện vừa nhú lên, đừng tự trách móc — chỉ nhận diện rõ ràng nó là bất thiện thì sức mạnh của nó liền tan rã.",
+      "en": "When an unwholesome thought appears, do not indulge in self-blame — simply recognize it clearly so its grip dissolves.",
+      "my": "အကုသိုလ်စိတ်ဖြစ်ပေါ်ခိုက် အပြစ်မတင်ဘဲ ချက်ချင်းသိမှတ်လိုက်လျှင် အားပျော့ပျောက်ကွယ်သွားသည်။"
+    },
+    "patterns": [
+      "Akusala",
+      "akusala",
+      "အကုသိုလ်"
+    ]
+  },
+  {
+    "id": "peta",
+    "pali": "Peta",
+    "burmese": "ပြိတ္တာ",
+    "englishTerm": "Hungry ghost realm",
+    "vietnameseTerm": "Ngạ quỷ",
+    "phoneticEn": "PAY-tah",
+    "phoneticVi": "Pê-ta",
+    "phoneticMy": "pyeit-ta",
+    "category": "insight",
+    "meaning": {
+      "vi": "Ngạ quỷ — một trong bốn đường ác (apāya), kết quả của tâm tham lam, bỏn xẻn và dính mắc nặng nề.",
+      "en": "Hungry ghost — one of the four lower realms of deprivation (apāya), born from intense greed, stinginess, and clinging.",
+      "my": "လောဘ၊ မစ္ဆရိယ ကြီးမားမှုကြောင့် ဆာလောင်မွတ်သိပ်ဆင်းရဲရသော အပါယ်လေးဘုံဝင် ပြိတ္တာဘုံ။"
+    },
+    "practiceNote": {
+      "vi": "Quán chiếu nỗi khổ của cõi ngạ quỷ giúp ta phát tâm xả ly tham ái và siêng năng thực hành bố thí cùng chánh niệm.",
+      "en": "Reflecting on the deprivation of the peta realm inspires generosity and letting go of clinging.",
+      "my": "လောဘ၏ ဆိုးကျိုးကို ဆင်ခြင်ကာ စွန့်ကြဲမှုနှင့် သတိပဋ္ဌာန်ကို ကြိုးစားအားထုတ်ပါ။"
+    },
+    "patterns": [
+      "Peta",
+      "peta",
+      "Petas",
+      "petas",
+      "ပြိတ္တာ"
+    ]
+  },
+  {
+    "id": "mahabrahma",
+    "pali": "Mahābrahmā",
+    "burmese": "မဟာဗြဟ္မာ",
+    "englishTerm": "Great Brahmā deity",
+    "vietnameseTerm": "Đại Phạm Thiên",
+    "phoneticEn": "mah-haa-BRAH-maa",
+    "phoneticVi": "Ma-ha Bờ-ra-ma",
+    "phoneticMy": "ma-ha byah-ma",
+    "category": "insight",
+    "meaning": {
+      "vi": "Đại Phạm Thiên — vị trời sống thọ và oai lực lớn ở cõi Sắc giới nhờ thành tựu thiền định, nhưng vẫn còn nằm trong vòng vô thường luân hồi chưa giải thoát.",
+      "en": "Great Brahmā — a radiant, long-lived celestial being of the fine-material realm born via jhāna, yet still subject to impermanence and rebirth.",
+      "my": "ဈာန်တန်ခိုးကြောင့် ရူပဗြဟ္မာဘုံ၌ သက်တမ်းရှည်စွာ စံစားရသော်လည်း အနိစ္စမလွတ်သေးသော မဟာဗြဟ္မာ။"
+    },
+    "practiceNote": {
+      "vi": "Ngay cả phước báu cao tột của cõi Đại Phạm Thiên cũng sẽ tàn phai; chỉ có Tuệ Minh sát chứng Nibbāna mới thật sự an ổn vĩnh viễn.",
+      "en": "Even the lofty bliss of a Great Brahmā eventually ends; only liberating insight into Nibbāna brings lasting security.",
+      "my": "ဗြဟ္မာစည်းစိမ်ပင် မမြဲကြောင်း ဆင်ခြင်၍ နိဗ္ဗာန်ရောက်ကြောင်း ဝိပဿနာကိုသာ အလေးထားအားထုတ်ပါ။"
+    },
+    "patterns": [
+      "Mahābrahmā",
+      "mahābrahmā",
+      "Mahabrahma",
+      "mahabrahma",
+      "မဟာဗြဟ္မာ"
+    ]
+  },
+  {
+    "id": "samanera",
+    "pali": "Sāmaṇera",
+    "burmese": "သာမဏေ",
+    "englishTerm": "Novice monk",
+    "vietnameseTerm": "Sa-di",
+    "phoneticEn": "saa-mah-NAY-rah",
+    "phoneticVi": "Sa-ma-nê-ra",
+    "phoneticMy": "tha-ma-ne",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Sa-di — vị xuất gia trẻ tuổi thọ trì mười giới Sa-di, đang tu học giới định tuệ trong giáo pháp Đức Phật (như ngài La-hầu-la lúc nhỏ).",
+      "en": "Novice monk — a junior monastic observing the ten novice precepts while training in virtue, stillness, and wisdom (such as young Rāhula).",
+      "my": "ဆယ်ပါးသီလကို စောင့်ထိန်း၍ သာသနာ့ဘောင်၌ ကျင့်ကြံနေသော ကိုရင် (သာမဏေ)။"
+    },
+    "practiceNote": {
+      "vi": "Gương tu học khiêm cung và tinh cần của vị Sa-di Rāhula nhắc nhở hành giả luôn lắng nghe và thực hành trọn vẹn lời dạy của bậc thầy.",
+      "en": "Novice Rāhula's humble eagerness to learn reminds every yogi to listen openly and put teachings directly into practice.",
+      "my": "သာမဏေ ရာဟုလာ၏ ဆုံးမလွယ်မှုနှင့် ကြိုးစားအားထုတ်မှုကို အတုယူ၍ ကျင့်ကြံပါ။"
+    },
+    "patterns": [
+      "Sāmaṇera",
+      "sāmaṇera",
+      "Samanera",
+      "samanera",
+      "သာမဏေ",
+      "ကိုရင်"
+    ]
+  },
+  {
+    "id": "nidana",
+    "pali": "Nidāna",
+    "burmese": "နိဒါန်း",
+    "englishTerm": "Cause / origin / link",
+    "vietnameseTerm": "Nhân duyên (Nguồn gốc)",
+    "phoneticEn": "nee-DAA-nah",
+    "phoneticVi": "Ni-đa-na",
+    "phoneticMy": "ni-dan",
+    "category": "insight",
+    "meaning": {
+      "vi": "Nhân duyên — nguyên nhân, nguồn gốc phát sinh của khổ đau (như mười hai nhân duyên trong Lý Duyên Khởi) hay phần duyên khởi mở đầu một bài kinh.",
+      "en": "Cause, origin, or causal link — the conditioning roots of suffering (as in the twelve links of Dependent Origination) or the setting of a sutta.",
+      "my": "အကြောင်းရင်း၊ ဖြစ်ပေါ်ရာဇာစ်မြစ် — ပဋိစ္စသမုပ္ပါဒ်၏ အကြောင်းအကျိုးအဆက်များ။"
+    },
+    "practiceNote": {
+      "vi": "Khi thấy rõ khổ đau sinh ra từ nhân duyên chứ không ngẫu nhiên, ta biết chính xác nơi cần cắt đứt (ngay tại ái và thủ).",
+      "en": "Seeing that suffering arises from specific causes — never by chance — shows exactly where to cut it (at craving and clinging).",
+      "my": "ဆင်းရဲသည် အကြောင်းကြောင့်ဖြစ်ကြောင်း သိမြင်ခြင်းဖြင့် အကြောင်းရင်းတဏှာကို ဖြတ်တောက်နိုင်မည်။"
+    },
+    "patterns": [
+      "Nidāna",
+      "nidāna",
+      "Nidana",
+      "nidana",
+      "နိဒါန်း"
+    ]
+  },
+  {
+    "id": "hetu-vatta",
+    "pali": "Hetu-vaṭṭa",
+    "burmese": "ဟေတုဝဋ်",
+    "englishTerm": "Cycle of causes",
+    "vietnameseTerm": "Vòng Nhân (Nhân luân)",
+    "phoneticEn": "HAY-too VAHT-tah",
+    "phoneticVi": "Hê-tu vát-ta",
+    "phoneticMy": "he-tu wut",
+    "category": "insight",
+    "meaning": {
+      "vi": "Vòng Nhân — phần nguyên nhân trong ba vòng luân hồi, bao gồm Phiền não luân (vô minh, ái, thủ) và Nghiệp luân (hành, nghiệp hữu) làm nhân tạo ra quả luân tái sinh.",
+      "en": "The causal side of the three rounds of saṃsāra, combining the round of defilements (kilesa-vaṭṭa) and kamma (kamma-vaṭṭa) that generate future rebirth.",
+      "my": "ကိလေသဝဋ်နှင့် ကမ္မဝဋ်နှစ်ပါး ပေါင်းစုထားသော သံသရာလည်စေသည့် အကြောင်းဝဋ် (ဟေတုဝဋ်)။"
+    },
+    "practiceNote": {
+      "vi": "Chánh niệm ngay lúc cảm thọ khởi lên cắt đứt vòng nhân (ái và thủ) trước khi nó kịp chuyển thành nghiệp hữu tương lai.",
+      "en": "Mindfulness at the moment of feeling severs the causal round before craving turns into future kamma.",
+      "my": "ဝေဒနာဖြစ်ခိုက် သတိဖြင့် ရှုမှတ်ခြင်းသည် တဏှာကံဟူသော အကြောင်းဝဋ်ကို ဖြတ်တောက်ခြင်းဖြစ်သည်။"
+    },
+    "patterns": [
+      "Hetu-vaṭṭa",
+      "hetu-vaṭṭa",
+      "Hetu-vatta",
+      "hetu-vatta",
+      "ဟေတုဝဋ်"
+    ]
+  },
+  {
+    "id": "phala-vatta",
+    "pali": "Phala-vaṭṭa",
+    "burmese": "ဖလဝဋ်",
+    "englishTerm": "Cycle of results",
+    "vietnameseTerm": "Vòng Quả (Quả luân)",
+    "phoneticEn": "PAH-lah VAHT-tah",
+    "phoneticVi": "Pha-la vát-ta",
+    "phoneticMy": "hpa-la wut",
+    "category": "insight",
+    "meaning": {
+      "vi": "Vòng Quả — tương đương Quả luân (vipāka-vaṭṭa), gồm tám chi quả trong Duyên Khởi (thức, danh sắc, lục nhập, xúc, thọ ở hiện tại và sanh, lão tử, sanh hữu ở tương lai).",
+      "en": "The resultant round of saṃsāra (equivalent to vipāka-vaṭṭa) — the eight resultant links of Dependent Origination spanning present and future lives.",
+      "my": "ဝိပါကဝဋ်နှင့် အတူတူဖြစ်သော ပစ္စုပ္ပန်နှင့် အနာဂတ် အကျိုးတရားရှစ်ပါး (ဖလဝဋ်)။"
+    },
+    "practiceNote": {
+      "vi": "Thân ngũ uẩn hiện tại là Vòng Quả đã trổ từ nhân quá khứ; nhiệm vụ của hành giả là quán sát nó với trí tuệ để không tạo thêm Vòng Nhân mới.",
+      "en": "This present body-mind is the resultant round already ripened; observe it wisely so no new causal round is spun.",
+      "my": "ယခုခန္ဓာသည် အကျိုးဝဋ်မျှသာဖြစ်၍ ယင်းအပေါ်၌ အကြောင်းဝဋ်အသစ် မဖြစ်အောင် ရှုမှတ်ပါ။"
+    },
+    "patterns": [
+      "Phala-vaṭṭa",
+      "phala-vaṭṭa",
+      "Phala-vatta",
+      "phala-vatta",
+      "ဖလဝဋ်"
+    ]
+  },
+  {
+    "id": "lobha-citta",
+    "pali": "Lobha-citta",
+    "burmese": "လောဘစိတ်",
+    "englishTerm": "Mind rooted in greed",
+    "vietnameseTerm": "Tâm Tham",
+    "phoneticEn": "LOH-bah CHEET-tah",
+    "phoneticVi": "Lô-ba chít-ta",
+    "phoneticMy": "law-ba seit",
+    "category": "mind",
+    "meaning": {
+      "vi": "Tâm Tham — tâm bất thiện gắn liền với sự thích thú, ham muốn, bám víu hay kỳ vọng vào đối tượng dễ chịu (gồm tám tâm tham trong Vi Diệu Pháp).",
+      "en": "Greed-rooted consciousness — unwholesome mind-states driven by wanting, attachment, or expectation toward pleasant objects.",
+      "my": "အာရုံကို တပ်မက်စွဲလမ်းသော လောဘမူစိတ် (အဘိဓမ္မာ၌ ရှစ်ပါး)။"
+    },
+    "practiceNote": {
+      "vi": "Trong thiền, ngay cả mong muốn có cảm giác dễ chịu hay sớm đạt định cũng là tâm tham vi tế — hãy nhẹ nhàng ghi nhận muốn, muốn.",
+      "en": "Even hoping for a pleasant sitting or quick concentration is subtle greed — note wanting, wanting gently.",
+      "my": "တရားကောင်းလိုချင်သော စိတ်ပင်လျှင် သိမ်မွေ့သော လောဘစိတ်ဖြစ်၍ လိုချင်တယ်ဟု သိမှတ်ပါ။"
+    },
+    "patterns": [
+      "Lobha-citta",
+      "lobha-citta",
+      "Lobhacitta",
+      "lobhacitta",
+      "လောဘစိတ်"
+    ]
+  },
+  {
+    "id": "dosa-citta",
+    "pali": "Dosa-citta",
+    "burmese": "ဒေါသစိတ်",
+    "englishTerm": "Mind rooted in aversion",
+    "vietnameseTerm": "Tâm Sân",
+    "phoneticEn": "DOH-sah CHEET-tah",
+    "phoneticVi": "Đô-sa chít-ta",
+    "phoneticMy": "daw-tha seit",
+    "category": "mind",
+    "meaning": {
+      "vi": "Tâm Sân — tâm bất thiện mang sắc thái khó chịu, chống đối, sợ hãi, chán nản hay giận dữ đối với đối tượng không vừa ý (gồm hai tâm sân trong Vi Diệu Pháp).",
+      "en": "Aversion-rooted consciousness — unwholesome mind-states of irritation, resistance, fear, boredom, or anger toward unwanted objects.",
+      "my": "အာရုံကို မကျေနပ်၊ စိတ်ဆိုး၊ ကြောက်ရွံ့၊ ပျင်းရိသော ဒေါသမူစိတ် (အဘိဓမ္မာ၌ နှစ်ပါး)။"
+    },
+    "practiceNote": {
+      "vi": "Đừng đợi nổi giận mới nhận ra tâm sân; hãy ghi nhận ngay từ lúc hơi khó chịu với tiếng ồn hay cơn đau nhức.",
+      "en": "Catch aversion early — note the slightest irritation at noise or pain before it grows into anger.",
+      "my": "အသံနှင့် ဝေဒနာအပေါ် အနည်းငယ် မကျေနပ်မှုဖြစ်ခိုက် ချက်ချင်း ဒေါသစိတ်ဟု သိမှတ်ပါ။"
+    },
+    "patterns": [
+      "Dosa-citta",
+      "dosa-citta",
+      "Dosacitta",
+      "dosacitta",
+      "ဒေါသစိတ်"
+    ]
+  },
+  {
+    "id": "musavada",
+    "pali": "Musāvāda",
+    "burmese": "မုသာဝါဒ",
+    "englishTerm": "False speech / lying",
+    "vietnameseTerm": "Nói dối (Vọng ngữ)",
+    "phoneticEn": "moo-saa-VAA-dah",
+    "phoneticVi": "Mu-sa-va-đa",
+    "phoneticMy": "mu-tha-wa-da",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Nói dối — cố ý nói sai sự thật để lừa gạt người khác; giới thứ tư trong Ngũ Giới dạy hành giả tránh xa lời dối trá để giữ tâm chân thật.",
+      "en": "False speech — deliberately misrepresenting the truth to deceive others; abstaining from it is the fourth of the Five Precepts.",
+      "my": "သူတစ်ပါးကို လှည့်ဖြားရန် မမှန်သောစကားကို တမင်ပြောဆိုခြင်း — ငါးပါးသီလ၏ စတုတ္ထသိက္ခာပုဒ်။"
+    },
+    "practiceNote": {
+      "vi": "Sống chân thật trong lời nói hàng ngày giúp tâm trung thực với chính mình khi đối diện phiền não lúc hành thiền.",
+      "en": "Honesty in daily speech trains the mind to be completely truthful when facing defilements in meditation.",
+      "my": "နေ့စဉ်စကား၌ မှန်ကန်စွာပြောဆိုခြင်းသည် တရားရှုမှတ်ရာ၌ မိမိစိတ်ကို ရိုးသားစွာမြင်နိုင်ရန် ကူညီသည်။"
+    },
+    "patterns": [
+      "Musāvāda",
+      "musāvāda",
+      "Musāvādā",
+      "musāvādā",
+      "Musavada",
+      "musavada",
+      "မုသာဝါဒ"
+    ]
+  },
+  {
+    "id": "panatipata",
+    "pali": "Pāṇātipāta",
+    "burmese": "ပါဏာတိပါတ",
+    "englishTerm": "Killing living beings",
+    "vietnameseTerm": "Sát sanh",
+    "phoneticEn": "paa-naa-tee-PAA-tah",
+    "phoneticVi": "Pa-na-ti-pa-ta",
+    "phoneticMy": "pa-na-ti-pa-ta",
+    "category": "virtue",
+    "meaning": {
+      "vi": "Sát sanh — cố ý tước đoạt mạng sống của bất kỳ chúng sanh hữu tình nào; giới thứ nhất trong Ngũ Giới nuôi dưỡng lòng từ bi và tôn trọng sự sống.",
+      "en": "Taking life — intentionally ending the life of any sentient being; abstaining from it is the first of the Five Precepts, grounding compassion.",
+      "my": "သက်ရှိသတ္တဝါတို့၏ အသက်ကို တမင်သတ်ဖြတ်ခြင်း — ငါးပါးသီလ၏ ပထမသိက္ခာပုဒ်။"
+    },
+    "practiceNote": {
+      "vi": "Giữ trọn giới không sát sanh đem lại sự an ổn sâu sắc cho tâm và là món quà vô úy lớn nhất tặng cho mọi loài.",
+      "en": "Keeping the precept of non-harming brings deep inner safety and offers fearlessness to all beings.",
+      "my": "သူ့အသက်မသတ်ခြင်းသည် သတ္တဝါအားလုံးအား ဘေးမဲ့ပေးခြင်းဖြစ်ပြီး မိမိစိတ်ကိုလည်း ငြိမ်းအေးစေသည်။"
+    },
+    "patterns": [
+      "Pāṇātipāta",
+      "pāṇātipāta",
+      "Pāṇātipātā",
+      "pāṇātipātā",
+      "Panatipata",
+      "panatipata",
+      "ပါဏာတိပါတ"
     ]
   }
 ]

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { buildCatalogFromEntries, type RawAssetEntry } from "../src/shared/catalog.ts";
 
 /**
  * Automated site integrity & hygiene safeguard (ADR-013).
@@ -11,7 +12,10 @@ import path from "node:path";
  * 4. Transcript Unicode script purity & strict 1-to-1 line/timestamp alignment across burm/eng/viet.
  * 5. Series 3 (001-012) 3-language audio completeness, Folder 1 Drive URL coverage, and UI image existence.
  * 6. Pali JSON glossary uniqueness and Latin-only phonetic hygiene.
- * 7. GitHub Pages repository storage budget (< 750 MB warn, < 950 MB fail) and `--check-dist` output parity.
+ * 7. Burmese ASR dictionary guard (`pali_loanword` rules from `training/burmese_corrections.jsonl`).
+ * 8. Dictionary parity guard (`paliExtracted.json` ↔ `extracted_pali_terms.json` and `burmese_corrections.jsonl` ↔ `gemini_burmese_correction_guide.md`).
+ * 9. Vietnamese TTS Pali dictionary coverage (`training/pali_viet_tts_dictionary.csv` vs all `*_viet.txt` transcripts).
+ * 10. GitHub Pages repository storage budget (< 750 MB warn, < 950 MB fail) and `--check-dist` output parity.
  */
 
 const REPO_ROOT = process.cwd();
@@ -371,6 +375,11 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
   const engDir = path.join(audioRoot, "3_eng");
   const vietDir = path.join(audioRoot, "3_viet");
 
+  const engDir4 = path.join(audioRoot, "4_eng");
+  const vietDir4 = path.join(audioRoot, "4_viet");
+  const burmDir4 = path.join(audioRoot, "4_burmese");
+  const practiceDir = path.join(ASSETS_DIR, "practice", "Ang_Thu_Kha");
+
   const archivePath = path.join(PUBLIC_DIR, "content", "archive.json");
   if (!fs.existsSync(archivePath)) {
     recordError("Missing public/content/archive.json");
@@ -382,27 +391,65 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
     visualGuides?: Array<{ panels?: Array<{ imageUrl?: string }> }>;
     discourseMeta?: Record<
       string,
-      { number?: string; externalAudioUrls?: { burm?: string } }
+      { number?: string; externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }
+    >;
+    practiceMeta?: Record<
+      string,
+      { number?: string; externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }
     >;
   };
 
   for (const file of discourseBurmFiles) {
     const baseName = path.basename(file);
 
+    // Series 3 (001-012): MUST have all 3 languages (burm + eng + viet) via local file or HTTPS externalAudioUrls
     const series3Match = baseName.match(/^(\d{3})_Ovada_Katha_.*_burm\.txt$/);
     if (series3Match) {
       const num = series3Match[1];
-      if (!hasNonEmptyPrefixedAudio(burmDir, num)) {
-        recordError(`Series 3 missing Burmese audio for talk ${num} in ${rel(burmDir)}`);
+      const metaKey = `Aung Thu Kha::Aung Thu Kha::${num}`;
+      const ext = archive.discourseMeta?.[metaKey]?.externalAudioUrls;
+      if (!hasNonEmptyPrefixedAudio(burmDir, num) && !ext?.burm?.startsWith("https://")) {
+        recordError(
+          `Series 3 missing Burmese audio for talk ${num} in ${rel(burmDir)} (and no HTTPS externalAudioUrls.burm in archive.json)`,
+        );
       }
-      if (!hasNonEmptyPrefixedAudio(engDir, num)) {
+      if (!hasNonEmptyPrefixedAudio(engDir, num) && !ext?.eng?.startsWith("https://")) {
         recordError(`Series 3 missing English audio for talk ${num} in ${rel(engDir)}`);
       }
-      if (!hasNonEmptyPrefixedAudio(vietDir, num)) {
+      if (!hasNonEmptyPrefixedAudio(vietDir, num) && !ext?.viet?.startsWith("https://")) {
         recordError(`Series 3 missing Vietnamese audio for talk ${num} in ${rel(vietDir)}`);
       }
     }
 
+    // Series 4 (4.001-4.012): MUST have all 3 languages (burm + eng + viet) via local file or HTTPS externalAudioUrls
+    const series4Match = baseName.match(/^(4\.\d{3})_.*_burm\.txt$/);
+    if (series4Match) {
+      const num = series4Match[1];
+      const metaKey = `Aung Thu Kha::Aung Thu Kha::${num}`;
+      const meta = archive.discourseMeta?.[metaKey];
+      const ext = meta?.externalAudioUrls;
+      if (!meta) {
+        recordError(`Missing archive.json discourseMeta entry "${metaKey}"`);
+      } else {
+        if (!hasNonEmptyPrefixedAudio(burmDir4, num) && !ext?.burm?.startsWith("https://")) {
+          recordError(
+            `Series 4 missing Burmese audio for "${metaKey}" (neither local file nor HTTPS externalAudioUrls.burm in archive.json)`,
+          );
+        }
+        if (!hasNonEmptyPrefixedAudio(engDir4, num) && !ext?.eng?.startsWith("https://")) {
+          recordError(
+            `Series 4 missing English audio for "${metaKey}" in ${rel(engDir4)} (and no HTTPS externalAudioUrls.eng)`,
+          );
+        }
+        if (!hasNonEmptyPrefixedAudio(vietDir4, num) && !ext?.viet?.startsWith("https://")) {
+          recordError(
+            `Series 4 missing Vietnamese audio for "${metaKey}" in ${rel(vietDir4)} (and no HTTPS externalAudioUrls.viet)`,
+          );
+        }
+      }
+    }
+
+    // Series 1 & 2 (1.xxx, 2.xxx): MUST always preserve HTTPS externalAudioUrls.burm in archive.json
     const driveSeriesMatch = baseName.match(/^((?:1|2)\.\d{3})_.*_burm\.txt$/);
     if (driveSeriesMatch) {
       const num = driveSeriesMatch[1];
@@ -415,6 +462,23 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
           `Missing or non-HTTPS externalAudioUrls.burm for "${metaKey}" in archive.json`,
         );
       }
+    }
+  }
+
+  // Practice 001 (Aloke Pay Tayar): MUST have all 3 languages (burm + eng + viet) via local file or HTTPS practiceMeta.externalAudioUrls
+  const practiceExt =
+    archive.practiceMeta?.["practice::Ang Thu Kha::Ang Thu Kha::001"]?.externalAudioUrls;
+  for (const [langKey, suffix] of [
+    ["burm", "_burm.mp3"],
+    ["eng", "_eng.mp3"],
+    ["viet", "_viet.mp3"],
+  ] as const) {
+    const localPracticeMp3 = path.join(practiceDir, `001_Aloke_Pay_Tayar_4.3.2025${suffix}`);
+    const hasLocal = fs.existsSync(localPracticeMp3) && fs.statSync(localPracticeMp3).size > 0;
+    if (!hasLocal && !practiceExt?.[langKey]?.startsWith("https://")) {
+      recordError(
+        `Practice 001 missing ${langKey} audio (neither local file nor HTTPS practiceMeta.externalAudioUrls.${langKey} in archive.json)`,
+      );
     }
   }
 
@@ -504,13 +568,335 @@ function checkPaliJsonHygiene() {
   }
 }
 
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function parseCsvRows(raw: string): string[][] {
+  const src = raw.startsWith("\uFEFF") ? raw.slice(1) : raw;
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < src.length; i += 1) {
+    const ch = src[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') {
+          cell += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"' && cell === "") {
+      inQuotes = true;
+    } else if (ch === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n") {
+      row.push(cell);
+      if (row.some((c) => c.trim().length > 0)) {
+        rows.push(row);
+      }
+      row = [];
+      cell = "";
+    } else if (ch !== "\r") {
+      cell += ch;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    if (row.some((c) => c.trim().length > 0)) {
+      rows.push(row);
+    }
+  }
+  return rows;
+}
+
+interface JsonlCorrectionRow {
+  errorType?: string;
+  phraseChange?: { misheard?: string; corrected?: string } | null;
+}
+
+function loadBurmeseJsonlRules(): Array<{
+  misheard: string;
+  corrected: string;
+  errorType: string;
+}> {
+  const jsonlPath = path.join(REPO_ROOT, "training", "burmese_corrections.jsonl");
+  if (!fs.existsSync(jsonlPath)) {
+    recordError("Missing training/burmese_corrections.jsonl");
+    return [];
+  }
+  const rules: Array<{ misheard: string; corrected: string; errorType: string }> = [];
+  const raw = fs.readFileSync(jsonlPath, "utf8");
+  for (const line of raw.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    try {
+      const parsed = JSON.parse(trimmed) as JsonlCorrectionRow;
+      const misheard = parsed.phraseChange?.misheard?.trim() ?? "";
+      const corrected = parsed.phraseChange?.corrected?.trim() ?? "";
+      if (misheard && corrected) {
+        rules.push({
+          misheard,
+          corrected,
+          errorType: parsed.errorType ?? "spelling",
+        });
+      }
+    } catch {
+      recordError(`Malformed JSONL line in training/burmese_corrections.jsonl: ${trimmed.slice(0, 80)}`);
+    }
+  }
+  return rules;
+}
+
+function checkBurmeseAsrDictionaryGuard(
+  burmFiles: string[],
+  rules: Array<{ misheard: string; corrected: string; errorType: string }>,
+) {
+  const paliRules = rules
+    .filter((r) => r.errorType === "pali_loanword")
+    .map((r) => ({
+      ...r,
+      regex: new RegExp(`${escapeRegExp(r.misheard)}(?!\\u1039)`),
+    }));
+
+  for (const file of burmFiles) {
+    const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+    for (let idx = 0; idx < lines.length; idx += 1) {
+      const line = lines[idx];
+      if (!line.trim()) continue;
+      for (const rule of paliRules) {
+        const candidate = rule.corrected.includes(rule.misheard)
+          ? line.split(rule.corrected).join("")
+          : line;
+        if (rule.regex.test(candidate)) {
+          recordError(
+            `Burmese ASR Pali loanword error "${rule.misheard}" (should be "${rule.corrected}") in ${rel(file)}:${idx + 1}`,
+          );
+        }
+      }
+    }
+  }
+}
+
+function checkDictionaryParity(
+  rules: Array<{ misheard: string; corrected: string; errorType: string }>,
+) {
+  const appPath = path.join(REPO_ROOT, "src", "data", "paliExtracted.json");
+  const trainPath = path.join(REPO_ROOT, "training", "extracted_pali_terms.json");
+  if (fs.existsSync(appPath) && fs.existsSync(trainPath)) {
+    const appItems = JSON.parse(fs.readFileSync(appPath, "utf8")) as Array<Record<string, unknown>>;
+    const trainItems = JSON.parse(fs.readFileSync(trainPath, "utf8")) as Array<Record<string, unknown>>;
+    const appMap = new Map(appItems.map((t) => [String(t.id ?? ""), t]));
+    const trainMap = new Map(trainItems.map((t) => [String(t.id ?? ""), t]));
+
+    for (const id of appMap.keys()) {
+      if (!trainMap.has(id)) {
+        recordError(`Pali term "${id}" in src/data/paliExtracted.json is missing from training/extracted_pali_terms.json (run npm run dict:sync)`);
+      }
+    }
+    for (const id of trainMap.keys()) {
+      if (!appMap.has(id)) {
+        recordError(`Obsolete Pali term "${id}" in training/extracted_pali_terms.json is absent from src/data/paliExtracted.json (run npm run dict:sync)`);
+      }
+    }
+    for (const [id, appItem] of appMap.entries()) {
+      const trainItem = trainMap.get(id);
+      if (!trainItem) continue;
+      for (const field of ["pali", "burmese", "phoneticEn", "phoneticVi", "phoneticMy"] as const) {
+        if (String(appItem[field] ?? "") !== String(trainItem[field] ?? "")) {
+          recordError(
+            `Pali dictionary parity mismatch on [${id}].${field} between src/data/paliExtracted.json and training/extracted_pali_terms.json (run npm run dict:sync)`,
+          );
+        }
+      }
+    }
+  }
+
+  const guidePath = path.join(REPO_ROOT, "training", "gemini_burmese_correction_guide.md");
+  if (!fs.existsSync(guidePath)) {
+    recordError("Missing training/gemini_burmese_correction_guide.md");
+  } else {
+    const guideText = fs.readFileSync(guidePath, "utf8");
+    for (const rule of rules) {
+      if (!guideText.includes(rule.misheard)) {
+        recordError(
+          `Burmese correction "${rule.misheard}" in training/burmese_corrections.jsonl is missing from training/gemini_burmese_correction_guide.md`,
+        );
+      }
+    }
+  }
+}
+
+function checkVietnameseTtsPaliCoverage() {
+  const csvPath = path.join(REPO_ROOT, "training", "pali_viet_tts_dictionary.csv");
+  if (!fs.existsSync(csvPath)) {
+    recordError("Missing training/pali_viet_tts_dictionary.csv");
+    return;
+  }
+
+  const rows = parseCsvRows(fs.readFileSync(csvPath, "utf8"));
+  if (rows.length < 2) {
+    recordError("training/pali_viet_tts_dictionary.csv has no dictionary rows");
+    return;
+  }
+
+  const header = rows[0].map((c) => c.trim());
+  if (
+    header.length < 3 ||
+    header[0] !== "Từ gốc" ||
+    header[1] !== "Cách đọc" ||
+    header[2] !== "Phân biệt hoa thường"
+  ) {
+    recordError(
+      `Invalid CSV header in training/pali_viet_tts_dictionary.csv: expected "Từ gốc,Cách đọc,Phân biệt hoa thường"`,
+    );
+  }
+
+  const MAX_ENTRIES = 2000;
+  const MAX_WORD_LEN = 64;
+  const MAX_READING_LEN = 200;
+  const exactSet = new Set<string>();
+  const foldedSet = new Set<string>();
+  const allFolded = new Set<string>();
+  let entryCount = 0;
+
+  for (let i = 1; i < rows.length; i += 1) {
+    const row = rows[i];
+    const word = (row[0] ?? "").normalize("NFC").trim();
+    const reading = (row[1] ?? "").normalize("NFC").trim();
+    const rawCase = (row[2] ?? "").trim().toLowerCase();
+    if (!word || !reading) {
+      recordError(`Empty word or reading in training/pali_viet_tts_dictionary.csv row ${i + 1}`);
+      continue;
+    }
+    if (word.length > MAX_WORD_LEN) {
+      recordError(`Word exceeds ${MAX_WORD_LEN} chars in training/pali_viet_tts_dictionary.csv row ${i + 1}: "${word}"`);
+    }
+    if (reading.length > MAX_READING_LEN) {
+      recordError(`Reading exceeds ${MAX_READING_LEN} chars in training/pali_viet_tts_dictionary.csv row ${i + 1}: "${word}"`);
+    }
+    if (!/^(có|co|không|khong|true|false|1|0|yes|no)$/i.test(rawCase)) {
+      recordError(`Invalid match_case value "${row[2] ?? ""}" in training/pali_viet_tts_dictionary.csv row ${i + 1}`);
+    }
+    const matchCase = /^(có|co|true|1|yes)$/i.test(rawCase);
+    const folded = word.toLowerCase();
+    const clash = matchCase
+      ? exactSet.has(word) || foldedSet.has(folded)
+      : allFolded.has(folded);
+    if (clash) {
+      recordError(`Duplicate dictionary entry "${word}" in training/pali_viet_tts_dictionary.csv row ${i + 1}`);
+    }
+    if (matchCase) {
+      exactSet.add(word);
+    } else {
+      foldedSet.add(folded);
+    }
+    allFolded.add(folded);
+    entryCount += 1;
+  }
+
+  if (entryCount > MAX_ENTRIES) {
+    recordError(`training/pali_viet_tts_dictionary.csv exceeds ${MAX_ENTRIES} entries (${entryCount})`);
+  }
+
+  const hasCsvCoverage = (token: string): boolean => {
+    const nfc = token.normalize("NFC");
+    return exactSet.has(nfc) || foldedSet.has(nfc.toLowerCase());
+  };
+
+  const vietFiles = [
+    ...walkFilesAndDirs(path.join(ASSETS_DIR, "discourses", "text")).files,
+    ...walkFilesAndDirs(path.join(ASSETS_DIR, "practice")).files,
+  ].filter((f) => f.endsWith("_viet.txt"));
+
+  const paliCharRe = /[āīūṅñṭḍṇḷṃṁĀĪŪṄÑṬḌṆḶṂṀ]/;
+  const tokenRe =
+    /[A-Za-zÀ-ỹāīūṅñṭḍṇḷṃṁĀĪŪṄÑṬḌṆḶṂṀ']+(?:-[A-Za-zÀ-ỹāīūṅñṭḍṇḷṃṁĀĪŪṄÑṬḌṆḶṂṀ']+)*/g;
+  const missingTokens = new Set<string>();
+
+  for (const vf of vietFiles) {
+    const content = fs.readFileSync(vf, "utf8").normalize("NFC");
+    for (const match of content.matchAll(tokenRe)) {
+      const tok = match[0].replace(/^'+|'+$/g, "");
+      if (!tok || !paliCharRe.test(tok)) continue;
+      if (hasCsvCoverage(tok)) continue;
+      const diacriticParts = tok.split("-").filter((part) => paliCharRe.test(part));
+      if (
+        diacriticParts.length === 0 ||
+        diacriticParts.some((part) => !hasCsvCoverage(part))
+      ) {
+        missingTokens.add(tok);
+      }
+    }
+  }
+
+  if (missingTokens.size > 0) {
+    const sample = Array.from(missingTokens).slice(0, 15).join(", ");
+    recordError(
+      `training/pali_viet_tts_dictionary.csv omits ${missingTokens.size} Pali diacritic token(s) from *_viet.txt (e.g. ${sample})`,
+    );
+  }
+}
+
+function computeOffloadedDuplicateBytes(): number {
+  const archivePath = path.join(PUBLIC_DIR, "content", "archive.json");
+  if (!fs.existsSync(archivePath)) return 0;
+  const archive = JSON.parse(fs.readFileSync(archivePath, "utf8")) as {
+    discourseMeta?: Record<string, { externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }>;
+    practiceMeta?: Record<string, { externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }>;
+  };
+  const { files } = walkFilesAndDirs(ASSETS_DIR);
+  const entries: RawAssetEntry[] = files.map((file) => {
+    const relFromPublic = path.relative(PUBLIC_DIR, file).split(path.sep).join("/");
+    return {
+      path: `public/${relFromPublic}`,
+      size: fs.statSync(file).size,
+      source: "local",
+      url: `/${relFromPublic}`,
+    };
+  });
+  const catalog = buildCatalogFromEntries(entries, "local/audit");
+  const OFFLOAD_THRESHOLD_BYTES = 18 * MB;
+  let offloadedBytes = 0;
+  for (const group of catalog.teachers) {
+    for (const d of group.discourses) {
+      const meta =
+        d.collection === "practice"
+          ? archive.practiceMeta?.[d.id]
+          : archive.discourseMeta?.[d.id];
+      const extUrls = meta?.externalAudioUrls;
+      if (!extUrls) continue;
+      for (const lang of ["burm", "eng", "viet"] as const) {
+        const audio = d.audioFiles[lang];
+        if (
+          audio &&
+          (audio.size ?? 0) >= OFFLOAD_THRESHOLD_BYTES &&
+          extUrls[lang]?.trim().startsWith("https://")
+        ) {
+          offloadedBytes += audio.size ?? 0;
+        }
+      }
+    }
+  }
+  return offloadedBytes;
+}
+
 function checkStorageAndDist(assetsBytes: number, checkDist: boolean) {
-  const assetsMb = (assetsBytes / MB).toFixed(1);
-  if (assetsBytes > STORAGE_FAIL_BYTES) {
-    recordError(`public/assets/ is ${assetsMb} MB (> 950 MB hard limit)`);
-  } else if (assetsBytes > STORAGE_WARN_BYTES) {
+  const offloadedBytes = computeOffloadedDuplicateBytes();
+  const effectiveAssetsBytes = Math.max(0, assetsBytes - offloadedBytes);
+  const assetsMb = (effectiveAssetsBytes / MB).toFixed(1);
+  if (effectiveAssetsBytes > STORAGE_FAIL_BYTES) {
+    recordError(`public/assets/ deployable size is ${assetsMb} MB (> 950 MB hard limit)`);
+  } else if (effectiveAssetsBytes > STORAGE_WARN_BYTES) {
     recordWarning(
-      `public/assets/ is ${assetsMb} MB (> 750 MB warning threshold; consider moving/compressing heavy WAVs or migrating media before Folder 1 scales)`,
+      `public/assets/ deployable size is ${assetsMb} MB (> 750 MB warning threshold; consider moving/compressing heavy WAVs or migrating media before Folder 1 scales)`,
     );
   }
 
@@ -573,9 +959,13 @@ function main() {
   const checkDist = process.argv.includes("--check-dist");
   const assetsBytes = checkPathAndAssetHygiene();
   checkZeroGmailLeak();
-  const { discourseBurmFiles } = checkTranscriptPurityAndAlignment();
+  const { discourseBurmFiles, practiceBurmFiles } = checkTranscriptPurityAndAlignment();
   checkAudioCompletenessMetadataAndImages(discourseBurmFiles);
   checkPaliJsonHygiene();
+  const burmeseRules = loadBurmeseJsonlRules();
+  checkBurmeseAsrDictionaryGuard([...discourseBurmFiles, ...practiceBurmFiles], burmeseRules);
+  checkDictionaryParity(burmeseRules);
+  checkVietnameseTtsPaliCoverage();
   checkStorageAndDist(assetsBytes, checkDist);
 
   console.log(

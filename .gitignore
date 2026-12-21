@@ -11,6 +11,7 @@ DESIGN_DECISIONS_AND_SAFEGUARDS.md
 ENGINEERING_LEARN_PLAYBOOK.md
 firebase-applet-config.json
 training/.tts_resume/
+training/.tts_samples/
 training/.transcribe_resume/
 training/.translate_resume/
 

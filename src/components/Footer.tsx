@@ -1,5 +1,6 @@
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import type { PublicSectionId } from "../types/archive";
+import { BrandLockup } from "./BrandMark";
 
 interface FooterProps {
   dict: UiDictionary;
@@ -24,9 +25,13 @@ export function Footer({
             <button
               type="button"
               onClick={onGoHome}
-              className="font-serif text-xl font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+              className="group/brand rounded-xl transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
             >
-              {dict.brand}
+              <BrandLockup
+                brandTitle={dict.brand}
+                locale={locale}
+                variant="footer"
+              />
             </button>
           </div>
 

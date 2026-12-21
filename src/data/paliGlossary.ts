@@ -126,7 +126,7 @@ export const PALI_GLOSSARY: PaliTerm[] = [
       en: "Observe all four foundations impartially without picking only what you prefer.",
       my: "ကိုယ်ကြိုက်တာ ရွေးမရှုဘဲ သတိပဋ္ဌာန် ၄ ပါးလုံးကို မျှမျှတတ ရှုမှတ်ပါ။",
     },
-    patterns: ["Satipaṭṭhāna", "Satipatthana", "သတိပဋ္ဌာန်"],
+    patterns: ["Satipaṭṭhāna", "Satipaṭṭhānas", "Satipatthana", "Satipatthanas", "သတိပဋ္ဌာန်"],
   },
   {
     id: "kayanupassana",
@@ -302,7 +302,7 @@ export const PALI_GLOSSARY: PaliTerm[] = [
       en: "Look beyond labels of 'man' or 'woman' to see simple processes of mind knowing matter.",
       my: "ငါ၊ သူတစ်ပါးဟု မယူဆဘဲ ရုပ်နှင့်နာမ် နှစ်ပါးမျှသာ ဖြစ်ပျက်နေသည်ကို သိပါ။",
     },
-    patterns: ["Nāma-Rūpa", "Nama-Rupa", "nama-rupa", "ရုပ်နာမ်"],
+    patterns: ["Nāma-Rūpa", "Nama-Rupa", "nama-rupa", "Rūpa-nāma", "rūpa-nāma", "Rupa-nama", "rupa-nama", "ရုပ်နာမ်"],
   },
   {
     id: "sankhara",

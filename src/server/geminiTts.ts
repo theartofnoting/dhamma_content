@@ -288,6 +288,442 @@ const PALI_GLOSSARY: PaliPronunciationEntry[] = [
     hintEn: "ñāṇa = 'nyah-na' (palatal ñ = ny)",
     hintVi: "ñāṇa đọc là 'nha-na'",
   },
+  {
+    match: paliPattern("Namo\\s+tassa\\s+bhagavato\\s+arahato\\s+samm[aā]sambuddhassa"),
+    enDisplay: "Namo tassa bhagavato arahato sammāsambuddhassa",
+    hintEn:
+      "Namo tassa bhagavato arahato sammāsambuddhassa = 'na-moh tas-sa bha-ga-va-toh a-ra-ha-toh sam-mah-sam-bud-dhas-sa' (reverent, steady Pāli chanting rhythm)",
+    hintVi:
+      "Namo tassa bhagavato arahato sammāsambuddhassa đọc trang nghiêm 'na-mô tát-sa ba-ga-va-tô a-ra-ha-tô săm-ma-săm-bút-đát-sa'",
+  },
+  {
+    match: paliPattern("khandh[aā]"),
+    enDisplay: "khandha",
+    hintEn: "khandha = 'khan-dha' (aspirated kh and dh)",
+    hintVi: "khandha đọc là 'khăn-đa'",
+  },
+  {
+    match: paliPattern("r[uū]pa-n[aā]ma"),
+    enDisplay: "rūpa-nāma",
+    hintEn: "rūpa-nāma = 'roo-pa nah-ma' (tapped r, long ū and ā)",
+    hintVi: "rūpa-nāma đọc là 'ru-pa na-ma' (âm r rung rõ)",
+  },
+  {
+    match: paliPattern("bh[aā]van[aā]"),
+    enDisplay: "bhāvanā",
+    hintEn: "bhāvanā = 'bhah-va-nah'",
+    hintVi: "bhāvanā đọc là 'ba-va-na'",
+  },
+  {
+    match: paliPattern("S[aā]sana"),
+    enDisplay: "Sāsana",
+    hintEn: "Sāsana = 'sah-sa-na'",
+    hintVi: "Sāsana đọc là 'sa-sa-na'",
+  },
+  {
+    match: paliPattern("Araha[mṁṃ]"),
+    enDisplay: "Arahaṃ",
+    hintEn: "Arahaṃ = 'a-ra-hum' (tapped r)",
+    hintVi: "Arahaṃ đọc là 'a-ra-hăm' (âm r rung rõ)",
+  },
+  {
+    match: paliPattern("kamma"),
+    enDisplay: "kamma",
+    hintEn: "kamma = 'kam-ma' (geminated m-m)",
+    hintVi: "kamma đọc là 'căm-ma'",
+  },
+  // Curated Eight Precepts / Tisaraṇa / Uposatha liturgical Pāli entries synced from
+  // theartofnoting/dhamma-viet-tts-pipeline/dictionaries/pali_viet_tts_dictionary.csv
+  {
+    match: paliPattern("Buddha[mṁṃ]\\s+dhamma[nñ]ca\\s+sa[nṅ]gha[nñ]ca\\s+vippasannena\\s+cetas[aā]"),
+    enDisplay: "Buddhaṃ dhammañca saṅghañca vippasannena cetasā",
+    hintEn:
+      "Buddhaṃ dhammañca saṅghañca vippasannena cetasā = 'bood-dhum dhum-mun-cha sung-ghun-cha vip-pa-sun-neh-na cheh-ta-sah' (palatal ñc = n-ch, c = ch)",
+    hintVi:
+      "Buddhaṃ dhammañca saṅghañca vippasannena cetasā đọc là 'Bút đăm đăm măn cha săng găn cha víp pa săn nê na chê ta sa'",
+  },
+  {
+    match: paliPattern("Ratana"),
+    enDisplay: "Ratana",
+    hintEn: "Ratana = 'ra-ta-na' (clear tapped r, open vowels)",
+    hintVi: "Ratana đọc là 'Ra ta na'",
+  },
+  {
+    match: paliPattern("byasana"),
+    enDisplay: "byasana",
+    hintEn: "byasana = 'bya-sa-na'",
+    hintVi: "byasana đọc là 'bia sa na'",
+  },
+  {
+    match: paliPattern("Magga"),
+    enDisplay: "Magga",
+    hintEn: "Magga = 'mug-ga' (geminated hard g-g)",
+    hintVi: "Magga đọc là 'mắc ga'",
+  },
+  {
+    match: paliPattern("Phala"),
+    enDisplay: "Phala",
+    hintEn: "Phala = 'pha-la' (aspirated p-h, NEVER English 'f')",
+    hintVi: "Phala đọc là 'pha la'",
+  },
+  {
+    match: paliPattern("Dutiyampi\\s+buddha[mṁṃ]\\s+sara[nṇ]a[mṁṃ]\\s+gacch[aā]mi"),
+    enDisplay: "Dutiyampi buddhaṃ saraṇaṃ gacchāmi",
+    hintEn:
+      "Dutiyampi buddhaṃ saraṇaṃ gacchāmi = 'doo-ti-yum-pi bood-dhum sa-ra-num gut-chah-mi' (cch = t-ch, tapped r)",
+    hintVi:
+      "Dutiyampi buddhaṃ saraṇaṃ gacchāmi đọc là 'Đu ti yăm pi bút đăm sa ra năm gát cha mi'",
+  },
+  {
+    match: paliPattern("dutiyampi\\s+dhamma[mṁṃ]\\s+sara[nṇ]a[mṁṃ]\\s+gacch[aā]mi"),
+    enDisplay: "dutiyampi dhammaṃ saraṇaṃ gacchāmi",
+    hintEn:
+      "dutiyampi dhammaṃ saraṇaṃ gacchāmi = 'doo-ti-yum-pi dhum-mum sa-ra-num gut-chah-mi'",
+    hintVi:
+      "dutiyampi dhammaṃ saraṇaṃ gacchāmi đọc là 'đu ti yăm pi đăm măm sa ra năm gát cha mi'",
+  },
+  {
+    match: paliPattern("dutiyampi\\s+sa[nṅ]gha[mṁṃ]\\s+sara[nṇ]a[mṁṃ]\\s+gacch[aā]mi"),
+    enDisplay: "dutiyampi saṅghaṃ saraṇaṃ gacchāmi",
+    hintEn:
+      "dutiyampi saṅghaṃ saraṇaṃ gacchāmi = 'doo-ti-yum-pi sung-ghum sa-ra-num gut-chah-mi'",
+    hintVi:
+      "dutiyampi saṅghaṃ saraṇaṃ gacchāmi đọc là 'đu ti yăm pi săng găm sa ra năm gát cha mi'",
+  },
+  {
+    match: paliPattern("Tisara[nṇ]a-gamana[mṁṃ]\\s+paripu[nṇ][nṇ]a[mṁṃ]"),
+    enDisplay: "Tisaraṇa-gamanaṃ paripuṇṇaṃ",
+    hintEn:
+      "Tisaraṇa-gamanaṃ paripuṇṇaṃ = 'ti-sa-ra-na ga-ma-num pa-ri-poon-num'",
+    hintVi:
+      "Tisaraṇa-gamanaṃ paripuṇṇaṃ đọc là 'Ti sa ra na ga ma năm pa ri pún năm'",
+  },
+  {
+    match: paliPattern("p[aā][nṇ][aā]tip[aā]t[aā]"),
+    enDisplay: "pāṇātipātā",
+    hintEn: "pāṇātipātā = 'pah-nah-ti-pah-tah'",
+    hintVi: "pāṇātipātā đọc là 'pa na ti pa ta'",
+  },
+  {
+    match: paliPattern("verama[nṇ][iī]"),
+    enDisplay: "veramaṇī",
+    hintEn: "veramaṇī = 'veh-ra-ma-nee' (tapped r, long final ee)",
+    hintVi: "veramaṇī đọc là 'vê ra ma ni'",
+  },
+  {
+    match: paliPattern("sikkh[aā]pada[mṁṃ]"),
+    enDisplay: "sikkhāpadaṃ",
+    hintEn: "sikkhāpadaṃ = 'sik-khah-pa-dum' (aspirated k-kh)",
+    hintVi: "sikkhāpadaṃ đọc là 'sích kha pa đăm'",
+  },
+  {
+    match: paliPattern("sam[aā]diy[aā]mi"),
+    enDisplay: "samādiyāmi",
+    hintEn: "samādiyāmi = 'sa-mah-di-yah-mi'",
+    hintVi: "samādiyāmi đọc là 'sa ma đi ya mi'",
+  },
+  {
+    match: paliPattern("Adinn[aā]d[aā]n[aā]"),
+    enDisplay: "Adinnādānā",
+    hintEn: "Adinnādānā = 'a-din-nah-dah-nah'",
+    hintVi: "Adinnādānā đọc là 'A đin na đa na'",
+  },
+  {
+    match: paliPattern("Abrahmacariy[aā]"),
+    enDisplay: "Abrahmacariyā",
+    hintEn: "Abrahmacariyā = 'ab-brah-ma-cha-ri-yah' ('c' = 'ch', tapped r)",
+    hintVi: "Abrahmacariyā đọc là 'Áp ba ra ma cha ri ya'",
+  },
+  {
+    match: paliPattern("Mus[aā]v[aā]d[aā]"),
+    enDisplay: "Musāvādā",
+    hintEn: "Musāvādā = 'moo-sah-vah-dah'",
+    hintVi: "Musāvādā đọc là 'Mu sa va đa'",
+  },
+  {
+    match: paliPattern("Sur[aā]-meraya-majja-pam[aā]da-[tṭ][tṭ]h[aā]n[aā]"),
+    enDisplay: "Surā-meraya-majja-pamāda-ṭṭhānā",
+    hintEn:
+      "Surā-meraya-majja-pamāda-ṭṭhānā = 'soo-rah meh-ra-ya muj-ja pa-mah-da-tthah-nah'",
+    hintVi:
+      "Surā-meraya-majja-pamāda-ṭṭhānā đọc là 'Su ra mê ra ya mát gia pa ma đa tha na'",
+  },
+  {
+    match: paliPattern("Vik[aā]la-bhojan[aā]"),
+    enDisplay: "Vikāla-bhojanā",
+    hintEn: "Vikāla-bhojanā = 'vi-kah-la bhoh-ja-nah'",
+    hintVi: "Vikāla-bhojanā đọc là 'Vi ca la bô gia na'",
+  },
+  {
+    match: paliPattern("Nacca-g[iī]ta-v[aā]dita-vis[uū]ka-dassan[aā]"),
+    enDisplay: "Nacca-gīta-vādita-visūka-dassanā",
+    hintEn:
+      "Nacca-gīta-vādita-visūka-dassanā = 'nut-cha gee-ta vah-di-ta vi-soo-ka dus-sa-nah' (cc = t-ch, hard g)",
+    hintVi:
+      "Nacca-gīta-vādita-visūka-dassanā đọc là 'Nát cha ghi ta, va đi ta, vi su ca đát sa na'",
+  },
+  {
+    match: paliPattern("m[aā]l[aā]-gandha-vilepana-dh[aā]ra[nṇ]a-ma[nṇ][dḍ]ana-vibh[uū]sa[nṇ]a-[tṭ][tṭ]h[aā]n[aā]"),
+    enDisplay: "mālā-gandha-vilepana-dhāraṇa-maṇḍana-vibhūsaṇa-ṭṭhānā",
+    hintEn:
+      "mālā-gandha-vilepana-dhāraṇa-maṇḍana-vibhūsaṇa-ṭṭhānā = 'mah-lah gun-dha vi-leh-pa-na dhah-ra-na mun-da-na vi-bhoo-sa-na-tthah-nah'",
+    hintVi:
+      "mālā-gandha-vilepana-dhāraṇa-maṇḍana-vibhūsaṇa-ṭṭhānā đọc là 'ma la găn đa, vi lê pa na đa ra na, măn đa na vi bu sa na tha na'",
+  },
+  {
+    match: paliPattern("Uc-?c[aā]sayana-mah[aā]sayana"),
+    enDisplay: "Uccāsayana-mahāsayana",
+    hintEn:
+      "Uccāsayana-mahāsayana = 'oot-chah-sa-ya-na ma-hah-sa-ya-na' (cc = t-ch)",
+    hintVi: "Uccāsayana-mahāsayana đọc là 'Út cha sa ya na, ma ha sa ya na'",
+  },
+  {
+    match: paliPattern("Tisara[nṇ]ena\\s+saha\\s+a[tṭ][tṭ]ha[nṅ]ga-samann[aā]gata[mṁṃ]"),
+    enDisplay: "Tisaraṇena saha aṭṭhaṅga-samannāgataṃ",
+    hintEn:
+      "Tisaraṇena saha aṭṭhaṅga-samannāgataṃ = 'ti-sa-ra-neh-na sa-ha ut-thung-ga sa-mun-nah-ga-tum'",
+    hintVi:
+      "Tisaraṇena saha aṭṭhaṅga-samannāgataṃ đọc là 'Ti sa ra nê na sa ha át thăng ga sa măn na ga tăm'",
+  },
+  {
+    match: paliPattern("uposatha-s[iī]la[mṁṃ]\\s+dhamma[mṁṃ]\\s+s[aā]dhuka[mṁṃ]"),
+    enDisplay: "uposatha-sīlaṃ dhammaṃ sādhukaṃ",
+    hintEn:
+      "uposatha-sīlaṃ dhammaṃ sādhukaṃ = 'oo-poh-sa-tha see-lum dhum-mum sah-dhoo-kum'",
+    hintVi:
+      "uposatha-sīlaṃ dhammaṃ sādhukaṃ đọc là 'u pô sa tha si lăm đăm măm sa đu căng'",
+  },
+  {
+    match: paliPattern("katv[aā]\\s+appam[aā]dena\\s+samp[aā]detha"),
+    enDisplay: "katvā appamādena sampādetha",
+    hintEn:
+      "katvā appamādena sampādetha = 'kut-vah ap-pa-mah-deh-na sum-pah-deh-tha'",
+    hintVi:
+      "katvā appamādena sampādetha đọc là 'cát va áp pa ma đê na săm pa đê tha'",
+  },
+  // High-frequency Theravāda Pāli terms across Folder 01 (1.007) & Folder 04 (4.001–4.012)
+  {
+    match: paliPattern("pa[nñ][nñ][aā]"),
+    enDisplay: "paññā",
+    hintEn: "paññā = 'pun-nyah' (palatal ññ = n-ny, NOT 'pan-na')",
+    hintVi: "paññā đọc là 'păn nha'",
+  },
+  {
+    match: paliPattern("Bhante"),
+    enDisplay: "Bhante",
+    hintEn: "Bhante = 'bhun-teh' (aspirated bh, soft dental t, open 'eh')",
+    hintVi: "Bhante đọc là 'Ban tê'",
+  },
+  {
+    match: paliPattern("bhava[nṅ]ga"),
+    enDisplay: "bhavaṅga",
+    hintEn: "bhavaṅga = 'bha-vung-ga' (soft aspirated bh, velar ng-g)",
+    hintVi: "bhavaṅga đọc là 'ba văng ga'",
+  },
+  {
+    match: paliPattern("citta"),
+    enDisplay: "citta",
+    hintEn: "citta = 'chit-ta' ('c' ALWAYS 'ch', geminated t-t)",
+    hintVi: "citta đọc là 'chít ta'",
+  },
+  {
+    match: paliPattern("nimitta"),
+    enDisplay: "nimitta",
+    hintEn: "nimitta = 'ni-mit-ta' (crisp geminated t-t, open final a)",
+    hintVi: "nimitta đọc là 'ni mít ta'",
+  },
+  {
+    match: paliPattern("arahato"),
+    enDisplay: "arahato",
+    hintEn: "arahato = 'a-ra-ha-toh' (clear tapped r, never d/z)",
+    hintVi: "arahato đọc là 'a ra ha tô' (âm r rung rõ, không đọc thành d/z)",
+  },
+  {
+    match: paliPattern("r[uū]pa"),
+    enDisplay: "rūpa",
+    hintEn: "rūpa = 'roo-pa' (tapped r, long oo)",
+    hintVi: "rūpa đọc là 'ru pa' (âm r rung rõ)",
+  },
+  {
+    match: paliPattern("n[aā]ma"),
+    enDisplay: "nāma",
+    hintEn: "nāma = 'nah-ma' (long ā)",
+    hintVi: "nāma đọc là 'na ma'",
+  },
+  {
+    match: paliPattern("vedan[aā]"),
+    enDisplay: "vedanā",
+    hintEn: "vedanā = 'veh-da-nah' (pure open vowels)",
+    hintVi: "vedanā đọc là 'vê đa na'",
+  },
+  {
+    match: paliPattern("sa[nñ][nñ][aā]"),
+    enDisplay: "saññā",
+    hintEn: "saññā = 'sun-nyah' (palatal ññ = n-ny)",
+    hintVi: "saññā đọc là 'săn nha'",
+  },
+  {
+    match: paliPattern("vi[nñ][nñ][aā][nṇ]a"),
+    enDisplay: "viññāṇa",
+    hintEn: "viññāṇa = 'vin-nyah-na' (palatal ññ = n-ny)",
+    hintVi: "viññāṇa đọc là 'vinh nha na'",
+  },
+  {
+    match: paliPattern("avijj[aā]"),
+    enDisplay: "avijjā",
+    hintEn: "avijjā = 'a-vij-jah' (geminated j-j)",
+    hintVi: "avijjā đọc là 'a vít gia'",
+  },
+  {
+    match: paliPattern("ta[nṇ]h[aā]"),
+    enDisplay: "taṇhā",
+    hintEn: "taṇhā = 'tun-hah' (distinct n-h)",
+    hintVi: "taṇhā đọc là 'tăn ha'",
+  },
+  {
+    match: paliPattern("up[aā]d[aā]na"),
+    enDisplay: "upādāna",
+    hintEn: "upādāna = 'oo-pah-dah-na'",
+    hintVi: "upādāna đọc là 'u pa đa na'",
+  },
+  {
+    match: paliPattern("kiles[aā]"),
+    enDisplay: "kilesa",
+    hintEn: "kilesa = 'ki-leh-sa'",
+    hintVi: "kilesa đọc là 'ki lê sa'",
+  },
+  {
+    match: paliPattern("sacca"),
+    enDisplay: "sacca",
+    hintEn: "sacca = 'sut-cha' ('cc' is ALWAYS 't-ch')",
+    hintVi: "sacca đọc là 'sát cha'",
+  },
+  {
+    match: paliPattern("va[tṭ][tṭ]a"),
+    enDisplay: "vaṭṭa",
+    hintEn: "vaṭṭa = 'vut-ta' (geminated t-t)",
+    hintVi: "vaṭṭa đọc là 'vát ta'",
+  },
+  {
+    match: paliPattern("kal[aā]pa"),
+    enDisplay: "kalāpa",
+    hintEn: "kalāpa = 'ka-lah-pa'",
+    hintVi: "kalāpa đọc là 'ca la pa'",
+  },
+  {
+    match: paliPattern("pas[aā]da"),
+    enDisplay: "pasāda",
+    hintEn: "pasāda = 'pa-sah-da'",
+    hintVi: "pasāda đọc là 'pa sa đa'",
+  },
+  {
+    match: paliPattern("dv[aā]ra"),
+    enDisplay: "dvāra",
+    hintEn: "dvāra = 'dvah-ra' (tapped r)",
+    hintVi: "dvāra đọc là 'đơ va ra'",
+  },
+  {
+    match: paliPattern("v[iī]thi"),
+    enDisplay: "vīthi",
+    hintEn: "vīthi = 'vee-thi' (aspirated th, long ee)",
+    hintVi: "vīthi đọc là 'vi thi'",
+  },
+  {
+    match: paliPattern("cakkav[aā][lḷ]a"),
+    enDisplay: "cakkavāḷa",
+    hintEn: "cakkavāḷa = 'chuk-ka-vah-la' ('c' = 'ch', geminated k-k)",
+    hintVi: "cakkavāḷa đọc là 'chắc ca va la'",
+  },
+  {
+    match: paliPattern("Av[iī]ci"),
+    enDisplay: "Avīci",
+    hintEn: "Avīci = 'a-vee-chi' ('c' ALWAYS 'ch')",
+    hintVi: "Avīci đọc là 'a vi chi'",
+  },
+  {
+    match: paliPattern("[aā]k[aā]saso"),
+    enDisplay: "ākāsaso",
+    hintEn: "ākāsaso = 'ah-kah-sa-soh'",
+    hintVi: "ākāsaso đọc là 'a ca sa sô'",
+  },
+  {
+    match: paliPattern("bhummaso"),
+    enDisplay: "bhummaso",
+    hintEn: "bhummaso = 'bhoom-ma-soh'",
+    hintVi: "bhummaso đọc là 'bum ma sô'",
+  },
+  {
+    match: paliPattern("rukkhaso"),
+    enDisplay: "rukkhaso",
+    hintEn: "rukkhaso = 'rook-kha-soh' (tapped r, aspirated k-kh)",
+    hintVi: "rukkhaso đọc là 'rúc kha sô'",
+  },
+  {
+    match: paliPattern("Suy[aā]ma"),
+    enDisplay: "Suyāma",
+    hintEn: "Suyāma = 'soo-yah-ma'",
+    hintVi: "Suyāma đọc là 'su ya ma'",
+  },
+  {
+    match: paliPattern("Santussita"),
+    enDisplay: "Santussita",
+    hintEn: "Santussita = 'sun-toos-si-ta'",
+    hintVi: "Santussita đọc là 'săn tút si ta'",
+  },
+  {
+    match: paliPattern("Bhavagga"),
+    enDisplay: "Bhavagga",
+    hintEn: "Bhavagga = 'bha-vug-ga' (geminated hard g-g)",
+    hintVi: "Bhavagga đọc là 'ba vắc ga'",
+  },
+  {
+    match: paliPattern("veneyya"),
+    enDisplay: "veneyya",
+    hintEn: "veneyya = 'veh-ney-ya'",
+    hintVi: "veneyya đọc là 'vê nây ya'",
+  },
+  {
+    match: paliPattern("dukkhita"),
+    enDisplay: "dukkhita",
+    hintEn: "dukkhita = 'dook-khi-ta' (aspirated k-kh)",
+    hintVi: "dukkhita đọc là 'đúc khi ta'",
+  },
+  {
+    match: paliPattern("sukhita"),
+    enDisplay: "sukhita",
+    hintEn: "sukhita = 'soo-khi-ta'",
+    hintVi: "sukhita đọc là 'su khi ta'",
+  },
+  {
+    match: paliPattern("Sakka"),
+    enDisplay: "Sakka",
+    hintEn: "Sakka = 'suk-ka' (geminated k-k)",
+    hintVi: "Sakka đọc là 'sắc ca'",
+  },
+  {
+    match: paliPattern("upekkh[aā]"),
+    enDisplay: "upekkhā",
+    hintEn: "upekkhā = 'oo-pek-khah' (aspirated k-kh)",
+    hintVi: "upekkhā đọc là 'u pếch kha'",
+  },
+  {
+    match: paliPattern("mett[aā]"),
+    enDisplay: "mettā",
+    hintEn: "mettā = 'met-tah' (geminated t-t)",
+    hintVi: "mettā đọc là 'mét ta'",
+  },
+  {
+    match: paliPattern("karu[nṇ][aā]"),
+    enDisplay: "karuṇā",
+    hintEn: "karuṇā = 'ka-roo-nah' (tapped r)",
+    hintVi: "karuṇā đọc là 'ca ru na'",
+  },
+  {
+    match: paliPattern("mudit[aā]"),
+    enDisplay: "muditā",
+    hintEn: "muditā = 'moo-di-tah'",
+    hintVi: "muditā đọc là 'mu đi ta'",
+  },
 ];
 
 export interface SegmentAudit {
@@ -333,9 +769,9 @@ export function prepareTranscriptForTts(
     // Strip "Title (English/Vietnamese):" prefix
     line = line.replace(/^Title\s*\([^)]+\)\s*:\s*/i, "");
 
-    // Strip "[MM:SS] Speaker N:" or "[MM:SS] Speaker N " prefixes
+    // Strip "[MM:SS]" timestamps with optional "Speaker N:" prefix (covers Series 3 and Folder 1/2)
     line = line.replace(
-      /^\[\d{1,2}:\d{2}(?::\d{2})?\]\s*Speaker\s+\d+\s*:?\s*/i,
+      /^\[\d{1,2}:\d{2}(?::\d{2})?\]\s*(?:Speaker\s+\d+\s*:?\s*)?/i,
       ""
     );
 
@@ -363,7 +799,19 @@ export function prepareTranscriptForTts(
       // Upgrade ASCII Pāli spellings to canonical diacritics for clearer TTS phonetics
       for (const entry of PALI_GLOSSARY) {
         if (entry.match.source.includes("S[aā]dhu")) continue;
-        line = line.replace(entry.match, entry.enDisplay);
+        line = line.replace(entry.match, (matched) => {
+          const firstMatched = matched.charAt(0);
+          const firstDisplay = entry.enDisplay.charAt(0);
+          if (
+            firstMatched &&
+            firstMatched === firstMatched.toUpperCase() &&
+            firstMatched !== firstMatched.toLowerCase() &&
+            firstDisplay === firstDisplay.toLowerCase()
+          ) {
+            return firstDisplay.toUpperCase() + entry.enDisplay.slice(1);
+          }
+          return entry.enDisplay;
+        });
       }
     } else {
       // Gentle pause for closing Vietnamese blessing
@@ -412,22 +860,194 @@ export function chunkParagraphsForTts(
   return chunks;
 }
 
+interface CsvPaliHintEntry {
+  word: string;
+  reading: string;
+  regex: RegExp;
+}
+
+interface ExtractedPaliHintEntry {
+  pali: string;
+  phoneticEn: string;
+  phoneticVi: string;
+  regex: RegExp;
+}
+
+let cachedCsvVietDict: CsvPaliHintEntry[] | null = null;
+let cachedExtractedPali: ExtractedPaliHintEntry[] | null = null;
+
+function escapeRegexLiteral(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function parseSimpleCsvLine(line: string): string[] {
+  const cells: string[] = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cur += ch;
+      }
+    } else if (ch === '"' && cur === "") {
+      inQuotes = true;
+    } else if (ch === ",") {
+      cells.push(cur);
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  cells.push(cur);
+  return cells;
+}
+
+function loadCsvVietPaliDict(): CsvPaliHintEntry[] {
+  if (cachedCsvVietDict) return cachedCsvVietDict;
+  const csvPath = path.join(process.cwd(), "training", "pali_viet_tts_dictionary.csv");
+  if (!fs.existsSync(csvPath)) {
+    cachedCsvVietDict = [];
+    return cachedCsvVietDict;
+  }
+  const raw = fs.readFileSync(csvPath, "utf8").replace(/^\uFEFF/, "");
+  const out: CsvPaliHintEntry[] = [];
+  const seen = new Set<string>();
+  const lines = raw.split(/\r?\n/);
+  for (let i = 1; i < lines.length; i += 1) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    const [rawWord = "", rawReading = "", rawCase = "không"] = parseSimpleCsvLine(line);
+    const word = rawWord.normalize("NFC").trim();
+    const reading = rawReading.normalize("NFC").trim();
+    if (!word || !reading || word.length < 3) continue;
+    const key = word.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const flags = /^(có|co|true|1|yes)$/i.test(rawCase.trim()) ? "gu" : "giu";
+    out.push({
+      word,
+      reading,
+      regex: new RegExp(
+        `(?<![\\p{L}\\p{N}])${escapeRegexLiteral(word)}(?![\\p{L}\\p{N}])`,
+        flags
+      ),
+    });
+  }
+  // Prefer longer multi-word/compound entries first
+  out.sort((a, b) => b.word.length - a.word.length);
+  cachedCsvVietDict = out;
+  return out;
+}
+
+function loadExtractedPaliGlossary(): ExtractedPaliHintEntry[] {
+  if (cachedExtractedPali) return cachedExtractedPali;
+  const jsonPath = path.join(process.cwd(), "src", "data", "paliExtracted.json");
+  if (!fs.existsSync(jsonPath)) {
+    cachedExtractedPali = [];
+    return cachedExtractedPali;
+  }
+  try {
+    const parsed = JSON.parse(fs.readFileSync(jsonPath, "utf8")) as Array<{
+      pali?: string;
+      phoneticEn?: string;
+      phoneticVi?: string;
+      patterns?: string[];
+    }>;
+    const out: ExtractedPaliHintEntry[] = [];
+    for (const item of parsed) {
+      if (!item.pali || !item.phoneticEn) continue;
+      const latinPatterns = (item.patterns ?? [item.pali])
+        .map((p) => p.normalize("NFC").trim())
+        .filter((p) => p.length >= 3 && /^[A-Za-zÀ-ỹāīūṅñṭḍṇḷṃṁĀĪŪṄÑṬḌṆḶṂṀ\s'-]+$/.test(p));
+      if (latinPatterns.length === 0) continue;
+      const body = latinPatterns
+        .sort((a, b) => b.length - a.length)
+        .map(escapeRegexLiteral)
+        .join("|");
+      out.push({
+        pali: item.pali,
+        phoneticEn: item.phoneticEn,
+        phoneticVi: item.phoneticVi ?? "",
+        regex: new RegExp(`(?<![\\p{L}\\p{N}])(?:${body})(?![\\p{L}\\p{N}])`, "giu"),
+      });
+    }
+    out.sort((a, b) => b.pali.length - a.pali.length);
+    cachedExtractedPali = out;
+    return out;
+  } catch {
+    cachedExtractedPali = [];
+    return cachedExtractedPali;
+  }
+}
+
 /**
  * Build a contemplative Theravāda style prompt with dynamic Pāli phonetic cues
- * matched to the exact terms present in the current chunk.
+ * matched to the exact terms present in the current chunk (combining core PALI_GLOSSARY,
+ * training/pali_viet_tts_dictionary.csv, and src/data/paliExtracted.json).
  */
 export function buildStyleDirective(chunkText: string, lang: TtsTargetLang): string {
+  const normalizedChunk = chunkText.normalize("NFC");
   const matchedHints: string[] = [];
+  const seenTerms = new Set<string>();
+
   for (const entry of PALI_GLOSSARY) {
     entry.match.lastIndex = 0;
-    if (entry.match.test(chunkText)) {
+    if (entry.match.test(normalizedChunk)) {
       matchedHints.push(lang === "eng" ? entry.hintEn : entry.hintVi);
+      seenTerms.add(entry.enDisplay.toLowerCase());
+    }
+  }
+
+  const MAX_EXTRA_HINTS = 18;
+  let extraAdded = 0;
+
+  if (lang === "viet") {
+    for (const entry of loadCsvVietPaliDict()) {
+      if (extraAdded >= MAX_EXTRA_HINTS) break;
+      const key = entry.word.toLowerCase();
+      if (seenTerms.has(key)) continue;
+      entry.regex.lastIndex = 0;
+      if (entry.regex.test(normalizedChunk)) {
+        seenTerms.add(key);
+        matchedHints.push(`${entry.word} đọc là '${entry.reading}'`);
+        extraAdded += 1;
+      }
+    }
+    for (const entry of loadExtractedPaliGlossary()) {
+      if (extraAdded >= MAX_EXTRA_HINTS) break;
+      if (!entry.phoneticVi) continue;
+      const key = entry.pali.toLowerCase();
+      if (seenTerms.has(key)) continue;
+      entry.regex.lastIndex = 0;
+      if (entry.regex.test(normalizedChunk)) {
+        seenTerms.add(key);
+        matchedHints.push(`${entry.pali} đọc là '${entry.phoneticVi}'`);
+        extraAdded += 1;
+      }
+    }
+  } else {
+    for (const entry of loadExtractedPaliGlossary()) {
+      if (extraAdded >= MAX_EXTRA_HINTS) break;
+      const key = entry.pali.toLowerCase();
+      if (seenTerms.has(key)) continue;
+      entry.regex.lastIndex = 0;
+      if (entry.regex.test(normalizedChunk)) {
+        seenTerms.add(key);
+        matchedHints.push(`${entry.pali} = '${entry.phoneticEn}'`);
+        extraAdded += 1;
+      }
     }
   }
 
   if (lang === "eng") {
     const base =
-      "Calm, warm, reverent Theravāda Buddhist Dhamma narrator speaking slowly (~0.85x pace), clearly, and contemplatively with natural pauses between paragraphs. Never rush or sound robotic. Pronounce all Pāli terms with authentic Theravāda Pāli phonetics (open vowels, tapped r, soft dental t/d, 'c' always as 'ch', 'ñ' as 'ny').";
+      "Calm, warm, reverent Theravāda Buddhist Dhamma narrator speaking slowly (~0.85x pace), clearly, and contemplatively with natural pauses between paragraphs. Never rush or sound robotic. Pronounce all Pāli terms with authentic Theravāda Pāli phonetics (short 'a' as 'uh', long 'ā' as 'aa', tapped 'r', soft dental t/d, 'c' always as 'ch', 'ñ' as 'ny').";
     return matchedHints.length > 0
       ? `${base} Key Pāli pronunciations in this passage: ${matchedHints.join("; ")}.`
       : base;
@@ -959,6 +1579,7 @@ export async function generateDiscourseAudioResumable(options: {
 
   fs.mkdirSync(resumeDir, { recursive: true });
   const modelsToTry = [GEMINI_TTS_MODEL, GEMINI_TTS_FLASH_MODEL];
+  const exhaustedModels = new Set<string>();
   let newRequestsUsed = 0;
 
   for (let i = 0; i < chunks.length; i += 1) {
@@ -985,6 +1606,7 @@ export async function generateDiscourseAudioResumable(options: {
     let lastQuotaMsg = "";
 
     for (const model of modelsToTry) {
+      if (exhaustedModels.has(model)) continue;
       try {
         const { wavBuf } = await synthesizeChunkWithRetry(
           chunks[i],
@@ -1000,6 +1622,7 @@ export async function generateDiscourseAudioResumable(options: {
         const msg = err instanceof Error ? err.message : String(err);
         if (msg.includes("429") || msg.includes("RESOURCE_EXHAUSTED")) {
           lastQuotaMsg = msg;
+          exhaustedModels.add(model);
           continue;
         }
         throw err;
