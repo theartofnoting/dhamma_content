@@ -516,7 +516,7 @@ export function AdminProofreadTab({
           {authError && (
             <div
               role="alert"
-              className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-400/35 bg-rose-950/50 px-4 py-3 text-xs leading-relaxed text-rose-200"
+              className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#DC2626]/25 bg-[#FEF2F2] px-4 py-3 text-xs leading-relaxed text-[#991B1B]"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{authError}</span>
@@ -528,7 +528,7 @@ export function AdminProofreadTab({
               type="button"
               disabled={isSigningIn}
               onClick={() => void handleOwnerGoogleSignIn()}
-              className="cta-gradient inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
             >
               {isSigningIn ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -541,7 +541,7 @@ export function AdminProofreadTab({
             <button
               type="button"
               onClick={onOpenProofreadPage}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]"
             >
               <span>Preview /proofread workspace</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -555,7 +555,7 @@ export function AdminProofreadTab({
   return (
     <div className="space-y-8">
       {/* Owner Connected Strip */}
-      <section className="flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <section className="flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs font-semibold text-[var(--accent)]">
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -578,7 +578,7 @@ export function AdminProofreadTab({
           <button
             type="button"
             onClick={() => void handleCopyProofreadUrl()}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)]"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-border)]"
           >
             {copiedLink ? (
               <>
@@ -596,7 +596,7 @@ export function AdminProofreadTab({
           <button
             type="button"
             onClick={onOpenProofreadPage}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             <span>Open /proofread</span>
             <ExternalLink className="h-3.5 w-3.5" />
@@ -606,7 +606,7 @@ export function AdminProofreadTab({
             type="button"
             disabled={isLoadingData}
             onClick={() => void loadOwnerData()}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-60"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-60"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${isLoadingData ? "animate-spin" : ""}`}
@@ -617,7 +617,7 @@ export function AdminProofreadTab({
           <button
             type="button"
             onClick={() => void handleOwnerFirebaseSignOut()}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:border-rose-400/50 hover:text-rose-300"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[#DC2626]"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Sign Out Google</span>
@@ -628,7 +628,7 @@ export function AdminProofreadTab({
       {dataError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-400/35 bg-rose-950/50 px-4 py-3 text-xs text-rose-200"
+          className="flex items-start gap-2.5 rounded-xl border border-[#DC2626]/25 bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{dataError}</span>
@@ -644,7 +644,7 @@ export function AdminProofreadTab({
       />
 
       {/* Section B: Burmese Revision Queue + 1-Click GitHub PR */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6">
         <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">
@@ -681,14 +681,14 @@ export function AdminProofreadTab({
                   onClick={() => setStatusFilter(tab.id)}
                   className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
                     active
-                      ? "cta-gradient font-semibold"
+                      ? "bg-[var(--accent)] text-white"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
                     className={`font-mono text-[11px] tabular-nums ${
-                      active ? "opacity-80" : "text-[var(--text-muted)]"
+                      active ? "text-white/80" : "text-[var(--text-muted)]"
                     }`}
                   >
                     {counts[tab.id]}
@@ -749,7 +749,7 @@ export function AdminProofreadTab({
                   !hasGitHubToken
                 }
                 onClick={() => void handleCreateCombinedGitHubPr()}
-                className="cta-gradient inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold disabled:opacity-50"
+                className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
               >
                 {isCreatingBatchPr ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -808,7 +808,7 @@ export function AdminProofreadTab({
       </section>
 
       {/* Section C: Instant Live Highlight Patches Overview (Auto-Live, Zero PR needed) */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6">
         <div className="flex flex-col gap-2 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">
@@ -854,7 +854,7 @@ export function AdminProofreadTab({
                     <span
                       className={`font-medium ${
                         patch.active
-                          ? "text-emerald-300"
+                          ? "text-[#065F46]"
                           : "text-[var(--text-muted)] line-through"
                       }`}
                     >
@@ -862,11 +862,11 @@ export function AdminProofreadTab({
                     </span>
                   </div>
                   <p lang="my" className="text-sm leading-[1.8]">
-                    <span className="rounded border border-rose-400/25 bg-rose-950/50 px-1.5 py-0.5 text-rose-200 line-through">
+                    <span className="rounded bg-[#FEF2F2] px-1.5 py-0.5 text-[#991B1B] line-through">
                       {patch.wrongText}
                     </span>
                     <span className="mx-2 text-[var(--text-muted)]">→</span>
-                    <span className="rounded border border-emerald-400/25 bg-emerald-950/50 px-1.5 py-0.5 font-medium text-emerald-200">
+                    <span className="rounded bg-[#ECFDF5] px-1.5 py-0.5 font-medium text-[#065F46]">
                       {patch.rightText}
                     </span>
                   </p>

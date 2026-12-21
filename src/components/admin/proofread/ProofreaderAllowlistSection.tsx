@@ -126,7 +126,7 @@ export function ProofreaderAllowlistSection({
   };
 
   return (
-    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 sm:p-6">
       <div className="flex flex-col gap-1 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">
@@ -164,7 +164,7 @@ export function ProofreaderAllowlistSection({
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
             placeholder="editor@example.com"
-            className="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
           />
         </div>
 
@@ -182,7 +182,7 @@ export function ProofreaderAllowlistSection({
             value={newDisplayName}
             onChange={(e) => setNewDisplayName(e.target.value)}
             placeholder="Sayadaw U ..."
-            className="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
           />
         </div>
 
@@ -199,14 +199,14 @@ export function ProofreaderAllowlistSection({
             value={newNotes}
             onChange={(e) => setNewNotes(e.target.value)}
             placeholder="e.g. Aung Thu Kha Burmese check"
-            className="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+            className="mt-1 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
           />
         </div>
 
         <button
           type="submit"
           disabled={isAddingEditor}
-          className="cta-gradient inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold disabled:opacity-60"
+          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
         >
           {isAddingEditor ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -241,7 +241,7 @@ export function ProofreaderAllowlistSection({
                     <span
                       className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
                         editor.active
-                          ? "border border-emerald-400/25 bg-emerald-950/50 text-emerald-200"
+                          ? "bg-[#ECFDF5] text-[#065F46]"
                           : "bg-[var(--bg-surface)] text-[var(--text-muted)]"
                       }`}
                     >
@@ -263,7 +263,7 @@ export function ProofreaderAllowlistSection({
                     type="button"
                     disabled={isBusy}
                     onClick={() => void handleToggleEditorActive(editor)}
-                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)] disabled:opacity-50"
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)] disabled:opacity-50"
                   >
                     {editor.active ? (
                       <>
@@ -291,7 +291,7 @@ export function ProofreaderAllowlistSection({
                       <button
                         type="button"
                         onClick={() => setConfirmRemoveEditorId(null)}
-                        className="inline-flex min-h-[34px] items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)]"
+                        className="inline-flex min-h-[34px] items-center rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)]"
                       >
                         Cancel
                       </button>
@@ -301,7 +301,7 @@ export function ProofreaderAllowlistSection({
                       type="button"
                       disabled={isBusy}
                       onClick={() => setConfirmRemoveEditorId(editor.id)}
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:border-rose-400/50 hover:text-rose-300 disabled:opacity-50"
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:border-[#DC2626]/40 hover:text-[#DC2626] disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>Remove</span>

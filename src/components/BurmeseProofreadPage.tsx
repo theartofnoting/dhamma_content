@@ -599,7 +599,7 @@ export function BurmeseProofreadPage({
                   onClick={() => setUiLang(code)}
                   className={`rounded-md px-2.5 py-1.5 font-medium transition-colors ${
                     uiLang === code
-                      ? "cta-gradient font-semibold"
+                      ? "bg-[var(--accent)] text-white"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -654,7 +654,7 @@ export function BurmeseProofreadPage({
                       onClick={() => setCollectionTab("discourses")}
                       className={`min-h-[36px] rounded-md px-3.5 py-1.5 font-medium transition-colors ${
                         collectionTab === "discourses"
-                          ? "cta-gradient font-semibold"
+                          ? "bg-[var(--accent)] text-white"
                           : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -665,7 +665,7 @@ export function BurmeseProofreadPage({
                       onClick={() => setCollectionTab("practice")}
                       className={`min-h-[36px] rounded-md px-3.5 py-1.5 font-medium transition-colors ${
                         collectionTab === "practice"
-                          ? "cta-gradient font-semibold"
+                          ? "bg-[var(--accent)] text-white"
                           : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -767,8 +767,8 @@ export function BurmeseProofreadPage({
                       role="status"
                       className={`rounded-xl border px-4 py-3 text-xs leading-relaxed ${
                         statusBanner.kind === "success"
-                          ? "border-emerald-400/30 bg-emerald-950/50 text-emerald-200"
-                          : "border-rose-400/30 bg-rose-950/50 text-rose-200"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                          : "border-red-200 bg-red-50 text-red-700"
                       }`}
                     >
                       <div className="flex items-start gap-2">
@@ -792,20 +792,20 @@ export function BurmeseProofreadPage({
                       <span>{t.loadingText}</span>
                     </div>
                   ) : loadError ? (
-                    <div className="rounded-xl border border-rose-400/30 bg-rose-950/50 p-5 text-sm text-rose-200">
+                    <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
                       {loadError}
                     </div>
                   ) : editableDoc ? (
                     <div className="space-y-4">
                       {/* Selectable Burmese Title */}
                       {editableDoc.title && (
-                        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 shadow-[var(--shadow-card)]">
+                        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/45 p-4">
                           <div className="mb-1.5 flex items-center justify-between gap-2">
                             <span className="text-[11px] font-medium text-[var(--text-muted)]">
                               {t.titleLabel}
                             </span>
                             {patchedSegmentSet.has(-1) && (
-                              <span className="text-[11px] font-medium text-[var(--accent)]">
+                              <span className="text-[11px] font-medium text-[#065F46]">
                                 {t.editedMarker}
                               </span>
                             )}
@@ -851,14 +851,14 @@ export function BurmeseProofreadPage({
                           return (
                             <div
                               key={seg.id}
-                              className={`rounded-xl border p-4 shadow-[var(--shadow-card)] transition-colors ${
+                              className={`rounded-xl border p-4 transition-colors ${
                                 isCurrentAudioSeg
                                   ? "border-[var(--accent)] bg-[var(--accent-soft)]/25"
                                   : isSelectingHere
-                                    ? "border-[var(--accent-border)] bg-[var(--bg-elevated)]"
+                                    ? "border-[var(--accent-border)] bg-[var(--bg-canvas)]"
                                     : hasLivePatch
-                                      ? "border-emerald-400/40 bg-[var(--bg-elevated)]"
-                                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                                      ? "border-emerald-200/80 bg-[var(--bg-canvas)]"
+                                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
                               }`}
                             >
                               <div className="grid grid-cols-1 gap-3 sm:grid-cols-[96px_minmax(0,1fr)] sm:items-start">
@@ -875,7 +875,7 @@ export function BurmeseProofreadPage({
                                       !audio.activeAudioSrc
                                         ? "cursor-default border-[var(--border-subtle)] text-[var(--text-muted)]"
                                         : isCurrentAudioSeg
-                                          ? "cta-gradient border-transparent font-semibold"
+                                          ? "border-[var(--accent)] bg-[var(--accent)] text-white"
                                           : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                                     }`}
                                   >
@@ -902,7 +902,7 @@ export function BurmeseProofreadPage({
                                       </span>
                                     )}
                                     {hasLivePatch && (
-                                      <span className="font-medium text-[var(--accent)]">
+                                      <span className="font-medium text-[#065F46]">
                                         {t.editedMarker}
                                       </span>
                                     )}
@@ -976,7 +976,7 @@ export function BurmeseProofreadPage({
                                               seg.text
                                             )
                                           }
-                                          className="cta-gradient inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold disabled:opacity-50"
+                                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50"
                                         >
                                           {isSavingFix ? (
                                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1131,7 +1131,7 @@ export function BurmeseProofreadPage({
                             aria-label={
                               audio.isPlaying ? "Pause audio" : "Play audio"
                             }
-                            className="cta-gradient inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white transition-colors hover:bg-[var(--accent-hover)]"
                           >
                             {audio.isPlaying ? (
                               <Pause className="h-5 w-5" aria-hidden="true" />
@@ -1146,7 +1146,7 @@ export function BurmeseProofreadPage({
                           <button
                             type="button"
                             onClick={() => audio.handleJumpRelative(5)}
-                            className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
+                            className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
                           >
                             <span>{t.forward5s}</span>
                             <RotateCw
@@ -1190,7 +1190,7 @@ export function BurmeseProofreadPage({
                             />
                             {t.speedLabel}
                           </span>
-                          <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 text-xs">
+                          <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 text-xs">
                             {[0.75, 1, 1.25].map((speed) => (
                               <button
                                 key={speed}
@@ -1198,7 +1198,7 @@ export function BurmeseProofreadPage({
                                 onClick={() => audio.setPlaybackRate(speed)}
                                 className={`rounded-md px-2.5 py-1 font-mono tabular-nums transition-colors ${
                                   audio.playbackRate === speed
-                                    ? "cta-gradient font-semibold"
+                                    ? "bg-[var(--accent)] text-white"
                                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                                 }`}
                               >
@@ -1209,7 +1209,7 @@ export function BurmeseProofreadPage({
                         </div>
 
                         {audio.audioError && (
-                          <div className="space-y-1 text-xs text-amber-300">
+                          <div className="space-y-1 text-xs text-amber-700">
                             <p>{audio.audioError}</p>
                             {buildGoogleDriveFallbackOpenUrl(audio.activeAudioSrc) && (
                               <a
@@ -1241,7 +1241,7 @@ export function BurmeseProofreadPage({
                   </section>
 
                   {/* 2. Live Fixes Applied on This Talk (with 1-Click Undo) */}
-                  <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-card)]">
+                  <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
                     <div className="flex items-center justify-between gap-2">
                       <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                         {t.livePatchesHeading}
@@ -1274,7 +1274,7 @@ export function BurmeseProofreadPage({
                                 type="button"
                                 disabled={undoingPatchId === patch.id}
                                 onClick={() => void handleUndoLivePatch(patch)}
-                                className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-rose-300 disabled:opacity-50"
+                                className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-[#DC2626] disabled:opacity-50"
                               >
                                 {undoingPatchId === patch.id ? (
                                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -1285,13 +1285,13 @@ export function BurmeseProofreadPage({
                               </button>
                             </div>
                             <p lang="my" className="text-xs leading-[1.8]">
-                              <span className="rounded border border-rose-400/25 bg-rose-950/50 px-1.5 py-0.5 text-rose-200 line-through">
+                              <span className="rounded bg-[#FEF2F2] px-1.5 py-0.5 text-[#991B1B] line-through">
                                 {patch.wrongText}
                               </span>
                               <span className="mx-1.5 text-[var(--text-muted)]">
                                 →
                               </span>
-                              <span className="rounded border border-emerald-400/25 bg-emerald-950/50 px-1.5 py-0.5 font-medium text-emerald-200">
+                              <span className="rounded bg-[#ECFDF5] px-1.5 py-0.5 font-medium text-[#065F46]">
                                 {patch.rightText}
                               </span>
                             </p>

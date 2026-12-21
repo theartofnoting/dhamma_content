@@ -197,12 +197,12 @@ export function PracticeTipsSection({
   return (
     <div id="tips-section" className="bg-[var(--bg-canvas)]">
       {/* Serene Top Sub-Tab Switcher: Text & Audio Guides | Infographics & Comics */}
-      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/55">
+      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/55">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-8 sm:py-4">
           <div
             role="tablist"
             aria-label={dict.navTips}
-            className="flex w-full max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 no-scrollbar sm:inline-flex sm:w-auto"
+            className="flex w-full max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1 no-scrollbar sm:inline-flex sm:w-auto"
           >
             <button
               type="button"
@@ -211,7 +211,7 @@ export function PracticeTipsSection({
               onClick={() => setActiveSubTab("guides")}
               className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:flex-none sm:gap-2 sm:px-3.5 sm:text-xs ${
                 activeSubTab === "guides"
-                  ? "cta-gradient font-semibold"
+                  ? "bg-[var(--accent)] text-white"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -220,7 +220,7 @@ export function PracticeTipsSection({
               <span
                 className={`font-mono text-[11px] tabular-nums ${
                   activeSubTab === "guides"
-                    ? "opacity-80"
+                    ? "text-white/80"
                     : "text-[var(--text-muted)]"
                 }`}
               >
@@ -235,7 +235,7 @@ export function PracticeTipsSection({
               onClick={() => setActiveSubTab("visuals")}
               className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:flex-none sm:gap-2 sm:px-3.5 sm:text-xs ${
                 activeSubTab === "visuals"
-                  ? "cta-gradient font-semibold"
+                  ? "bg-[var(--accent)] text-white"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -244,7 +244,7 @@ export function PracticeTipsSection({
               <span
                 className={`font-mono text-[11px] tabular-nums ${
                   activeSubTab === "visuals"
-                    ? "opacity-80"
+                    ? "text-white/80"
                     : "text-[var(--text-muted)]"
                 }`}
               >
@@ -259,7 +259,7 @@ export function PracticeTipsSection({
               onClick={() => setActiveSubTab("pali")}
               className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:flex-none sm:gap-2 sm:px-3.5 sm:text-xs ${
                 activeSubTab === "pali"
-                  ? "cta-gradient font-semibold"
+                  ? "bg-[var(--accent)] text-white"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -268,7 +268,7 @@ export function PracticeTipsSection({
               <span
                 className={`font-mono text-[11px] tabular-nums ${
                   activeSubTab === "pali"
-                    ? "opacity-80"
+                    ? "text-white/80"
                     : "text-[var(--text-muted)]"
                 }`}
               >
@@ -337,8 +337,8 @@ export function PracticeTipsSection({
                           onClick={() => setSelectedCategory(cat)}
                           className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                             selectedCategory === cat
-                              ? "cta-gradient border-transparent font-semibold"
-                              : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                              ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                           }`}
                         >
                           {cat === "All" ? dict.allFilter : cat}
@@ -361,7 +361,7 @@ export function PracticeTipsSection({
                     return (
                       <article
                         key={tip.id}
-                        className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-card)] sm:p-7"
+                        className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 sm:p-7"
                       >
                         <div>
                           <p className="text-xs font-medium text-[var(--accent)]">
@@ -430,8 +430,8 @@ export function PracticeTipsSection({
                 onClick={() => setVisualKindFilter(kind)}
                 className={`min-h-[38px] rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   visualKindFilter === kind
-                    ? "cta-gradient border-transparent font-semibold"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {kind === "all"
