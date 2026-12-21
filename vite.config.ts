@@ -110,7 +110,6 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
 
       const owner = (process.env.VITE_GITHUB_OWNER || 'theartofnoting').trim();
       const repo = (process.env.VITE_GITHUB_REPO || 'dhamma_content').trim();
-      const manifest = buildCatalogFromEntries(entries, `${owner}/${repo}`);
 
       // Read optional CNAME so custom domain (`theartofnoting.com`) is always canonical
       const cnamePath = path.join(publicDir, 'CNAME');
@@ -124,7 +123,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         repo,
       });
 
-      // Read archive.json overrides so titles, slugs, lineages, and descriptions stay accurate
+      // Read archive.json overrides so titles, slugs, lineages, externalAudioUrls, and descriptions stay accurate
       let discourseMetaMap: Record<string, DiscourseMetaLike> = {};
       let practiceMetaMap: Record<string, DiscourseMetaLike> = {};
       const archivePath = path.join(publicDir, 'content', 'archive.json');
@@ -141,6 +140,51 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           practiceMetaMap = {};
         }
       }
+
+      // Prune redundant >= 18 MB audio copies from dist/ when already hosted via HTTPS externalAudioUrls (e.g. Archive.org)
+      const ARCHIVE_OFFLOAD_THRESHOLD_BYTES = 18 * 1024 * 1024;
+      const initialManifest = buildCatalogFromEntries(entries, `${owner}/${repo}`);
+      const offloadedPaths = new Set<string>();
+      for (const group of initialManifest.teachers) {
+        for (const d of group.discourses) {
+          const metaOverride =
+            d.collection === 'practice'
+              ? practiceMetaMap[d.id]
+              : discourseMetaMap[d.id];
+          const extUrls = metaOverride?.externalAudioUrls;
+          if (!extUrls) continue;
+          for (const lang of ['burm', 'eng', 'viet'] as const) {
+            const localAudio = d.audioFiles[lang];
+            const extUrl = extUrls[lang]?.trim();
+            if (
+              localAudio &&
+              localAudio.path &&
+              (localAudio.size ?? 0) >= ARCHIVE_OFFLOAD_THRESHOLD_BYTES &&
+              extUrl?.startsWith('https://')
+            ) {
+              offloadedPaths.add(localAudio.path);
+              const distAudioPath = path.resolve(
+                distDir,
+                localAudio.path.replace(/^public\/+/i, '')
+              );
+              if (
+                distAudioPath.startsWith(distDir + path.sep) &&
+                fs.existsSync(distAudioPath)
+              ) {
+                fs.unlinkSync(distAudioPath);
+              }
+            }
+          }
+        }
+      }
+
+      const manifest =
+        offloadedPaths.size > 0
+          ? buildCatalogFromEntries(
+              entries.filter((e) => !offloadedPaths.has(e.path)),
+              `${owner}/${repo}`
+            )
+          : initialManifest;
 
       // 1. Static zero-hardcode assets manifest for GitHub Pages
       fs.writeFileSync(

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { buildCatalogFromEntries, type RawAssetEntry } from "../src/shared/catalog.ts";
 
 /**
  * Automated site integrity & hygiene safeguard (ADR-013).
@@ -395,8 +396,12 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
     const series3Match = baseName.match(/^(\d{3})_Ovada_Katha_.*_burm\.txt$/);
     if (series3Match) {
       const num = series3Match[1];
-      if (!hasNonEmptyPrefixedAudio(burmDir, num)) {
-        recordError(`Series 3 missing Burmese audio for talk ${num} in ${rel(burmDir)}`);
+      const metaKey = `Aung Thu Kha::Aung Thu Kha::${num}`;
+      const extBurm = archive.discourseMeta?.[metaKey]?.externalAudioUrls?.burm;
+      if (!hasNonEmptyPrefixedAudio(burmDir, num) && !extBurm?.startsWith("https://")) {
+        recordError(
+          `Series 3 missing Burmese audio for talk ${num} in ${rel(burmDir)} (and no HTTPS externalAudioUrls.burm in archive.json)`,
+        );
       }
       if (!hasNonEmptyPrefixedAudio(engDir, num)) {
         recordError(`Series 3 missing English audio for talk ${num} in ${rel(engDir)}`);
@@ -784,13 +789,58 @@ function checkVietnameseTtsPaliCoverage() {
   }
 }
 
+function computeOffloadedDuplicateBytes(): number {
+  const archivePath = path.join(PUBLIC_DIR, "content", "archive.json");
+  if (!fs.existsSync(archivePath)) return 0;
+  const archive = JSON.parse(fs.readFileSync(archivePath, "utf8")) as {
+    discourseMeta?: Record<string, { externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }>;
+    practiceMeta?: Record<string, { externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }>;
+  };
+  const { files } = walkFilesAndDirs(ASSETS_DIR);
+  const entries: RawAssetEntry[] = files.map((file) => {
+    const relFromPublic = path.relative(PUBLIC_DIR, file).split(path.sep).join("/");
+    return {
+      path: `public/${relFromPublic}`,
+      size: fs.statSync(file).size,
+      source: "local",
+      url: `/${relFromPublic}`,
+    };
+  });
+  const catalog = buildCatalogFromEntries(entries, "local/audit");
+  const OFFLOAD_THRESHOLD_BYTES = 18 * MB;
+  let offloadedBytes = 0;
+  for (const group of catalog.teachers) {
+    for (const d of group.discourses) {
+      const meta =
+        d.collection === "practice"
+          ? archive.practiceMeta?.[d.id]
+          : archive.discourseMeta?.[d.id];
+      const extUrls = meta?.externalAudioUrls;
+      if (!extUrls) continue;
+      for (const lang of ["burm", "eng", "viet"] as const) {
+        const audio = d.audioFiles[lang];
+        if (
+          audio &&
+          (audio.size ?? 0) >= OFFLOAD_THRESHOLD_BYTES &&
+          extUrls[lang]?.trim().startsWith("https://")
+        ) {
+          offloadedBytes += audio.size ?? 0;
+        }
+      }
+    }
+  }
+  return offloadedBytes;
+}
+
 function checkStorageAndDist(assetsBytes: number, checkDist: boolean) {
-  const assetsMb = (assetsBytes / MB).toFixed(1);
-  if (assetsBytes > STORAGE_FAIL_BYTES) {
-    recordError(`public/assets/ is ${assetsMb} MB (> 950 MB hard limit)`);
-  } else if (assetsBytes > STORAGE_WARN_BYTES) {
+  const offloadedBytes = computeOffloadedDuplicateBytes();
+  const effectiveAssetsBytes = Math.max(0, assetsBytes - offloadedBytes);
+  const assetsMb = (effectiveAssetsBytes / MB).toFixed(1);
+  if (effectiveAssetsBytes > STORAGE_FAIL_BYTES) {
+    recordError(`public/assets/ deployable size is ${assetsMb} MB (> 950 MB hard limit)`);
+  } else if (effectiveAssetsBytes > STORAGE_WARN_BYTES) {
     recordWarning(
-      `public/assets/ is ${assetsMb} MB (> 750 MB warning threshold; consider moving/compressing heavy WAVs or migrating media before Folder 1 scales)`,
+      `public/assets/ deployable size is ${assetsMb} MB (> 750 MB warning threshold; consider moving/compressing heavy WAVs or migrating media before Folder 1 scales)`,
     );
   }
 

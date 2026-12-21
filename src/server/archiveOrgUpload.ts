@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import https from "node:https";
 import path from "node:path";
 
 export const ARCHIVE_ORG_IAS3_HOST = "https://s3.us.archive.org";
@@ -98,6 +99,64 @@ function sanitizeHeaderValue(value: string): string {
   return value.replace(/[\r\n]+/g, " ").trim().slice(0, 300);
 }
 
+function streamPutFile(
+  targetUrl: string,
+  localFilePath: string,
+  headers: Record<string, string>,
+  redirectsLeft = 3
+): Promise<{ statusCode: number; body: string }> {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(targetUrl);
+    const req = https.request(
+      {
+        protocol: parsed.protocol,
+        hostname: parsed.hostname,
+        port: parsed.port || 443,
+        path: `${parsed.pathname}${parsed.search}`,
+        method: "PUT",
+        headers,
+        timeout: 600_000,
+      },
+      (res) => {
+        const statusCode = res.statusCode ?? 0;
+        const location = res.headers.location;
+        if (
+          location &&
+          [301, 302, 303, 307, 308].includes(statusCode) &&
+          redirectsLeft > 0
+        ) {
+          res.resume();
+          const nextUrl = new URL(location, targetUrl).toString();
+          streamPutFile(nextUrl, localFilePath, headers, redirectsLeft - 1)
+            .then(resolve)
+            .catch(reject);
+          return;
+        }
+        const chunks: Buffer[] = [];
+        res.on("data", (chunk: Buffer) => chunks.push(chunk));
+        res.on("end", () => {
+          resolve({
+            statusCode,
+            body: Buffer.concat(chunks).toString("utf8"),
+          });
+        });
+      }
+    );
+
+    req.on("timeout", () => {
+      req.destroy(new Error("Archive.org IAS3 upload timed out after 600s."));
+    });
+    req.on("error", reject);
+
+    const readStream = fs.createReadStream(localFilePath);
+    readStream.on("error", (err) => {
+      req.destroy(err);
+      reject(err);
+    });
+    readStream.pipe(req);
+  });
+}
+
 /**
  * Uploads a long discourse audio MP3 to Internet Archive using the IAS3 API
  * (`PUT https://s3.us.archive.org/<item>/<filename>`) with `LOW access:secret`
@@ -127,13 +186,13 @@ export async function uploadAudioToArchiveOrg(
     opts.remoteFilename || path.basename(opts.localFilePath)
   );
 
-  const fileBuffer = fs.readFileSync(opts.localFilePath);
+  const fileSize = fs.statSync(opts.localFilePath).size;
   const uploadUrl = `${ARCHIVE_ORG_IAS3_HOST}/${encodeURIComponent(itemIdentifier)}/${encodeURIComponent(remoteFilename)}`;
 
   const headers: Record<string, string> = {
     Authorization: `LOW ${creds.accessKey}:${creds.secretKey}`,
     "Content-Type": "audio/mpeg",
-    "Content-Length": String(fileBuffer.length),
+    "Content-Length": String(fileSize),
     "x-amz-auto-make-bucket": "1",
     "x-archive-meta-mediatype": "audio",
     "x-archive-meta-collection": "opensource_audio",
@@ -153,17 +212,11 @@ export async function uploadAudioToArchiveOrg(
     headers["x-archive-meta-description"] = sanitizeHeaderValue(opts.description);
   }
 
-  const resp = await fetch(uploadUrl, {
-    method: "PUT",
-    headers,
-    body: fileBuffer,
-    signal: AbortSignal.timeout(180000),
-  });
+  const resp = await streamPutFile(uploadUrl, opts.localFilePath, headers);
 
-  if (!resp.ok) {
-    const errText = await resp.text();
+  if (resp.statusCode < 200 || resp.statusCode >= 300) {
     throw new Error(
-      `Archive.org IAS3 upload failed (HTTP ${resp.status}): ${errText.slice(0, 400)}`
+      `Archive.org IAS3 upload failed (HTTP ${resp.statusCode}): ${resp.body.slice(0, 400)}`
     );
   }
 
@@ -173,14 +226,15 @@ export async function uploadAudioToArchiveOrg(
     remoteFilename,
     uploadUrl,
     publicDownloadUrl: buildArchiveOrgPublicUrl(itemIdentifier, remoteFilename),
-    sizeBytes: fileBuffer.length,
-    httpStatus: resp.status,
+    sizeBytes: fileSize,
+    httpStatus: resp.statusCode,
   };
 }
 
 /**
  * Atomically registers an Archive.org playback URL inside `public/content/archive.json`
- * under `discourseMeta[recordId].externalAudioUrls[lang]`.
+ * under `discourseMeta[recordId].externalAudioUrls[lang]` (or `practiceMeta[recordId]`
+ * when `recordId` starts with `practice::`).
  */
 export function registerArchiveOrgUrlInArchiveJson(params: {
   archiveJsonPath: string;
@@ -198,20 +252,31 @@ export function registerArchiveOrgUrlInArchiveJson(params: {
         [key: string]: unknown;
       }
     >;
+    practiceMeta?: Record<
+      string,
+      {
+        externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>>;
+        [key: string]: unknown;
+      }
+    >;
     [key: string]: unknown;
   };
 
-  if (!data.discourseMeta || typeof data.discourseMeta !== "object") {
-    data.discourseMeta = {};
+  const targetSection = params.recordId.startsWith("practice::")
+    ? "practiceMeta"
+    : "discourseMeta";
+
+  if (!data[targetSection] || typeof data[targetSection] !== "object") {
+    data[targetSection] = {};
   }
-  if (!data.discourseMeta[params.recordId]) {
-    data.discourseMeta[params.recordId] = {};
+  const map = data[targetSection]!;
+  if (!map[params.recordId]) {
+    map[params.recordId] = {};
   }
-  if (!data.discourseMeta[params.recordId].externalAudioUrls) {
-    data.discourseMeta[params.recordId].externalAudioUrls = {};
+  if (!map[params.recordId].externalAudioUrls) {
+    map[params.recordId].externalAudioUrls = {};
   }
-  data.discourseMeta[params.recordId].externalAudioUrls![params.lang] =
-    params.publicUrl;
+  map[params.recordId].externalAudioUrls![params.lang] = params.publicUrl;
   data.updatedAt = new Date().toISOString();
 
   const tmpPath = `${params.archiveJsonPath}.tmp.${process.pid}`;

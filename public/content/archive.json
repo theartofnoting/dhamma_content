@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-20T22:25:25.612Z",
+  "updatedAt": "2026-12-21T01:48:23.220Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -99,7 +99,10 @@
       "sayadaw": "Ven. Thantitharra",
       "number": "3.001",
       "slugTitle": "Ovādakathā",
-      "dateRaw": "21.9.2024"
+      "dateRaw": "21.9.2024",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/vipassana-bhavana-discourses/3.001_Ovada_Katha_21.9.2024_burm.mp3"
+      }
     },
     "Aung Thu Kha::Aung Thu Kha::003": {
       "keywords": [],
@@ -107,7 +110,10 @@
       "sayadaw": "Ven. Thantitharra",
       "number": "3.003",
       "slugTitle": "Ovādakathā",
-      "dateRaw": "4.4.2025"
+      "dateRaw": "4.4.2025",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/vipassana-bhavana-discourses/3.003_Ovada_Katha_4.4.2025_burm.mp3"
+      }
     },
     "Aung Thu Kha::Aung Thu Kha::004": {
       "keywords": [],
@@ -115,7 +121,10 @@
       "sayadaw": "Ven. Thantitharra",
       "number": "3.004",
       "slugTitle": "Ovādakathā",
-      "dateRaw": "20.7.2025"
+      "dateRaw": "20.7.2025",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/vipassana-bhavana-discourses/3.004_Ovada_Katha_20.7.2025_burm.mp3"
+      }
     },
     "Aung Thu Kha::Aung Thu Kha::002": {
       "lineage": "Aung Thu Kha Tradition",
@@ -123,7 +132,10 @@
       "number": "3.002",
       "slugTitle": "Ovādakathā",
       "dateRaw": "27.11.2024",
-      "keywords": []
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/vipassana-bhavana-discourses/3.002_Ovada_Katha_27.11.2024_burm.mp3"
+      }
     },
     "Aung Thu Kha::Aung Thu Kha::006": {
       "lineage": "Aung Thu Kha Tradition",
@@ -131,7 +143,10 @@
       "number": "3.006",
       "slugTitle": "Ovādakathā",
       "dateRaw": "22.9.2025",
-      "keywords": []
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/vipassana-bhavana-discourses/3.006_Ovada_Katha_22.9.2025_burm.mp3"
+      }
     },
     "Aung Thu Kha::Aung Thu Kha::007": {
       "lineage": "Aung Thu Kha Tradition",
@@ -139,7 +154,10 @@
       "number": "3.007",
       "slugTitle": "Ovada Katha",
       "dateRaw": "20.11.2025",
-      "keywords": []
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/vipassana-bhavana-discourses/3.007_Ovada_Katha_20.11.2025_burm.mp3"
+      }
     },
     "Aung Thu Kha::Aung Thu Kha::009": {
       "lineage": "Aung Thu Kha Tradition",
@@ -147,7 +165,10 @@
       "number": "3.009",
       "slugTitle": "Ovada Katha",
       "dateRaw": "21.12.2025",
-      "keywords": []
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/vipassana-bhavana-discourses/3.009_Ovada_Katha_21.12.2025_pm_burm.mp3"
+      }
     },
     "Aung Thu Kha::Aung Thu Kha::005": {
       "lineage": "Aung Thu Kha Tradition",
@@ -155,7 +176,10 @@
       "number": "3.005",
       "slugTitle": "Ovādakathā",
       "dateRaw": "21.8.2025",
-      "keywords": []
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/vipassana-bhavana-discourses/3.005_Ovada_Katha_21.8.2025_burm.mp3"
+      }
     },
     "Aung Thu Kha::Aung Thu Kha::008": {
       "lineage": "Aung Thu Kha Tradition",
@@ -163,7 +187,10 @@
       "number": "3.008",
       "slugTitle": "Ovada Katha",
       "dateRaw": "21.12.2025",
-      "keywords": []
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/vipassana-bhavana-discourses/3.008_Ovada_Katha_21.12.2025_am_burm.mp3"
+      }
     },
     "Aung Thu Kha::Aung Thu Kha::010": {
       "lineage": "Aung Thu Kha Tradition",
@@ -171,7 +198,10 @@
       "number": "3.010",
       "slugTitle": "Ovada Katha",
       "dateRaw": "22.12.2025",
-      "keywords": []
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/vipassana-bhavana-discourses/3.010_Ovada_Katha_22.12.2025_am_burm.mp3"
+      }
     },
     "Aung Thu Kha::Aung Thu Kha::011": {
       "lineage": "Aung Thu Kha Tradition",
@@ -179,7 +209,10 @@
       "number": "3.011",
       "slugTitle": "Ovādakathā",
       "dateRaw": "22.12.2025",
-      "keywords": []
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/vipassana-bhavana-discourses/3.011_Ovada_Katha_22.12.2025_pm_burm.mp3"
+      }
     },
     "Aung Thu Kha::Aung Thu Kha::012": {
       "lineage": "Aung Thu Kha Tradition",
@@ -187,7 +220,10 @@
       "number": "3.012",
       "slugTitle": "Ovādakathā",
       "dateRaw": "24.7.2026",
-      "keywords": []
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/vipassana-bhavana-discourses/3.012_Ovada_Katha_24.7.2026_am_burm.mp3"
+      }
     },
     "Aung Thu Kha::Aung Thu Kha::1.001": {
       "lineage": "Aung Thu Kha Tradition",
@@ -707,7 +743,12 @@
       "number": "001",
       "slugTitle": "Aloke Pay Tayar",
       "dateRaw": "4.3.2025",
-      "keywords": []
+      "keywords": [],
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/vipassana-bhavana-discourses/practice_001_Aloke_Pay_Tayar_4.3.2025_burm.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/practice_001_Aloke_Pay_Tayar_4.3.2025_eng.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/practice_001_Aloke_Pay_Tayar_4.3.2025_viet.mp3"
+      }
     }
   },
   "tips": [],
