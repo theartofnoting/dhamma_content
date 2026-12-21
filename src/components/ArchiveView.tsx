@@ -4,11 +4,9 @@ import {
   Heart,
   NotebookPen,
   Play,
-  RefreshCw,
   Search,
   Share2,
   Volume2,
-  X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
@@ -20,8 +18,6 @@ import {
 } from "../data/lectures";
 import { UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
 import {
-  computeAvailabilityCounts,
-  extractFilterableTopics,
   matchesAvailabilityFilter,
   matchesDiscourseBaseFilters,
   type AvailabilityFilter,
@@ -51,7 +47,11 @@ interface ArchiveViewProps {
   onChangeAvailabilityFilter: (filter: AvailabilityFilter) => void;
   onRefresh: () => void;
   onOpenDiscourse: (discourse: DiscourseRecord) => void;
-  onPlayAudio: (discourse: DiscourseRecord, lang: LanguageKey) => void;
+  onPlayAudio: (
+    discourse: DiscourseRecord,
+    lang: LanguageKey,
+    queueContext?: DiscourseRecord[]
+  ) => void;
   favoriteIds?: ReadonlySet<string>;
   noteIds?: ReadonlySet<string>;
   onToggleFavorite?: (recordId: string) => void;
@@ -115,7 +115,6 @@ export function ArchiveView({
   onSelectTopic,
   availabilityFilter,
   onChangeAvailabilityFilter,
-  onRefresh,
   onOpenDiscourse,
   onPlayAudio,
   favoriteIds,
@@ -158,15 +157,16 @@ export function ArchiveView({
     [allDiscourses]
   );
 
-  const availableSayadaws = useMemo(
-    () =>
-      Array.from(
-        new Set(allDiscourses.map((d) => d.sayadaw).filter(Boolean))
-      ).sort((a, b) => a.localeCompare(b)),
-    [allDiscourses]
-  );
+  const availableSayadaws = useMemo(() => {
+    const scoped =
+      selectedLineage === "all"
+        ? allDiscourses
+        : allDiscourses.filter((d) => d.lineage === selectedLineage);
+    return Array.from(
+      new Set(scoped.map((d) => d.sayadaw).filter(Boolean))
+    ).sort((a, b) => a.localeCompare(b));
+  }, [allDiscourses, selectedLineage]);
 
-  // Discourses matching search + lineage + sayadaw + topic (used to compute honest availability counts)
   const baseMatchedDiscourses = useMemo(
     () =>
       allDiscourses.filter((d) =>
@@ -187,17 +187,6 @@ export function ArchiveView({
     ]
   );
 
-  // Genuine admin-assigned keywords only (never auto-scrapes filename stems like "Ovada Katha")
-  const availableTopics = useMemo(
-    () => extractFilterableTopics(allDiscourses, 8),
-    [allDiscourses]
-  );
-
-  const availabilityCounts = useMemo(
-    () => computeAvailabilityCounts(baseMatchedDiscourses),
-    [baseMatchedDiscourses]
-  );
-
   const filteredDiscourses = useMemo(
     () =>
       baseMatchedDiscourses.filter((d) =>
@@ -205,6 +194,33 @@ export function ArchiveView({
       ),
     [availabilityFilter, baseMatchedDiscourses]
   );
+
+  const continuousPlayTarget = useMemo(() => {
+    const preferredOrder: LanguageKey[] =
+      availabilityFilter === "viet"
+        ? ["viet", "eng", "burm"]
+        : availabilityFilter === "eng"
+          ? ["eng", "viet", "burm"]
+          : availabilityFilter === "burm"
+            ? ["burm", "eng", "viet"]
+            : locale === "vi"
+              ? ["viet", "eng", "burm"]
+              : locale === "my"
+                ? ["burm", "eng", "viet"]
+                : ["eng", "viet", "burm"];
+    let playableCount = 0;
+    let first: { discourse: DiscourseRecord; lang: LanguageKey } | null = null;
+    for (const d of filteredDiscourses) {
+      const lang = preferredOrder.find((l) => Boolean(d.audioFiles[l]));
+      if (lang) {
+        playableCount++;
+        if (!first) {
+          first = { discourse: d, lang };
+        }
+      }
+    }
+    return playableCount >= 2 && first ? { ...first, playableCount } : null;
+  }, [availabilityFilter, filteredDiscourses, locale]);
 
   // Reset to page 1 whenever search or filters change
   useEffect(() => {
@@ -222,13 +238,6 @@ export function ArchiveView({
       listTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   };
-
-  const hasActiveFilters =
-    query.trim().length > 0 ||
-    selectedLineage !== "all" ||
-    selectedSayadaw !== "all" ||
-    selectedTopic !== "all" ||
-    availabilityFilter !== "all";
 
   const clearAllFilters = () => {
     onChangeQuery("");
@@ -295,38 +304,30 @@ export function ArchiveView({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {hasActiveFilters && (
+          {continuousPlayTarget && (
+            <div className="flex items-center">
               <button
                 type="button"
-                onClick={clearAllFilters}
-                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                onClick={() =>
+                  onPlayAudio(
+                    continuousPlayTarget.discourse,
+                    continuousPlayTarget.lang,
+                    filteredDiscourses
+                  )
+                }
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{dict.clearFilters}</span>
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{dict.playFilteredContinuous}</span>
               </button>
-            )}
-            <button
-              type="button"
-              onClick={onRefresh}
-              disabled={isRefreshing}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-50 whitespace-nowrap"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 text-[var(--accent)] ${
-                  isRefreshing ? "animate-spin" : ""
-                }`}
-                aria-hidden="true"
-              />
-              <span>{dict.syncAssets}</span>
-            </button>
-          </div>
+            </div>
+          )}
         </div>
 
-        {/* Light, Breathable Discovery Toolbar */}
-        <div className="space-y-3.5 border-b border-[var(--border-subtle)] pb-6">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-            <div className="relative md:col-span-6">
+        {/* Clean Single-Row Discovery Toolbar: Search + Lineage, Sayadaw, Language */}
+        <div className="border-b border-[var(--border-subtle)] pb-6">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
+            <div className="relative sm:col-span-2 lg:col-span-5">
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
                 aria-hidden="true"
@@ -341,11 +342,22 @@ export function ArchiveView({
               />
             </div>
 
-            <div className="md:col-span-3">
+            <div className="lg:col-span-3">
               <select
                 aria-label={dict.lineageLabel}
                 value={selectedLineage}
-                onChange={(e) => onSelectLineage(e.target.value)}
+                onChange={(e) => {
+                  const nextLineage = e.target.value;
+                  onSelectLineage(nextLineage);
+                  if (nextLineage !== "all" && selectedSayadaw !== "all") {
+                    const stillValid = allDiscourses.some(
+                      (d) =>
+                        d.lineage === nextLineage &&
+                        d.sayadaw === selectedSayadaw
+                    );
+                    if (!stillValid) onSelectSayadaw("all");
+                  }
+                }}
                 className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               >
                 <option value="all">{dict.filterAllLineages}</option>
@@ -357,7 +369,7 @@ export function ArchiveView({
               </select>
             </div>
 
-            <div className="md:col-span-3">
+            <div className="lg:col-span-2">
               <select
                 aria-label={dict.sayadawLabel}
                 value={selectedSayadaw}
@@ -372,73 +384,30 @@ export function ArchiveView({
                 ))}
               </select>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-[13px]">
-            {(
-              [
-                { id: "all", label: dict.allFilter, count: availabilityCounts.all },
-                { id: "viet", label: dict.filterHasViet, count: availabilityCounts.viet },
-                { id: "eng", label: dict.filterHasEng, count: availabilityCounts.eng },
-                { id: "burm", label: dict.filterHasBurm, count: availabilityCounts.burm },
-                { id: "audio", label: dict.filterHasAudio, count: availabilityCounts.audio },
-              ] as { id: AvailabilityFilter; label: string; count: number }[]
-            ).map((f) => {
-              const active = availabilityFilter === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onChangeAvailabilityFilter(f.id)}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1 font-medium transition-colors whitespace-nowrap ${
-                    active
-                      ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <span>{f.label}</span>
-                  <span
-                    className={`font-mono text-[11px] tabular-nums ${
-                      active ? "text-white/80" : "text-[var(--text-muted)]"
-                    }`}
-                  >
-                    ({f.count})
-                  </span>
-                </button>
-              );
-            })}
-
-            {availableTopics.length > 0 && (
-              <span
-                className="mx-1 text-[var(--border-strong)]"
-                aria-hidden="true"
+            <div className="lg:col-span-2">
+              <select
+                aria-label={dict.filterAllLanguages}
+                value={
+                  availabilityFilter === "viet" ||
+                  availabilityFilter === "eng" ||
+                  availabilityFilter === "burm"
+                    ? availabilityFilter
+                    : "all"
+                }
+                onChange={(e) =>
+                  onChangeAvailabilityFilter(
+                    e.target.value as AvailabilityFilter
+                  )
+                }
+                className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               >
-                |
-              </span>
-            )}
-
-            {availableTopics.map(({ topic, count }) => {
-              const active = selectedTopic === topic;
-              return (
-                <button
-                  key={topic}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onSelectTopic(active ? "all" : topic)}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1 font-medium transition-colors whitespace-nowrap ${
-                    active
-                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <span>{topic}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-                    ({count})
-                  </span>
-                </button>
-              );
-            })}
+                <option value="all">{dict.filterAllLanguages}</option>
+                <option value="viet">{dict.langViet}</option>
+                <option value="eng">{dict.langEng}</option>
+                <option value="burm">{dict.langBurm}</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -583,7 +552,9 @@ export function ArchiveView({
                         <button
                           key={lang}
                           type="button"
-                          onClick={() => onPlayAudio(discourse, lang)}
+                          onClick={() =>
+                            onPlayAudio(discourse, lang, filteredDiscourses)
+                          }
                           title={`${langFullLabel(lang)}${audio.size > 0 ? ` (${formatFileSize(audio.size)})` : ""}`}
                           className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                             isPlayingThis

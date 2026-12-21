@@ -36,6 +36,12 @@ import {
   type MeditatorLibraryState,
 } from "./utils/meditatorLibrary";
 import { shareDiscourseRecord } from "./utils/shareDiscourse";
+import {
+  buildAutoPlayQueue,
+  getNextQueueIndex,
+  loadAutoPlayPreference,
+  saveAutoPlayPreference,
+} from "./utils/audioQueue";
 import { TopBar } from "./components/TopBar";
 import { HomeOverview } from "./components/HomeOverview";
 import {
@@ -178,6 +184,9 @@ export default function App() {
   const [playlistQueue, setPlaylistQueue] = useState<PlaylistQueueItem[]>([]);
   const [playlistIndex, setPlaylistIndex] = useState<number>(-1);
   const [isPlaylistLoopEnabled, setIsPlaylistLoopEnabled] = useState(false);
+  const [isAutoPlayEnabled, setIsAutoPlayEnabled] = useState<boolean>(() =>
+    loadAutoPlayPreference()
+  );
   const [seekRequest, setSeekRequest] = useState<{
     seconds: number;
     nonce: number;
@@ -842,16 +851,54 @@ export default function App() {
     [dict.audioBurm, dict.audioEng, dict.audioViet, transcriptCache]
   );
 
+  const handleToggleAutoPlay = useCallback(() => {
+    setIsAutoPlayEnabled((prev) => {
+      const next = !prev;
+      saveAutoPlayPreference(next);
+      return next;
+    });
+  }, []);
+
   const handlePlayAudio = useCallback(
-    (discourse: DiscourseRecord, lang: LanguageKey) => {
+    (
+      discourse: DiscourseRecord,
+      lang: LanguageKey,
+      contextRecords?: DiscourseRecord[]
+    ) => {
       const nextTrack = buildAudioTrack(discourse, lang);
       if (!nextTrack) return;
-      setPlaylistQueue([]);
-      setPlaylistIndex(-1);
+
+      let sourceRecords: DiscourseRecord[];
+      if (contextRecords && contextRecords.length > 0) {
+        sourceRecords = contextRecords;
+      } else if (discourse.collection === "practice") {
+        sourceRecords = allPracticeGuides;
+      } else {
+        const sameTeacherRecords = allDiscourses.filter(
+          (d) =>
+            d.sayadaw.toLowerCase() === discourse.sayadaw.toLowerCase() &&
+            d.lineage.toLowerCase() === discourse.lineage.toLowerCase()
+        );
+        const sameTeacherPlayable = sameTeacherRecords.filter(
+          (d) => Object.keys(d.audioFiles).length > 0
+        );
+        sourceRecords =
+          sameTeacherPlayable.length >= 2 ? sameTeacherRecords : allDiscourses;
+      }
+
+      const { queue, startIndex } = buildAutoPlayQueue({
+        records: sourceRecords,
+        startRecordId: discourse.id,
+        preferredLang: lang,
+        matchLanguageOnly: true,
+      });
+
+      setPlaylistQueue(queue);
+      setPlaylistIndex(startIndex);
       setSeekRequest(null);
       setActiveTrack(nextTrack);
     },
-    [buildAudioTrack]
+    [allDiscourses, allPracticeGuides, buildAudioTrack]
   );
 
   const handlePlayPlaylistQueue = useCallback(
@@ -871,15 +918,13 @@ export default function App() {
 
   const handlePlayPlaylistStep = useCallback(
     (delta: -1 | 1, allowLoop = false) => {
-      if (playlistQueue.length <= 1 || playlistIndex < 0) return;
-      let nextIdx = playlistIndex + delta;
-      if (nextIdx >= playlistQueue.length) {
-        if (!allowLoop) return;
-        nextIdx = 0;
-      } else if (nextIdx < 0) {
-        if (!allowLoop) return;
-        nextIdx = playlistQueue.length - 1;
-      }
+      const nextIdx = getNextQueueIndex(
+        playlistIndex,
+        playlistQueue.length,
+        delta,
+        allowLoop
+      );
+      if (nextIdx < 0) return;
       const target = playlistQueue[nextIdx];
       if (!target) return;
       const nextTrack = buildAudioTrack(target.record, target.lang);
@@ -1242,21 +1287,13 @@ export default function App() {
         ) : activePage === "home" ? (
           <HomeOverview
             dict={dict}
-            locale={locale}
-            allDiscourses={allDiscourses}
+            totalDiscourses={allDiscourses.length}
             totalAudioFiles={totalAudioCount}
             totalLineages={totalLineageCount}
             totalEvents={archive.events.length}
-            favoriteIds={favoriteIdSet}
-            transcriptCache={transcriptCache}
-            activeAudioId={activeTrack?.id ?? null}
             quickQuery={searchQuery}
             onChangeQuickQuery={setSearchQuery}
             onNavigateSection={handleNavigateSection}
-            onOpenDiscourse={handleOpenDiscourse}
-            onPlayAudio={handlePlayAudio}
-            onToggleFavorite={handleToggleFavorite}
-            onShareDiscourse={handleShareRecord}
           />
         ) : activePage === "discourses" ? (
           <ArchiveView
@@ -1454,6 +1491,7 @@ export default function App() {
           (isPlaylistLoopEnabled || playlistIndex < playlistQueue.length - 1)
         }
         isLoopEnabled={isPlaylistLoopEnabled}
+        isAutoPlayEnabled={isAutoPlayEnabled}
         onPrevTrack={() =>
           handlePlayPlaylistStep(-1, isPlaylistLoopEnabled)
         }
@@ -1461,14 +1499,33 @@ export default function App() {
           handlePlayPlaylistStep(1, isPlaylistLoopEnabled)
         }
         onToggleLoop={() => setIsPlaylistLoopEnabled((prev) => !prev)}
+        onToggleAutoPlay={handleToggleAutoPlay}
         onTrackEnded={() => {
-          if (playlistQueue.length > 1 && playlistIndex >= 0) {
+          if (
+            isAutoPlayEnabled &&
+            playlistQueue.length > 1 &&
+            playlistIndex >= 0
+          ) {
             handlePlayPlaylistStep(1, isPlaylistLoopEnabled);
+          }
+        }}
+        onOpenTrackDiscourse={() => {
+          if (!activeTrack) return;
+          const target = allSavedEligibleRecords.find(
+            (r) => r.id === activeTrack.discourseId
+          );
+          if (target) {
+            handleOpenSavedRecord(target);
           }
         }}
         prevTrackLabel={dict.playlistPrevTrack}
         nextTrackLabel={dict.playlistNextTrack}
         loopLabel={dict.playlistLoopLabel}
+        autoPlayLabel={dict.autoPlayLabel}
+        autoPlayHint={
+          isAutoPlayEnabled ? dict.autoPlayOnHint : dict.autoPlayOffHint
+        }
+        openTrackHint={dict.openCurrentDiscourseHint}
       />
     </div>
   );

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   ExternalLink,
+  ListMusic,
   Loader2,
   Pause,
   Play,
@@ -43,13 +44,19 @@ interface AudioDockProps {
   canPrevTrack?: boolean;
   canNextTrack?: boolean;
   isLoopEnabled?: boolean;
+  isAutoPlayEnabled?: boolean;
   onPrevTrack?: () => void;
   onNextTrack?: () => void;
   onToggleLoop?: () => void;
+  onToggleAutoPlay?: () => void;
   onTrackEnded?: () => void;
+  onOpenTrackDiscourse?: () => void;
   prevTrackLabel?: string;
   nextTrackLabel?: string;
   loopLabel?: string;
+  autoPlayLabel?: string;
+  autoPlayHint?: string;
+  openTrackHint?: string;
 }
 
 const SPEED_OPTIONS = [0.85, 1, 1.15, 1.25];
@@ -65,13 +72,19 @@ export function AudioDock({
   canPrevTrack = false,
   canNextTrack = false,
   isLoopEnabled = false,
+  isAutoPlayEnabled = true,
   onPrevTrack,
   onNextTrack,
   onToggleLoop,
+  onToggleAutoPlay,
   onTrackEnded,
+  onOpenTrackDiscourse,
   prevTrackLabel = "Previous track",
   nextTrackLabel = "Next track",
   loopLabel = "Repeat playlist",
+  autoPlayLabel = "Auto-play",
+  autoPlayHint = "Automatically play the next discourse",
+  openTrackHint = "Open currently playing discourse",
 }: AudioDockProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -176,6 +189,51 @@ export function AudioDock({
       audioRef.current.muted = isMuted;
     }
   }, [isMuted]);
+
+  useEffect(() => {
+    if (
+      !track ||
+      drivePreviewUrl ||
+      typeof navigator === "undefined" ||
+      !("mediaSession" in navigator)
+    ) {
+      return;
+    }
+    try {
+      if (typeof MediaMetadata !== "undefined") {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.label,
+          artist: track.languageLabel,
+          album: "Vipassana Bhavana",
+        });
+      }
+      navigator.mediaSession.setActionHandler(
+        "previoustrack",
+        canPrevTrack && onPrevTrack ? () => onPrevTrack() : null
+      );
+      navigator.mediaSession.setActionHandler(
+        "nexttrack",
+        canNextTrack && onNextTrack ? () => onNextTrack() : null
+      );
+    } catch {
+      // ignore unsupported Media Session actions
+    }
+    return () => {
+      try {
+        navigator.mediaSession.setActionHandler("previoustrack", null);
+        navigator.mediaSession.setActionHandler("nexttrack", null);
+      } catch {
+        // ignore
+      }
+    };
+  }, [
+    canNextTrack,
+    canPrevTrack,
+    drivePreviewUrl,
+    onNextTrack,
+    onPrevTrack,
+    track,
+  ]);
 
   if (!track) return null;
 
@@ -399,9 +457,20 @@ export function AudioDock({
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-2 sm:gap-4 sm:py-2.5 sm:px-8">
         {/* Track Info */}
         <div className="min-w-0 flex-1 sm:max-w-[320px]">
-          <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
-            {track.label}
-          </p>
+          {onOpenTrackDiscourse ? (
+            <button
+              type="button"
+              onClick={onOpenTrackDiscourse}
+              title={openTrackHint}
+              className="block max-w-full truncate text-left text-xs font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
+            >
+              {track.label}
+            </button>
+          ) : (
+            <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+              {track.label}
+            </p>
+          )}
           <p className="truncate text-[11px] text-[var(--text-muted)]">
             {track.languageLabel}
             {playlistPosition && playlistPosition.total > 1 && (
@@ -511,6 +580,24 @@ export function AudioDock({
 
         {/* Utility Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {playlistPosition && playlistPosition.total > 1 && onToggleAutoPlay && (
+            <button
+              type="button"
+              aria-pressed={isAutoPlayEnabled}
+              onClick={onToggleAutoPlay}
+              aria-label={autoPlayHint}
+              title={autoPlayHint}
+              className={`inline-flex h-8 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                isAutoPlayEnabled
+                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                  : "border-[var(--border-subtle)] bg-transparent text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <ListMusic className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden lg:inline">{autoPlayLabel}</span>
+            </button>
+          )}
+
           {playlistPosition && playlistPosition.total > 1 && onToggleLoop && (
             <button
               type="button"

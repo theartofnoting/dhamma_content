@@ -26,6 +26,7 @@ export interface UiDictionary {
   allFilter: string;
   filterAllLineages: string;
   filterAllSayadaws: string;
+  filterAllLanguages: string;
   filterHasViet: string;
   filterHasEng: string;
   filterHasBurm: string;
@@ -172,6 +173,11 @@ export interface UiDictionary {
   playlistAudioReadyUnit: string;
   playlistNoAudioHint: string;
   favoritesTabAudio: string;
+  autoPlayLabel: string;
+  autoPlayOnHint: string;
+  autoPlayOffHint: string;
+  playFilteredContinuous: string;
+  openCurrentDiscourseHint: string;
 }
 
 export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
@@ -204,6 +210,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     allFilter: "Tất cả",
     filterAllLineages: "Tất cả dòng thiền",
     filterAllSayadaws: "Tất cả Thiền sư",
+    filterAllLanguages: "Tất cả ngôn ngữ",
     filterHasViet: "Có tiếng Việt",
     filterHasEng: "Có tiếng Anh",
     filterHasBurm: "Có tiếng Miến",
@@ -371,6 +378,11 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     playlistAudioReadyUnit: "bài có pháp âm",
     playlistNoAudioHint: "Bài này chưa có pháp âm — chỉ đọc văn bản.",
     favoritesTabAudio: "Có pháp âm",
+    autoPlayLabel: "Tự động phát",
+    autoPlayOnHint: "Tự động chuyển sang bài tiếp theo khi hết bài (Đang bật)",
+    autoPlayOffHint: "Tự động chuyển bài đang tắt — nhấn để bật",
+    playFilteredContinuous: "Phát liên tục",
+    openCurrentDiscourseHint: "Mở bài pháp thoại đang phát",
   },
   en: {
     brand: "Vipassana Bhavana",
@@ -401,6 +413,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     allFilter: "All",
     filterAllLineages: "All lineages",
     filterAllSayadaws: "All Sayadaws",
+    filterAllLanguages: "All languages",
     filterHasViet: "Vietnamese text",
     filterHasEng: "English text",
     filterHasBurm: "Burmese text",
@@ -568,6 +581,11 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     playlistAudioReadyUnit: "with audio",
     playlistNoAudioHint: "Text only — no audio recording yet.",
     favoritesTabAudio: "Audio ready",
+    autoPlayLabel: "Auto-play",
+    autoPlayOnHint: "Automatically play the next discourse when finished (On)",
+    autoPlayOffHint: "Auto-play is off — click to enable",
+    playFilteredContinuous: "Play all",
+    openCurrentDiscourseHint: "Open currently playing discourse",
   },
   my: {
     brand: "Vipassana Bhavana",
@@ -598,6 +616,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     allFilter: "အားလုံး",
     filterAllLineages: "တရားအစဉ်အလာ အားလုံး",
     filterAllSayadaws: "ဆရာတော် အားလုံး",
+    filterAllLanguages: "ဘာသာစကား အားလုံး",
     filterHasViet: "ဗီယက်နမ် စာသား",
     filterHasEng: "အင်္ဂလိပ် စာသား",
     filterHasBurm: "မြန်မာ စာသား",
@@ -765,5 +784,10 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     playlistAudioReadyUnit: "အသံဖိုင်ရှိသည်",
     playlistNoAudioHint: "စာသားသာရှိသည် — အသံဖိုင် မရှိသေးပါ။",
     favoritesTabAudio: "အသံဖိုင်ရှိသော",
+    autoPlayLabel: "အလိုအလျောက်ဖွင့်",
+    autoPlayOnHint: "တရားတစ်ပုဒ်ပြီးလျှင် နောက်တစ်ပုဒ်သို့ အလိုအလျောက် ကူးပြောင်းမည် (ဖွင့်ထားသည်)",
+    autoPlayOffHint: "အလိုအလျောက် ဆက်ဖွင့်ခြင်း ပိတ်ထားသည် — ဖွင့်ရန် နှိပ်ပါ",
+    playFilteredContinuous: "ဆက်တိုက်နားဆင်ရန်",
+    openCurrentDiscourseHint: "ဖွင့်နေသော တရားတော်ကို ဖွင့်ကြည့်ရန်",
   },
 };

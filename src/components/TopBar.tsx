@@ -107,8 +107,8 @@ export function TopBar({
           </div>
         )}
 
-        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-8">
-          {/* Zone 1: Brand emblem & wordmark (shared with Meditation_app) -> returns to Home overview */}
+        <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-8 lg:h-16">
+          {/* Zone 1: Brand emblem & wordmark -> returns to Home overview */}
           <button
             type="button"
             aria-current={activeSection === "home" ? "page" : undefined}
@@ -188,47 +188,47 @@ export function TopBar({
             </div>
           </div>
         </div>
-      </header>
 
-      {/* Non-sticky legible section tabs on mobile/tablet across public pages & readers */}
-      {viewMode !== "admin" && (
-        <nav
-          aria-label="Section tabs"
-          className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] lg:hidden"
-        >
-          <div className="flex items-center gap-1 overflow-x-auto px-3 sm:px-6 no-scrollbar">
-            {navItems.map((item) => {
-              const isActive = isNavActive(item.id);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-current={isActive ? "page" : undefined}
-                  onClick={() => onNavigateSection(item.id)}
-                  className={`relative inline-flex min-h-[46px] items-center gap-1.5 px-3.5 text-[14.5px] whitespace-nowrap shrink-0 transition-colors ${
-                    isActive
-                      ? "font-semibold text-[var(--accent)]"
-                      : "font-normal text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {item.count !== undefined && (
-                    <span className="font-mono text-[11px] tabular-nums text-[var(--accent)]">
-                      ({item.count})
-                    </span>
-                  )}
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-2 bottom-0 h-[2px] bg-[var(--accent)]"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-      )}
+        {/* Frozen section tabs on mobile/tablet so Pháp thoại, Dòng thiền, etc. never disappear on scroll */}
+        {viewMode !== "admin" && (
+          <nav
+            aria-label="Section tabs"
+            className="border-t border-[var(--border-subtle)]/80 bg-[var(--bg-header)] lg:hidden"
+          >
+            <div className="mx-auto flex max-w-[1240px] items-center gap-1 overflow-x-auto px-3 sm:px-6 no-scrollbar">
+              {navItems.map((item) => {
+                const isActive = isNavActive(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => onNavigateSection(item.id)}
+                    className={`relative inline-flex min-h-[42px] items-center gap-1.5 px-3 text-[14px] whitespace-nowrap shrink-0 transition-colors ${
+                      isActive
+                        ? "font-semibold text-[var(--accent)]"
+                        : "font-normal text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {item.count !== undefined && (
+                      <span className="font-mono text-[11px] tabular-nums text-[var(--accent)]">
+                        ({item.count})
+                      </span>
+                    )}
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-2 bottom-0 h-[2px] bg-[var(--accent)]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        )}
+      </header>
     </>
   );
 }

@@ -103,9 +103,9 @@ export function computeAvailabilityCounts(
   let audio = 0;
 
   for (const d of baseDiscourses) {
-    if (d.textFiles.viet) viet += 1;
-    if (d.textFiles.eng) eng += 1;
-    if (d.textFiles.burm) burm += 1;
+    if (d.textFiles.viet || d.audioFiles.viet) viet += 1;
+    if (d.textFiles.eng || d.audioFiles.eng) eng += 1;
+    if (d.textFiles.burm || d.audioFiles.burm) burm += 1;
     if (Object.keys(d.audioFiles).length > 0) audio += 1;
   }
 
@@ -122,9 +122,9 @@ export function matchesAvailabilityFilter(
   d: DiscourseRecord,
   filter: AvailabilityFilter
 ): boolean {
-  if (filter === "viet") return Boolean(d.textFiles.viet);
-  if (filter === "eng") return Boolean(d.textFiles.eng);
-  if (filter === "burm") return Boolean(d.textFiles.burm);
+  if (filter === "viet") return Boolean(d.textFiles.viet || d.audioFiles.viet);
+  if (filter === "eng") return Boolean(d.textFiles.eng || d.audioFiles.eng);
+  if (filter === "burm") return Boolean(d.textFiles.burm || d.audioFiles.burm);
   if (filter === "audio") return Object.keys(d.audioFiles).length > 0;
   return true;
 }
