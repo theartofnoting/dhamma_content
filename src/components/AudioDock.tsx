@@ -260,7 +260,7 @@ export function AudioDock({
     <div
       role="region"
       aria-label="Audio playback"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-header)] shadow-[var(--shadow-card)] backdrop-blur-md"
     >
       <audio
         key={crossOriginMode ?? "default"}
@@ -300,7 +300,7 @@ export function AudioDock({
       {audioError && (
         <div
           role="alert"
-          className="border-b border-amber-500/30 bg-amber-50/95 px-4 py-1.5 text-xs text-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
+          className="border-b border-amber-400/30 bg-amber-950/60 px-4 py-1.5 text-xs text-amber-200"
         >
           <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2 sm:px-4">
             <span className="inline-flex items-center gap-1.5 font-medium">
@@ -334,8 +334,12 @@ export function AudioDock({
       {/* Mobile thin top progress bar */}
       <div className="h-1 w-full bg-[var(--bg-subtle)] sm:hidden">
         <div
-          className="h-full bg-[var(--accent)] transition-[width] duration-150"
-          style={{ width: `${progressPct}%` }}
+          className="h-full transition-[width] duration-150"
+          style={{
+            width: `${progressPct}%`,
+            backgroundColor: "var(--accent)",
+            backgroundImage: "var(--audio-progress-bg)",
+          }}
         />
       </div>
 
@@ -369,7 +373,7 @@ export function AudioDock({
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? "Pause audio" : "Play audio"}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white transition-colors hover:bg-[var(--accent-hover)]"
+            className="cta-gradient inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
           >
             {isBuffering && isPlaying ? (
               <Loader2 className="h-4 w-4 animate-spin" />

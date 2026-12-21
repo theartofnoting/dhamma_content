@@ -43,7 +43,7 @@ export function PaginationBar({
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
           aria-label={dict.paginationPrev}
-          className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-35 whitespace-nowrap"
+          className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-35 whitespace-nowrap"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           <span>{dict.paginationPrev}</span>
@@ -66,8 +66,8 @@ export function PaginationBar({
               onClick={() => onPageChange(token)}
               className={`inline-flex h-10 min-w-[40px] items-center justify-center rounded-lg border px-2.5 text-xs font-medium tabular-nums transition-colors ${
                 token === currentPage
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                  ? "cta-gradient border-transparent font-semibold"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               }`}
             >
               {token}
@@ -80,7 +80,7 @@ export function PaginationBar({
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
           aria-label={dict.paginationNext}
-          className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-35 whitespace-nowrap"
+          className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-35 whitespace-nowrap"
         >
           <span>{dict.paginationNext}</span>
           <ChevronRight className="h-4 w-4" aria-hidden="true" />

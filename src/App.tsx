@@ -892,7 +892,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => void loadAllData(true)}
-              className="mt-5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--accent-hover)]"
+              className="cta-gradient mt-5 rounded-lg px-4 py-2 text-xs font-semibold"
             >
               {dict.retry}
             </button>

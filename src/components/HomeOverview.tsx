@@ -154,7 +154,7 @@ export function HomeOverview({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigateSection(item.id)}
-                className="group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 p-5 text-left transition-colors duration-150 hover:border-[var(--accent-border)] hover:bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+                className="group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 text-left shadow-[var(--shadow-card)] transition-colors duration-150 hover:border-[var(--accent-border)] hover:bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
               >
                 <div>
                   <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
@@ -187,7 +187,7 @@ export function HomeOverview({
       {latestDiscourses.length > 0 && (
         <section
           aria-labelledby="home-latest-heading"
-          className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/45 py-14 sm:py-16"
+          className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/45 py-14 sm:py-16"
         >
           <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
             <div className="flex flex-col gap-3 pb-6 sm:flex-row sm:items-end sm:justify-between">
@@ -206,7 +206,7 @@ export function HomeOverview({
               <button
                 type="button"
                 onClick={() => onNavigateSection("discourses")}
-                className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-lg border border-[var(--accent-border)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-white whitespace-nowrap sm:self-auto"
+                className="inline-flex min-h-[40px] items-center gap-1.5 self-start rounded-lg border border-[var(--accent-border)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--accent)] shadow-[var(--shadow-pill)] transition-colors hover:bg-[var(--accent-solid)] hover:text-[var(--accent-on-solid)] whitespace-nowrap sm:self-auto"
               >
                 <span>{dict.homeViewAllDiscourses}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -294,8 +294,8 @@ export function HomeOverview({
                             title={`${langFullLabel(lang)}${audio.size > 0 ? ` (${formatFileSize(audio.size)})` : ""}`}
                             className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                               isPlayingThis
-                                ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                                : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                                ? "cta-gradient border-transparent font-semibold"
+                                : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-[var(--shadow-pill)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                             }`}
                           >
                             {isPlayingThis ? (
@@ -314,7 +314,7 @@ export function HomeOverview({
                       <button
                         type="button"
                         onClick={() => onOpenDiscourse(discourse)}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] whitespace-nowrap"
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] shadow-[var(--shadow-pill)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] whitespace-nowrap"
                       >
                         <BookOpen
                           className="h-3.5 w-3.5 text-[var(--accent)]"
