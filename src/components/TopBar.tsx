@@ -1,13 +1,17 @@
 import { ShieldCheck } from "lucide-react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
-import type { AdminSession, PublicSectionId } from "../types/archive";
+import type {
+  AdminSession,
+  PublicPageId,
+  PublicSectionId,
+} from "../types/archive";
 import { BrandLockup } from "./BrandMark";
 
 interface TopBarProps {
   dict: UiDictionary;
   locale: SiteLocale;
   viewMode: "public" | "reader" | "admin";
-  activeSection: PublicSectionId | "home" | "admin";
+  activeSection: PublicPageId | "admin";
   adminSession: AdminSession;
   hasPendingAdminChanges: boolean;
   onChangeLocale: (locale: SiteLocale) => void;

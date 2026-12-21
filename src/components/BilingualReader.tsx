@@ -38,6 +38,7 @@ import {
   PaliTermQuickModal,
 } from "./PaliHighlightedText";
 import { PaliStudyPanel, type PaliStudyTab } from "./PaliStudyPanel";
+import { REDISTRIBUTION_POLICY_COPY } from "./RedistributionPolicySection";
 import {
   VisualGuideLightbox,
   VisualSummaryStrip,
@@ -72,6 +73,7 @@ interface BilingualReaderProps {
   linkedVisualGuides?: VisualGuide[];
   repoTarget?: GitHubRepoTarget;
   onOpenBurmeseProofread?: (record: DiscourseRecord) => void;
+  onOpenRedistributionPolicy?: () => void;
 }
 
 const ALL_LANGS: LanguageKey[] = ["viet", "eng", "burm"];
@@ -109,6 +111,7 @@ export function BilingualReader({
   linkedVisualGuides = [],
   repoTarget,
   onOpenBurmeseProofread,
+  onOpenRedistributionPolicy,
 }: BilingualReaderProps) {
   const [textScale, setTextScale] = useState<ReadingTextScale>("comfort");
   const [activeVisualGuide, setActiveVisualGuide] =
@@ -1301,6 +1304,20 @@ export function BilingualReader({
             })}
           </div>
         </section>
+      )}
+
+      {/* Quiet Dhamma-dāna redistribution whisper (zero visual clutter) */}
+      {onOpenRedistributionPolicy && (
+        <p className="mt-10 border-t border-[var(--border-subtle)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">
+          <span>{REDISTRIBUTION_POLICY_COPY[locale].readerWhisperPrefix}</span>{" "}
+          <button
+            type="button"
+            onClick={onOpenRedistributionPolicy}
+            className="font-medium text-[var(--accent)] underline decoration-[var(--accent-border)] underline-offset-4 transition-colors hover:text-[var(--accent-hover)]"
+          >
+            {REDISTRIBUTION_POLICY_COPY[locale].navLabel}
+          </button>
+        </p>
       )}
 
       {/* Related Discourses Strip */}

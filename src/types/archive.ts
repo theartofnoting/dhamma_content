@@ -138,7 +138,10 @@ export type PublicSectionId =
   | "events"
   | "forms";
 
-export type PublicPageId = "home" | PublicSectionId;
+export type PublicPageId =
+  | "home"
+  | PublicSectionId
+  | "redistribution-policy";
 
 export interface GitHubRepoTarget {
   owner: string;

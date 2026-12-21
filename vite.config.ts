@@ -471,6 +471,24 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           },
         },
         {
+          path: '/redistribution-policy',
+          title: 'Quy định chia sẻ Pháp bảo (Redistribution Policy) — Vipassana Bhavana',
+          description:
+            'Quy định chia sẻ Pháp bảo tại theartofnoting.com: khuyến khích chia sẻ link gốc miễn phí, giữ nguyên vẹn nội dung, ghi rõ ngày giảng theo nguồn gốc, không tự ý cắt ghép hay chèn hình ảnh khi chưa được phép.',
+          keywords: [...BASE_SEO_KEYWORDS, 'Redistribution Policy', 'Quy định chia sẻ Pháp bảo', 'Pháp thí'],
+          priority: '0.5',
+          changefreq: 'yearly',
+          robots: 'index, follow',
+          prerenderHtml: `<main style="max-width:760px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Quy định chia sẻ Pháp bảo (Redistribution Policy)</h1><p>Pháp thí miễn phí: khuyến khích chia sẻ trực tiếp đường dẫn gốc từ theartofnoting.com. Khi đăng tải lại nội dung, vui lòng giữ nguyên vẹn nguyên bản, ghi rõ tên Thiền sư, ngày giảng theo nguồn gốc và không tự ý cắt ghép, thêm bớt, chèn hình ảnh hay dùng AI chỉnh sửa khi chưa được phép.</p></main>`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: 'Quy định chia sẻ Pháp bảo — Vipassana Bhavana',
+            url: buildCanonicalUrl(siteBase, '/redistribution-policy'),
+            inLanguage: ['vi', 'en', 'my'],
+          },
+        },
+        {
           path: '/admin',
           title: 'Quản trị — Vipassana Bhavana',
           description: 'Trang quản trị nội dung Vipassana Bhavana.',
