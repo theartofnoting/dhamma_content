@@ -1,4 +1,13 @@
-import { ArrowRight, BookOpen, Play, Volume2 } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  Heart,
+  Play,
+  Share2,
+  Volume2,
+} from "lucide-react";
+import { useRef, useState } from "react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import {
   formatFileSize,
@@ -8,6 +17,7 @@ import {
 } from "../data/lectures";
 import { UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
 import type { PublicSectionId } from "../types/archive";
+import type { ShareOutcome } from "../utils/shareDiscourse";
 import { getDiscourseDisplayTitle } from "./ArchiveView";
 import { HeroSection } from "./HeroSection";
 
@@ -15,11 +25,10 @@ interface HomeOverviewProps {
   dict: UiDictionary;
   locale: SiteLocale;
   allDiscourses: DiscourseRecord[];
-  allPracticeGuidesCount: number;
   totalAudioFiles: number;
   totalLineages: number;
   totalEvents: number;
-  totalForms: number;
+  favoriteIds?: ReadonlySet<string>;
   transcriptCache: Record<string, LoadedTranscripts>;
   activeAudioId: string | null;
   quickQuery: string;
@@ -27,6 +36,8 @@ interface HomeOverviewProps {
   onNavigateSection: (section: PublicSectionId) => void;
   onOpenDiscourse: (discourse: DiscourseRecord) => void;
   onPlayAudio: (discourse: DiscourseRecord, lang: LanguageKey) => void;
+  onToggleFavorite?: (recordId: string) => void;
+  onShareDiscourse?: (discourse: DiscourseRecord) => Promise<ShareOutcome>;
 }
 
 const LANG_KEYS: LanguageKey[] = ["burm", "eng", "viet"];
@@ -35,11 +46,10 @@ export function HomeOverview({
   dict,
   locale,
   allDiscourses,
-  allPracticeGuidesCount,
   totalAudioFiles,
   totalLineages,
   totalEvents,
-  totalForms,
+  favoriteIds,
   transcriptCache,
   activeAudioId,
   quickQuery,
@@ -47,52 +57,29 @@ export function HomeOverview({
   onNavigateSection,
   onOpenDiscourse,
   onPlayAudio,
+  onToggleFavorite,
+  onShareDiscourse,
 }: HomeOverviewProps) {
-  const latestDiscourses = allDiscourses.slice(0, 4);
+  const [shareFeedback, setShareFeedback] = useState<{
+    id: string;
+    outcome: "shared" | "copied";
+  } | null>(null);
+  const shareTimerRef = useRef<number | null>(null);
 
-  const shortcuts: Array<{
-    id: PublicSectionId;
-    index: string;
-    title: string;
-    description: string;
-    meta: string;
-  }> = [
-    {
-      id: "discourses",
-      index: "01",
-      title: dict.navDiscourses,
-      description: dict.homeShortcutDiscoursesDesc,
-      meta: `${allDiscourses.length} ${dict.discoursesUnit} · ${totalAudioFiles} ${dict.audioReadyUnit}`,
-    },
-    {
-      id: "lineage",
-      index: "02",
-      title: dict.navLineage,
-      description: dict.homeShortcutLineageDesc,
-      meta: `${totalLineages} ${dict.lineagesUnit}`,
-    },
-    {
-      id: "tips",
-      index: "03",
-      title: dict.navTips,
-      description: dict.homeShortcutTipsDesc,
-      meta: `${allPracticeGuidesCount} ${dict.practiceGuidesUnit}`,
-    },
-    {
-      id: "events",
-      index: "04",
-      title: dict.navEvents,
-      description: dict.homeShortcutEventsDesc,
-      meta: `${totalEvents} ${dict.activitiesUnit}`,
-    },
-    {
-      id: "forms",
-      index: "05",
-      title: dict.navForms,
-      description: dict.homeShortcutFormsDesc,
-      meta: `${totalForms} ${dict.formsUnit}`,
-    },
-  ];
+  const handleShareClick = async (discourse: DiscourseRecord) => {
+    if (!onShareDiscourse) return;
+    const outcome = await onShareDiscourse(discourse);
+    if (outcome === "failed") return;
+    if (shareTimerRef.current) {
+      window.clearTimeout(shareTimerRef.current);
+    }
+    setShareFeedback({ id: discourse.id, outcome });
+    shareTimerRef.current = window.setTimeout(() => {
+      setShareFeedback(null);
+    }, 2200);
+  };
+
+  const latestDiscourses = allDiscourses.slice(0, 4);
 
   const langShortLabel = (lang: LanguageKey) =>
     lang === "burm" ? "MY" : lang === "eng" ? "EN" : "VI";
@@ -127,61 +114,8 @@ export function HomeOverview({
         onJumpToDiscourses={() => onNavigateSection("discourses")}
         onJumpToLineage={() => onNavigateSection("lineage")}
         onJumpToPractice={() => onNavigateSection("tips")}
-        onJumpToSchedule={() => onNavigateSection("events")}
+        onJumpToSchedule={() => onNavigateSection("utilities")}
       />
-
-      {/* 5 Quick-Entry Section Shortcuts — Clean Editorial Grid */}
-      <section
-        aria-labelledby="home-directory-heading"
-        className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-14 sm:py-16"
-      >
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
-          <div className="max-w-2xl">
-            <h2
-              id="home-directory-heading"
-              className="font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[34px]"
-            >
-              {dict.homeDirectoryTitle}
-            </h2>
-            <p className="mt-2 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
-              {dict.homeDirectorySubtitle}
-            </p>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {shortcuts.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onNavigateSection(item.id)}
-                className="group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 p-5 text-left transition-colors duration-150 hover:border-[var(--accent-border)] hover:bg-[var(--bg-surface)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
-              >
-                <div>
-                  <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
-                    {item.index}
-                  </span>
-                  <h3 className="mt-2 font-serif text-xl font-medium text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-[13.5px] leading-[1.65] text-[var(--text-secondary)]">
-                    {item.description}
-                  </p>
-                </div>
-
-                <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3.5 text-xs">
-                  <span className="tabular-nums text-[var(--text-muted)]">
-                    {item.meta}
-                  </span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 shrink-0 text-[var(--accent)] transition-transform duration-150 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Latest Discourses Preview (3-4 items) with direct CTA to full Discourses page */}
       {latestDiscourses.length > 0 && (
@@ -322,6 +256,64 @@ export function HomeOverview({
                         />
                         <span>{dict.readAndListen}</span>
                       </button>
+
+                      {onToggleFavorite && (
+                        <button
+                          type="button"
+                          aria-pressed={Boolean(favoriteIds?.has(discourse.id))}
+                          aria-label={
+                            favoriteIds?.has(discourse.id)
+                              ? `${dict.favoriteRemove}: ${primary}`
+                              : `${dict.favoriteAdd}: ${primary}`
+                          }
+                          title={
+                            favoriteIds?.has(discourse.id)
+                              ? dict.favoriteRemove
+                              : dict.favoriteAdd
+                          }
+                          onClick={() => onToggleFavorite(discourse.id)}
+                          className={`inline-flex min-h-[38px] w-[38px] items-center justify-center rounded-lg border transition-colors ${
+                            favoriteIds?.has(discourse.id)
+                              ? "border-rose-200 bg-rose-50 text-rose-600"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-rose-200 hover:text-rose-600"
+                          }`}
+                        >
+                          <Heart
+                            className={`h-3.5 w-3.5 ${
+                              favoriteIds?.has(discourse.id)
+                                ? "fill-rose-500 text-rose-600"
+                                : ""
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      )}
+
+                      {onShareDiscourse && (
+                        <button
+                          type="button"
+                          onClick={() => void handleShareClick(discourse)}
+                          aria-label={`${dict.shareButton}: ${primary}`}
+                          title={dict.shareButton}
+                          className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] whitespace-nowrap"
+                        >
+                          {shareFeedback?.id === discourse.id ? (
+                            <>
+                              <Check
+                                className="h-3.5 w-3.5 text-[var(--accent)]"
+                                aria-hidden="true"
+                              />
+                              <span className="text-[var(--accent)]">
+                                {shareFeedback.outcome === "shared"
+                                  ? dict.shareShared
+                                  : dict.shareCopied}
+                              </span>
+                            </>
+                          ) : (
+                            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                        </button>
+                      )}
                     </div>
                   </article>
                 );

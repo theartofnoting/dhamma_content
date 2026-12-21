@@ -54,26 +54,27 @@ Tất cả audio EN/VI đặt theo quy ước `public/assets/discourses/audio/Au
 | Series | Tên bộ bài | Nguồn Drive | Văn bản 3 ngôn ngữ | Pāli Flashcards | Audio EN | Audio VI | Ghi chú |
 |---|---|---|---|---|---|---|---|
 | **Folder 03** (`001`–`012`) | Ovāda Kathā | Đã lưu repo | **12/12 xong** (đã hiệu đính Miến) | Đã trích xuất | **12/12 xong** | **12/12 xong** | Hoàn chỉnh 100% (kể cả `3_burmese` trên GitHub) |
-| **Folder 01** (`1.001`–`1.010`) | 01 အထွေထွေ (Tổng hợp, Drive có ~235 bài) | `1Z2hI2Qz6ZDDCv7dPpwC75rn3CN9MnGjS` | **10/10 xong** (`1.001`–`1.010`) | Đã trích xuất | **4/10 xong** (`1.004, 1.005, 1.006, 1.008`) | **5/10 full** (`1.004–1.008`) + **2 mẫu tạm** (`1.001, 1.002`) | `1.007` đã có VI (1,649 KB), **thiếu mỗi EN (chỉ 2,801 ký tự!)**. `1.001` & `1.002` VI hiện chỉ là bản test ~2.5 phút, cần render full sau |
+| **Folder 01** (`1.001`–`1.010`) | 01 အထွေထွေ (Tổng hợp, Drive có ~235 bài) | `1Z2hI2Qz6ZDDCv7dPpwC75rn3CN9MnGjS` | **10/10 xong** (`1.001`–`1.010`) | Đã trích xuất | **5/10 xong** (`1.004–1.008`) | **7/10 full** (`1.001–1.002` trên Drive + `1.004–1.008` trên repo) | `1.004`–`1.008` đã hoàn chỉnh 100% cả EN & VI (bao gồm `1.007_eng`: 205.4s, 1,605 KB). Còn thiếu EN cho `1.001, 1.002, 1.003, 1.009, 1.010` và VI cho `1.003, 1.009, 1.010`. |
 | **Folder 02** (`2.001`–`2.012`) | 02 နယကထာ (Naya Kathā) | `1_29B1ZopWsiwOmCal5thD4835MKcmd8U` | **12/12 xong** | Đã trích xuất | **0/12** | **0/12** | Bài dài (33k–50k ký tự/bài), thích hợp chạy Colab GPU / batch dài |
-| **Folder 04** (`4.001`–`4.012`) | Chuyên đề Pháp hành (Kilesa, Upādānakkhandha, 31 cõi, Bhavaṅga, Sacca 4, Papañca…) | `1VXPtPaRY06hp9avf1dHZEugAdtajlvzK` | **12/12 xong** (đã xóa `[P01]` & `*...*`, đăng ký `archive.json`) | **Đã thêm 26 thẻ lõi** (`dict:sync` xanh) | **0/12** | **0/12** | 2 file `.tmp.mp3` bị cắt cụt của `4.004` đã xóa ở local; cần push xóa trên GitHub và render lại sạch |
+| **Folder 04** (`4.001`–`4.012`) | Chuyên đề Pháp hành (Kilesa, Upādānakkhandha, 31 cõi, Bhavaṅga, Sacca 4, Papañca…) | `1VXPtPaRY06hp9avf1dHZEugAdtajlvzK` | **12/12 xong** (đã xóa `[P01]` & `*...*`, đăng ký `archive.json`) | **Đã thêm 26 thẻ lõi** (`dict:sync` xanh) | **2/12 xong** (`4.003`, `4.004`) | **1/12 xong** (`4.004`) | `4.004` xong 100% EN+VI (`4.004_viet` 18m43s, `4.004_eng` 19m57s); `4.003_eng` xong (20m57s). Tiếp theo ưu tiên `4.003_viet` rồi `4.001`, `4.002`, `4.009`. |
 | **Pāli Flashcard Audio** | `public/assets/pali/audio/` | Sinh từ `paliGlossary.ts` + `paliExtracted.json` (`npm run tts:pali:native`) | — | **145 thuật ngữ** (580 clip 4 ngôn ngữ) | **580/580 MP3 bản xứ xong** (~6.8 MB) | — | Pāli (giọng Sinhala Theravāda `si`), Miến (`my`), Việt (`vi`), Anh (`en`). Khi thêm thẻ Pāli mới chỉ cần chạy `npm run tts:pali:native` |
 
 ---
 
 ## 4. Hàng Đợi Ưu Tiên TTS Tiếp Theo (Sắp Từ Ngắn → Dài)
 
-Nếu dùng Gemini TTS miễn phí (~15 request/ngày/model × 2 model Pro + Flash ≈ 25–30 chunks/ngày, mỗi chunk ~1,600–2,000 ký tự), nên làm đúng theo thứ tự từ ngắn lên dài sau:
+Nếu dùng Gemini TTS miễn phí (~20 request/ngày `gemini-3.8-flash-lite-tts` + 10 request/ngày `gemini-3.8-flash-tts` = 30 chunks/ngày, mỗi chunk ~1,600–2,000 ký tự), nên làm đúng theo thứ tự từ ngắn lên dài sau:
 
-### Nhóm 1 — Rất ngắn (xong trong 2 request)
-1. **`1.007_Dhamma_Talk`** — **CHỈ THIẾU EN** (`2,801` ký tự ≈ 2 chunks → `1_eng/1.007_Dhamma_Talk_eng.mp3`). *(Bản VI `1_viet/1.007_Dhamma_Talk_viet.mp3` đã xong và live trên GitHub).*
+### Nhóm 1 — Đã hoàn thành đợt 2026-12-18 (30/30 free chunks)
+- ~~`1.007_Dhamma_Talk` (EN)~~ — **XONG** (`1_eng/1.007_Dhamma_Talk_eng.mp3`, 205.4s, 1,605 KB).
+- ~~`4.004_Bhavanga_Citta_19.7.2025` (VI + EN)~~ — **XONG** (`4_viet/` 1122.9s / 8,773 KB, `4_eng/` 1197.1s / 9,352 KB).
+- ~~`4.003_Bhava_31_19.2.2025` (EN)~~ — **XONG** (`4_eng/4.003_Bhava_31_19.2.2025_eng.mp3`, 1257.0s, 9,821 KB).
 
-### Nhóm 2 — Folder 04 ngắn nhất (~14.5k–18.4k ký tự ≈ 8–10 chunks/file)
-2. **`4.004_Bhavanga_Citta_19.7.2025`** — VI: `14,521` ký tự (8 chunks), EN: `15,383` ký tự (9 chunks) → `4_viet/` & `4_eng/`
-3. **`4.003_Bhava_31_19.2.2025`** — EN: `14,764` ký tự (8–9 chunks), VI: `15,021` ký tự (8–9 chunks)
-4. **`4.001_Kilesa_Thone_Myo_22.9.2024`** — VI: `15,597` ký tự, EN: `15,672` ký tự
-5. **`4.002_Upadanakkhandha_17.11.2024`** — VI: `15,966` ký tự, EN: `18,419` ký tự
-6. **`4.009_Kamma_Cause_Effect_6.4.2026`** — VI: `16,556` ký tự, EN: `17,557` ký tự
+### Nhóm 2 — Folder 04 ngắn nhất tiếp theo (~15k–18.4k ký tự ≈ 9–12 chunks/file)
+1. **`4.003_Bhava_31_19.2.2025`** — **CHỈ CÒN THIẾU VI** (`15,014` ký tự, 9 chunks → `4_viet/4.003_Bhava_31_19.2.2025_viet.mp3`).
+2. **`4.001_Kilesa_Thone_Myo_22.9.2024`** — VI: `15,592` ký tự (10 chunks), EN: `15,733` ký tự (9 chunks) → `4_viet/` & `4_eng/`
+3. **`4.002_Upadanakkhandha_17.11.2024`** — VI: `15,966` ký tự (10 chunks), EN: `18,476` ký tự (12 chunks)
+4. **`4.009_Kamma_Cause_Effect_6.4.2026`** — VI: `16,538` ký tự (11 chunks), EN: `17,637` ký tự (11 chunks)
 
 ### Nhóm 3 — Folder 04 trung bình (~21k–26.5k ký tự ≈ 11–14 chunks/file)
 7. **`4.005_Avijja_Tanha_19.8.2025`** — VI: `21,104`c | EN: `23,232`c

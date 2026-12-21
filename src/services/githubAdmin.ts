@@ -214,7 +214,13 @@ async function fetchLiveFileSha(params: {
     return undefined;
   }
   if (!res.ok) {
-    return undefined;
+    const errBody = (await res.json().catch(() => ({}))) as {
+      message?: string;
+    };
+    throw new Error(
+      errBody.message ||
+        `Unable to read ${cleanPath} from GitHub (HTTP ${res.status}).`
+    );
   }
   const existing = (await res.json()) as { sha?: string };
   return existing.sha;

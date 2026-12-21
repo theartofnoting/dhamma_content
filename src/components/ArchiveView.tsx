@@ -1,8 +1,12 @@
 import {
   BookOpen,
+  Check,
+  Heart,
+  NotebookPen,
   Play,
   RefreshCw,
   Search,
+  Share2,
   Volume2,
   X,
 } from "lucide-react";
@@ -23,6 +27,7 @@ import {
   type AvailabilityFilter,
 } from "../utils/archiveFilters";
 import { paginateItems } from "../utils/pagination";
+import type { ShareOutcome } from "../utils/shareDiscourse";
 import { PaginationBar } from "./PaginationBar";
 
 export type { AvailabilityFilter };
@@ -47,6 +52,10 @@ interface ArchiveViewProps {
   onRefresh: () => void;
   onOpenDiscourse: (discourse: DiscourseRecord) => void;
   onPlayAudio: (discourse: DiscourseRecord, lang: LanguageKey) => void;
+  favoriteIds?: ReadonlySet<string>;
+  noteIds?: ReadonlySet<string>;
+  onToggleFavorite?: (recordId: string) => void;
+  onShareDiscourse?: (discourse: DiscourseRecord) => Promise<ShareOutcome>;
   sectionId?: string;
   heading?: string;
   subtitle?: string;
@@ -109,6 +118,10 @@ export function ArchiveView({
   onRefresh,
   onOpenDiscourse,
   onPlayAudio,
+  favoriteIds,
+  noteIds,
+  onToggleFavorite,
+  onShareDiscourse,
   sectionId = "discourses-section",
   heading,
   subtitle,
@@ -118,7 +131,25 @@ export function ArchiveView({
   isStandalonePage = false,
 }: ArchiveViewProps) {
   const [currentPage, setCurrentPage] = useState(1);
+  const [shareFeedback, setShareFeedback] = useState<{
+    id: string;
+    outcome: "shared" | "copied";
+  } | null>(null);
   const listTopRef = useRef<HTMLDivElement | null>(null);
+  const shareTimerRef = useRef<number | null>(null);
+
+  const handleShareClick = async (discourse: DiscourseRecord) => {
+    if (!onShareDiscourse) return;
+    const outcome = await onShareDiscourse(discourse);
+    if (outcome === "failed") return;
+    if (shareTimerRef.current) {
+      window.clearTimeout(shareTimerRef.current);
+    }
+    setShareFeedback({ id: discourse.id, outcome });
+    shareTimerRef.current = window.setTimeout(() => {
+      setShareFeedback(null);
+    }, 2200);
+  };
   const availableLineages = useMemo(
     () =>
       Array.from(
@@ -525,11 +556,23 @@ export function ArchiveView({
                             </span>
                           </>
                         )}
+                        {noteIds?.has(discourse.id) && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1 text-[var(--accent)]">
+                              <NotebookPen
+                                className="h-3 w-3"
+                                aria-hidden="true"
+                              />
+                              <span>{dict.personalNoteHasNote}</span>
+                            </span>
+                          </>
+                        )}
                       </div>
                     </div>
                   </button>
 
-                  {/* Calm Audio Controls (Only Available Languages) + Open Reader */}
+                  {/* Calm Audio Controls + Open Reader + Favorite + Share */}
                   <div className="flex flex-wrap items-center gap-2 pl-9 sm:pl-11 lg:pl-0 shrink-0">
                     {availableAudioLangs.map((lang) => {
                       const audio = discourse.audioFiles[lang]!;
@@ -572,6 +615,64 @@ export function ArchiveView({
                       />
                       <span>{dict.readAndListen}</span>
                     </button>
+
+                    {onToggleFavorite && (
+                      <button
+                        type="button"
+                        aria-pressed={Boolean(favoriteIds?.has(discourse.id))}
+                        aria-label={
+                          favoriteIds?.has(discourse.id)
+                            ? `${dict.favoriteRemove}: ${primary}`
+                            : `${dict.favoriteAdd}: ${primary}`
+                        }
+                        title={
+                          favoriteIds?.has(discourse.id)
+                            ? dict.favoriteRemove
+                            : dict.favoriteAdd
+                        }
+                        onClick={() => onToggleFavorite(discourse.id)}
+                        className={`inline-flex min-h-[38px] w-[38px] items-center justify-center rounded-lg border transition-colors ${
+                          favoriteIds?.has(discourse.id)
+                            ? "border-rose-200 bg-rose-50 text-rose-600"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-rose-200 hover:text-rose-600"
+                        }`}
+                      >
+                        <Heart
+                          className={`h-3.5 w-3.5 ${
+                            favoriteIds?.has(discourse.id)
+                              ? "fill-rose-500 text-rose-600"
+                              : ""
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    )}
+
+                    {onShareDiscourse && (
+                      <button
+                        type="button"
+                        onClick={() => void handleShareClick(discourse)}
+                        aria-label={`${dict.shareButton}: ${primary}`}
+                        title={dict.shareButton}
+                        className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] whitespace-nowrap"
+                      >
+                        {shareFeedback?.id === discourse.id ? (
+                          <>
+                            <Check
+                              className="h-3.5 w-3.5 text-[var(--accent)]"
+                              aria-hidden="true"
+                            />
+                            <span className="text-[var(--accent)]">
+                              {shareFeedback.outcome === "shared"
+                                ? dict.shareShared
+                                : dict.shareCopied}
+                            </span>
+                          </>
+                        ) : (
+                          <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                      </button>
+                    )}
                   </div>
                 </article>
               );

@@ -22,6 +22,7 @@ interface FormsEmbedSectionProps {
   activeTabId: string;
   initialLineageId?: string;
   initialSayadawId?: string;
+  embedded?: boolean;
   onSelectTab: (id: string) => void;
 }
 
@@ -33,6 +34,7 @@ export function FormsEmbedSection({
   activeTabId,
   initialLineageId = "all",
   initialSayadawId = "all",
+  embedded = false,
   onSelectTab,
 }: FormsEmbedSectionProps) {
   const [selectedLineageId, setSelectedLineageId] = useState(initialLineageId);
@@ -76,12 +78,22 @@ export function FormsEmbedSection({
   return (
     <section
       id="forms-section"
-      className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-16"
+      className={
+        embedded
+          ? ""
+          : "border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-16"
+      }
     >
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
+      <div className={embedded ? "" : "mx-auto max-w-[1240px] px-4 sm:px-8"}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <h2 className="font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[36px]">
+            <h2
+              className={
+                embedded
+                  ? "font-serif text-2xl font-medium text-[var(--text-primary)] sm:text-[28px]"
+                  : "font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[36px]"
+              }
+            >
               {dict.navForms}
             </h2>
             <p className="mt-2 text-[15px] leading-[1.7] text-[var(--text-secondary)]">

@@ -37,6 +37,7 @@ interface EventsCalendarSectionProps {
   events: ActivityEvent[];
   initialLineageId?: string;
   initialSayadawId?: string;
+  embedded?: boolean;
   onRegisterWithForm: (formTabId: string) => void;
 }
 
@@ -56,6 +57,7 @@ export function EventsCalendarSection({
   events,
   initialLineageId = "all",
   initialSayadawId = "all",
+  embedded = false,
   onRegisterWithForm,
 }: EventsCalendarSectionProps) {
   const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
@@ -158,12 +160,22 @@ export function EventsCalendarSection({
   return (
     <section
       id="events-section"
-      className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-16"
+      className={
+        embedded
+          ? ""
+          : "border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/45 py-16"
+      }
     >
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
+      <div className={embedded ? "" : "mx-auto max-w-[1240px] px-4 sm:px-8"}>
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <h2 className="font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[36px]">
+            <h2
+              className={
+                embedded
+                  ? "font-serif text-2xl font-medium text-[var(--text-primary)] sm:text-[28px]"
+                  : "font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[36px]"
+              }
+            >
               {dict.navEvents}
             </h2>
             <p className="mt-2 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
@@ -171,13 +183,13 @@ export function EventsCalendarSection({
             </p>
           </div>
 
-          <div className="inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1 shrink-0">
+          <div className="inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shrink-0">
             <button
               type="button"
               onClick={() => setViewMode("list")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === "list"
-                  ? "bg-[var(--accent)] text-white"
+                  ? "bg-[var(--accent)] font-semibold text-white"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -189,7 +201,7 @@ export function EventsCalendarSection({
               onClick={() => setViewMode("calendar")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === "calendar"
-                  ? "bg-[var(--accent)] text-white"
+                  ? "bg-[var(--accent)] font-semibold text-white"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -209,7 +221,7 @@ export function EventsCalendarSection({
               onClick={() => setSelectedType(type)}
               className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                 selectedType === type
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  ? "border-[var(--accent)] bg-[var(--accent)] font-semibold text-white"
                   : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -349,7 +361,7 @@ export function EventsCalendarSection({
                       href={buildGoogleCalendarUrl(ev)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface)] whitespace-nowrap"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)] whitespace-nowrap"
                     >
                       <ExternalLink className="h-3.5 w-3.5 text-[var(--accent)]" />
                       <span>{dict.addToGoogleCal}</span>
@@ -359,7 +371,7 @@ export function EventsCalendarSection({
                       <button
                         type="button"
                         onClick={() => onRegisterWithForm(ev.linkedFormTabId!)}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
                       >
                         <span>{dict.registerNow}</span>
                       </button>
@@ -441,7 +453,7 @@ export function EventsCalendarSection({
                             }
                             className={`block w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] font-medium transition-colors ${
                               isSelected
-                                ? "bg-[var(--accent)] text-white"
+                                ? "bg-[var(--accent)] font-semibold text-white"
                                 : "bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white"
                             }`}
                           >
@@ -483,7 +495,7 @@ export function EventsCalendarSection({
                       <button
                         type="button"
                         onClick={() => downloadEventIcs(activeEv)}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface)] whitespace-nowrap"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] whitespace-nowrap"
                       >
                         <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
                         <span>{dict.downloadIcs}</span>
@@ -492,7 +504,7 @@ export function EventsCalendarSection({
                         href={buildGoogleCalendarUrl(activeEv)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface)] whitespace-nowrap"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] whitespace-nowrap"
                       >
                         <ExternalLink className="h-3.5 w-3.5 text-[var(--accent)]" />
                         <span>{dict.addToGoogleCal}</span>
@@ -503,7 +515,7 @@ export function EventsCalendarSection({
                           onClick={() =>
                             onRegisterWithForm(activeEv.linkedFormTabId!)
                           }
-                          className="inline-flex min-h-[36px] items-center rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[var(--accent-hover)] whitespace-nowrap"
+                          className="inline-flex min-h-[36px] items-center rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
                         >
                           {dict.registerNow}
                         </button>

@@ -33,6 +33,7 @@ import {
   type VisualGuide,
   type VisualGuideKind,
 } from "../types/archive";
+import type { ShareOutcome } from "../utils/shareDiscourse";
 import { ArchiveView, type AvailabilityFilter } from "./ArchiveView";
 import { PaliStudyPanel } from "./PaliStudyPanel";
 import {
@@ -56,6 +57,10 @@ interface PracticeTipsSectionProps {
   initialLineageFilter?: string;
   initialSayadawFilter?: string;
   repoTarget?: GitHubRepoTarget;
+  favoriteIds?: ReadonlySet<string>;
+  noteIds?: ReadonlySet<string>;
+  onToggleFavorite?: (recordId: string) => void;
+  onShareRecord?: (record: DiscourseRecord) => Promise<ShareOutcome>;
   onRefresh: () => void;
   onOpenPractice: (guide: DiscourseRecord) => void;
   onPlayAudio: (guide: DiscourseRecord, lang: LanguageKey) => void;
@@ -84,6 +89,10 @@ export function PracticeTipsSection({
   initialLineageFilter = "all",
   initialSayadawFilter = "all",
   repoTarget,
+  favoriteIds,
+  noteIds,
+  onToggleFavorite,
+  onShareRecord,
   onRefresh,
   onOpenPractice,
   onPlayAudio,
@@ -302,6 +311,10 @@ export function PracticeTipsSection({
             onRefresh={onRefresh}
             onOpenDiscourse={onOpenPractice}
             onPlayAudio={onPlayAudio}
+            favoriteIds={favoriteIds}
+            noteIds={noteIds}
+            onToggleFavorite={onToggleFavorite}
+            onShareDiscourse={onShareRecord}
             sectionId="practice-guides-section"
             heading={dict.navTips}
             subtitle={dict.tipsSectionSubtitle}

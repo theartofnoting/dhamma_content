@@ -1,17 +1,14 @@
 import { ShieldCheck } from "lucide-react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
-import type {
-  AdminSession,
-  PublicPageId,
-  PublicSectionId,
-} from "../types/archive";
+import type { AdminSession, PublicSectionId } from "../types/archive";
 import { BrandLockup } from "./BrandMark";
 
 interface TopBarProps {
   dict: UiDictionary;
   locale: SiteLocale;
   viewMode: "public" | "reader" | "admin";
-  activeSection: PublicPageId | "admin";
+  activeSection: PublicSectionId | "home" | "admin";
+  favoritesCount?: number;
   adminSession: AdminSession;
   hasPendingAdminChanges: boolean;
   onChangeLocale: (locale: SiteLocale) => void;
@@ -32,6 +29,7 @@ export function TopBar({
   locale,
   viewMode,
   activeSection,
+  favoritesCount = 0,
   adminSession,
   hasPendingAdminChanges,
   onChangeLocale,
@@ -40,19 +38,35 @@ export function TopBar({
   onOpenAdmin,
   onLogoutAdmin,
 }: TopBarProps) {
-  const navItems: { id: PublicSectionId; label: string }[] = [
+  const navItems: { id: PublicSectionId; label: string; count?: number }[] = [
     { id: "discourses", label: dict.navDiscourses },
     { id: "lineage", label: dict.navLineage },
     { id: "tips", label: dict.navTips },
-    { id: "events", label: dict.navEvents },
-    { id: "forms", label: dict.navForms },
+    {
+      id: "favorites",
+      label: dict.navFavorites,
+      count: favoritesCount > 0 ? favoritesCount : undefined,
+    },
+    { id: "utilities", label: dict.navUtilities },
   ];
+
+  const isNavActive = (itemId: PublicSectionId) => {
+    if (viewMode === "admin") return false;
+    if (itemId === "utilities") {
+      return (
+        activeSection === "utilities" ||
+        activeSection === "events" ||
+        activeSection === "forms"
+      );
+    }
+    return activeSection === itemId;
+  };
 
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
         {adminSession.isAuthenticated && viewMode !== "admin" && (
-          <div className="bg-[var(--accent)] text-white">
+          <div className="bg-[var(--accent)] font-medium text-white">
             <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-1.5 text-xs sm:px-8">
               <div className="flex min-w-0 items-center gap-2 truncate">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -68,7 +82,7 @@ export function TopBar({
                   )}
                 </span>
                 {hasPendingAdminChanges && (
-                  <span className="hidden sm:inline font-mono text-[11px] text-white/85">
+                  <span className="hidden sm:inline font-mono text-[11px] opacity-85">
                     · Unpublished edits
                   </span>
                 )}
@@ -77,14 +91,14 @@ export function TopBar({
                 <button
                   type="button"
                   onClick={onOpenAdmin}
-                  className="font-medium underline decoration-white/60 underline-offset-4 hover:decoration-white whitespace-nowrap"
+                  className="font-semibold underline decoration-current/60 underline-offset-4 hover:decoration-current whitespace-nowrap"
                 >
                   {dict.adminBannerOpen}
                 </button>
                 <button
                   type="button"
                   onClick={onLogoutAdmin}
-                  className="text-white/80 hover:text-white whitespace-nowrap"
+                  className="opacity-80 hover:opacity-100 whitespace-nowrap"
                 >
                   {dict.adminBannerLogout}
                 </button>
@@ -111,24 +125,28 @@ export function TopBar({
           {/* Zone 2: Clear, high-contrast 5-link primary navigation (desktop) */}
           <nav
             aria-label="Primary"
-            className="hidden lg:flex h-full items-center gap-8"
+            className="hidden lg:flex h-full items-center gap-6 xl:gap-7"
           >
             {navItems.map((item) => {
-              const isActive =
-                viewMode !== "admin" && activeSection === item.id;
+              const isActive = isNavActive(item.id);
               return (
                 <button
                   key={item.id}
                   type="button"
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => onNavigateSection(item.id)}
-                  className={`relative inline-flex h-full items-center text-[15px] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] ${
+                  className={`relative inline-flex h-full items-center gap-1.5 text-[14.5px] whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] ${
                     isActive
                       ? "font-semibold text-[var(--accent)]"
                       : "font-normal text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <span>{item.label}</span>
+                  {item.count !== undefined && (
+                    <span className="font-mono text-[11px] tabular-nums text-[var(--accent)]">
+                      ({item.count})
+                    </span>
+                  )}
                   {isActive && (
                     <span
                       aria-hidden="true"
@@ -158,7 +176,7 @@ export function TopBar({
                     title={item.native}
                     className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                       isActive
-                        ? "bg-[var(--bg-canvas)] text-[var(--accent)] shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+                        ? "bg-[var(--bg-canvas)] text-[var(--accent)] shadow-xs"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
@@ -180,20 +198,25 @@ export function TopBar({
         >
           <div className="flex items-center gap-1 overflow-x-auto px-3 sm:px-6 no-scrollbar">
             {navItems.map((item) => {
-              const isActive = activeSection === item.id;
+              const isActive = isNavActive(item.id);
               return (
                 <button
                   key={item.id}
                   type="button"
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => onNavigateSection(item.id)}
-                  className={`relative inline-flex min-h-[46px] items-center px-3.5 text-[15px] whitespace-nowrap shrink-0 transition-colors ${
+                  className={`relative inline-flex min-h-[46px] items-center gap-1.5 px-3.5 text-[14.5px] whitespace-nowrap shrink-0 transition-colors ${
                     isActive
                       ? "font-semibold text-[var(--accent)]"
                       : "font-normal text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <span>{item.label}</span>
+                  {item.count !== undefined && (
+                    <span className="font-mono text-[11px] tabular-nums text-[var(--accent)]">
+                      ({item.count})
+                    </span>
+                  )}
                   {isActive && (
                     <span
                       aria-hidden="true"

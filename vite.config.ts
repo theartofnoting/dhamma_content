@@ -6,7 +6,7 @@ import { defineConfig, type Plugin } from 'vite';
 import {
   buildCatalogFromEntries,
   encodeAssetPath,
-  mergeDiscourseWithMeta,
+  materializeDiscoursesWithMeta,
   type DiscourseMetaLike,
   type RawAssetEntry,
 } from './src/shared/catalog';
@@ -216,13 +216,20 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
       const practiceLinks: Array<{ path: string; title: string; summary: string }> = [];
       const itemRoutes: StaticSeoRouteSpec[] = [];
 
-      for (const group of manifest.teachers) {
-        for (const d of group.discourses) {
-          const isPractice = d.collection === 'practice';
-          const metaOverride = isPractice
-            ? practiceMetaMap[d.id]
-            : discourseMetaMap[d.id];
-          const merged = mergeDiscourseWithMeta(d, metaOverride);
+      const discoveredAll = manifest.teachers.flatMap((g) => g.discourses);
+      const materializedDiscourses = materializeDiscoursesWithMeta(
+        discoveredAll.filter((d) => d.collection !== 'practice'),
+        discourseMetaMap,
+        'discourses'
+      );
+      const materializedPractice = materializeDiscoursesWithMeta(
+        discoveredAll.filter((d) => d.collection === 'practice'),
+        practiceMetaMap,
+        'practice'
+      );
+
+      for (const merged of [...materializedDiscourses, ...materializedPractice]) {
+          const isPractice = merged.collection === 'practice';
           const routePath = `/${isPractice ? 'practice' : 'discourse'}/${merged.urlSlug}`;
 
           const vietSummary = extractPlainTextSummary(
@@ -269,9 +276,11 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             '@type': 'Article',
             headline: displayTitle,
             description,
-            inLanguage: Object.keys(merged.textFiles).map((k) =>
-              k === 'viet' ? 'vi' : k === 'burm' ? 'my' : 'en'
-            ),
+            inLanguage: (
+              Object.keys(merged.textFiles).length > 0
+                ? Object.keys(merged.textFiles)
+                : Object.keys(merged.audioFiles)
+            ).map((k) => (k === 'viet' ? 'vi' : k === 'burm' ? 'my' : 'en')),
             author: {
               '@type': 'Person',
               name: merged.sayadaw === 'Unknown' ? 'Vipassana Bhavana' : merged.sayadaw,
@@ -295,7 +304,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           );
 
           const prerenderHtml = [
-            `<main style="max-width:860px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">`,
+            `<main style="max-width:860px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">`,
             `<nav aria-label="Breadcrumb"><a href="/">Vipassana Bhavana</a> / <a href="${isPractice ? '/tips' : '/discourses'}">${isPractice ? 'Sổ tay thực hành' : 'Pháp thoại'}</a></nav>`,
             `<h1>${escapeHtml(displayTitle)}</h1>`,
             engSummary.title && engSummary.title !== displayTitle
@@ -334,7 +343,6 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           } else {
             discourseLinks.push(linkItem);
           }
-        }
       }
 
       const navLinksHtml = [
@@ -343,8 +351,8 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         '  <a href="/discourses">Pháp thoại</a> | ',
         '  <a href="/lineage">Dòng thiền</a> | ',
         '  <a href="/tips">Sổ tay thực hành</a> | ',
-        '  <a href="/events">Lịch các hoạt động</a> | ',
-        '  <a href="/forms">Biểu mẫu</a>',
+        '  <a href="/favorites">Danh sách ưa thích</a> | ',
+        '  <a href="/utilities">Tiện ích khác</a>',
         '</nav>',
       ].join('');
 
@@ -368,7 +376,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           priority: '1.0',
           changefreq: 'weekly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Vipassana Bhavana — Pháp Thoại &amp; Sổ Tay Thực Hành Minh Sát</h1><p>Thư viện Pháp thoại Theravāda ba ngôn ngữ Việt, Anh, Miến Điện kèm pháp âm, sổ tay thực hành thiền Minh Sát và lịch các hoạt động cộng đồng.</p><h2>Pháp thoại</h2>${listHtml(discourseLinks)}<h2>Sổ tay thực hành</h2>${listHtml(practiceLinks)}</main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Vipassana Bhavana — Pháp Thoại &amp; Sổ Tay Thực Hành Minh Sát</h1><p>Thư viện Pháp thoại Theravāda ba ngôn ngữ Việt, Anh, Miến Điện kèm pháp âm, sổ tay thực hành thiền Minh Sát và lịch các hoạt động cộng đồng.</p><h2>Pháp thoại</h2>${listHtml(discourseLinks)}<h2>Sổ tay thực hành</h2>${listHtml(practiceLinks)}</main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'WebSite',
@@ -389,7 +397,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           priority: '0.9',
           changefreq: 'weekly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Pháp thoại Minh Sát</h1>${listHtml(discourseLinks)}</main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Pháp thoại Minh Sát</h1>${listHtml(discourseLinks)}</main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
@@ -407,7 +415,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           priority: '0.8',
           changefreq: 'monthly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Dòng thiền &amp; Chư vị Thiền sư</h1><p>Truyền thừa giáo pháp và hồ sơ các dòng thiền Minh Sát tại Vipassana Bhavana.</p></main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Dòng thiền &amp; Chư vị Thiền sư</h1><p>Truyền thừa giáo pháp và hồ sơ các dòng thiền Minh Sát tại Vipassana Bhavana.</p></main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
@@ -425,7 +433,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           priority: '0.9',
           changefreq: 'weekly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Sổ tay thực hành Minh Sát</h1>${listHtml(practiceLinks)}</main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Sổ tay thực hành Minh Sát</h1>${listHtml(practiceLinks)}</main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
@@ -443,7 +451,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           priority: '0.7',
           changefreq: 'weekly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Lịch các hoạt động</h1><p>Theo dõi lịch khóa thiền và các buổi sinh hoạt cộng đồng tại Vipassana Bhavana.</p></main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Lịch các hoạt động</h1><p>Theo dõi lịch khóa thiền và các buổi sinh hoạt cộng đồng tại Vipassana Bhavana.</p></main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
@@ -461,7 +469,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           priority: '0.6',
           changefreq: 'monthly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Biểu mẫu</h1><p>Đăng ký tham dự và kết nối cộng đồng thực hành Minh Sát.</p></main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Biểu mẫu</h1><p>Đăng ký tham dự và kết nối cộng đồng thực hành Minh Sát.</p></main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'WebPage',
@@ -471,15 +479,69 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           },
         },
         {
-          path: '/redistribution-policy',
-          title: 'Quy định chia sẻ Pháp bảo (Redistribution Policy) — Vipassana Bhavana',
+          path: '/utilities',
+          title: 'Tiện ích khác — Lịch hoạt động & Biểu mẫu — Vipassana Bhavana',
           description:
-            'Quy định chia sẻ Pháp bảo tại theartofnoting.com: khuyến khích chia sẻ link gốc miễn phí, giữ nguyên vẹn nội dung, ghi rõ ngày giảng theo nguồn gốc, không tự ý cắt ghép hay chèn hình ảnh khi chưa được phép.',
-          keywords: [...BASE_SEO_KEYWORDS, 'Redistribution Policy', 'Quy định chia sẻ Pháp bảo', 'Pháp thí'],
+            'Theo dõi lịch các hoạt động, khóa thiền, giờ hành thiền nhóm và biểu mẫu đăng ký của cộng đồng Vipassana Bhavana.',
+          keywords: [...BASE_SEO_KEYWORDS, 'Lịch hoạt động', 'Biểu mẫu'],
+          priority: '0.7',
+          changefreq: 'weekly',
+          robots: 'index, follow',
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Tiện ích khác</h1><p>Lịch các hoạt động và biểu mẫu cộng đồng Vipassana Bhavana.</p></main>`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: 'Tiện ích khác — Vipassana Bhavana',
+            url: buildCanonicalUrl(siteBase, '/utilities'),
+            inLanguage: ['vi', 'en', 'my'],
+          },
+        },
+        {
+          path: '/favorites',
+          title: 'Danh sách ưa thích (Playlist) & Ghi chú cá nhân — Vipassana Bhavana',
+          description:
+            'Playlist Pháp thoại ưa thích nghe liên tiếp và ghi chú hành thiền cá nhân lưu trực tiếp trên thiết bị của bạn.',
+          keywords: [...BASE_SEO_KEYWORDS],
+          priority: '0.2',
+          changefreq: 'monthly',
+          robots: 'noindex, follow',
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Danh sách ưa thích</h1><p>Playlist các bài Pháp thoại ưa thích nghe liên tiếp và ghi chú cá nhân của thiền sinh.</p></main>`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: 'Danh sách ưa thích — Vipassana Bhavana',
+            url: buildCanonicalUrl(siteBase, '/favorites'),
+            inLanguage: ['vi', 'en', 'my'],
+          },
+        },
+        {
+          path: '/playlist',
+          title: 'Danh sách ưa thích (Playlist) — Vipassana Bhavana',
+          description:
+            'Playlist Pháp thoại ưa thích nghe liên tiếp và ghi chú hành thiền cá nhân lưu trực tiếp trên thiết bị của bạn.',
+          keywords: [...BASE_SEO_KEYWORDS],
+          priority: '0.2',
+          changefreq: 'monthly',
+          robots: 'noindex, follow',
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Danh sách ưa thích</h1><p>Playlist các bài Pháp thoại ưa thích nghe liên tiếp và ghi chú cá nhân của thiền sinh.</p></main>`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: 'Danh sách ưa thích — Vipassana Bhavana',
+            url: buildCanonicalUrl(siteBase, '/favorites'),
+            inLanguage: ['vi', 'en', 'my'],
+          },
+        },
+        {
+          path: '/redistribution-policy',
+          title: 'Quy định chia sẻ Pháp bảo — Vipassana Bhavana',
+          description:
+            'Quy định chia sẻ Pháp bảo (Redistribution Policy) tại theartofnoting.com trên tinh thần Pháp thí miễn phí.',
+          keywords: [...BASE_SEO_KEYWORDS, 'Dhamma-dana', 'Redistribution Policy'],
           priority: '0.5',
           changefreq: 'monthly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:760px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#142822">${navLinksHtml}<h1>Quy định chia sẻ Pháp bảo (Redistribution Policy)</h1><p>Pháp thí miễn phí: khuyến khích chia sẻ trực tiếp đường dẫn gốc từ theartofnoting.com. Khi đăng tải lại nội dung, vui lòng giữ nguyên vẹn nguyên bản, ghi rõ tên Thiền sư, ngày giảng theo nguồn gốc và không tự ý cắt ghép, thêm bớt, chèn hình ảnh hay dùng AI chỉnh sửa khi chưa được phép.</p></main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Quy định chia sẻ Pháp bảo</h1><p>Toàn bộ bài giảng, bản dịch và tệp âm thanh được chia sẻ hoàn toàn miễn phí trên tinh thần Pháp thí.</p></main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'WebPage',

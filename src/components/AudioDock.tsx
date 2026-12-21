@@ -5,8 +5,11 @@ import {
   Loader2,
   Pause,
   Play,
+  Repeat,
   RotateCcw,
   RotateCw,
+  SkipBack,
+  SkipForward,
   Volume2,
   VolumeX,
   X,
@@ -36,6 +39,17 @@ interface AudioDockProps {
   errorMessage?: string;
   retryLabel?: string;
   openExternalLabel?: string;
+  playlistPosition?: { index: number; total: number } | null;
+  canPrevTrack?: boolean;
+  canNextTrack?: boolean;
+  isLoopEnabled?: boolean;
+  onPrevTrack?: () => void;
+  onNextTrack?: () => void;
+  onToggleLoop?: () => void;
+  onTrackEnded?: () => void;
+  prevTrackLabel?: string;
+  nextTrackLabel?: string;
+  loopLabel?: string;
 }
 
 const SPEED_OPTIONS = [0.85, 1, 1.15, 1.25];
@@ -47,6 +61,17 @@ export function AudioDock({
   errorMessage,
   retryLabel = "Retry",
   openExternalLabel = "Open on Google Drive",
+  playlistPosition = null,
+  canPrevTrack = false,
+  canNextTrack = false,
+  isLoopEnabled = false,
+  onPrevTrack,
+  onNextTrack,
+  onToggleLoop,
+  onTrackEnded,
+  prevTrackLabel = "Previous track",
+  nextTrackLabel = "Next track",
+  loopLabel = "Repeat playlist",
 }: AudioDockProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -173,6 +198,11 @@ export function AudioDock({
               </p>
               <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
                 <span className="truncate">{track.languageLabel}</span>
+                {playlistPosition && playlistPosition.total > 1 && (
+                  <span className="font-mono tabular-nums text-[var(--accent)] shrink-0">
+                    · {playlistPosition.index + 1}/{playlistPosition.total}
+                  </span>
+                )}
                 {visibleDriveSeekSeconds !== null && (
                   <span
                     className="inline-flex shrink-0 items-center rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[var(--text-primary)]"
@@ -202,6 +232,30 @@ export function AudioDock({
           />
 
           <div className="flex items-center justify-end gap-2 shrink-0">
+            {playlistPosition && playlistPosition.total > 1 && (
+              <>
+                <button
+                  type="button"
+                  disabled={!canPrevTrack}
+                  onClick={() => onPrevTrack?.()}
+                  aria-label={prevTrackLabel}
+                  title={prevTrackLabel}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-35"
+                >
+                  <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  disabled={!canNextTrack}
+                  onClick={() => onNextTrack?.()}
+                  aria-label={nextTrackLabel}
+                  title={nextTrackLabel}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-35"
+                >
+                  <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </>
+            )}
             {fallbackOpenUrl && (
               <a
                 href={fallbackOpenUrl}
@@ -285,7 +339,10 @@ export function AudioDock({
           setIsPlaying(true);
           setAudioError(null);
         }}
-        onEnded={() => setIsPlaying(false)}
+        onEnded={() => {
+          setIsPlaying(false);
+          onTrackEnded?.();
+        }}
         onPause={() => setIsPlaying(false)}
         onError={() => {
           setIsPlaying(false);
@@ -347,6 +404,12 @@ export function AudioDock({
           </p>
           <p className="truncate text-[11px] text-[var(--text-muted)]">
             {track.languageLabel}
+            {playlistPosition && playlistPosition.total > 1 && (
+              <span className="font-mono tabular-nums text-[var(--accent)]">
+                {" "}
+                · {playlistPosition.index + 1}/{playlistPosition.total}
+              </span>
+            )}
             <span className="sm:hidden font-mono tabular-nums">
               {" "}
               · {formatTimecode(currentTime)}/{formatTimecode(duration)}
@@ -355,7 +418,20 @@ export function AudioDock({
         </div>
 
         {/* Transport & Scrubber */}
-        <div className="flex items-center justify-center gap-2 sm:flex-1 sm:gap-3 sm:max-w-[540px]">
+        <div className="flex items-center justify-center gap-1.5 sm:flex-1 sm:gap-2.5 sm:max-w-[560px]">
+          {playlistPosition && playlistPosition.total > 1 && (
+            <button
+              type="button"
+              disabled={!canPrevTrack}
+              onClick={() => onPrevTrack?.()}
+              aria-label={prevTrackLabel}
+              title={prevTrackLabel}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] disabled:opacity-35"
+            >
+              <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => skipBy(-10)}
@@ -389,6 +465,19 @@ export function AudioDock({
             <RotateCw className="h-3.5 w-3.5" />
           </button>
 
+          {playlistPosition && playlistPosition.total > 1 && (
+            <button
+              type="button"
+              disabled={!canNextTrack}
+              onClick={() => onNextTrack?.()}
+              aria-label={nextTrackLabel}
+              title={nextTrackLabel}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] disabled:opacity-35"
+            >
+              <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+
           <div className="hidden sm:flex flex-1 items-center gap-2.5">
             <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
               {formatTimecode(currentTime)}
@@ -421,7 +510,24 @@ export function AudioDock({
         </div>
 
         {/* Utility Controls */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {playlistPosition && playlistPosition.total > 1 && onToggleLoop && (
+            <button
+              type="button"
+              aria-pressed={isLoopEnabled}
+              onClick={onToggleLoop}
+              aria-label={loopLabel}
+              title={loopLabel}
+              className={`hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+                isLoopEnabled
+                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                  : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={cycleSpeed}

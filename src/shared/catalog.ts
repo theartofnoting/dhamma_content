@@ -742,6 +742,127 @@ export function mergeDiscourseWithMeta(
   };
 }
 
+function isSafeExternalAudioUrl(raw: string | undefined): raw is string {
+  if (!raw) return false;
+  const trimmed = raw.trim();
+  return /^https?:\/\/\S+$/i.test(trimmed);
+}
+
+function extractFilenameFromUrl(url: string, fallback: string): string {
+  try {
+    const parsed = new URL(url);
+    const segment = parsed.pathname.split("/").filter(Boolean).pop();
+    if (segment) {
+      return safeDecodeURIComponent(segment);
+    }
+  } catch {
+    // ignore malformed URL fallback
+  }
+  return fallback;
+}
+
+/**
+ * Merges file-discovered DiscourseRecords with archive.json metadata AND
+ * synthesizes standalone DiscourseRecords for metadata-only external-audio
+ * entries (e.g. Archive.org MP3 collections without local .txt/.mp3 files).
+ */
+export function materializeDiscoursesWithMeta(
+  discovered: DiscourseRecord[],
+  metaMap: Record<string, DiscourseMetaLike> | undefined,
+  collection: ContentCollection = "discourses"
+): DiscourseRecord[] {
+  const seenIds = new Set<string>();
+  const results: DiscourseRecord[] = [];
+
+  for (const d of discovered) {
+    seenIds.add(d.id);
+    results.push(mergeDiscourseWithMeta(d, metaMap?.[d.id]));
+  }
+
+  if (metaMap) {
+    for (const [id, meta] of Object.entries(metaMap)) {
+      if (!meta || seenIds.has(id)) continue;
+      const isPracticeId = id.startsWith("practice::");
+      if (collection === "practice" && !isPracticeId) continue;
+      if (collection === "discourses" && isPracticeId) continue;
+
+      const extAudio = meta.externalAudioUrls;
+      if (!extAudio) continue;
+
+      const audioFiles: Partial<Record<LanguageKey, AudioAssetRef>> = {};
+      let hasAnyAudio = false;
+
+      const strippedId = isPracticeId ? id.slice("practice::".length) : id;
+      const idParts = strippedId.split("::");
+      const idLineage = idParts[0]?.trim() || "";
+      const idSayadaw = idParts[1]?.trim() || "";
+      const idNumberOrSlug = idParts[2]?.trim() || "";
+
+      const lineage = meta.lineage?.trim() || idLineage || "General";
+      const sayadaw = meta.sayadaw?.trim() || idSayadaw || UNKNOWN_SAYADAW_KEY;
+      const number =
+        meta.number !== undefined ? meta.number.trim() : idNumberOrSlug;
+      const slugTitle =
+        meta.slugTitle?.trim() ||
+        meta.title?.vi?.trim() ||
+        meta.title?.en?.trim() ||
+        meta.title?.my?.trim() ||
+        number ||
+        "Discourse";
+      const baseFilename = number ? `${number}_${slugTitle}` : slugTitle;
+
+      for (const lang of ["burm", "eng", "viet"] as const) {
+        const url = extAudio[lang]?.trim();
+        if (isSafeExternalAudioUrl(url)) {
+          audioFiles[lang] = {
+            path: "",
+            url,
+            filename: extractFilenameFromUrl(
+              url,
+              `${number || slugTitle}_${lang}.mp3`
+            ),
+            size: 0,
+            source: "github",
+          };
+          hasAnyAudio = true;
+        }
+      }
+
+      if (!hasAnyAudio) continue;
+
+      const dateRaw = meta.dateRaw?.trim() || "";
+      const parsedDate = parseDateRaw(dateRaw);
+
+      results.push({
+        id,
+        collection,
+        urlSlug: buildDiscourseUrlSlug({
+          lineage,
+          number,
+          slugTitle,
+          baseFilename,
+        }),
+        lineage,
+        sayadaw,
+        teacher: sayadaw,
+        number,
+        baseFilename,
+        slugTitle,
+        customTitle: meta.title,
+        dateRaw,
+        dateDisplayEng: parsedDate.eng,
+        dateDisplayViet: parsedDate.viet,
+        dateDisplayMy: parsedDate.my,
+        keywords: meta.keywords ?? [],
+        textFiles: {},
+        audioFiles,
+      });
+    }
+  }
+
+  return results.sort(compareDiscourseRecords);
+}
+
 /**
  * Updates discourseMeta entries whenever a Lineage is renamed so discourses
  * remain linked to the renamed lineage cleanly.

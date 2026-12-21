@@ -190,4 +190,31 @@ describe("githubAdmin SHA conflict recovery & write serialization", () => {
       "Aung Thu Kha Tradition"
     );
   });
+
+  it("surfaces a clear GitHub permission error when SHA lookup returns HTTP 403 instead of attempting a 422 write without sha", async () => {
+    let putCalled = false;
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === "PUT") {
+        putCalled = true;
+      }
+      return new Response(
+        JSON.stringify({ message: "Resource not accessible by personal access token" }),
+        { status: 403, headers: { "Content-Type": "application/json" } }
+      );
+    }) as typeof fetch;
+
+    await assert.rejects(
+      () =>
+        commitFileToGitHub({
+          token: "bad-scope-token",
+          target: { owner: "org", repo: "repo", branch: "main" },
+          filePath: "public/content/archive.json",
+          base64Content: "e30=",
+          commitMessage: "Update 1.001 to Other",
+        }),
+      /Resource not accessible by personal access token|Unable to read current file state from GitHub \(403\)/
+    );
+    assert.equal(putCalled, false);
+  });
 });
+

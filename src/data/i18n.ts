@@ -132,6 +132,46 @@ export interface UiDictionary {
   viewFormsByLineage: string;
   audioLoadError: string;
   audioOpenOnDrive: string;
+  navFavorites: string;
+  navUtilities: string;
+  utilitiesSectionSubtitle: string;
+  favoritesSectionSubtitle: string;
+  favoritesEmptyTitle: string;
+  favoritesEmptyDesc: string;
+  favoritesBrowseCta: string;
+  favoritesTabSaved: string;
+  favoritesTabWithNotes: string;
+  favoritesAllItems: string;
+  favoriteAdd: string;
+  favoriteRemove: string;
+  shareButton: string;
+  shareCopied: string;
+  shareShared: string;
+  personalNoteLabel: string;
+  personalNotePlaceholder: string;
+  personalNoteSaved: string;
+  personalNoteClear: string;
+  personalNoteHasNote: string;
+  personalNoteOpenFavorites: string;
+  notesBackupExport: string;
+  notesBackupImport: string;
+  notesBackupImported: string;
+  notesBackupInvalid: string;
+  homeShortcutFavoritesDesc: string;
+  homeShortcutUtilitiesDesc: string;
+  favoritesSavedUnit: string;
+  notesUnit: string;
+  playlistPlayAll: string;
+  playlistPlaying: string;
+  playlistLoopLabel: string;
+  playlistPrevTrack: string;
+  playlistNextTrack: string;
+  playlistPreferredLang: string;
+  playlistMoveUp: string;
+  playlistMoveDown: string;
+  playlistAudioReadyUnit: string;
+  playlistNoAudioHint: string;
+  favoritesTabAudio: string;
 }
 
 export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
@@ -285,6 +325,52 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     viewFormsByLineage: "Biểu mẫu",
     audioLoadError: "Không thể phát trực tiếp pháp âm này từ trình duyệt.",
     audioOpenOnDrive: "Mở trên Google Drive",
+    navFavorites: "Danh sách ưa thích",
+    navUtilities: "Tiện ích khác",
+    utilitiesSectionSubtitle:
+      "Theo dõi Lịch các hoạt động cộng đồng và gửi Biểu mẫu đăng ký khóa thiền, câu hỏi hành thiền trong cùng một không gian.",
+    favoritesSectionSubtitle:
+      "Playlist các bài Pháp thoại bạn yêu thích — nghe liên tiếp theo thứ tự tự sắp xếp kèm ghi chú hành thiền cá nhân lưu ngay trên thiết bị.",
+    favoritesEmptyTitle: "Danh sách ưa thích (Playlist) đang trống",
+    favoritesEmptyDesc:
+      "Nhấn vào biểu tượng trái tim ở bất kỳ bài Pháp thoại hoặc Sổ tay thực hành nào để thêm vào Playlist nghe liên tiếp và lưu ghi chú riêng.",
+    favoritesBrowseCta: "Khám phá Pháp thoại",
+    favoritesTabSaved: "Tất cả trong Playlist",
+    favoritesTabWithNotes: "Có ghi chú",
+    favoritesAllItems: "Danh sách ưa thích",
+    favoriteAdd: "Thêm vào danh sách ưa thích",
+    favoriteRemove: "Bỏ khỏi danh sách ưa thích",
+    shareButton: "Chia sẻ",
+    shareCopied: "Đã sao chép",
+    shareShared: "Đã chia sẻ",
+    personalNoteLabel: "Ghi chú của thiền sinh",
+    personalNotePlaceholder:
+      "Ghi lại điểm tâm đắc, đoạn pháp cần nghe lại hoặc kinh nghiệm hành thiền của bạn...",
+    personalNoteSaved: "Đã lưu tự động",
+    personalNoteClear: "Xóa ghi chú",
+    personalNoteHasNote: "Có ghi chú",
+    personalNoteOpenFavorites: "Mở Danh sách ưa thích",
+    notesBackupExport: "Sao lưu (.json)",
+    notesBackupImport: "Khôi phục (.json)",
+    notesBackupImported: "Đã gộp Danh sách ưa thích và ghi chú thành công.",
+    notesBackupInvalid: "Tệp sao lưu không hợp lệ. Vui lòng chọn đúng tệp .json đã xuất.",
+    homeShortcutFavoritesDesc:
+      "Playlist Pháp thoại yêu thích nghe liên tiếp kèm ghi chú hành thiền cá nhân.",
+    homeShortcutUtilitiesDesc:
+      "Lịch các hoạt động, khóa thiền, giờ hành thiền nhóm và các biểu mẫu đăng ký.",
+    favoritesSavedUnit: "bài trong danh sách",
+    notesUnit: "ghi chú",
+    playlistPlayAll: "Phát danh sách",
+    playlistPlaying: "Đang phát danh sách",
+    playlistLoopLabel: "Lặp lại danh sách",
+    playlistPrevTrack: "Bài trước trong danh sách",
+    playlistNextTrack: "Bài tiếp theo",
+    playlistPreferredLang: "Ưu tiên pháp âm",
+    playlistMoveUp: "Đưa lên trước",
+    playlistMoveDown: "Đưa xuống sau",
+    playlistAudioReadyUnit: "bài có pháp âm",
+    playlistNoAudioHint: "Bài này chưa có pháp âm — chỉ đọc văn bản.",
+    favoritesTabAudio: "Có pháp âm",
   },
   en: {
     brand: "Vipassana Bhavana",
@@ -436,6 +522,52 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     viewFormsByLineage: "Forms",
     audioLoadError: "Unable to stream this audio directly in the browser.",
     audioOpenOnDrive: "Open on Google Drive",
+    navFavorites: "Playlist",
+    navUtilities: "Other utilities",
+    utilitiesSectionSubtitle:
+      "Access the community Activities Schedule and registration or practice-question Forms in one organized place.",
+    favoritesSectionSubtitle:
+      "Your personal Dhamma Playlist — listen continuously in your own order with side-by-side meditation notes stored privately on this device.",
+    favoritesEmptyTitle: "Your Favorites Playlist is empty",
+    favoritesEmptyDesc:
+      "Tap the heart icon on any discourse or practice guide to add it to your listening playlist and keep personal study notes alongside it.",
+    favoritesBrowseCta: "Browse Discourses",
+    favoritesTabSaved: "All in playlist",
+    favoritesTabWithNotes: "With notes",
+    favoritesAllItems: "Favorites Playlist",
+    favoriteAdd: "Add to playlist",
+    favoriteRemove: "Remove from playlist",
+    shareButton: "Share",
+    shareCopied: "Link copied",
+    shareShared: "Shared",
+    personalNoteLabel: "Personal meditation note",
+    personalNotePlaceholder:
+      "Write key takeaways, timestamps to revisit, or practice reflections...",
+    personalNoteSaved: "Saved locally",
+    personalNoteClear: "Clear note",
+    personalNoteHasNote: "Has note",
+    personalNoteOpenFavorites: "Open Playlist",
+    notesBackupExport: "Export (.json)",
+    notesBackupImport: "Import (.json)",
+    notesBackupImported: "Playlist and personal notes merged successfully.",
+    notesBackupInvalid: "Invalid backup file. Please choose a valid exported .json file.",
+    homeShortcutFavoritesDesc:
+      "Play your favorite Dhamma discourses continuously with personal reflection notes.",
+    homeShortcutUtilitiesDesc:
+      "Community activities calendar, retreats, group sittings, and registration forms.",
+    favoritesSavedUnit: "in playlist",
+    notesUnit: "notes",
+    playlistPlayAll: "Play playlist",
+    playlistPlaying: "Playing playlist",
+    playlistLoopLabel: "Repeat playlist",
+    playlistPrevTrack: "Previous track",
+    playlistNextTrack: "Next track",
+    playlistPreferredLang: "Preferred audio",
+    playlistMoveUp: "Move up",
+    playlistMoveDown: "Move down",
+    playlistAudioReadyUnit: "with audio",
+    playlistNoAudioHint: "Text only — no audio recording yet.",
+    favoritesTabAudio: "Audio ready",
   },
   my: {
     brand: "Vipassana Bhavana",
@@ -587,5 +719,51 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     viewFormsByLineage: "ဖောင်များ",
     audioLoadError: "ဤအသံဖိုင်ကို ဘရောက်ဆာမှ တိုက်ရိုက် ဖွင့်မရနိုင်ပါ။",
     audioOpenOnDrive: "Google Drive တွင် ဖွင့်ရန်",
+    navFavorites: "နှစ်သက်ရာ စာရင်း",
+    navUtilities: "အခြားအသုံးဝင်မှုများ",
+    utilitiesSectionSubtitle:
+      "လှုပ်ရှားမှု အစီအစဉ် ပြက္ခဒိန်နှင့် စာရင်းသွင်း ဖောင်များကို တစ်နေရာတည်းတွင် လွယ်ကူစွာ ကြည့်ရှုနိုင်ပါသည်။",
+    favoritesSectionSubtitle:
+      "သင်နှစ်သက်ရာ တရားတော်များကို ဆက်တိုက်နားဆင်နိုင်သော Playlist နှင့် ကိုယ်ပိုင်တရားမှတ်စုများကို ဤစက်ထဲတွင် သိမ်းဆည်းထားပါသည်။",
+    favoritesEmptyTitle: "နှစ်သက်ရာ စာရင်း (Playlist) မရှိသေးပါ",
+    favoritesEmptyDesc:
+      "မည်သည့် တရားတော် သို့မဟုတ် ရှုမှတ်နည်းတွင်မဆို နှလုံးသားပုံကို နှိပ်၍ Playlist ထဲထည့်ပြီး မှတ်စုရေးနိုင်ပါသည်။",
+    favoritesBrowseCta: "တရားတော်များ ကြည့်ရန်",
+    favoritesTabSaved: "စာရင်းအားလုံး",
+    favoritesTabWithNotes: "မှတ်စုရှိသော",
+    favoritesAllItems: "နှစ်သက်ရာ စာရင်း",
+    favoriteAdd: "Playlist ထဲထည့်ရန်",
+    favoriteRemove: "Playlist မှ ဖယ်ရှားရန်",
+    shareButton: "မျှဝေရန်",
+    shareCopied: "လင့်ခ် ကူးယူပြီး",
+    shareShared: "မျှဝေပြီး",
+    personalNoteLabel: "ယောဂီ၏ ကိုယ်ပိုင်မှတ်စု",
+    personalNotePlaceholder:
+      "တရားတော်မှ မှတ်သားစရာများ သို့မဟုတ် ရှုမှတ်မှု အတွေ့အကြုံများကို ရေးသားနိုင်ပါသည်...",
+    personalNoteSaved: "အလိုအလျောက် သိမ်းပြီး",
+    personalNoteClear: "မှတ်စု ဖျက်ရန်",
+    personalNoteHasNote: "မှတ်စုရှိသည်",
+    personalNoteOpenFavorites: "နှစ်သက်ရာ စာရင်း ဖွင့်ရန်",
+    notesBackupExport: "သိမ်းဆည်းရန် (.json)",
+    notesBackupImport: "ပြန်ထည့်ရန် (.json)",
+    notesBackupImported: "နှစ်သက်ရာ စာရင်းနှင့် မှတ်စုများကို ပေါင်းထည့်ပြီးပါပြီ။",
+    notesBackupInvalid: "ဖိုင်ပုံစံ မမှန်ကန်ပါ။ မှန်ကန်သော .json ဖိုင်ကို ရွေးချယ်ပါ။",
+    homeShortcutFavoritesDesc:
+      "နှစ်သက်ရာ တရားတော်များကို Playlist အဖြစ် ဆက်တိုက်နားဆင်ပြီး မှတ်စုသိမ်းရန်။",
+    homeShortcutUtilitiesDesc:
+      "တရားစခန်း အစီအစဉ် ပြက္ခဒိန်နှင့် စာရင်းသွင်း ဖောင်များကို တစ်နေရာတည်းတွင် ကြည့်ရှုရန်။",
+    favoritesSavedUnit: "ပုဒ်",
+    notesUnit: "မှတ်စု",
+    playlistPlayAll: "Playlist ဖွင့်ရန်",
+    playlistPlaying: "Playlist ဖွင့်နေသည်",
+    playlistLoopLabel: "ပြန်ကျော့ဖွင့်ရန်",
+    playlistPrevTrack: "ယခင်တရား",
+    playlistNextTrack: "နောက်တရား",
+    playlistPreferredLang: "ဦးစားပေး အသံ",
+    playlistMoveUp: "အပေါ်သို့ ရွှေ့ရန်",
+    playlistMoveDown: "အောက်သို့ ရွှေ့ရန်",
+    playlistAudioReadyUnit: "အသံဖိုင်ရှိသည်",
+    playlistNoAudioHint: "စာသားသာရှိသည် — အသံဖိုင် မရှိသေးပါ။",
+    favoritesTabAudio: "အသံဖိုင်ရှိသော",
   },
 };

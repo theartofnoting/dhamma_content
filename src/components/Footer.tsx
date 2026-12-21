@@ -7,7 +7,6 @@ interface FooterProps {
   dict: UiDictionary;
   locale: SiteLocale;
   onGoHome: () => void;
-  onChangeLocale: (locale: SiteLocale) => void;
   onNavigateSection: (section: PublicSectionId) => void;
   onOpenRedistributionPolicy?: () => void;
 }
@@ -16,7 +15,6 @@ export function Footer({
   dict,
   locale,
   onGoHome,
-  onChangeLocale,
   onNavigateSection,
   onOpenRedistributionPolicy,
 }: FooterProps) {
@@ -24,45 +22,19 @@ export function Footer({
 
   return (
     <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] pb-24 pt-12">
-      <div className="mx-auto max-w-[1240px] space-y-8 px-4 sm:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="max-w-lg">
-            <button
-              type="button"
-              onClick={onGoHome}
-              className="group/brand rounded-xl transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
-            >
-              <BrandLockup
-                brandTitle={dict.brand}
-                locale={locale}
-                variant="footer"
-              />
-            </button>
-          </div>
-
-          <div className="inline-flex items-center gap-3 text-xs text-[var(--text-secondary)]">
-            {(
-              [
-                { id: "vi", label: "Tiếng Việt" },
-                { id: "en", label: "English" },
-                { id: "my", label: "မြန်မာ" },
-              ] as { id: SiteLocale; label: string }[]
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                aria-pressed={locale === opt.id}
-                onClick={() => onChangeLocale(opt.id)}
-                className={
-                  locale === opt.id
-                    ? "font-semibold text-[var(--accent)]"
-                    : "transition-colors hover:text-[var(--text-primary)]"
-                }
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+      <div className="mx-auto max-w-[1240px] space-y-6 px-4 sm:px-8">
+        <div>
+          <button
+            type="button"
+            onClick={onGoHome}
+            className="group/brand rounded-xl transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+          >
+            <BrandLockup
+              brandTitle={dict.brand}
+              locale={locale}
+              variant="footer"
+            />
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--text-secondary)]">
@@ -90,17 +62,17 @@ export function Footer({
             </button>
             <button
               type="button"
-              onClick={() => onNavigateSection("events")}
+              onClick={() => onNavigateSection("favorites")}
               className="transition-colors hover:text-[var(--accent)]"
             >
-              {dict.navEvents}
+              {dict.navFavorites}
             </button>
             <button
               type="button"
-              onClick={() => onNavigateSection("forms")}
+              onClick={() => onNavigateSection("utilities")}
               className="transition-colors hover:text-[var(--accent)]"
             >
-              {dict.navForms}
+              {dict.navUtilities}
             </button>
           </div>
 

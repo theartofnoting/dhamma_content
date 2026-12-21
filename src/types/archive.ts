@@ -135,6 +135,8 @@ export type PublicSectionId =
   | "discourses"
   | "lineage"
   | "tips"
+  | "favorites"
+  | "utilities"
   | "events"
   | "forms";
 

@@ -6,15 +6,19 @@ import {
   ChevronRight,
   Clock,
   Columns3,
+  Heart,
   Loader2,
   Minus,
+  NotebookPen,
   PencilLine,
   Play,
   Plus,
+  Share2,
   Sparkles,
+  Trash2,
   Volume2,
 } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import {
   formatFileSize,
@@ -32,6 +36,7 @@ import {
 } from "../data/paliGlossary";
 import { UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
 import type { GitHubRepoTarget, VisualGuide } from "../types/archive";
+import type { ShareOutcome } from "../utils/shareDiscourse";
 import { getDiscourseDisplayTitle } from "./ArchiveView";
 import {
   PaliHighlightedText,
@@ -67,6 +72,12 @@ interface BilingualReaderProps {
   onSeekAudio: (seconds: number) => void;
   activeAudioId: string | null;
   hasActiveAudioForDiscourse: boolean;
+  isFavorite?: boolean;
+  personalNote?: string;
+  onToggleFavorite?: (recordId: string) => void;
+  onSavePersonalNote?: (recordId: string, content: string) => void;
+  onShareDiscourse?: (discourse: DiscourseRecord) => Promise<ShareOutcome>;
+  onOpenFavorites?: () => void;
   backLabel?: string;
   relatedTitle?: string;
   jumpSelectLabel?: string;
@@ -105,6 +116,12 @@ export function BilingualReader({
   onSeekAudio,
   activeAudioId,
   hasActiveAudioForDiscourse,
+  isFavorite = false,
+  personalNote = "",
+  onToggleFavorite,
+  onSavePersonalNote,
+  onShareDiscourse,
+  onOpenFavorites,
   backLabel,
   relatedTitle,
   jumpSelectLabel,
@@ -127,6 +144,24 @@ export function BilingualReader({
   );
   const [paliStudyInitialTab, setPaliStudyInitialTab] =
     useState<PaliStudyTab | null>(null);
+  const [shareState, setShareState] = useState<"shared" | "copied" | null>(
+    null
+  );
+  const [isMobileNoteOpen, setIsMobileNoteOpen] = useState(false);
+  const shareTimerRef = useRef<number | null>(null);
+
+  const handleShareClick = useCallback(async () => {
+    if (!onShareDiscourse) return;
+    const outcome = await onShareDiscourse(discourse);
+    if (outcome === "failed") return;
+    if (shareTimerRef.current) {
+      window.clearTimeout(shareTimerRef.current);
+    }
+    setShareState(outcome);
+    shareTimerRef.current = window.setTimeout(() => {
+      setShareState(null);
+    }, 2200);
+  }, [discourse, onShareDiscourse]);
 
   const masteredPaliSet = useMemo(
     () => new Set(masteredPaliIds),
@@ -482,6 +517,62 @@ export function BilingualReader({
         )}
 
         <div className="flex items-center gap-1.5 shrink-0">
+          {onToggleFavorite && (
+            <button
+              type="button"
+              aria-pressed={isFavorite}
+              aria-label={
+                isFavorite
+                  ? `${dict.favoriteRemove}: ${primaryTitle}`
+                  : `${dict.favoriteAdd}: ${primaryTitle}`
+              }
+              title={isFavorite ? dict.favoriteRemove : dict.favoriteAdd}
+              onClick={() => onToggleFavorite(discourse.id)}
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                isFavorite
+                  ? "border-rose-200 bg-rose-50 text-rose-600"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-rose-200 hover:text-rose-600"
+              }`}
+            >
+              <Heart
+                className={`h-3.5 w-3.5 ${
+                  isFavorite ? "fill-rose-500 text-rose-600" : ""
+                }`}
+                aria-hidden="true"
+              />
+              <span className="hidden xl:inline">{dict.navFavorites}</span>
+            </button>
+          )}
+
+          {onShareDiscourse && (
+            <button
+              type="button"
+              onClick={() => void handleShareClick()}
+              aria-label={`${dict.shareButton}: ${primaryTitle}`}
+              title={dict.shareButton}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] whitespace-nowrap"
+            >
+              {shareState ? (
+                <>
+                  <Check
+                    className="h-3.5 w-3.5 text-[var(--accent)]"
+                    aria-hidden="true"
+                  />
+                  <span className="text-[var(--accent)]">
+                    {shareState === "shared"
+                      ? dict.shareShared
+                      : dict.shareCopied}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden xl:inline">{dict.shareButton}</span>
+                </>
+              )}
+            </button>
+          )}
+
           <button
             type="button"
             disabled={!prevDiscourse}
@@ -652,6 +743,66 @@ export function BilingualReader({
                         {discoursePaliTerms.length})
                       </span>
                     </button>
+                  </div>
+                )}
+
+                {onSavePersonalNote && (
+                  <div className="pt-0.5">
+                    <button
+                      type="button"
+                      aria-expanded={isMobileNoteOpen}
+                      onClick={() => setIsMobileNoteOpen((v) => !v)}
+                      className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                        isMobileNoteOpen || personalNote.trim()
+                          ? "border-[var(--accent-border)] bg-[var(--accent-soft)]/60 text-[var(--accent)]"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                      }`}
+                    >
+                      <NotebookPen className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{dict.personalNoteLabel}</span>
+                    </button>
+                    {isMobileNoteOpen && (
+                      <div className="mt-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 p-3.5">
+                        <textarea
+                          rows={3}
+                          value={personalNote}
+                          onChange={(e) =>
+                            onSavePersonalNote(discourse.id, e.target.value)
+                          }
+                          placeholder={dict.personalNotePlaceholder}
+                          aria-label={dict.personalNoteLabel}
+                          className="w-full resize-y rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-sm leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                        />
+                        <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+                          <span>
+                            {personalNote.trim() ? dict.personalNoteSaved : ""}
+                          </span>
+                          <div className="flex items-center gap-3">
+                            {personalNote.trim() && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onSavePersonalNote(discourse.id, "")
+                                }
+                                className="inline-flex items-center gap-1 hover:text-rose-600"
+                              >
+                                <Trash2 className="h-3 w-3" aria-hidden="true" />
+                                <span>{dict.personalNoteClear}</span>
+                              </button>
+                            )}
+                            {onOpenFavorites && (
+                              <button
+                                type="button"
+                                onClick={onOpenFavorites}
+                                className="font-medium text-[var(--accent)] hover:underline underline-offset-2"
+                              >
+                                {dict.personalNoteOpenFavorites}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -954,7 +1105,59 @@ export function BilingualReader({
                 </div>
               )}
 
-              {/* 5. Discreet Burmese Proofreading Link (only when Burmese transcript exists) */}
+              {/* 5. Personal Meditation Note Pad (Side-by-Side Study Rail) */}
+              {onSavePersonalNote && (
+                <div className="space-y-2 border-t border-[var(--border-subtle)] pt-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor={`reader-note-${discourse.id}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]"
+                    >
+                      <NotebookPen
+                        className="h-3.5 w-3.5 text-[var(--accent)]"
+                        aria-hidden="true"
+                      />
+                      <span>{dict.personalNoteLabel}</span>
+                    </label>
+                    {personalNote.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => onSavePersonalNote(discourse.id, "")}
+                        className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] transition-colors hover:text-rose-600"
+                      >
+                        <Trash2 className="h-3 w-3" aria-hidden="true" />
+                        <span>{dict.personalNoteClear}</span>
+                      </button>
+                    )}
+                  </div>
+                  <textarea
+                    id={`reader-note-${discourse.id}`}
+                    rows={4}
+                    value={personalNote}
+                    onChange={(e) =>
+                      onSavePersonalNote(discourse.id, e.target.value)
+                    }
+                    placeholder={dict.personalNotePlaceholder}
+                    className="w-full resize-y rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                  />
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+                    <span>
+                      {personalNote.trim() ? dict.personalNoteSaved : ""}
+                    </span>
+                    {onOpenFavorites && (
+                      <button
+                        type="button"
+                        onClick={onOpenFavorites}
+                        className="font-medium text-[var(--accent)] hover:underline underline-offset-2"
+                      >
+                        {dict.personalNoteOpenFavorites}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* 6. Discreet Burmese Proofreading Link (only when Burmese transcript exists) */}
               {canProofreadBurmese && onOpenBurmeseProofread && (
                 <div className="border-t border-[var(--border-subtle)] pt-3.5">
                   <button

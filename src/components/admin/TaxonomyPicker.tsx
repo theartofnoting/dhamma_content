@@ -8,6 +8,8 @@ import {
 } from "../../shared/taxonomy";
 import type { LineageProfile, SayadawProfile } from "../../types/archive";
 
+export const OTHER_TAXONOMY_LABEL = "Other";
+
 interface TaxonomyPickerProps {
   idPrefix: string;
   lineages: LineageProfile[];
@@ -19,6 +21,8 @@ interface TaxonomyPickerProps {
   legacySayadawName?: string;
   allowGeneralLineage?: boolean;
   lineageRequired?: boolean;
+  /** When true, exposes an explicit "Other" option + optional custom teacher name input */
+  allowCustomSayadaw?: boolean;
   onChange: (next: {
     lineageId: string;
     lineageName: string;
@@ -41,6 +45,7 @@ export function TaxonomyPicker({
   legacySayadawName = "",
   allowGeneralLineage = true,
   lineageRequired = false,
+  allowCustomSayadaw = false,
   onChange,
 }: TaxonomyPickerProps) {
   const effectiveLineageId = useMemo(() => {
@@ -60,10 +65,27 @@ export function TaxonomyPicker({
     [effectiveLineageId, sayadaws]
   );
 
+  const otherLineageSayadaws = useMemo(() => {
+    if (!effectiveLineageId) return [];
+    const inSelected = new Set(filteredSayadaws.map((s) => s.id));
+    return sayadaws.filter((s) => !inSelected.has(s.id));
+  }, [effectiveLineageId, filteredSayadaws, sayadaws]);
+
+  const trimmedLegacyLineage = legacyLineageName.trim();
+  const trimmedLegacySayadaw = legacySayadawName.trim();
+
+  const isOtherLineage =
+    !effectiveLineageId &&
+    trimmedLegacyLineage.toLowerCase() === OTHER_TAXONOMY_LABEL.toLowerCase();
+
   const hasUnmatchedLegacyLineage =
-    Boolean(legacyLineageName.trim()) && !effectiveLineageId;
+    Boolean(trimmedLegacyLineage) && !effectiveLineageId && !isOtherLineage;
+
+  const isOtherOrCustomSayadaw =
+    allowCustomSayadaw && Boolean(trimmedLegacySayadaw) && !effectiveSayadawId;
+
   const hasUnmatchedLegacySayadaw =
-    Boolean(legacySayadawName.trim()) && !effectiveSayadawId;
+    !allowCustomSayadaw && Boolean(trimmedLegacySayadaw) && !effectiveSayadawId;
 
   const handleLineageChange = (nextVal: string) => {
     if (!nextVal) {
@@ -75,6 +97,17 @@ export function TaxonomyPicker({
       });
       return;
     }
+    if (nextVal === "__other__") {
+      onChange({
+        lineageId: "",
+        lineageName: OTHER_TAXONOMY_LABEL,
+        sayadawId: effectiveSayadawId,
+        sayadawName:
+          resolveSayadawById(sayadaws, effectiveSayadawId)?.name ||
+          trimmedLegacySayadaw,
+      });
+      return;
+    }
     if (nextVal.startsWith("__legacy__:")) {
       const rawName = nextVal.slice("__legacy__:".length);
       onChange({
@@ -83,7 +116,7 @@ export function TaxonomyPicker({
         sayadawId: effectiveSayadawId,
         sayadawName:
           resolveSayadawById(sayadaws, effectiveSayadawId)?.name ||
-          legacySayadawName,
+          trimmedLegacySayadaw,
       });
       return;
     }
@@ -99,27 +132,39 @@ export function TaxonomyPicker({
       lineageId: nextVal,
       lineageName: chosenLineage?.name || "",
       sayadawId: keepSayadaw?.id || "",
-      sayadawName: keepSayadaw?.name || "",
+      sayadawName:
+        keepSayadaw?.name ||
+        (isOtherOrCustomSayadaw ? trimmedLegacySayadaw : ""),
     });
   };
 
   const handleSayadawChange = (nextVal: string) => {
+    const curLin = resolveLineageById(lineages, effectiveLineageId);
+    const currentLineageName = curLin?.name || trimmedLegacyLineage;
+
     if (!nextVal) {
-      const curLin = resolveLineageById(lineages, effectiveLineageId);
       onChange({
         lineageId: effectiveLineageId,
-        lineageName: curLin?.name || legacyLineageName,
+        lineageName: currentLineageName,
         sayadawId: "",
         sayadawName: "",
       });
       return;
     }
-    if (nextVal.startsWith("__legacy__:")) {
-      const rawName = nextVal.slice("__legacy__:".length);
-      const curLin = resolveLineageById(lineages, effectiveLineageId);
+    if (nextVal === "__other__") {
       onChange({
         lineageId: effectiveLineageId,
-        lineageName: curLin?.name || legacyLineageName,
+        lineageName: currentLineageName,
+        sayadawId: "",
+        sayadawName: OTHER_TAXONOMY_LABEL,
+      });
+      return;
+    }
+    if (nextVal.startsWith("__legacy__:")) {
+      const rawName = nextVal.slice("__legacy__:".length);
+      onChange({
+        lineageId: effectiveLineageId,
+        lineageName: currentLineageName,
         sayadawId: "",
         sayadawName: rawName,
       });
@@ -132,11 +177,37 @@ export function TaxonomyPicker({
 
     onChange({
       lineageId: autoLineageId,
-      lineageName: autoLineage?.name || legacyLineageName,
+      lineageName: autoLineage?.name || currentLineageName,
       sayadawId: nextVal,
       sayadawName: chosenSayadaw?.name || "",
     });
   };
+
+  const handleCustomSayadawInput = (value: string) => {
+    const curLin = resolveLineageById(lineages, effectiveLineageId);
+    onChange({
+      lineageId: effectiveLineageId,
+      lineageName: curLin?.name || trimmedLegacyLineage,
+      sayadawId: "",
+      sayadawName: value,
+    });
+  };
+
+  const lineageSelectValue = effectiveLineageId
+    ? effectiveLineageId
+    : isOtherLineage
+      ? "__other__"
+      : hasUnmatchedLegacyLineage
+        ? `__legacy__:${trimmedLegacyLineage}`
+        : "";
+
+  const sayadawSelectValue = effectiveSayadawId
+    ? effectiveSayadawId
+    : isOtherOrCustomSayadaw
+      ? "__other__"
+      : hasUnmatchedLegacySayadaw
+        ? `__legacy__:${trimmedLegacySayadaw}`
+        : "";
 
   return (
     <>
@@ -149,10 +220,7 @@ export function TaxonomyPicker({
         </label>
         <select
           id={`${idPrefix}-lineage`}
-          value={
-            effectiveLineageId ||
-            (hasUnmatchedLegacyLineage ? `__legacy__:${legacyLineageName}` : "")
-          }
+          value={lineageSelectValue}
           onChange={(e) => handleLineageChange(e.target.value)}
           className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
         >
@@ -161,9 +229,12 @@ export function TaxonomyPicker({
           ) : (
             <option value="">Select Lineage...</option>
           )}
+          {allowGeneralLineage && (
+            <option value="__other__">{OTHER_TAXONOMY_LABEL}</option>
+          )}
           {hasUnmatchedLegacyLineage && (
-            <option value={`__legacy__:${legacyLineageName}`}>
-              {legacyLineageName} (Folder)
+            <option value={`__legacy__:${trimmedLegacyLineage}`}>
+              {trimmedLegacyLineage} (Folder)
             </option>
           )}
           {lineages.map((l) => (
@@ -183,17 +254,19 @@ export function TaxonomyPicker({
         </label>
         <select
           id={`${idPrefix}-sayadaw`}
-          value={
-            effectiveSayadawId ||
-            (hasUnmatchedLegacySayadaw ? `__legacy__:${legacySayadawName}` : "")
-          }
+          value={sayadawSelectValue}
           onChange={(e) => handleSayadawChange(e.target.value)}
           className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
         >
           <option value="">None / General</option>
+          {allowCustomSayadaw && (
+            <option value="__other__">
+              {OTHER_TAXONOMY_LABEL} (Other / Custom Teacher)
+            </option>
+          )}
           {hasUnmatchedLegacySayadaw && (
-            <option value={`__legacy__:${legacySayadawName}`}>
-              {legacySayadawName} (Custom)
+            <option value={`__legacy__:${trimmedLegacySayadaw}`}>
+              {trimmedLegacySayadaw} (Custom)
             </option>
           )}
           {filteredSayadaws.map((s) => (
@@ -202,7 +275,29 @@ export function TaxonomyPicker({
               {s.name}
             </option>
           ))}
+          {allowCustomSayadaw && otherLineageSayadaws.length > 0 && (
+            <optgroup label="Other Lineages">
+              {otherLineageSayadaws.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.honorific ? `${s.honorific} ` : ""}
+                  {s.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </select>
+
+        {isOtherOrCustomSayadaw && (
+          <input
+            id={`${idPrefix}-sayadaw-custom`}
+            type="text"
+            aria-label="Custom teacher or Sayadaw label"
+            value={legacySayadawName}
+            onChange={(e) => handleCustomSayadawInput(e.target.value)}
+            placeholder="Other"
+            className="mt-2 min-h-[40px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+          />
+        )}
       </div>
     </>
   );

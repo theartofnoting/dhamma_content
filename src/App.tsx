@@ -16,9 +16,8 @@ import {
 } from "./services/catalogClient";
 import { resetGitHubAdminCaches } from "./services/githubAdmin";
 import {
-  compareDiscourseRecords,
   findDiscourseByUrlParam,
-  mergeDiscourseWithMeta,
+  materializeDiscoursesWithMeta,
 } from "./shared/catalog";
 import type {
   AdminSession,
@@ -28,6 +27,15 @@ import type {
   PublicSectionId,
 } from "./types/archive";
 import { updatePageSeo } from "./utils/seo";
+import {
+  loadMeditatorLibrary,
+  movePlaylistItem,
+  saveMeditatorLibrary,
+  toggleFavoriteRecord,
+  upsertMeditatorNote,
+  type MeditatorLibraryState,
+} from "./utils/meditatorLibrary";
+import { shareDiscourseRecord } from "./utils/shareDiscourse";
 import { TopBar } from "./components/TopBar";
 import { HomeOverview } from "./components/HomeOverview";
 import {
@@ -42,8 +50,11 @@ import {
 } from "./components/BilingualReader";
 import { LineageSection } from "./components/LineageSection";
 import { PracticeTipsSection } from "./components/PracticeTipsSection";
-import { EventsCalendarSection } from "./components/EventsCalendarSection";
-import { FormsEmbedSection } from "./components/FormsEmbedSection";
+import {
+  FavoritesSection,
+  type PlaylistQueueItem,
+} from "./components/FavoritesSection";
+import { UtilitiesSection, type UtilityTabId } from "./components/UtilitiesSection";
 import {
   REDISTRIBUTION_POLICY_COPY,
   RedistributionPolicySection,
@@ -150,6 +161,11 @@ export default function App() {
   ]);
 
   const [activeFormTabId, setActiveFormTabId] = useState<string>("");
+  const [activeUtilityTab, setActiveUtilityTab] =
+    useState<UtilityTabId>("events");
+
+  const [meditatorLibrary, setMeditatorLibrary] =
+    useState<MeditatorLibraryState>(() => loadMeditatorLibrary());
 
   const [transcriptCache, setTranscriptCache] = useState<
     Record<string, LoadedTranscripts>
@@ -159,6 +175,9 @@ export default function App() {
   );
 
   const [activeTrack, setActiveTrack] = useState<ActiveAudioTrack | null>(null);
+  const [playlistQueue, setPlaylistQueue] = useState<PlaylistQueueItem[]>([]);
+  const [playlistIndex, setPlaylistIndex] = useState<number>(-1);
+  const [isPlaylistLoopEnabled, setIsPlaylistLoopEnabled] = useState(false);
   const [seekRequest, setSeekRequest] = useState<{
     seconds: number;
     nonce: number;
@@ -264,24 +283,57 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    saveMeditatorLibrary(meditatorLibrary);
+  }, [meditatorLibrary]);
+
   // Strict separation: Discourses (assets/discourses/**) vs Practice Guides (assets/practice/**)
   const allDiscourses = useMemo<DiscourseRecord[]>(() => {
     const rawList = (catalog?.teachers.flatMap((t) => t.discourses) ?? []).filter(
       (d) => d.collection !== "practice"
     );
-    return rawList
-      .map((d) => mergeDiscourseWithMeta(d, archive.discourseMeta[d.id]))
-      .sort(compareDiscourseRecords);
+    return materializeDiscoursesWithMeta(
+      rawList,
+      archive.discourseMeta,
+      "discourses"
+    );
   }, [archive.discourseMeta, catalog]);
 
   const allPracticeGuides = useMemo<DiscourseRecord[]>(() => {
     const rawList = (catalog?.teachers.flatMap((t) => t.discourses) ?? []).filter(
       (d) => d.collection === "practice"
     );
-    return rawList
-      .map((d) => mergeDiscourseWithMeta(d, archive.practiceMeta?.[d.id]))
-      .sort(compareDiscourseRecords);
+    return materializeDiscoursesWithMeta(
+      rawList,
+      archive.practiceMeta,
+      "practice"
+    );
   }, [archive.practiceMeta, catalog]);
+
+  const allSavedEligibleRecords = useMemo(
+    () => [...allDiscourses, ...allPracticeGuides],
+    [allDiscourses, allPracticeGuides]
+  );
+
+  const favoriteIdSet = useMemo(
+    () => new Set(Object.keys(meditatorLibrary.favorites)),
+    [meditatorLibrary.favorites]
+  );
+
+  const noteIdSet = useMemo(
+    () =>
+      new Set(
+        Object.entries(meditatorLibrary.notes)
+          .filter(([, n]) => n.content.trim().length > 0)
+          .map(([id]) => id)
+      ),
+    [meditatorLibrary.notes]
+  );
+
+  const totalSavedLibraryCount = useMemo(() => {
+    const ids = new Set<string>([...favoriteIdSet, ...noteIdSet]);
+    return allSavedEligibleRecords.filter((r) => ids.has(r.id)).length;
+  }, [allSavedEligibleRecords, favoriteIdSet, noteIdSet]);
 
   const activeDiscourse = useMemo(
     () =>
@@ -335,6 +387,8 @@ export default function App() {
         "discourses",
         "lineage",
         "tips",
+        "favorites",
+        "utilities",
         "events",
         "forms",
       ];
@@ -377,14 +431,25 @@ export default function App() {
         setActivePage("tips");
         return;
       }
+      if (relPath === "playlist") {
+        setViewMode("public");
+        setActivePage("favorites");
+        return;
+      }
       if (relPath === "redistribution-policy") {
         setViewMode("public");
         setActivePage("redistribution-policy");
         return;
       }
       if (validSections.includes(relPath as PublicSectionId)) {
+        const sec = relPath as PublicSectionId;
         setViewMode("public");
-        setActivePage(relPath as PublicSectionId);
+        if (sec === "events" || sec === "forms") {
+          setActiveUtilityTab(sec);
+          setActivePage("utilities");
+        } else {
+          setActivePage(sec);
+        }
         return;
       }
 
@@ -452,6 +517,12 @@ export default function App() {
         window.history.replaceState(null, "", resolvePublicUrl("/tips"));
         return;
       }
+      if (hash === "playlist") {
+        setViewMode("public");
+        setActivePage("favorites");
+        window.history.replaceState(null, "", resolvePublicUrl("/favorites"));
+        return;
+      }
       if (hash === "redistribution-policy") {
         setViewMode("public");
         setActivePage("redistribution-policy");
@@ -463,9 +534,15 @@ export default function App() {
         return;
       }
       if (validSections.includes(hash as PublicSectionId)) {
+        const sec = hash as PublicSectionId;
         setViewMode("public");
-        setActivePage(hash as PublicSectionId);
-        window.history.replaceState(null, "", resolvePublicUrl(`/${hash}`));
+        if (sec === "events" || sec === "forms") {
+          setActiveUtilityTab(sec);
+          setActivePage("utilities");
+        } else {
+          setActivePage(sec);
+        }
+        window.history.replaceState(null, "", resolvePublicUrl(`/${sec}`));
         return;
       }
 
@@ -571,6 +648,8 @@ export default function App() {
       discourses: `${dict.navDiscourses} — ${dict.brand}`,
       lineage: `${dict.navLineage} — ${dict.brand}`,
       tips: `${dict.navTips} — ${dict.brand}`,
+      favorites: `${dict.navFavorites} — ${dict.brand}`,
+      utilities: `${dict.navUtilities} — ${dict.brand}`,
       events: `${dict.navEvents} — ${dict.brand}`,
       forms: `${dict.navForms} — ${dict.brand}`,
     };
@@ -587,7 +666,7 @@ export default function App() {
               : sectionTitleMap[activePage];
 
     const pageDescription =
-      activePage === "redistribution-policy" && viewMode === "public"
+      activePage === "redistribution-policy"
         ? REDISTRIBUTION_POLICY_COPY[locale].seoDescription
         : dict.pageDescription;
 
@@ -596,7 +675,10 @@ export default function App() {
       pageTitle,
       pageDescription,
       events: archive.events,
-      noIndex: viewMode === "admin" || viewMode === "proofread",
+      noIndex:
+        viewMode === "admin" ||
+        viewMode === "proofread" ||
+        activePage === "favorites",
     });
   }, [
     activePage,
@@ -606,9 +688,11 @@ export default function App() {
     dict.navAdmin,
     dict.navDiscourses,
     dict.navEvents,
+    dict.navFavorites,
     dict.navForms,
     dict.navLineage,
     dict.navTips,
+    dict.navUtilities,
     dict.pageDescription,
     dict.pageTitle,
     locale,
@@ -630,15 +714,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
-  const handleNavigateSection = useCallback((section: PublicSectionId) => {
-    setViewMode("public");
-    setActiveDiscourseRef(null);
-    setActivePracticeRef(null);
-    setActivePage(section);
-    window.history.pushState(null, "", resolvePublicUrl(`/${section}`));
-    window.scrollTo({ top: 0, behavior: "auto" });
-  }, []);
-
   const handleOpenRedistributionPolicy = useCallback(() => {
     setViewMode("public");
     setActiveDiscourseRef(null);
@@ -649,6 +724,21 @@ export default function App() {
       "",
       resolvePublicUrl("/redistribution-policy")
     );
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  const handleNavigateSection = useCallback((section: PublicSectionId) => {
+    setViewMode("public");
+    setActiveDiscourseRef(null);
+    setActivePracticeRef(null);
+    if (section === "events" || section === "forms") {
+      setActiveUtilityTab(section);
+      setActivePage("utilities");
+      window.history.pushState(null, "", resolvePublicUrl(`/${section}`));
+    } else {
+      setActivePage(section);
+      window.history.pushState(null, "", resolvePublicUrl(`/${section}`));
+    }
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
@@ -710,10 +800,10 @@ export default function App() {
     []
   );
 
-  const handlePlayAudio = useCallback(
-    (discourse: DiscourseRecord, lang: LanguageKey) => {
+  const buildAudioTrack = useCallback(
+    (discourse: DiscourseRecord, lang: LanguageKey): ActiveAudioTrack | null => {
       const audio = discourse.audioFiles[lang];
-      if (!audio) return;
+      if (!audio) return null;
 
       const tr = transcriptCache[discourse.id];
       const customForLang =
@@ -740,17 +830,107 @@ export default function App() {
             ? dict.audioEng
             : dict.audioViet;
 
-      setSeekRequest(null);
-      setActiveTrack({
+      return {
         id: `${discourse.id}:${lang}`,
         discourseId: discourse.id,
         label,
         languageLabel,
         filename: audio.filename,
         url: audio.url,
-      });
+      };
     },
     [dict.audioBurm, dict.audioEng, dict.audioViet, transcriptCache]
+  );
+
+  const handlePlayAudio = useCallback(
+    (discourse: DiscourseRecord, lang: LanguageKey) => {
+      const nextTrack = buildAudioTrack(discourse, lang);
+      if (!nextTrack) return;
+      setPlaylistQueue([]);
+      setPlaylistIndex(-1);
+      setSeekRequest(null);
+      setActiveTrack(nextTrack);
+    },
+    [buildAudioTrack]
+  );
+
+  const handlePlayPlaylistQueue = useCallback(
+    (queue: PlaylistQueueItem[], startIndex: number) => {
+      if (queue.length === 0) return;
+      const safeIndex = Math.max(0, Math.min(queue.length - 1, startIndex));
+      const target = queue[safeIndex];
+      const nextTrack = buildAudioTrack(target.record, target.lang);
+      if (!nextTrack) return;
+      setPlaylistQueue(queue);
+      setPlaylistIndex(safeIndex);
+      setSeekRequest(null);
+      setActiveTrack(nextTrack);
+    },
+    [buildAudioTrack]
+  );
+
+  const handlePlayPlaylistStep = useCallback(
+    (delta: -1 | 1, allowLoop = false) => {
+      if (playlistQueue.length <= 1 || playlistIndex < 0) return;
+      let nextIdx = playlistIndex + delta;
+      if (nextIdx >= playlistQueue.length) {
+        if (!allowLoop) return;
+        nextIdx = 0;
+      } else if (nextIdx < 0) {
+        if (!allowLoop) return;
+        nextIdx = playlistQueue.length - 1;
+      }
+      const target = playlistQueue[nextIdx];
+      if (!target) return;
+      const nextTrack = buildAudioTrack(target.record, target.lang);
+      if (!nextTrack) return;
+      setPlaylistIndex(nextIdx);
+      setSeekRequest(null);
+      setActiveTrack(nextTrack);
+    },
+    [buildAudioTrack, playlistIndex, playlistQueue]
+  );
+
+  const handleToggleFavorite = useCallback((recordId: string) => {
+    setMeditatorLibrary((prev) => toggleFavoriteRecord(prev, recordId));
+  }, []);
+
+  const handleMovePlaylistItem = useCallback(
+    (recordId: string, direction: "up" | "down") => {
+      setMeditatorLibrary((prev) => movePlaylistItem(prev, recordId, direction));
+    },
+    []
+  );
+
+  const handleSavePersonalNote = useCallback(
+    (recordId: string, content: string) => {
+      setMeditatorLibrary((prev) => upsertMeditatorNote(prev, recordId, content));
+    },
+    []
+  );
+
+  const handleShareRecord = useCallback(
+    (record: DiscourseRecord) => {
+      const tr = transcriptCache[record.id];
+      const { primary } = getDiscourseDisplayTitle(record, tr, locale);
+      return shareDiscourseRecord({
+        record,
+        title: primary,
+        sayadaw: record.sayadaw !== "Unknown" ? record.sayadaw : undefined,
+      });
+    },
+    [locale, transcriptCache]
+  );
+
+  const handleOpenSavedRecord = useCallback(
+    (record: DiscourseRecord) => {
+      if (record.collection === "practice") {
+        handleOpenPractice(record);
+      } else {
+        handleOpenDiscourse(record);
+      }
+    },
+    [handleOpenDiscourse, handleOpenPractice]
   );
 
   const handleSeekAudio = useCallback(
@@ -828,14 +1008,16 @@ export default function App() {
         ? "public"
         : "reader";
 
-  const topBarActiveSection: PublicPageId | "admin" =
+  const topBarActiveSection: PublicSectionId | "home" | "admin" =
     viewMode === "admin"
       ? "admin"
       : viewMode === "discourse-reader"
         ? "discourses"
         : viewMode === "practice-reader"
           ? "tips"
-          : activePage;
+          : activePage === "redistribution-policy"
+            ? "home"
+            : activePage;
 
   return (
     <div
@@ -848,6 +1030,7 @@ export default function App() {
           locale={locale}
           viewMode={topBarViewMode}
           activeSection={topBarActiveSection}
+          favoritesCount={totalSavedLibraryCount}
           adminSession={adminSession}
           hasPendingAdminChanges={hasPendingAdminChanges}
           onChangeLocale={handleChangeLocale}
@@ -931,7 +1114,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => void loadAllData(true)}
-              className="mt-5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--accent-hover)]"
+              className="mt-5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
             >
               {dict.retry}
             </button>
@@ -991,6 +1174,12 @@ export default function App() {
             hasActiveAudioForDiscourse={
               activeTrack?.discourseId === activeDiscourse.id
             }
+            isFavorite={favoriteIdSet.has(activeDiscourse.id)}
+            personalNote={meditatorLibrary.notes[activeDiscourse.id]?.content ?? ""}
+            onToggleFavorite={handleToggleFavorite}
+            onSavePersonalNote={handleSavePersonalNote}
+            onShareDiscourse={handleShareRecord}
+            onOpenFavorites={() => handleNavigateSection("favorites")}
             linkedVisualGuides={(archive.visualGuides ?? []).filter(
               (vg) => vg.linkedRecordId === activeDiscourse.id
             )}
@@ -1032,6 +1221,14 @@ export default function App() {
             hasActiveAudioForDiscourse={
               activeTrack?.discourseId === activePracticeGuide.id
             }
+            isFavorite={favoriteIdSet.has(activePracticeGuide.id)}
+            personalNote={
+              meditatorLibrary.notes[activePracticeGuide.id]?.content ?? ""
+            }
+            onToggleFavorite={handleToggleFavorite}
+            onSavePersonalNote={handleSavePersonalNote}
+            onShareDiscourse={handleShareRecord}
+            onOpenFavorites={() => handleNavigateSection("favorites")}
             backLabel={dict.allPracticeBack}
             relatedTitle={dict.relatedPracticeTitle}
             jumpSelectLabel="Jump to practice guide"
@@ -1047,15 +1244,10 @@ export default function App() {
             dict={dict}
             locale={locale}
             allDiscourses={allDiscourses}
-            allPracticeGuidesCount={
-              allPracticeGuides.length +
-              (archive.visualGuides?.length ?? 0) +
-              archive.tips.length
-            }
             totalAudioFiles={totalAudioCount}
             totalLineages={totalLineageCount}
             totalEvents={archive.events.length}
-            totalForms={archive.formTabs.length}
+            favoriteIds={favoriteIdSet}
             transcriptCache={transcriptCache}
             activeAudioId={activeTrack?.id ?? null}
             quickQuery={searchQuery}
@@ -1063,6 +1255,8 @@ export default function App() {
             onNavigateSection={handleNavigateSection}
             onOpenDiscourse={handleOpenDiscourse}
             onPlayAudio={handlePlayAudio}
+            onToggleFavorite={handleToggleFavorite}
+            onShareDiscourse={handleShareRecord}
           />
         ) : activePage === "discourses" ? (
           <ArchiveView
@@ -1085,6 +1279,10 @@ export default function App() {
             onRefresh={() => void loadAllData(true)}
             onOpenDiscourse={handleOpenDiscourse}
             onPlayAudio={handlePlayAudio}
+            favoriteIds={favoriteIdSet}
+            noteIds={noteIdSet}
+            onToggleFavorite={handleToggleFavorite}
+            onShareDiscourse={handleShareRecord}
             pageSize={10}
             isStandalonePage
           />
@@ -1138,23 +1336,33 @@ export default function App() {
             initialLineageFilter={practiceLineageFilter}
             initialSayadawFilter={practiceSayadawFilter}
             repoTarget={repoTarget}
+            favoriteIds={favoriteIdSet}
+            noteIds={noteIdSet}
+            onToggleFavorite={handleToggleFavorite}
+            onShareRecord={handleShareRecord}
             onRefresh={() => void loadAllData(true)}
             onOpenPractice={handleOpenPractice}
             onPlayAudio={handlePlayAudio}
           />
-        ) : activePage === "events" ? (
-          <EventsCalendarSection
+        ) : activePage === "favorites" ? (
+          <FavoritesSection
             dict={dict}
             locale={locale}
-            lineages={archive.lineages}
-            sayadaws={archive.sayadaws}
-            events={archive.events}
-            initialLineageId={eventsLineageIdFilter}
-            initialSayadawId={eventsSayadawIdFilter}
-            onRegisterWithForm={(formId) => {
-              setActiveFormTabId(formId);
-              handleNavigateSection("forms");
-            }}
+            allRecords={allSavedEligibleRecords}
+            transcriptCache={transcriptCache}
+            library={meditatorLibrary}
+            activeAudioId={activeTrack?.id ?? null}
+            isPlaylistLoopEnabled={isPlaylistLoopEnabled}
+            onTogglePlaylistLoop={() =>
+              setIsPlaylistLoopEnabled((prev) => !prev)
+            }
+            onOpenRecord={handleOpenSavedRecord}
+            onPlayPlaylistQueue={handlePlayPlaylistQueue}
+            onToggleFavorite={handleToggleFavorite}
+            onMovePlaylistItem={handleMovePlaylistItem}
+            onSavePersonalNote={handleSavePersonalNote}
+            onShareRecord={handleShareRecord}
+            onBrowseDiscourses={() => handleNavigateSection("discourses")}
           />
         ) : activePage === "redistribution-policy" ? (
           <RedistributionPolicySection
@@ -1163,15 +1371,39 @@ export default function App() {
             onOpenForms={() => handleNavigateSection("forms")}
           />
         ) : (
-          <FormsEmbedSection
+          <UtilitiesSection
             dict={dict}
+            locale={locale}
+            activeTab={activeUtilityTab}
             lineages={archive.lineages}
             sayadaws={archive.sayadaws}
+            events={archive.events}
             formTabs={archive.formTabs}
-            activeTabId={activeFormTabId}
-            initialLineageId={formsLineageIdFilter}
-            initialSayadawId={formsSayadawIdFilter}
-            onSelectTab={setActiveFormTabId}
+            activeFormTabId={activeFormTabId}
+            initialLineageId={
+              activeUtilityTab === "events"
+                ? eventsLineageIdFilter
+                : formsLineageIdFilter
+            }
+            initialSayadawId={
+              activeUtilityTab === "events"
+                ? eventsSayadawIdFilter
+                : formsSayadawIdFilter
+            }
+            onChangeTab={(tab) => {
+              setActiveUtilityTab(tab);
+              window.history.replaceState(
+                null,
+                "",
+                resolvePublicUrl(`/${tab}`)
+              );
+            }}
+            onSelectFormTab={setActiveFormTabId}
+            onRegisterWithForm={(formId) => {
+              setActiveFormTabId(formId);
+              setActiveUtilityTab("forms");
+              window.history.replaceState(null, "", resolvePublicUrl("/forms"));
+            }}
           />
         )}
       </main>
@@ -1184,18 +1416,17 @@ export default function App() {
             dict={dict}
             locale={locale}
             onGoHome={handleGoHome}
-            onChangeLocale={handleChangeLocale}
             onNavigateSection={handleNavigateSection}
             onOpenRedistributionPolicy={handleOpenRedistributionPolicy}
           />
         )}
 
       {viewMode !== "admin" && viewMode !== "proofread" && (
-          <BackToTopButton
-            label={dict.backToTop}
-            hasAudioDock={Boolean(activeTrack)}
-          />
-        )}
+        <BackToTopButton
+          label={dict.backToTop}
+          hasAudioDock={Boolean(activeTrack)}
+        />
+      )}
 
       <AudioDock
         track={activeTrack}
@@ -1203,10 +1434,41 @@ export default function App() {
         onClose={() => {
           setActiveTrack(null);
           setSeekRequest(null);
+          setPlaylistQueue([]);
+          setPlaylistIndex(-1);
         }}
         errorMessage={dict.audioLoadError}
         retryLabel={dict.retry}
         openExternalLabel={dict.audioOpenOnDrive}
+        playlistPosition={
+          playlistQueue.length > 1 && playlistIndex >= 0
+            ? { index: playlistIndex, total: playlistQueue.length }
+            : null
+        }
+        canPrevTrack={
+          playlistQueue.length > 1 &&
+          (isPlaylistLoopEnabled || playlistIndex > 0)
+        }
+        canNextTrack={
+          playlistQueue.length > 1 &&
+          (isPlaylistLoopEnabled || playlistIndex < playlistQueue.length - 1)
+        }
+        isLoopEnabled={isPlaylistLoopEnabled}
+        onPrevTrack={() =>
+          handlePlayPlaylistStep(-1, isPlaylistLoopEnabled)
+        }
+        onNextTrack={() =>
+          handlePlayPlaylistStep(1, isPlaylistLoopEnabled)
+        }
+        onToggleLoop={() => setIsPlaylistLoopEnabled((prev) => !prev)}
+        onTrackEnded={() => {
+          if (playlistQueue.length > 1 && playlistIndex >= 0) {
+            handlePlayPlaylistStep(1, isPlaylistLoopEnabled);
+          }
+        }}
+        prevTrackLabel={dict.playlistPrevTrack}
+        nextTrackLabel={dict.playlistNextTrack}
+        loopLabel={dict.playlistLoopLabel}
       />
     </div>
   );

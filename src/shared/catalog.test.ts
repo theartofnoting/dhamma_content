@@ -8,6 +8,7 @@ import {
   cascadeSayadawRename,
   compareDiscourseRecords,
   findDiscourseByUrlParam,
+  materializeDiscoursesWithMeta,
   mergeDiscourseWithMeta,
   parseBaseMetadata,
   sanitizePathSegment,
@@ -482,5 +483,95 @@ describe("catalog discovery & metadata editing", () => {
       "Existing local/repo audio must not be overwritten by externalAudioUrls"
     );
   });
+
+  it("allows reassigning 1.xxx discourse Sayadaw from Ven. Thantitharra to Other while preserving externalAudioUrls", () => {
+    const catalog = buildCatalogFromEntries(
+      [
+        {
+          path: "public/assets/discourses/text/Aung Thu Kha/1.001_Dhamma_Talk_viet.txt",
+          source: "local",
+          url: "/assets/discourses/text/Aung%20Thu%20Kha/1.001_Dhamma_Talk_viet.txt",
+        },
+      ],
+      "owner/repo"
+    );
+
+    const base = catalog.teachers[0].discourses[0];
+    const driveUrl =
+      "https://drive.usercontent.google.com/download?id=abc123&export=download&confirm=t";
+    const merged = mergeDiscourseWithMeta(base, {
+      lineage: "Aung Thu Kha Tradition",
+      sayadaw: "Other",
+      number: "1.001",
+      slugTitle: "Dhamma Talk",
+      externalAudioUrls: { burm: driveUrl },
+    });
+
+    assert.equal(merged.sayadaw, "Other");
+    assert.equal(merged.teacher, "Other");
+    assert.equal(merged.lineage, "Aung Thu Kha Tradition");
+    assert.equal(merged.audioFiles.burm?.url, driveUrl);
+    assert.equal(merged.urlSlug, "aung-thu-kha-tradition/1-001");
+  });
+
+  it("materializes external-audio-only discourses (e.g. Luang Por Pramote on Archive.org) without duplicating file-discovered items", () => {
+    const catalog = buildCatalogFromEntries(
+      [
+        {
+          path: "public/assets/discourses/text/Aung Thu Kha/1.001_Dhamma_Talk_viet.txt",
+          source: "local",
+          url: "/assets/discourses/text/Aung%20Thu%20Kha/1.001_Dhamma_Talk_viet.txt",
+        },
+      ],
+      "owner/repo"
+    );
+
+    const discovered = catalog.teachers.flatMap((t) => t.discourses);
+    const audioUrl =
+      "https://archive.org/download/loi-day-su-ong-pramote-pamojjo-tieng-viet/01.%20H%C3%A0nh%20tr%C3%ACnh.mp3";
+
+    const materialized = materializeDiscoursesWithMeta(
+      discovered,
+      {
+        "Aung Thu Kha::Aung Thu Kha::1.001": {
+          lineage: "Aung Thu Kha Tradition",
+          sayadaw: "Ven. Aung Thu Kha",
+          number: "1.001",
+          slugTitle: "Dhamma Talk",
+        },
+        "Thai Forest::Luang Por Pramote::001": {
+          lineage: "Thai Forest",
+          sayadaw: "Luang Por Pramote",
+          number: "001",
+          slugTitle: "Hành trình đến sự giác ngộ",
+          title: { vi: "Hành trình đến sự giác ngộ" },
+          dateRaw: "29.4.2009",
+          externalAudioUrls: { viet: audioUrl },
+        },
+        "Thai Forest::Luang Por Pramote::002": {
+          lineage: "Thai Forest",
+          sayadaw: "Luang Por Pramote",
+          number: "002",
+          slugTitle: "No Audio Entry",
+        },
+      },
+      "discourses"
+    );
+
+    assert.equal(materialized.length, 2);
+    const lp = materialized.find((d) => d.id === "Thai Forest::Luang Por Pramote::001");
+    assert.ok(lp, "Expected Luang Por Pramote external-audio discourse to be synthesized");
+    assert.equal(lp.lineage, "Thai Forest");
+    assert.equal(lp.sayadaw, "Luang Por Pramote");
+    assert.equal(lp.urlSlug, "thai-forest/001");
+    assert.equal(lp.dateDisplayViet, "29 tháng 4, 2009");
+    assert.equal(lp.audioFiles.viet?.url, audioUrl);
+    assert.deepEqual(lp.textFiles, {});
+    assert.equal(findDiscourseByUrlParam(materialized, "thai-forest/001")?.id, lp.id);
+
+    const atk = materialized.find((d) => d.id === "Aung Thu Kha::Aung Thu Kha::1.001");
+    assert.equal(atk?.sayadaw, "Ven. Aung Thu Kha");
+  });
 });
+
 
