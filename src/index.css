@@ -25,6 +25,7 @@
   --accent-hover: #134e40;
   --accent-soft: #e9f4f0;
   --accent-border: rgba(27, 100, 82, 0.28);
+  --warm-gold: #d6ad69;
 }
 
 @layer base {

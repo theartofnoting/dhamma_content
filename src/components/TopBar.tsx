@@ -1,6 +1,7 @@
 import { ShieldCheck } from "lucide-react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import type { AdminSession, PublicSectionId } from "../types/archive";
+import { BrandLockup } from "./BrandMark";
 
 interface TopBarProps {
   dict: UiDictionary;
@@ -89,14 +90,18 @@ export function TopBar({
         )}
 
         <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-8">
-          {/* Zone 1: Single-line calm serif brand wordmark -> returns to Home overview */}
+          {/* Zone 1: Brand emblem & wordmark (shared with Meditation_app) -> returns to Home overview */}
           <button
             type="button"
             aria-current={activeSection === "home" ? "page" : undefined}
             onClick={onGoHome}
-            className="font-serif text-xl font-medium tracking-tight text-[var(--text-primary)] transition-colors hover:text-[var(--accent)] sm:text-[22px] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+            className="group/brand rounded-xl shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
           >
-            {dict.brand}
+            <BrandLockup
+              brandTitle={dict.brand}
+              locale={locale}
+              variant="topbar"
+            />
           </button>
 
           {/* Zone 2: Clear, high-contrast 5-link primary navigation (desktop) */}
