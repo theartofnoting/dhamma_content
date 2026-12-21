@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
+  breakOverlongSentences,
   extractEnglishPaliPronunciations,
   extractPcmFromWav,
   findExistingExternalAudioInArchiveJson,
@@ -146,3 +147,19 @@ test("mandatory pre-flight guard detects existing archive.json externalAudioUrls
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("breakOverlongSentences splits long semicolon/comma sentences safely under Chirp 3: HD byte ceiling", () => {
+  const longSentence =
+    "Tóm lại mười sáu ý nghĩa của Tứ Diệu Đế: Khổ Đế gồm bốn nghĩa luôn bức bách hành hạ chúng sanh, luôn bị các duyên tạo tác biến hoại, luôn thiêu đốt phiền não, và luôn biến đổi vô thường; Tập Đế gồm bốn nghĩa thu gom nhân khổ, làm nguyên nhân sanh khởi, trói buộc luân hồi, và gây chướng ngại giải thoát; Diệt Đế gồm bốn nghĩa xuất ly vòng sanh tử, viễn ly mọi phiền não, vô vi bất sanh bất diệt, và bất tử an lạc tuyệt đối; Đạo Đế gồm bốn nghĩa dẫn đường ra khỏi khổ, là nhân chân chánh, thấy rõ thực tướng, và làm chủ đạo quả.";
+  assert.ok(Buffer.byteLength(longSentence, "utf8") > 600);
+  const broken = breakOverlongSentences(longSentence, 420);
+  const parts = broken.split(/(?<=[.!?…])\s+/);
+  assert.ok(parts.length >= 2);
+  for (const part of parts) {
+    assert.ok(
+      Buffer.byteLength(part, "utf8") <= 420,
+      `Expected sentence <= 420 bytes, got ${Buffer.byteLength(part, "utf8")}: ${part}`
+    );
+  }
+});
+

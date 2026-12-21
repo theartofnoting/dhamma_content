@@ -283,6 +283,8 @@ export const CURATED_EN_PALI_IPA: Record<string, string> = {
   "abhidhamma": "ʌ.bɪ.dʌm.mʌ",
   "vipupphantu": "vɪ.pʊp.pʌn.tu",
   "puthujjana": "pu.tʊd.dʒʌ.nʌ",
+  "brahma": "bɹʌh.mʌ",
+  "ajjhattika": "ʌd.dʒʌt.tɪ.kʌ",
 };
 
 /**
@@ -422,6 +424,8 @@ const ASCII_PALI_WORDS_EN = new Set<string>([
   "abhidhamma",
   "vipupphantu",
   "puthujjana",
+  "brahma",
+  "ajjhattika",
 ]);
 
 const PALI_DIACRITIC_RE = /[āīūṅñṭḍṇḷṃṁĀĪŪṄÑṬḌṆḶṂṀ]/;
@@ -859,6 +863,62 @@ export function extractEnglishPaliPronunciations(
 }
 
 /**
+ * Breaks any individual sentence exceeding Chirp 3: HD's per-sentence byte ceiling
+ * (~600–750 UTF-8 bytes) at the most natural internal clause boundary (`;`, `:`, `—`,
+ * `,`, or whitespace fallback) by converting that boundary into sentence-ending `. `.
+ * Never mutates source transcripts on disk; only shapes spoken TTS input.
+ */
+export function breakOverlongSentences(
+  text: string,
+  maxSentenceBytes = 420
+): string {
+  const splitOne = (sentence: string): string[] => {
+    const trimmed = sentence.trim();
+    if (!trimmed) return [];
+    if (Buffer.byteLength(trimmed, "utf8") <= maxSentenceBytes) {
+      return [trimmed];
+    }
+
+    const mid = Math.floor(trimmed.length / 2);
+    const patterns = [/;\s+/g, /:\s+/g, /\s+—\s+/g, /,\s+/g, /\s+/g];
+
+    let bestMatch: { index: number; length: number } | null = null;
+    for (const pattern of patterns) {
+      let bestDist = Infinity;
+      for (const m of trimmed.matchAll(pattern)) {
+        const idx = m.index ?? -1;
+        // Avoid tiny fragments at the very beginning or end of the sentence
+        if (idx < 25 || idx > trimmed.length - 25) continue;
+        const dist = Math.abs(idx - mid);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestMatch = { index: idx, length: m[0].length };
+        }
+      }
+      if (bestMatch) break;
+    }
+
+    if (!bestMatch) {
+      return [trimmed];
+    }
+
+    const leftRaw = trimmed.slice(0, bestMatch.index).trimEnd();
+    const rightRaw = trimmed.slice(bestMatch.index + bestMatch.length).trimStart();
+    if (!leftRaw || !rightRaw) {
+      return [trimmed];
+    }
+
+    const leftClean = /[.!?…]$/.test(leftRaw) ? leftRaw : `${leftRaw.replace(/[,;:—–-]+$/, "")}.`;
+    return [...splitOne(leftClean), ...splitOne(rightRaw)];
+  };
+
+  return text
+    .split(/(?<=[.!?…])\s+/)
+    .flatMap((s) => splitOne(s))
+    .join(" ");
+}
+
+/**
  * Splits a prepared discourse into sentence-boundary chunks respecting Cloud TTS's
  * 5,000-byte synchronous input limit (defaulting to <= 1,800 UTF-8 bytes per chunk
  * for natural pacing and zero mid-sentence cuts). Preserves paragraph boundaries so
@@ -870,7 +930,7 @@ export function splitIntoParagraphChunks(
 ): Array<{ text: string; isParagraphEnd: boolean }> {
   const paragraphs = preparedText
     .split(/\n{2,}/)
-    .map((p) => p.trim())
+    .map((p) => breakOverlongSentences(p.trim()))
     .filter(Boolean);
 
   const chunks: Array<{ text: string; isParagraphEnd: boolean }> = [];
