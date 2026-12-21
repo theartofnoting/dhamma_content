@@ -1,20 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#14533d" />
-  <path
-    d="M32 13c-5.2 7.5-7.8 14.5-7.8 21 0 5.4 3.5 9.8 7.8 9.8s7.8-4.4 7.8-9.8c0-6.5-2.6-13.5-7.8-21Z"
-    fill="#f5f7f5"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="sanctuaryGlow" cx="50%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#2b7e66" />
+      <stop offset="100%" stop-color="#174d3e" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#sanctuaryGlow)" />
+  <rect
+    x="18"
+    y="18"
+    width="476"
+    height="476"
+    rx="102"
+    fill="none"
+    stroke="#f7f3eb"
+    stroke-opacity="0.14"
+    stroke-width="3"
   />
+  <!-- Open Enso awareness circle (centered at 256, 266, r=150) -->
   <path
-    d="M23.2 43.2c-5.8-2-9.6-7.6-10.2-15 6.4 1.6 10.6 5.4 12.2 11.4M40.8 43.2c5.8-2 9.6-7.6 10.2-15-6.4 1.6-10.6 5.4-12.2 11.4"
-    stroke="#d1e7dd"
-    stroke-width="2.6"
+    d="M342.0 143.1 A150 150 0 1 1 170.0 143.1"
+    fill="none"
+    stroke="#f7f3eb"
+    stroke-width="20"
     stroke-linecap="round"
-    stroke-linejoin="round"
+  />
+  <!-- Subtle inner stillness ring -->
+  <circle
+    cx="256"
+    cy="266"
+    r="112"
+    fill="none"
+    stroke="#f7f3eb"
+    stroke-width="7"
+    stroke-opacity="0.24"
+  />
+  <!-- Warm lotus-gold Noting Dot at crown -->
+  <circle cx="256" cy="118" r="24" fill="#d6ad69" />
+  <!-- Center rising lotus petal -->
+  <path
+    d="M256 178 C290 226 290 288 256 334 C222 288 222 226 256 178 Z"
+    fill="#fffdfa"
+  />
+  <!-- Left & right gentle petals -->
+  <path
+    d="M251 335 C203 319 167 283 154 238 C195 249 230 283 251 335 Z"
+    fill="#e5f0eb"
+    fill-opacity="0.78"
   />
   <path
-    d="M22 49.5c3.1 1.6 6.5 2.5 10 2.5s6.9-.9 10-2.5"
-    stroke="#a3cfbb"
-    stroke-width="2.6"
+    d="M261 335 C309 319 345 283 358 238 C317 249 282 283 261 335 Z"
+    fill="#e5f0eb"
+    fill-opacity="0.78"
+  />
+  <!-- Warm gold grounding calyx -->
+  <path
+    d="M202 362 C234 375 278 375 310 362"
+    fill="none"
+    stroke="#d6ad69"
+    stroke-width="14"
     stroke-linecap="round"
   />
 </svg>
