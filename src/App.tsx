@@ -44,6 +44,10 @@ import { LineageSection } from "./components/LineageSection";
 import { PracticeTipsSection } from "./components/PracticeTipsSection";
 import { EventsCalendarSection } from "./components/EventsCalendarSection";
 import { FormsEmbedSection } from "./components/FormsEmbedSection";
+import {
+  REDISTRIBUTION_POLICY_COPY,
+  RedistributionPolicySection,
+} from "./components/RedistributionPolicySection";
 import { Footer } from "./components/Footer";
 import { AudioDock, type ActiveAudioTrack } from "./components/AudioDock";
 import { BackToTopButton } from "./components/BackToTopButton";
@@ -373,6 +377,11 @@ export default function App() {
         setActivePage("tips");
         return;
       }
+      if (relPath === "redistribution-policy") {
+        setViewMode("public");
+        setActivePage("redistribution-policy");
+        return;
+      }
       if (validSections.includes(relPath as PublicSectionId)) {
         setViewMode("public");
         setActivePage(relPath as PublicSectionId);
@@ -441,6 +450,16 @@ export default function App() {
         setViewMode("public");
         setActivePage("tips");
         window.history.replaceState(null, "", resolvePublicUrl("/tips"));
+        return;
+      }
+      if (hash === "redistribution-policy") {
+        setViewMode("public");
+        setActivePage("redistribution-policy");
+        window.history.replaceState(
+          null,
+          "",
+          resolvePublicUrl("/redistribution-policy")
+        );
         return;
       }
       if (validSections.includes(hash as PublicSectionId)) {
@@ -563,12 +582,19 @@ export default function App() {
           ? `Burmese Proofreading — ${dict.brand}`
           : activePage === "home"
             ? dict.pageTitle
-            : sectionTitleMap[activePage];
+            : activePage === "redistribution-policy"
+              ? `${REDISTRIBUTION_POLICY_COPY[locale].title} — ${dict.brand}`
+              : sectionTitleMap[activePage];
+
+    const pageDescription =
+      activePage === "redistribution-policy" && viewMode === "public"
+        ? REDISTRIBUTION_POLICY_COPY[locale].seoDescription
+        : dict.pageDescription;
 
     updatePageSeo({
       locale,
       pageTitle,
-      pageDescription: dict.pageDescription,
+      pageDescription,
       events: archive.events,
       noIndex: viewMode === "admin" || viewMode === "proofread",
     });
@@ -610,6 +636,19 @@ export default function App() {
     setActivePracticeRef(null);
     setActivePage(section);
     window.history.pushState(null, "", resolvePublicUrl(`/${section}`));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  const handleOpenRedistributionPolicy = useCallback(() => {
+    setViewMode("public");
+    setActiveDiscourseRef(null);
+    setActivePracticeRef(null);
+    setActivePage("redistribution-policy");
+    window.history.pushState(
+      null,
+      "",
+      resolvePublicUrl("/redistribution-policy")
+    );
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
@@ -892,7 +931,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => void loadAllData(true)}
-              className="cta-gradient mt-5 rounded-lg px-4 py-2 text-xs font-semibold"
+              className="mt-5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--accent-hover)]"
             >
               {dict.retry}
             </button>
@@ -957,6 +996,7 @@ export default function App() {
             )}
             repoTarget={repoTarget}
             onOpenBurmeseProofread={handleOpenBurmeseProofread}
+            onOpenRedistributionPolicy={handleOpenRedistributionPolicy}
           />
         ) : viewMode === "practice-reader" && activePracticeGuide ? (
           <BilingualReader
@@ -1000,6 +1040,7 @@ export default function App() {
             )}
             repoTarget={repoTarget}
             onOpenBurmeseProofread={handleOpenBurmeseProofread}
+            onOpenRedistributionPolicy={handleOpenRedistributionPolicy}
           />
         ) : activePage === "home" ? (
           <HomeOverview
@@ -1115,6 +1156,12 @@ export default function App() {
               handleNavigateSection("forms");
             }}
           />
+        ) : activePage === "redistribution-policy" ? (
+          <RedistributionPolicySection
+            locale={locale}
+            onBackToDiscourses={() => handleNavigateSection("discourses")}
+            onOpenForms={() => handleNavigateSection("forms")}
+          />
         ) : (
           <FormsEmbedSection
             dict={dict}
@@ -1139,6 +1186,7 @@ export default function App() {
             onGoHome={handleGoHome}
             onChangeLocale={handleChangeLocale}
             onNavigateSection={handleNavigateSection}
+            onOpenRedistributionPolicy={handleOpenRedistributionPolicy}
           />
         )}
 

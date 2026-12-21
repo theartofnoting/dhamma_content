@@ -171,7 +171,7 @@ export function LineageSection({
   return (
     <section
       id="lineage-section"
-      className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/45 py-16"
+      className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-16"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
         {/* Clean Natural-Case Header */}
@@ -191,8 +191,8 @@ export function LineageSection({
             onClick={() => setSelectedLineageId("all")}
             className={`min-h-[38px] rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors ${
               selectedLineageId === "all"
-                ? "cta-gradient border-transparent font-semibold"
-                : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             {dict.allFilter} ({mergedLineages.length})
@@ -207,8 +207,8 @@ export function LineageSection({
                 onClick={() => setSelectedLineageId(lin.id)}
                 className={`min-h-[38px] rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                   active
-                    ? "cta-gradient border-transparent font-semibold"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {lin.name}
@@ -316,7 +316,7 @@ export function LineageSection({
             return (
               <article
                 key={sayadaw.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[var(--shadow-card)] transition-colors hover:border-[var(--border-strong)]"
+                className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] transition-colors hover:border-[var(--border-strong)]"
               >
                 <div className="grid flex-1 grid-cols-1 sm:grid-cols-12">
                   <button

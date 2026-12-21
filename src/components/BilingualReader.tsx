@@ -38,6 +38,7 @@ import {
   PaliTermQuickModal,
 } from "./PaliHighlightedText";
 import { PaliStudyPanel, type PaliStudyTab } from "./PaliStudyPanel";
+import { REDISTRIBUTION_POLICY_COPY } from "./RedistributionPolicySection";
 import {
   VisualGuideLightbox,
   VisualSummaryStrip,
@@ -72,6 +73,7 @@ interface BilingualReaderProps {
   linkedVisualGuides?: VisualGuide[];
   repoTarget?: GitHubRepoTarget;
   onOpenBurmeseProofread?: (record: DiscourseRecord) => void;
+  onOpenRedistributionPolicy?: () => void;
 }
 
 const ALL_LANGS: LanguageKey[] = ["viet", "eng", "burm"];
@@ -109,6 +111,7 @@ export function BilingualReader({
   linkedVisualGuides = [],
   repoTarget,
   onOpenBurmeseProofread,
+  onOpenRedistributionPolicy,
 }: BilingualReaderProps) {
   const [textScale, setTextScale] = useState<ReadingTextScale>("comfort");
   const [activeVisualGuide, setActiveVisualGuide] =
@@ -536,14 +539,14 @@ export function BilingualReader({
                             onClick={() => onSelectSingleLanguage(lang)}
                             className={`inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap sm:flex-initial ${
                               isActiveSingle
-                                ? "cta-gradient font-semibold"
-                                : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                                ? "bg-[var(--accent)] text-white"
+                                : "text-[var(--text-secondary)] hover:bg-[var(--bg-canvas)] hover:text-[var(--text-primary)]"
                             }`}
                           >
                             <span
                               className={`font-mono text-[10px] ${
                                 isActiveSingle
-                                  ? "opacity-80"
+                                  ? "text-white/80"
                                   : "text-[var(--text-muted)]"
                               }`}
                             >
@@ -559,7 +562,7 @@ export function BilingualReader({
                           role="tab"
                           aria-selected={false}
                           onClick={onSelectParallelMode}
-                          className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] whitespace-nowrap sm:flex-initial"
+                          className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-canvas)] hover:text-[var(--text-primary)] whitespace-nowrap sm:flex-initial"
                         >
                           <Columns3
                             className="h-3.5 w-3.5"
@@ -587,7 +590,7 @@ export function BilingualReader({
                           onClick={() => onPlayAudio(discourse, lang)}
                           className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                             isPlayingThis
-                              ? "cta-gradient font-semibold"
+                              ? "bg-[var(--accent)] text-white"
                               : "border border-[var(--accent-border)] bg-[var(--accent-soft)]/50 text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                           }`}
                         >
@@ -789,14 +792,14 @@ export function BilingualReader({
                           onClick={() => onSelectSingleLanguage(lang)}
                           className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                             isActiveSingle
-                              ? "cta-gradient border-transparent font-semibold"
-                              : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]"
+                              ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]"
                           }`}
                         >
                           <span
                             className={`font-mono text-[10px] ${
                               isActiveSingle
-                                ? "opacity-80"
+                                ? "text-white/80"
                                 : "text-[var(--text-muted)]"
                             }`}
                           >
@@ -813,7 +816,7 @@ export function BilingualReader({
                         role="tab"
                         aria-selected={false}
                         onClick={onSelectParallelMode}
-                        className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--text-primary)] whitespace-nowrap"
+                        className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--text-primary)] whitespace-nowrap"
                       >
                         <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>
@@ -845,8 +848,8 @@ export function BilingualReader({
                             onClick={() => onPlayAudio(discourse, lang)}
                             className={`inline-flex min-h-[40px] w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
                               isPlayingThis
-                                ? "cta-gradient font-semibold"
-                                : "border border-[var(--accent-border)] bg-[var(--bg-elevated)] text-[var(--accent)] hover:bg-[var(--accent-soft)]/70"
+                                ? "bg-[var(--accent)] text-white"
+                                : "border border-[var(--accent-border)] bg-[var(--bg-canvas)] text-[var(--accent)] hover:bg-[var(--accent-soft)]/70"
                             }`}
                           >
                             <span className="inline-flex items-center gap-2 min-w-0">
@@ -869,7 +872,7 @@ export function BilingualReader({
                               <span
                                 className={`font-mono text-[11px] tabular-nums shrink-0 ${
                                   isPlayingThis
-                                    ? "opacity-80"
+                                    ? "text-white/80"
                                     : "text-[var(--text-muted)]"
                                 }`}
                               >
@@ -990,7 +993,7 @@ export function BilingualReader({
                           onClick={() => onPlayAudio(discourse, lang)}
                           className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                             isPlayingThis
-                              ? "cta-gradient font-semibold"
+                              ? "bg-[var(--accent)] text-white"
                               : "border border-[var(--accent-border)] bg-[var(--accent-soft)]/50 text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                           }`}
                         >
@@ -1038,7 +1041,7 @@ export function BilingualReader({
                         role="tab"
                         aria-selected={false}
                         onClick={() => onSelectSingleLanguage(lang)}
-                        className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] whitespace-nowrap sm:flex-initial"
+                        className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-canvas)] hover:text-[var(--text-primary)] whitespace-nowrap sm:flex-initial"
                       >
                         <span className="font-mono text-[10px] text-[var(--text-muted)]">
                           {langCode(lang)}
@@ -1051,7 +1054,7 @@ export function BilingualReader({
                       role="tab"
                       aria-selected={true}
                       onClick={onSelectParallelMode}
-                      className="cta-gradient inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap sm:flex-initial"
+                      className="inline-flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-2.5 py-1.5 text-xs font-medium text-white transition-colors whitespace-nowrap sm:flex-initial"
                     >
                       <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>
@@ -1262,7 +1265,7 @@ export function BilingualReader({
               <button
                 type="button"
                 onClick={() => setPaliStudyInitialTab("quiz")}
-                className="cta-gradient inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-95 whitespace-nowrap"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{paliUi.quiz}</span>
@@ -1301,6 +1304,20 @@ export function BilingualReader({
             })}
           </div>
         </section>
+      )}
+
+      {/* Quiet Dhamma-dāna redistribution whisper (zero visual clutter) */}
+      {onOpenRedistributionPolicy && (
+        <p className="mt-10 border-t border-[var(--border-subtle)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">
+          <span>{REDISTRIBUTION_POLICY_COPY[locale].readerWhisperPrefix}</span>{" "}
+          <button
+            type="button"
+            onClick={onOpenRedistributionPolicy}
+            className="font-medium text-[var(--accent)] underline decoration-[var(--accent-border)] underline-offset-4 transition-colors hover:text-[var(--accent-hover)]"
+          >
+            {REDISTRIBUTION_POLICY_COPY[locale].navLabel}
+          </button>
+        </p>
       )}
 
       {/* Related Discourses Strip */}

@@ -239,7 +239,7 @@ export function PaliPronunciationBar({
               aria-hidden="true"
               className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
                 isActive
-                  ? "cta-gradient border-transparent"
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
                   : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] group-hover/audio:border-[var(--accent-border)] group-hover/audio:text-[var(--accent)]"
               }`}
             >

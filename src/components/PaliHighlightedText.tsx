@@ -137,7 +137,7 @@ export function PaliTermQuickModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-[var(--shadow-card)]">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs font-medium text-[var(--accent)]">
@@ -205,8 +205,8 @@ export function PaliTermQuickModal({
             onClick={() => onToggleMastered(term.id)}
             className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               isMastered
-                ? "cta-gradient border-transparent font-semibold"
-                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]"
+                ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]"
             }`}
           >
             <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -225,7 +225,7 @@ export function PaliTermQuickModal({
             <button
               type="button"
               onClick={() => onOpenStudy("quiz")}
-              className="cta-gradient inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-95 whitespace-nowrap"
             >
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{labels.studyQuiz}</span>

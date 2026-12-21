@@ -284,13 +284,13 @@ export function VisualGuideLightbox({
       role="dialog"
       aria-modal="true"
       aria-label={title || dict.visualSummaryLabel}
-      className="fixed inset-0 z-50 flex flex-col bg-[#140b0f]/92 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex flex-col bg-[#14201C]/88 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       {/* Top Calm Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#140b0f]/95 px-4 py-3 text-white sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#14201C]/95 px-4 py-3 text-white sm:px-6">
         <div className="min-w-0">
           <p className="text-[11px] font-medium text-white/65">
             {guide.kind === "comic"
@@ -315,7 +315,7 @@ export function VisualGuideLightbox({
                   onClick={() => setViewLocale(l)}
                   className={`rounded-md px-2 py-1 font-mono text-[11px] uppercase transition-colors ${
                     viewLocale === l
-                      ? "cta-gradient font-semibold"
+                      ? "bg-[var(--accent)] text-white"
                       : "text-white/75 hover:text-white"
                   }`}
                 >
@@ -359,7 +359,7 @@ export function VisualGuideLightbox({
               type="button"
               onClick={() => void handleDownloadPdf()}
               disabled={isDownloadingPdf}
-              className="cta-gradient inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-60 whitespace-nowrap"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/20 bg-[var(--accent)]/90 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--accent)] disabled:opacity-60 whitespace-nowrap"
             >
               {isDownloadingPdf ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -410,7 +410,7 @@ export function VisualGuideLightbox({
             type="button"
             onClick={goPrev}
             aria-label={dict.paginationPrev}
-            className="fixed left-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1f1218]/90 text-[#f8eff3] transition-colors hover:bg-[var(--accent)] hover:text-[#180d12] sm:left-6"
+            className="fixed left-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#14201C]/80 text-white transition-colors hover:bg-[var(--accent)] sm:left-6"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -430,7 +430,7 @@ export function VisualGuideLightbox({
             }
             placeholderClassName="h-[52vh] w-[min(420px,82vw)] rounded-xl border border-white/15 bg-white/5 text-white/75"
             placeholderLabel={dict.visualImageUnavailable}
-            className={`rounded-xl bg-white shadow-[var(--shadow-card)] transition-all duration-200 ${
+            className={`rounded-xl bg-white shadow-2xl transition-all duration-200 ${
               zoom === 1
                 ? "max-h-[76vh] w-auto max-w-full cursor-zoom-in object-contain"
                 : "cursor-zoom-out"
@@ -448,7 +448,7 @@ export function VisualGuideLightbox({
             type="button"
             onClick={goNext}
             aria-label={dict.paginationNext}
-            className="fixed right-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1f1218]/90 text-[#f8eff3] transition-colors hover:bg-[var(--accent)] hover:text-[#180d12] sm:right-6"
+            className="fixed right-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#14201C]/80 text-white transition-colors hover:bg-[var(--accent)] sm:right-6"
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -457,7 +457,7 @@ export function VisualGuideLightbox({
 
       {/* Multi-panel dot / slide strip for comics */}
       {totalPanels > 1 && (
-        <div className="flex items-center justify-center gap-2 border-t border-white/10 bg-[#140b0f]/95 px-4 py-3">
+        <div className="flex items-center justify-center gap-2 border-t border-white/10 bg-[#14201C]/95 px-4 py-3">
           {panels.map((p, idx) => (
             <button
               key={p.id}
