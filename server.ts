@@ -24,8 +24,12 @@ import {
   DEFAULT_SPEAKING_RATE,
   findExistingExternalAudioInArchiveJson,
   generateChirpDiscourseMp3,
+  loadVietPaliLookupMap,
+  synthesizePaliFlashcardMp3,
   type ChirpTargetLang,
+  type PaliFlashcardLang,
 } from "./src/server/cloudChirpTts.ts";
+import { PALI_GLOSSARY } from "./src/data/paliGlossary.ts";
 import {
   getArchiveOrgCredentialsFromEnv,
   registerArchiveOrgUrlInArchiveJson,
@@ -524,8 +528,35 @@ async function createServer() {
       res.json(payload);
     });
 
-    const SAMPLES_DIR = path.resolve(__dirname, "training", ".tts_samples");
+    const SAMPLES_DIR = path.resolve(__dirname, "training", "tts_samples");
     const SAFE_SAMPLE_FILENAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{1,120}\.mp3$/;
+
+    const SAMPLE_DESCRIPTIONS: Record<string, { label: string; detail: string }> = {
+      "compare_4.006_A_current_chirp.mp3": {
+        label: "Phương án A — Giọng Chirp 3: HD hiện tại (từ điển chữ Việt)",
+        detail: "Giọng đọc vi-VN-Chirp3-HD-Charon đang dùng hiện nay (nghe để đối chiếu lỗi đọc r → z ở từ rūpa).",
+      },
+      "compare_4.006_B_chirp_ssml_ipa.mp3": {
+        label: "Phương án B — Chirp 3: HD + SSML IPA cho từ Pāli",
+        detail: "Gắn thẻ phát âm IPA trực tiếp vào các từ Pāli (nāma-rūpa, rūpa, vipāka-vaṭṭa, kamma-bhava) trên giọng Chirp 3: HD.",
+      },
+      "compare_4.006_C_chirp_lang_en.mp3": {
+        label: "Phương án C — Chirp 3: HD + thẻ ngôn ngữ &lt;lang&gt; cho từ Pāli",
+        detail: "Bọc riêng các từ Pāli bằng thẻ &lt;lang xml:lang=\"en-US\"&gt; để kiểm tra độ chuẩn phát âm.",
+      },
+      "compare_4.006_D_neural2d_ipa.mp3": {
+        label: "Phương án D — Giọng Neural2-D + SSML IPA",
+        detail: "Giọng nam vi-VN-Neural2-D (hỗ trợ đầy đủ SSML &lt;phoneme&gt; IPA) để so sánh độ tự nhiên và phát âm Pāli.",
+      },
+      "compare_4.006_E_chirp_spliced_charon.mp3": {
+        label: "Phương án E (Đề xuất) — Chirp 3: HD Charon tiếng Việt + ghép cùng giọng Charon (IPA chuẩn) riêng từ rūpa",
+        detail: "Giữ nguyên giọng tiếng Việt ấm áp của Chirp 3: HD Charon và chỉ ghép đúng từ Pāli có chữ r (nāma-rūpa, rūpa) bằng cùng giọng Charon có IPA chuẩn — hết hoàn toàn lỗi đọc zupa.",
+      },
+    };
+
+    app.get("/tts-sample", (_req, res) => {
+      res.redirect(302, "/tts-samples");
+    });
 
     app.get("/tts-samples", (_req, res) => {
       const files = fs.existsSync(SAMPLES_DIR)
@@ -539,24 +570,62 @@ async function createServer() {
             .sort((a, b) => a.name.localeCompare(b.name))
         : [];
       const itemsHtml = files
-        .map(
-          (f) =>
-            `<section style="margin:16px 0;padding:16px;border:1px solid #d6d3cb;border-radius:10px;background:#fff;">` +
-            `<div style="font-weight:600;margin-bottom:8px;font-size:15px;">${f.name} <span style="font-weight:400;color:#6b655c;">(${f.kb} KB)</span></div>` +
-            `<audio controls preload="metadata" style="width:100%;" src="/api/tts/samples/${encodeURIComponent(f.name)}"></audio>` +
-            `<div style="margin-top:6px;font-size:13px;"><a href="/api/tts/samples/${encodeURIComponent(f.name)}" download="${f.name}" style="color:#7c4a1d;">Tải file MP3</a></div>` +
+        .map((f, idx) => {
+          const meta = SAMPLE_DESCRIPTIONS[f.name];
+          const url = `/api/tts/samples/${encodeURIComponent(f.name)}`;
+          return (
+            `<section class="card" style="margin:16px 0;padding:18px;border:1px solid #d6d3cb;border-radius:12px;background:#fff;">` +
+            `<div style="font-weight:600;margin-bottom:4px;font-size:16px;color:#142822;">${meta ? meta.label : f.name}</div>` +
+            (meta ? `<p style="margin:0 0 10px;font-size:13px;color:#5c564e;">${meta.detail}</p>` : "") +
+            `<div style="font-family:ui-monospace,monospace;font-size:12px;color:#6b655c;margin-bottom:10px;">${f.name} · ${f.kb} KB</div>` +
+            `<audio id="audio-${idx}" data-src="${url}" controls preload="auto" style="width:100%;height:42px;" src="${url}"></audio>` +
+            `<div style="margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;">` +
+            `<button type="button" data-play-btn="${idx}" style="padding:7px 14px;border-radius:8px;border:1px solid #1e5b4c;background:#1e5b4c;color:#fff;font-weight:500;cursor:pointer;">▶ Nghe thử</button>` +
+            `<a href="${url}" download="${f.name}" style="color:#1e5b4c;text-decoration:underline;">Tải file MP3</a>` +
+            `<span id="status-${idx}" style="color:#6b655c;font-size:12px;">Đang nạp âm thanh...</span>` +
+            `</div>` +
             `</section>`
-        )
+          );
+        })
         .join("");
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.send(
-        `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Chirp 3: HD Voice Samples (Dev Preview)</title></head>` +
-          `<body style="font-family:system-ui,-apple-system,sans-serif;max-width:720px;margin:32px auto;padding:0 20px;background:#f8f6f1;color:#2c2823;line-height:1.5;">` +
-          `<h1 style="font-size:22px;margin-bottom:6px;">Nghe thử giọng đọc Cloud TTS Chirp 3: HD</h1>` +
-          `<p style="color:#5c564e;margin-top:0;">Các file mẫu (24 kHz mono, 64 kbps, -20 dB) được tạo để duyệt giọng đọc và phát âm Pāli trước khi xuất toàn bộ bài pháp thoại.</p>` +
-          (itemsHtml || `<p>Chưa có file mẫu nào trong training/.tts_samples/.</p>`) +
-          `<p style="margin-top:24px;font-size:13px;"><a href="/" style="color:#7c4a1d;">← Quay lại trang chính</a></p>` +
+        `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>So sánh giọng đọc 4.006 (Dev Preview)</title></head>` +
+          `<body style="font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:32px auto;padding:0 20px;background:#f8f6f1;color:#2c2823;line-height:1.5;">` +
+          `<h1 style="font-size:22px;margin-bottom:6px;color:#142822;">Nghe thử &amp; So sánh giọng đọc bài 4.006</h1>` +
+          `<p style="color:#5c564e;margin-top:0;">Nghe thử các mẫu trích đoạn chứa từ <strong>nāma-rūpa</strong>, <strong>rūpa</strong>, <strong>vipāka-vaṭṭa</strong>, <strong>kamma-bhava</strong> để chọn phương án phát âm tự nhiên nhất.</p>` +
+          (itemsHtml || `<p>Chưa có file mẫu nào trong training/tts_samples/.</p>`) +
+          `<p style="margin-top:24px;font-size:13px;"><a href="/" style="color:#1e5b4c;">← Quay lại trang chính</a></p>` +
+          `<script>(function(){` +
+          `var audios=Array.prototype.slice.call(document.querySelectorAll('audio[data-src]'));` +
+          `audios.forEach(function(audio,idx){` +
+          `  var url=audio.getAttribute('data-src');` +
+          `  var status=document.getElementById('status-'+idx);` +
+          `  var btn=document.querySelector('[data-play-btn=\"'+idx+'\"]');` +
+          `  fetch(url,{credentials:'same-origin'}).then(function(r){` +
+          `    if(!r.ok) throw new Error('HTTP '+r.status);` +
+          `    return r.blob();` +
+          `  }).then(function(blob){` +
+          `    var blobUrl=URL.createObjectURL(blob);` +
+          `    audio.src=blobUrl;` +
+          `    audio.load();` +
+          `    if(status) status.textContent='Sẵn sàng ('+Math.round(blob.size/1024)+' KB)';` +
+          `  }).catch(function(err){` +
+          `    if(status) status.textContent='Dùng phát trực tiếp ('+err.message+')';` +
+          `  });` +
+          `  audio.addEventListener('play',function(){` +
+          `    audios.forEach(function(other){if(other!==audio&&!other.paused) other.pause();});` +
+          `    if(btn) btn.textContent='■ Dừng';` +
+          `  });` +
+          `  audio.addEventListener('pause',function(){if(btn) btn.textContent='▶ Nghe thử';});` +
+          `  audio.addEventListener('ended',function(){if(btn) btn.textContent='▶ Nghe thử';});` +
+          `  if(btn){btn.addEventListener('click',function(){` +
+          `    if(!audio.paused){audio.pause();return;}` +
+          `    audio.play().catch(function(e){if(status) status.textContent='Lỗi phát: '+(e&&e.message?e.message:'Trình duyệt chặn âm thanh');});` +
+          `  });}` +
+          `});` +
+          `})();</script>` +
           `</body></html>`
       );
     });
@@ -607,9 +676,266 @@ async function createServer() {
         res.status(404).end();
         return;
       }
-      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("Cache-Control", "private, max-age=300");
+      res.setHeader("Accept-Ranges", "bytes");
       res.setHeader("Content-Type", "audio/mpeg");
       res.sendFile(resolved);
+    });
+
+    app.post("/api/tts/generate-compare-samples", async (req, res) => {
+      if (!isLoopbackRequest(req)) {
+        res.status(403).json({ error: "Restricted to localhost in dev mode." });
+        return;
+      }
+      const apiKey = (process.env.GOOGLE_CLOUD_API_KEY || "").trim();
+      if (!apiKey) {
+        res.status(500).json({ error: "Missing GOOGLE_CLOUD_API_KEY." });
+        return;
+      }
+      fs.mkdirSync(SAMPLES_DIR, { recursive: true });
+      const { execFileSync } = await import("node:child_process");
+
+      const callSynth = async (payload: Record<string, unknown>): Promise<Buffer> => {
+        const resp = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json; charset=utf-8", "x-goog-api-key": apiKey },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(30000),
+        });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}: ${(await resp.text()).slice(0, 300)}`);
+        }
+        const data = (await resp.json()) as { audioContent?: string };
+        if (!data.audioContent) throw new Error("Empty audioContent");
+        return Buffer.from(data.audioContent, "base64");
+      };
+
+      const saveNormalizedMp3 = (wavBuf: Buffer, outFilename: string) => {
+        const tmpWav = path.join(SAMPLES_DIR, `.tmp_${Date.now()}_${outFilename}.wav`);
+        const outMp3 = path.join(SAMPLES_DIR, outFilename);
+        fs.writeFileSync(tmpWav, wavBuf);
+        try {
+          execFileSync("ffmpeg", [
+            "-y", "-i", tmpWav,
+            "-af", "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,loudnorm=I=-19:TP=-2:LRA=11",
+            "-ar", "24000", "-ac", "1", "-b:a", "64k",
+            outMp3,
+          ], { stdio: "ignore" });
+        } finally {
+          if (fs.existsSync(tmpWav)) fs.unlinkSync(tmpWav);
+        }
+        return fs.statSync(outMp3).size;
+      };
+
+      const results: Array<{ filename: string; bytes: number }> = [];
+      try {
+        // A: Current Chirp 3: HD with Vietnamese dictionary
+        const textA =
+          "Tâm không thể sanh khởi trơ trọi một mình; đi cùng với tâm còn có danh sắc, na ma ru pa. " +
+          "Còn ru pa là các sắc pháp được cấu tạo từ tứ đại. " +
+          "Đây chính là Quả luân, vi pa ca vắt ta, và Nghiệp luân, căm ma ba va, đang trổ quả.";
+        const wavA = await callSynth({
+          input: { text: textA },
+          voice: { languageCode: "vi-VN", name: "vi-VN-Chirp3-HD-Charon" },
+          audioConfig: { audioEncoding: "LINEAR16", sampleRateHertz: 24000, speakingRate: 0.93 },
+        });
+        results.push({ filename: "compare_4.006_A_current_chirp.mp3", bytes: saveNormalizedMp3(wavA, "compare_4.006_A_current_chirp.mp3") });
+
+        // B: Chirp 3: HD + SSML IPA
+        const ssmlB =
+          `<speak>Tâm không thể sanh khởi trơ trọi một mình; đi cùng với tâm còn có danh sắc, ` +
+          `<phoneme alphabet="ipa" ph="naːma ruːpa">nāma-rūpa</phoneme>. ` +
+          `Còn <phoneme alphabet="ipa" ph="ruːpa">rūpa</phoneme> là các sắc pháp được cấu tạo từ tứ đại. ` +
+          `Đây chính là Quả luân, <phoneme alphabet="ipa" ph="vɪpaːka vaʈʈa">vipāka-vaṭṭa</phoneme>, ` +
+          `và Nghiệp luân, <phoneme alphabet="ipa" ph="kamma bʰava">kamma-bhava</phoneme>, đang trổ quả.</speak>`;
+        const wavB = await callSynth({
+          input: { ssml: ssmlB },
+          voice: { languageCode: "vi-VN", name: "vi-VN-Chirp3-HD-Charon" },
+          audioConfig: { audioEncoding: "LINEAR16", sampleRateHertz: 24000, speakingRate: 0.93 },
+        });
+        results.push({ filename: "compare_4.006_B_chirp_ssml_ipa.mp3", bytes: saveNormalizedMp3(wavB, "compare_4.006_B_chirp_ssml_ipa.mp3") });
+
+        // C: Chirp 3: HD + <lang xml:lang="en-US">
+        const ssmlC =
+          `<speak>Tâm không thể sanh khởi trơ trọi một mình; đi cùng với tâm còn có danh sắc, ` +
+          `<lang xml:lang="en-US">nama rupa</lang>. ` +
+          `Còn <lang xml:lang="en-US">rupa</lang> là các sắc pháp được cấu tạo từ tứ đại. ` +
+          `Đây chính là Quả luân, <lang xml:lang="en-US">vipaka vatta</lang>, ` +
+          `và Nghiệp luân, <lang xml:lang="en-US">kamma bhava</lang>, đang trổ quả.</speak>`;
+        const wavC = await callSynth({
+          input: { ssml: ssmlC },
+          voice: { languageCode: "vi-VN", name: "vi-VN-Chirp3-HD-Charon" },
+          audioConfig: { audioEncoding: "LINEAR16", sampleRateHertz: 24000, speakingRate: 0.93 },
+        });
+        results.push({ filename: "compare_4.006_C_chirp_lang_en.mp3", bytes: saveNormalizedMp3(wavC, "compare_4.006_C_chirp_lang_en.mp3") });
+
+        // D: Neural2-D + SSML IPA
+        const wavD = await callSynth({
+          input: { ssml: ssmlB },
+          voice: { languageCode: "vi-VN", name: "vi-VN-Neural2-D" },
+          audioConfig: { audioEncoding: "LINEAR16", sampleRateHertz: 24000, speakingRate: 0.93 },
+        });
+        results.push({ filename: "compare_4.006_D_neural2d_ipa.mp3", bytes: saveNormalizedMp3(wavD, "compare_4.006_D_neural2d_ipa.mp3") });
+
+        // E: Same-speaker Chirp 3: HD Charon splice (vi-VN Charon prose + en-US Charon IPA only on r-initial Pāli)
+        const segmentsE: Array<{ lang: "vi" | "en"; text: string; ipa?: { phrase: string; ph: string } }> = [
+          { lang: "vi", text: "Tâm không thể sanh khởi trơ trọi một mình; đi cùng với tâm còn có danh sắc," },
+          { lang: "en", text: "nāma-rūpa.", ipa: { phrase: "nāma-rūpa", ph: "nɑːmʌ ruːpʌ" } },
+          { lang: "vi", text: "Còn" },
+          { lang: "en", text: "rūpa", ipa: { phrase: "rūpa", ph: "ruːpʌ" } },
+          { lang: "vi", text: "là các sắc pháp được cấu tạo từ tứ đại. Đây chính là Quả luân, vi pa ca vắt ta, và Nghiệp luân, căm ma ba va, đang trổ quả." },
+        ];
+        const segFiles: string[] = [];
+        try {
+          for (let i = 0; i < segmentsE.length; i++) {
+            const seg = segmentsE[i];
+            const input: Record<string, unknown> = { text: seg.text };
+            if (seg.lang === "en" && seg.ipa) {
+              input.customPronunciations = {
+                pronunciations: [
+                  { phrase: seg.ipa.phrase, phoneticEncoding: "PHONETIC_ENCODING_IPA", pronunciation: seg.ipa.ph },
+                ],
+              };
+            }
+            const wav = await callSynth({
+              input,
+              voice: {
+                languageCode: seg.lang === "vi" ? "vi-VN" : "en-US",
+                name: seg.lang === "vi" ? "vi-VN-Chirp3-HD-Charon" : "en-US-Chirp3-HD-Charon",
+              },
+              audioConfig: { audioEncoding: "LINEAR16", sampleRateHertz: 24000, speakingRate: seg.lang === "vi" ? 0.93 : 0.86 },
+            });
+            const rawF = path.join(SAMPLES_DIR, `.tmp_e_raw_${i}.wav`);
+            const trimF = path.join(SAMPLES_DIR, `.tmp_e_trim_${i}.wav`);
+            fs.writeFileSync(rawF, wav);
+            execFileSync("ffmpeg", [
+              "-y", "-i", rawF,
+              "-af", "silenceremove=start_periods=1:start_silence=0.02:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB,areverse",
+              "-ar", "24000", "-ac", "1",
+              trimF,
+            ], { stdio: "ignore" });
+            fs.unlinkSync(rawF);
+            segFiles.push(trimF);
+          }
+          const listPath = path.join(SAMPLES_DIR, `.tmp_e_list.txt`);
+          fs.writeFileSync(listPath, segFiles.map((f) => `file '${f.replace(/'/g, "'\\''")}'`).join("\n"));
+          const outE = path.join(SAMPLES_DIR, "compare_4.006_E_chirp_spliced_charon.mp3");
+          execFileSync("ffmpeg", [
+            "-y", "-f", "concat", "-safe", "0", "-i", listPath,
+            "-af", "loudnorm=I=-19:TP=-2:LRA=11",
+            "-ar", "24000", "-ac", "1", "-b:a", "64k",
+            outE,
+          ], { stdio: "ignore" });
+          fs.unlinkSync(listPath);
+          results.push({ filename: "compare_4.006_E_chirp_spliced_charon.mp3", bytes: fs.statSync(outE).size });
+        } finally {
+          for (const f of segFiles) {
+            if (fs.existsSync(f)) fs.unlinkSync(f);
+          }
+        }
+
+        res.json({ ok: true, count: results.length, samples: results });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        res.status(502).json({ ok: false, error: msg, partial: results });
+      }
+    });
+
+    app.post("/api/tts/pali-batch", async (req, res) => {
+      if (!isLoopbackRequest(req)) {
+        res.status(403).json({ error: "Pāli flashcard batch synthesis is restricted to localhost in dev mode." });
+        return;
+      }
+      const body = (req.body ?? {}) as {
+        termIds?: unknown;
+        langs?: unknown;
+        concurrency?: unknown;
+        paceDelayMs?: unknown;
+        maxGenerate?: unknown;
+      };
+      const allowedLangs: PaliFlashcardLang[] = ["pali", "burm", "eng", "viet"];
+      const langs: PaliFlashcardLang[] = Array.isArray(body.langs)
+        ? body.langs.filter((l): l is PaliFlashcardLang =>
+            typeof l === "string" && allowedLangs.includes(l as PaliFlashcardLang)
+          )
+        : allowedLangs;
+      const filterIds =
+        Array.isArray(body.termIds) && body.termIds.length > 0
+          ? new Set(body.termIds.filter((id): id is string => typeof id === "string"))
+          : null;
+      const concurrency =
+        typeof body.concurrency === "number" && body.concurrency >= 1 && body.concurrency <= 10
+          ? Math.round(body.concurrency)
+          : 2;
+      const paceDelayMs =
+        typeof body.paceDelayMs === "number" && body.paceDelayMs >= 0 && body.paceDelayMs <= 5000
+          ? Math.round(body.paceDelayMs)
+          : 650;
+      const maxGenerate =
+        typeof body.maxGenerate === "number" && body.maxGenerate >= 1
+          ? Math.round(body.maxGenerate)
+          : Infinity;
+
+      const outputDir = path.resolve(ASSETS_ROOT, "pali", "audio");
+      const vietLookup = loadVietPaliLookupMap();
+      const targetTerms = filterIds
+        ? PALI_GLOSSARY.filter((t) => filterIds.has(t.id))
+        : PALI_GLOSSARY;
+
+      const jobs: Array<{ term: (typeof PALI_GLOSSARY)[number]; lang: PaliFlashcardLang }> = [];
+      for (const term of targetTerms) {
+        for (const lang of langs) {
+          jobs.push({ term, lang });
+        }
+      }
+
+      let generated = 0;
+      let skipped = 0;
+      let totalBytes = 0;
+      const errors: string[] = [];
+      let cursor = 0;
+
+      const worker = async () => {
+        while (cursor < jobs.length) {
+          if (generated >= maxGenerate) break;
+          const idx = cursor++;
+          const job = jobs[idx];
+          try {
+            const r = await synthesizePaliFlashcardMp3({
+              term: job.term,
+              lang: job.lang,
+              outputDir,
+              vietLookup,
+            });
+            if (r.status === "generated") {
+              generated += 1;
+              if (paceDelayMs > 0) {
+                await new Promise((resolve) => setTimeout(resolve, paceDelayMs));
+              }
+            } else {
+              skipped += 1;
+            }
+            totalBytes += r.bytes;
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            errors.push(`${job.term.id}_${job.lang}: ${msg}`);
+          }
+        }
+      };
+
+      await Promise.all(Array.from({ length: Math.min(concurrency, jobs.length) }, () => worker()));
+
+      res.json({
+        ok: errors.length === 0,
+        totalJobs: jobs.length,
+        generated,
+        skipped,
+        remainingApprox: Math.max(0, jobs.length - cursor),
+        totalBytes,
+        totalMB: Number((totalBytes / (1024 * 1024)).toFixed(2)),
+        errorCount: errors.length,
+        errors: errors.slice(0, 20),
+      });
     });
 
     app.post("/api/tts/chirp-sample", async (req, res) => {

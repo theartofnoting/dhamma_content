@@ -1528,3 +1528,188 @@ export function findExistingExternalAudioInArchiveJson(params: {
   }
 }
 
+export type PaliFlashcardLang = "pali" | "burm" | "eng" | "viet";
+
+export interface PaliFlashcardInput {
+  id: string;
+  pali: string;
+  burmese: string;
+  englishTerm: string;
+  vietnameseTerm: string;
+  phoneticEn: string;
+  phoneticVi: string;
+  phoneticMy: string;
+}
+
+function normalizeBurmesePhoneticForCloudTts(phoneticMy: string): string {
+  const cleaned = phoneticMy
+    .replace(/·/g, ", ")
+    .replace(/\./g, " ")
+    .trim();
+  if (!cleaned) return "";
+  return cleaned
+    .toLowerCase()
+    .split(/([,\s]+)/)
+    .map((part) => {
+      if (!part || /^[,\s]+$/.test(part)) return part;
+      return part
+        .split("-")
+        .map((syl) => {
+          let s = syl.trim();
+          if (!s) return "";
+          s = s.replace(/^ht/, "t").replace(/^hs/, "s");
+          if (s === "than") s = "thun";
+          s = s.replace(/([^aeiou])i$/, "$1ee").replace(/([^aeiou])u$/, "$1oo");
+          s = s.replace(/eik$/, "ayk");
+          return s;
+        })
+        .filter(Boolean)
+        .join(" ");
+    })
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Generates a compact static MP3 pronunciation clip for a single Pāli flashcard
+ * (`public/assets/pali/audio/<termId>_<lang>.mp3`) via Cloud TTS Chirp 3: HD.
+ * Strictly skips if a valid `.wav` or `.mp3` clip already exists (ADR-016).
+ */
+export async function synthesizePaliFlashcardMp3(params: {
+  term: PaliFlashcardInput;
+  lang: PaliFlashcardLang;
+  outputDir: string;
+  vietLookup?: Map<string, string>;
+  apiKey?: string;
+}): Promise<{ status: "skipped" | "generated"; filename: string; bytes: number }> {
+  const { term, lang, outputDir } = params;
+  fs.mkdirSync(outputDir, { recursive: true });
+
+  const wavFilename = `${term.id}_${lang}.wav`;
+  const mp3Filename = `${term.id}_${lang}.mp3`;
+  const wavPath = path.join(outputDir, wavFilename);
+  const mp3Path = path.join(outputDir, mp3Filename);
+
+  if (fs.existsSync(wavPath) && fs.statSync(wavPath).size > 44) {
+    return { status: "skipped", filename: wavFilename, bytes: fs.statSync(wavPath).size };
+  }
+  if (fs.existsSync(mp3Path) && fs.statSync(mp3Path).size > 44) {
+    return { status: "skipped", filename: mp3Filename, bytes: fs.statSync(mp3Path).size };
+  }
+
+  const apiKey = (params.apiKey ?? process.env.GOOGLE_CLOUD_API_KEY ?? "").trim();
+  if (!apiKey) {
+    throw new Error("Missing GOOGLE_CLOUD_API_KEY for flashcard TTS synthesis.");
+  }
+
+  let languageCode = "en-US";
+  let voiceName = DEFAULT_CHIRP_VOICES.eng;
+  let speakingRate = 0.88;
+  let text = "";
+  let pronunciations: CustomPronunciationEntry[] = [];
+
+  if (lang === "pali") {
+    text = term.pali.trim();
+    speakingRate = 0.84;
+    const ipa = paliToIpa(text);
+    if (ipa) {
+      pronunciations = [
+        {
+          phrase: text,
+          phoneticEncoding: "PHONETIC_ENCODING_IPA",
+          pronunciation: ipa,
+        },
+      ];
+    }
+  } else if (lang === "eng") {
+    text = term.englishTerm.trim() || term.pali.trim();
+    speakingRate = 0.92;
+    pronunciations = extractEnglishPaliPronunciations(text);
+  } else if (lang === "viet") {
+    languageCode = "vi-VN";
+    voiceName = DEFAULT_CHIRP_VOICES.viet;
+    speakingRate = 0.92;
+    const lookup = params.vietLookup ?? loadVietPaliLookupMap();
+    const cleanedVi = term.vietnameseTerm.replace(/\s*\/\s*/g, ", ").trim();
+    text = prepareVietnameseTextForChirp(cleanedVi || term.pali, lookup);
+  } else {
+    // Burmese: Cloud TTS has no native my-MM voice; speak clear Sayadaw romanized phonetics
+    text =
+      normalizeBurmesePhoneticForCloudTts(term.phoneticMy) ||
+      term.phoneticEn ||
+      term.pali;
+    speakingRate = 0.82;
+  }
+
+  const callCloudTtsMp3 = async (usePronunciations: boolean): Promise<Response> => {
+    const input: Record<string, unknown> = { text };
+    if (usePronunciations && languageCode === "en-US" && pronunciations.length > 0) {
+      input.customPronunciations = { pronunciations };
+    }
+    return fetch(CHIRP_TTS_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        input,
+        voice: { languageCode, name: voiceName },
+        audioConfig: {
+          audioEncoding: "MP3",
+          sampleRateHertz: TARGET_SAMPLE_RATE,
+          speakingRate,
+        },
+      }),
+      signal: AbortSignal.timeout(30000),
+    });
+  };
+
+  const callWithRetry = async (usePronunciations: boolean): Promise<Response> => {
+    let lastResp: Response | null = null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const r = await callCloudTtsMp3(usePronunciations);
+      lastResp = r;
+      if (r.status !== 429 && r.status !== 503) {
+        return r;
+      }
+      const waitMs = Math.min(25000, 4000 * (attempt + 1));
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+    }
+    return lastResp!;
+  };
+
+  let resp = await callWithRetry(pronunciations.length > 0);
+  if (!resp.ok && resp.status === 400 && pronunciations.length > 0) {
+    // Fallback cleanly without custom IPA override (or phonetic syllables for Pāli)
+    if (lang === "pali" && term.phoneticEn) {
+      text = term.phoneticEn.replace(/-/g, " ");
+    }
+    resp = await callWithRetry(false);
+  }
+  if (!resp.ok) {
+    const errText = await resp.text();
+    throw new Error(
+      `Flashcard Cloud TTS failed for ${term.id}_${lang} (HTTP ${resp.status}): ${errText.slice(0, 260)}`
+    );
+  }
+
+  const data = (await resp.json()) as { audioContent?: string };
+  if (!data.audioContent) {
+    throw new Error(`Flashcard Cloud TTS returned empty audio for ${term.id}_${lang}.`);
+  }
+
+  const mp3Buf = Buffer.from(data.audioContent, "base64");
+  if (mp3Buf.length <= 44) {
+    throw new Error(`Flashcard Cloud TTS returned tiny audio (${mp3Buf.length} B) for ${term.id}_${lang}.`);
+  }
+
+  const tmpPath = `${mp3Path}.tmp-${process.pid}-${Date.now()}`;
+  fs.writeFileSync(tmpPath, mp3Buf);
+  fs.renameSync(tmpPath, mp3Path);
+
+  return { status: "generated", filename: mp3Filename, bytes: mp3Buf.length };
+}
+
+

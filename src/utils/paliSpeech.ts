@@ -126,6 +126,10 @@ function speakWithBrowserFallback(
 
     const synth = window.speechSynthesis;
     const voices = synth.getVoices();
+    if (voices.length === 0) {
+      resolve(false);
+      return;
+    }
     const utterance = new SpeechSynthesisUtterance();
 
     if (lang === "viet") {
@@ -158,14 +162,23 @@ function speakWithBrowserFallback(
       utterance.rate = 0.8;
     }
 
-    utterance.onend = () => resolve(true);
-    utterance.onerror = () => resolve(false);
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      resolve(ok);
+    };
+    const timer = window.setTimeout(() => finish(false), 6000);
+
+    utterance.onend = () => finish(true);
+    utterance.onerror = () => finish(false);
 
     try {
       synth.cancel();
       synth.speak(utterance);
     } catch {
-      resolve(false);
+      finish(false);
     }
   });
 }
@@ -181,7 +194,7 @@ async function loadAvailablePaliAudioFiles(): Promise<Set<string> | null> {
   if (!availablePaliFilesPromiseMap.promise) {
     // DECISION (ADR-012): Fetch static manifest emitted by Vite/Express once so
     // ungenerated clips jump immediately to free browser speech with zero 404 errors.
-    availablePaliFilesPromiseMap.promise = fetch(
+    const nextPromise = fetch(
       resolvePublicUrl("/pali-audio-manifest.json"),
       { cache: "default" }
     )
@@ -198,6 +211,12 @@ async function loadAvailablePaliAudioFiles(): Promise<Set<string> | null> {
         );
       })
       .catch(() => null);
+    availablePaliFilesPromiseMap.promise = nextPromise;
+    nextPromise.then((result) => {
+      if (result === null && availablePaliFilesPromiseMap.promise === nextPromise) {
+        availablePaliFilesPromiseMap.promise = null;
+      }
+    });
   }
   return availablePaliFilesPromiseMap.promise;
 }
@@ -257,13 +276,16 @@ export async function playPaliPronunciation(
   const candidates: string[] = [];
 
   if (availableFiles === null) {
-    candidates.push(...buildPaliStaticAudioCandidates(term.id, lang, "wav"));
+    candidates.push(
+      ...buildPaliStaticAudioCandidates(term.id, lang, "mp3"),
+      ...buildPaliStaticAudioCandidates(term.id, lang, "wav")
+    );
   } else {
-    if (availableFiles.has(mp3Name)) {
-      candidates.push(...buildPaliStaticAudioCandidates(term.id, lang, "mp3"));
-    }
     if (availableFiles.has(wavName)) {
       candidates.push(...buildPaliStaticAudioCandidates(term.id, lang, "wav"));
+    }
+    if (availableFiles.has(mp3Name)) {
+      candidates.push(...buildPaliStaticAudioCandidates(term.id, lang, "mp3"));
     }
   }
 

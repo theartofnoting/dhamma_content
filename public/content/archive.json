@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-21T13:27:38.497Z",
+  "updatedAt": "2026-12-21T17:01:17.932Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -575,7 +575,9 @@
       "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.009_Naya_Katha_5.4.2026_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.009_Naya_Katha_5.4.2026_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.009_Naya_Katha_5.4.2026_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.009_Naya_Katha_5.4.2026_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.010": {
@@ -592,7 +594,8 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.010_Naya_Katha_21.5.2026_burm.mp3",
-        "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.010_Naya_Katha_21.5.2026_viet.mp3"
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.010_Naya_Katha_21.5.2026_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.010_Naya_Katha_21.5.2026_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.011": {
@@ -609,7 +612,8 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.011_Naya_Katha_24.6.2026_burm.mp3",
-        "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.011_Naya_Katha_24.6.2026_viet.mp3"
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.011_Naya_Katha_24.6.2026_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.011_Naya_Katha_24.6.2026_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.012": {
@@ -626,7 +630,8 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.012_Naya_Katha_29.9.2026_burm.mp3",
-        "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.012_Naya_Katha_29.9.2026_viet.mp3"
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.012_Naya_Katha_29.9.2026_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.012_Naya_Katha_29.9.2026_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.001": {
