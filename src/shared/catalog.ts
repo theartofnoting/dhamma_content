@@ -614,7 +614,14 @@ export function buildCatalogFromEntries(
       lineageMap.set(lineage, discourseMap);
     }
 
-    const meta = parseBaseMetadata(effectiveBaseFilename);
+    // Series 3 text filenames carry the public number, while existing audio
+    // paths and archive metadata use the original three-digit catalog ID.
+    const catalogBaseFilename =
+      normalizedPath.startsWith("public/assets/discourses/text/Aung Thu Kha/") &&
+      /^3\.\d{3}_Ovada_Katha_/i.test(effectiveBaseFilename)
+        ? effectiveBaseFilename.slice(2)
+        : effectiveBaseFilename;
+    const meta = parseBaseMetadata(catalogBaseFilename);
     const groupKey = meta.number
       ? `${sayadaw}::${meta.number}`
       : `${sayadaw}::${effectiveBaseFilename}`;

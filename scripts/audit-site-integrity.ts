@@ -431,7 +431,7 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
     const baseName = path.basename(file);
 
     // Series 3 (001-012): MUST have all 3 languages (burm + eng + viet) via local file or HTTPS externalAudioUrls
-    const series3Match = baseName.match(/^(\d{3})_Ovada_Katha_.*_burm\.txt$/);
+    const series3Match = baseName.match(/^(?:3\.)?(\d{3})_Ovada_Katha_.*_burm\.txt$/);
     if (series3Match) {
       const num = series3Match[1];
       const metaKey = `Aung Thu Kha::Aung Thu Kha::${num}`;
