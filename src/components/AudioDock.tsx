@@ -21,6 +21,12 @@ import {
   buildGoogleDrivePreviewEmbedUrl,
   resolveAudioCrossOrigin,
 } from "../shared/audioCors";
+import {
+  fadeOutTransitionBell,
+  MEDITATION_BELL_CONFIG,
+  playTransitionBell,
+  primeTransitionBell,
+} from "../utils/transitionBell";
 
 export interface ActiveAudioTrack {
   id: string; // "<discourseId>:<lang>"
@@ -87,6 +93,9 @@ export function AudioDock({
   openTrackHint = "Open currently playing discourse",
 }: AudioDockProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const isMutedRef = useRef(false);
+  const needsBlendInRef = useRef(false);
+  const volumeFadeRafRef = useRef<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -121,10 +130,30 @@ export function AudioDock({
       audio.removeAttribute("crossorigin");
     }
 
+    const cancelVolumeFade = () => {
+      if (volumeFadeRafRef.current !== null) {
+        window.cancelAnimationFrame(volumeFadeRafRef.current);
+        volumeFadeRafRef.current = null;
+      }
+    };
+
+    cancelVolumeFade();
     setAudioError(null);
     setCurrentTime(0);
     setDuration(0);
     setIsBuffering(true);
+
+    // Ring one gentle, extended bronze meditation bell right from Track 1 and on every track switch
+    // to softly fill Archive.org loading gaps, then smoothly crossfade as the talk begins.
+    primeTransitionBell();
+    if (!isMutedRef.current) {
+      playTransitionBell({ muted: false });
+      needsBlendInRef.current = true;
+      audio.volume = 0.08;
+    } else {
+      needsBlendInRef.current = false;
+      audio.volume = 1;
+    }
 
     audio.src = track.url;
     audio.playbackRate = playbackRate;
@@ -147,11 +176,27 @@ export function AudioDock({
           ) {
             return;
           }
+          needsBlendInRef.current = false;
+          audio.volume = 1;
           setIsPlaying(false);
           setIsBuffering(false);
         });
     }
+
+    return () => {
+      cancelVolumeFade();
+    };
   }, [track?.id, track?.url, drivePreviewUrl, crossOriginMode, retryNonce]);
+
+  useEffect(() => {
+    return () => {
+      if (volumeFadeRafRef.current !== null) {
+        window.cancelAnimationFrame(volumeFadeRafRef.current);
+        volumeFadeRafRef.current = null;
+      }
+      fadeOutTransitionBell(0.18);
+    };
+  }, []);
 
   useEffect(() => {
     if (!seekRequest || !track) {
@@ -185,8 +230,12 @@ export function AudioDock({
   }, [playbackRate]);
 
   useEffect(() => {
+    isMutedRef.current = isMuted;
     if (audioRef.current) {
       audioRef.current.muted = isMuted;
+    }
+    if (isMuted) {
+      fadeOutTransitionBell(0.18);
     }
   }, [isMuted]);
 
@@ -343,8 +392,10 @@ export function AudioDock({
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
+      primeTransitionBell();
       audio.play().then(() => setIsPlaying(true)).catch(() => {});
     } else {
+      fadeOutTransitionBell(0.2);
       audio.pause();
       setIsPlaying(false);
     }
@@ -396,6 +447,35 @@ export function AudioDock({
           setIsBuffering(false);
           setIsPlaying(true);
           setAudioError(null);
+          fadeOutTransitionBell(MEDITATION_BELL_CONFIG.blendOutSeconds);
+
+          const audio = audioRef.current;
+          if (audio && needsBlendInRef.current) {
+            needsBlendInRef.current = false;
+            if (volumeFadeRafRef.current !== null) {
+              window.cancelAnimationFrame(volumeFadeRafRef.current);
+              volumeFadeRafRef.current = null;
+            }
+            const startVolume = 0.08;
+            const durationMs = 780;
+            const startedAt = performance.now();
+            audio.volume = startVolume;
+            const step = (now: number) => {
+              const t = Math.min(1, (now - startedAt) / durationMs);
+              // Gentle ease-out curve for seamless vocal blend-in
+              const eased = 1 - Math.pow(1 - t, 2.2);
+              audio.volume = startVolume + (1 - startVolume) * eased;
+              if (t < 1) {
+                volumeFadeRafRef.current = window.requestAnimationFrame(step);
+              } else {
+                audio.volume = 1;
+                volumeFadeRafRef.current = null;
+              }
+            };
+            volumeFadeRafRef.current = window.requestAnimationFrame(step);
+          } else if (audio) {
+            audio.volume = 1;
+          }
         }}
         onEnded={() => {
           setIsPlaying(false);
@@ -403,8 +483,17 @@ export function AudioDock({
         }}
         onPause={() => setIsPlaying(false)}
         onError={() => {
+          if (volumeFadeRafRef.current !== null) {
+            window.cancelAnimationFrame(volumeFadeRafRef.current);
+            volumeFadeRafRef.current = null;
+          }
+          needsBlendInRef.current = false;
+          if (audioRef.current) {
+            audioRef.current.volume = 1;
+          }
           setIsPlaying(false);
           setIsBuffering(false);
+          fadeOutTransitionBell(0.2);
           setAudioError(
             errorMessage ||
               "Unable to stream this audio directly in the browser."

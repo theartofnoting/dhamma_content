@@ -47,6 +47,7 @@ import {
   loadAutoPlayPreference,
   saveAutoPlayPreference,
 } from "./utils/audioQueue";
+import { primeTransitionBell } from "./utils/transitionBell";
 import { TopBar } from "./components/TopBar";
 import { HomeOverview } from "./components/HomeOverview";
 import {
@@ -1062,6 +1063,7 @@ export default function App() {
         matchLanguageOnly: true,
       });
 
+      primeTransitionBell();
       setPlaylistQueue(queue);
       setPlaylistIndex(startIndex);
       setSeekRequest(null);
@@ -1077,6 +1079,7 @@ export default function App() {
       const target = queue[safeIndex];
       const nextTrack = buildAudioTrack(target.record, target.lang);
       if (!nextTrack) return;
+      primeTransitionBell();
       setPlaylistQueue(queue);
       setPlaylistIndex(safeIndex);
       setSeekRequest(null);

@@ -178,6 +178,15 @@ export interface UiDictionary {
   autoPlayOffHint: string;
   playFilteredContinuous: string;
   openCurrentDiscourseHint: string;
+  sortLabel: string;
+  sortNumberAsc: string;
+  sortNumberDesc: string;
+  sortDateDesc: string;
+  sortDateAsc: string;
+  sortTitleAsc: string;
+  lineageComingSoon: string;
+  sliderPrev: string;
+  sliderNext: string;
 }
 
 export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
@@ -383,6 +392,15 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     autoPlayOffHint: "Tự động chuyển bài đang tắt — nhấn để bật",
     playFilteredContinuous: "Phát liên tục",
     openCurrentDiscourseHint: "Mở bài pháp thoại đang phát",
+    sortLabel: "Sắp xếp",
+    sortNumberAsc: "Thứ tự bài (1 → 9)",
+    sortNumberDesc: "Thứ tự bài (9 → 1)",
+    sortDateDesc: "Ngày giảng mới nhất",
+    sortDateAsc: "Ngày giảng cũ nhất",
+    sortTitleAsc: "Tên bài (A → Z)",
+    lineageComingSoon: "Đang cập nhật",
+    sliderPrev: "Trượt sang trái",
+    sliderNext: "Trượt sang phải",
   },
   en: {
     brand: "Vipassana Bhavana",
@@ -586,6 +604,15 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     autoPlayOffHint: "Auto-play is off — click to enable",
     playFilteredContinuous: "Play all",
     openCurrentDiscourseHint: "Open currently playing discourse",
+    sortLabel: "Sort",
+    sortNumberAsc: "Order (1 → 9)",
+    sortNumberDesc: "Order (9 → 1)",
+    sortDateDesc: "Newest date first",
+    sortDateAsc: "Oldest date first",
+    sortTitleAsc: "Title (A → Z)",
+    lineageComingSoon: "Updating soon",
+    sliderPrev: "Scroll left",
+    sliderNext: "Scroll right",
   },
   my: {
     brand: "Vipassana Bhavana",
@@ -789,5 +816,14 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     autoPlayOffHint: "အလိုအလျောက် ဆက်ဖွင့်ခြင်း ပိတ်ထားသည် — ဖွင့်ရန် နှိပ်ပါ",
     playFilteredContinuous: "ဆက်တိုက်နားဆင်ရန်",
     openCurrentDiscourseHint: "ဖွင့်နေသော တရားတော်ကို ဖွင့်ကြည့်ရန်",
+    sortLabel: "စီရန်",
+    sortNumberAsc: "အစဉ်လိုက် (၁ → ၉)",
+    sortNumberDesc: "အစဉ်လိုက် (၉ → ၁)",
+    sortDateDesc: "နေ့စွဲအသစ်ဆုံး",
+    sortDateAsc: "နေ့စွဲအဟောင်းဆုံး",
+    sortTitleAsc: "ခေါင်းစဉ် (A → Z)",
+    lineageComingSoon: "မကြာမီ ထည့်သွင်းမည်",
+    sliderPrev: "ဘယ်သို့ရွှေ့ရန်",
+    sliderNext: "ညာသို့ရွှေ့ရန်",
   },
 };

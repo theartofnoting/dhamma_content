@@ -3,12 +3,22 @@ import {
   BookMarked,
   BookOpen,
   Check,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Play,
   Share2,
   Volume2,
 } from "lucide-react";
-import { useMemo, useRef, useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 import lineageBodhiSkyImg from "../assets/images/lineage_bodhi_sky_1796803542077.jpg";
 import lineageLotusMinimalImg from "../assets/images/lineage_lotus_minimal_1796803541643.jpg";
 import lineageStupaMistImg from "../assets/images/lineage_stupa_mist_1796803545097.jpg";
@@ -21,7 +31,6 @@ import type {
 import { resolvePublicUrl } from "../services/catalogClient";
 import { buildTeacherUrlSlug, UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
 import { matchesTaxonomyFilter } from "../shared/taxonomy";
-import type { ShareOutcome } from "../utils/shareDiscourse";
 import {
   pickLocalizedText,
   type ActivityEvent,
@@ -30,6 +39,7 @@ import {
   type SayadawProfile,
 } from "../types/archive";
 import { isSafeHttpUrl } from "../utils/helpers";
+import type { ShareOutcome } from "../utils/shareDiscourse";
 import { getDiscourseDisplayTitle } from "./ArchiveView";
 
 interface LineageSectionProps {
@@ -61,16 +71,12 @@ const DAYLIGHT_LINEAGE_IMAGES = [
   lineageStupaMistImg,
 ];
 
-/**
- * Maps legacy dark monastery placeholder filenames from archive.json to the
- * new bright, serene daylight sanctuary photographs while preserving any custom
- * external or newly uploaded portrait URLs.
- */
 function resolveDaylightPortrait(
   rawImage: string | undefined,
   index: number
 ): string {
-  const fallback = DAYLIGHT_LINEAGE_IMAGES[index % DAYLIGHT_LINEAGE_IMAGES.length];
+  const fallback =
+    DAYLIGHT_LINEAGE_IMAGES[index % DAYLIGHT_LINEAGE_IMAGES.length];
   if (!rawImage || !rawImage.trim()) return fallback;
   if (
     rawImage.includes("sayadaw_vipassana_hall_") ||
@@ -81,6 +87,29 @@ function resolveDaylightPortrait(
     return fallback;
   }
   return resolvePublicUrl(rawImage);
+}
+
+function buildFullSayadawTitle(
+  sayadaw: SayadawProfile,
+  unknownLabel: string
+): string {
+  const displayName =
+    sayadaw.name === UNKNOWN_SAYADAW_KEY ? unknownLabel : sayadaw.name;
+  const hon = (sayadaw.honorific || "").trim();
+  if (!hon || sayadaw.name === UNKNOWN_SAYADAW_KEY) {
+    return displayName;
+  }
+  const honWords = hon.split(/\s+/);
+  const nameWords = displayName.trim().split(/\s+/);
+  const lastHon = honWords[honWords.length - 1]?.toLowerCase();
+  const firstName = nameWords[0]?.toLowerCase();
+  if (lastHon && firstName && lastHon === firstName) {
+    return `${honWords.slice(0, -1).join(" ")} ${displayName}`.trim();
+  }
+  if (displayName.toLowerCase().startsWith(hon.toLowerCase())) {
+    return displayName;
+  }
+  return `${hon} ${displayName}`;
 }
 
 export function LineageSection({
@@ -102,15 +131,26 @@ export function LineageSection({
   onFilterEventsByLineage,
   onFilterFormsByLineage,
 }: LineageSectionProps) {
-  const [selectedLineageId, setSelectedLineageId] = useState<string>("all");
-  const [expandedSayadawId, setExpandedSayadawId] = useState<string | null>(
+  const [selectedSayadawId, setSelectedSayadawId] = useState<string | null>(
     null
   );
   const [shareFeedback, setShareFeedback] = useState<{
     id: string;
     outcome: "shared" | "copied";
   } | null>(null);
+  const [scrollPos, setScrollPos] = useState(0);
+  const [maxScroll, setMaxScroll] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const sliderRef = useRef<HTMLDivElement | null>(null);
   const shareTimerRef = useRef<number | null>(null);
+  const dragStateRef = useRef({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startScrollLeft: 0,
+    didDrag: false,
+  });
 
   const handleShareSayadaw = async (
     sayadawId: string,
@@ -129,7 +169,7 @@ export function LineageSection({
     }, 2200);
   };
 
-  // Merge configured lineages with any additional lineages auto-discovered from public/assets/
+  // Merge configured lineages with any additional lineages auto-discovered from catalog
   const mergedLineages = useMemo(() => {
     const map = new Map<string, LineageProfile>();
     for (const l of lineages) {
@@ -150,17 +190,18 @@ export function LineageSection({
     return Array.from(map.values());
   }, [allDiscourses, lineages]);
 
-  // Merge configured Sayadaws with any auto-discovered speakers (including Unknown)
-  const mergedSayadaws = useMemo(() => {
-    const list: Array<SayadawProfile & { lineageName: string }> = sayadaws.map(
-      (s) => {
+  // Merge configured Sayadaws with any auto-discovered speakers and prioritize teachers with content
+  const visibleEntries = useMemo(() => {
+    const baseList: Array<SayadawProfile & { lineageName: string }> =
+      sayadaws.map((s) => {
         const lin = mergedLineages.find((l) => l.id === s.lineageId);
         return { ...s, lineageName: lin?.name || "" };
-      }
-    );
+      });
 
     const existingKey = new Set(
-      list.map((s) => `${s.lineageName.toLowerCase()}::${s.name.toLowerCase()}`)
+      baseList.map(
+        (s) => `${s.lineageName.toLowerCase()}::${s.name.toLowerCase()}`
+      )
     );
 
     for (const d of allDiscourses) {
@@ -170,7 +211,7 @@ export function LineageSection({
         const matchedLineage = mergedLineages.find(
           (l) => l.name.toLowerCase() === d.lineage.toLowerCase()
         );
-        list.push({
+        baseList.push({
           id: `auto-sayadaw-${key.replace(/[^a-z0-9]+/g, "-")}`,
           lineageId: matchedLineage?.id || "auto",
           lineageName: d.lineage,
@@ -184,515 +225,669 @@ export function LineageSection({
       }
     }
 
-    return list;
-  }, [allDiscourses, dict.sayadawLabel, mergedLineages, sayadaws]);
+    const enriched = baseList.map((sayadaw, originalIdx) => {
+      const matchedDiscourses = allDiscourses.filter(
+        (d) =>
+          d.sayadaw.toLowerCase() === sayadaw.name.toLowerCase() &&
+          (!sayadaw.lineageName ||
+            d.lineage.toLowerCase() === sayadaw.lineageName.toLowerCase())
+      );
+      const matchedPracticeGuides = allPracticeGuides.filter(
+        (g) =>
+          g.sayadaw.toLowerCase() === sayadaw.name.toLowerCase() &&
+          (!sayadaw.lineageName ||
+            g.lineage.toLowerCase() === sayadaw.lineageName.toLowerCase())
+      );
+      const matchedEvents = events.filter((ev) =>
+        matchesTaxonomyFilter({
+          itemLineageId: ev.lineageId,
+          itemSayadawId: ev.sayadawId,
+          itemSayadawName: ev.teacher,
+          selectedLineageId: sayadaw.lineageId || "all",
+          selectedSayadawId: sayadaw.id,
+          lineages,
+          sayadaws,
+        })
+      );
+      const matchedForms = formTabs.filter((ft) =>
+        matchesTaxonomyFilter({
+          itemLineageId: ft.lineageId,
+          itemSayadawId: ft.sayadawId,
+          selectedLineageId: sayadaw.lineageId || "all",
+          selectedSayadawId: sayadaw.id,
+          lineages,
+          sayadaws,
+        })
+      );
+      const audioCount = matchedDiscourses.reduce(
+        (sum, d) =>
+          sum +
+          (["viet", "eng", "burm"] as LanguageKey[]).filter((l) =>
+            Boolean(d.audioFiles[l])
+          ).length,
+        0
+      );
 
-  const visibleSayadaws = useMemo(() => {
-    if (selectedLineageId === "all") return mergedSayadaws;
-    const activeLin = mergedLineages.find((l) => l.id === selectedLineageId);
-    if (!activeLin) return mergedSayadaws;
-    return mergedSayadaws.filter(
-      (s) =>
-        s.lineageId === activeLin.id ||
-        s.lineageName.toLowerCase() === activeLin.name.toLowerCase()
-    );
-  }, [mergedLineages, mergedSayadaws, selectedLineageId]);
+      return {
+        sayadaw,
+        originalIdx,
+        fullTitle: buildFullSayadawTitle(sayadaw, dict.unknownSayadaw),
+        portrait: resolveDaylightPortrait(sayadaw.portraitImage, originalIdx),
+        matchedDiscourses,
+        matchedPracticeGuides,
+        matchedEvents,
+        matchedForms,
+        audioCount,
+      };
+    });
+
+    return enriched.sort((a, b) => {
+      const scoreA =
+        a.matchedDiscourses.length * 10 +
+        a.sayadaw.books.length * 5 +
+        a.matchedPracticeGuides.length * 3;
+      const scoreB =
+        b.matchedDiscourses.length * 10 +
+        b.sayadaw.books.length * 5 +
+        b.matchedPracticeGuides.length * 3;
+      if (scoreA !== scoreB) return scoreB - scoreA;
+      return a.originalIdx - b.originalIdx;
+    });
+  }, [
+    allDiscourses,
+    allPracticeGuides,
+    dict.sayadawLabel,
+    dict.unknownSayadaw,
+    events,
+    formTabs,
+    lineages,
+    mergedLineages,
+    sayadaws,
+  ]);
+
+  const activeEntry = useMemo(() => {
+    if (visibleEntries.length === 0) return null;
+    if (selectedSayadawId) {
+      const found = visibleEntries.find(
+        (e) => e.sayadaw.id === selectedSayadawId
+      );
+      if (found) return found;
+    }
+    return visibleEntries[0];
+  }, [selectedSayadawId, visibleEntries]);
+
+  const syncScrollMetrics = useCallback(() => {
+    const el = sliderRef.current;
+    if (!el) return;
+    const max = Math.max(0, Math.round(el.scrollWidth - el.clientWidth));
+    setMaxScroll(max);
+    setScrollPos(Math.min(max, Math.round(el.scrollLeft)));
+  }, []);
+
+  useEffect(() => {
+    syncScrollMetrics();
+    const timer = window.setTimeout(syncScrollMetrics, 120);
+    window.addEventListener("resize", syncScrollMetrics);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", syncScrollMetrics);
+    };
+  }, [syncScrollMetrics, visibleEntries.length]);
+
+  const scrollSliderBy = (direction: -1 | 1) => {
+    const el = sliderRef.current;
+    if (!el) return;
+    const step = Math.max(250, Math.round(el.clientWidth * 0.65));
+    el.scrollBy({ left: direction * step, behavior: "smooth" });
+  };
+
+  const handleRangeChange = (nextLeft: number) => {
+    const el = sliderRef.current;
+    if (!el) return;
+    el.scrollLeft = nextLeft;
+    setScrollPos(nextLeft);
+  };
+
+  // Mouse click-and-drag support on the horizontal card gallery
+  const handleTrackPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const el = sliderRef.current;
+    if (!el) return;
+    dragStateRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startScrollLeft: el.scrollLeft,
+      didDrag: false,
+    };
+  };
+
+  const handleTrackPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const drag = dragStateRef.current;
+    const el = sliderRef.current;
+    if (!drag.active || !el) return;
+    const dx = e.clientX - drag.startX;
+    if (!drag.didDrag && Math.abs(dx) > 6) {
+      drag.didDrag = true;
+      setIsDragging(true);
+      try {
+        el.setPointerCapture(drag.pointerId);
+      } catch {
+        // Ignore capture failure in non-supporting environments
+      }
+    }
+    if (drag.didDrag) {
+      el.scrollLeft = drag.startScrollLeft - dx;
+      syncScrollMetrics();
+    }
+  };
+
+  const handleTrackPointerEnd = () => {
+    const drag = dragStateRef.current;
+    if (!drag.active) return;
+    const el = sliderRef.current;
+    if (el && drag.didDrag) {
+      try {
+        el.releasePointerCapture(drag.pointerId);
+      } catch {
+        // Ignore release errors
+      }
+    }
+    drag.active = false;
+    setIsDragging(false);
+    // Keep didDrag true for the current click tick, then reset
+    window.setTimeout(() => {
+      dragStateRef.current.didDrag = false;
+    }, 0);
+  };
+
+  const preferredLangOrder: LanguageKey[] =
+    locale === "vi"
+      ? ["viet", "eng", "burm"]
+      : locale === "my"
+        ? ["burm", "eng", "viet"]
+        : ["eng", "viet", "burm"];
+
+  const activeTeacherHref = activeEntry
+    ? resolvePublicUrl(
+        `/teacher/${buildTeacherUrlSlug(activeEntry.sayadaw.name)}`
+      )
+    : "";
+
+  const handleTeacherLinkClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    lineageName: string,
+    sayadawName: string
+  ) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    onFilterBySayadaw(lineageName, sayadawName);
+  };
+
+  const formatCardSummary = (entry: (typeof visibleEntries)[number]) => {
+    const parts: string[] = [];
+    if (entry.matchedDiscourses.length > 0) {
+      parts.push(`${entry.matchedDiscourses.length} ${dict.discoursesUnit}`);
+    }
+    if (entry.audioCount > 0) {
+      parts.push(`${entry.audioCount} ${dict.audioReadyUnit}`);
+    }
+    if (entry.sayadaw.books.length > 0) {
+      parts.push(
+        `${entry.sayadaw.books.length} ${dict.booksLabel.toLowerCase()}`
+      );
+    }
+    return parts.length > 0 ? parts.join(" · ") : dict.lineageComingSoon;
+  };
+
+  const canScrollLeft = scrollPos > 6;
+  const canScrollRight = maxScroll - scrollPos > 6;
 
   return (
     <section
       id="lineage-section"
-      className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-16"
+      className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-10 sm:py-14"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
-        {/* Clean Natural-Case Header */}
-        <div className="max-w-2xl">
-          <h2 className="font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[36px]">
+        {/* Clean, Uncluttered Header — No Redundant Lineage Tab Row */}
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 className="font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[38px]">
             {dict.navLineage}
-          </h2>
-          <p className="mt-2.5 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
-            {dict.lineageSectionSubtitle}
-          </p>
+          </h1>
+          <span className="text-sm tabular-nums text-[var(--text-muted)]">
+            {mergedLineages.length} {dict.lineagesUnit} ·{" "}
+            {visibleEntries.length} {dict.sayadawLabel}
+          </span>
         </div>
 
-        {/* Lineage Filter Tabs */}
-        <div className="mt-7 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedLineageId("all")}
-            className={`min-h-[38px] rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              selectedLineageId === "all"
-                ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        {/* Horizontal Slanted Editorial Card Slider (Pure CSS + Drag + Interactive Slider Bar) */}
+        <div className="relative mt-2">
+          <div
+            ref={sliderRef}
+            onScroll={syncScrollMetrics}
+            onPointerDown={handleTrackPointerDown}
+            onPointerMove={handleTrackPointerMove}
+            onPointerUp={handleTrackPointerEnd}
+            onPointerCancel={handleTrackPointerEnd}
+            className={`flex gap-5 overflow-x-auto px-1 py-8 no-scrollbar select-none ${
+              isDragging
+                ? "cursor-grabbing"
+                : "cursor-grab snap-x snap-mandatory scroll-smooth"
             }`}
           >
-            {dict.allFilter} ({mergedLineages.length})
-          </button>
+            {visibleEntries.map((entry) => {
+              const isSelected = activeEntry?.sayadaw.id === entry.sayadaw.id;
+              const summaryLine = formatCardSummary(entry);
+              const hasContent =
+                entry.matchedDiscourses.length > 0 ||
+                entry.sayadaw.books.length > 0;
 
-          {mergedLineages.map((lin) => {
-            const active = selectedLineageId === lin.id;
-            return (
+              return (
+                <button
+                  key={entry.sayadaw.id}
+                  type="button"
+                  onClick={() => {
+                    if (dragStateRef.current.didDrag) return;
+                    setSelectedSayadawId(entry.sayadaw.id);
+                  }}
+                  aria-pressed={isSelected}
+                  className="group relative w-[216px] shrink-0 snap-start text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] sm:w-[236px] lg:w-[244px]"
+                >
+                  <div
+                    className={`relative h-[304px] w-full origin-center skew-y-[5deg] overflow-hidden rounded-[22px] bg-[var(--bg-surface)] transition-all duration-300 ease-out sm:h-[332px] ${
+                      isSelected
+                        ? "-translate-y-2 ring-2 ring-[var(--accent)] ring-offset-4 ring-offset-[var(--bg-canvas)] shadow-[0_22px_38px_-18px_rgba(20,34,29,0.34)]"
+                        : "shadow-[0_12px_26px_-16px_rgba(20,34,29,0.22)] group-hover:-translate-y-1 group-hover:shadow-[0_18px_32px_-16px_rgba(20,34,29,0.28)]"
+                    }`}
+                  >
+                    <img
+                      src={entry.portrait}
+                      alt={entry.fullTitle}
+                      draggable={false}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full -skew-y-[5deg] scale-[1.18] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.22]"
+                    />
+
+                    {/* Deep editorial bottom scrim for WCAG AA contrast */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1d18]/92 via-[#0d1d18]/38 to-transparent"
+                    />
+
+                    {/* Upright Counter-Skewed Card Typography */}
+                    <div className="absolute inset-x-0 bottom-0 -skew-y-[5deg] px-5 pb-7 pt-10">
+                      <p className="line-clamp-1 text-[11px] font-medium tracking-wide text-white/80">
+                        {entry.sayadaw.lineageName || dict.lineageLabel}
+                      </p>
+                      <h2 className="mt-1 line-clamp-2 font-serif text-[20px] font-medium leading-[1.25] text-white">
+                        {entry.fullTitle}
+                      </h2>
+                      <p
+                        className={`mt-2 text-xs tabular-nums ${
+                          hasContent ? "text-white/90" : "text-white/65"
+                        }`}
+                      >
+                        {summaryLine}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Clear, Prominent Draggable Slider Bar + Bold Prev/Next Buttons */}
+          {maxScroll > 0 && (
+            <div className="mt-1 flex items-center gap-3 pb-4 sm:gap-4">
               <button
-                key={lin.id}
                 type="button"
-                onClick={() => setSelectedLineageId(lin.id)}
-                className={`min-h-[38px] rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                  active
-                    ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
+                onClick={() => scrollSliderBy(-1)}
+                disabled={!canScrollLeft}
+                aria-label={dict.sliderPrev}
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--text-primary)] shadow-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
               >
-                {lin.name}
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
-            );
-          })}
+
+              <input
+                type="range"
+                min={0}
+                max={maxScroll}
+                value={scrollPos}
+                onChange={(e) => handleRangeChange(Number(e.target.value))}
+                aria-label={dict.navLineage}
+                className="lineage-slider h-6 flex-1"
+              />
+
+              <button
+                type="button"
+                onClick={() => scrollSliderBy(1)}
+                disabled={!canScrollRight}
+                aria-label={dict.sliderNext}
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--text-primary)] shadow-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Active Lineage Editorial Note */}
-        {selectedLineageId !== "all" &&
-          (() => {
-            const lin = mergedLineages.find((l) => l.id === selectedLineageId);
-            const desc = lin ? pickLocalizedText(lin.description, locale) : "";
-            if (!desc) return null;
-            return (
-              <p className="mt-5 max-w-3xl text-sm leading-[1.75] text-[var(--text-secondary)]">
-                {desc}
-              </p>
-            );
-          })()}
+        {/* Focused Spotlight Detail Panel — Only Real, Non-Empty Content */}
+        {activeEntry && (
+          <article className="mt-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 p-6 sm:p-8">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+              <div className="max-w-2xl">
+                <p className="text-xs font-medium text-[var(--text-muted)]">
+                  {activeEntry.sayadaw.lineageName || dict.lineageLabel}
+                  {activeEntry.sayadaw.monastery &&
+                    activeEntry.sayadaw.monastery !==
+                      activeEntry.sayadaw.lineageName && (
+                      <> · {activeEntry.sayadaw.monastery}</>
+                    )}
+                </p>
 
-        {/* Bright Serene Sayadaw Cards */}
-        <div className="mt-9 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {visibleSayadaws.map((sayadaw, idx) => {
-            const matchedDiscourses = allDiscourses.filter(
-              (d) =>
-                d.sayadaw.toLowerCase() === sayadaw.name.toLowerCase() &&
-                (!sayadaw.lineageName ||
-                  d.lineage.toLowerCase() === sayadaw.lineageName.toLowerCase())
-            );
-            const matchedPracticeGuides = allPracticeGuides.filter(
-              (g) =>
-                g.sayadaw.toLowerCase() === sayadaw.name.toLowerCase() &&
-                (!sayadaw.lineageName ||
-                  g.lineage.toLowerCase() === sayadaw.lineageName.toLowerCase())
-            );
-            const matchedEvents = events.filter((ev) =>
-              matchesTaxonomyFilter({
-                itemLineageId: ev.lineageId,
-                itemSayadawId: ev.sayadawId,
-                itemSayadawName: ev.teacher,
-                selectedLineageId: sayadaw.lineageId || "all",
-                selectedSayadawId: sayadaw.id,
-                lineages,
-                sayadaws,
-              })
-            );
-            const matchedForms = formTabs.filter((ft) =>
-              matchesTaxonomyFilter({
-                itemLineageId: ft.lineageId,
-                itemSayadawId: ft.sayadawId,
-                selectedLineageId: sayadaw.lineageId || "all",
-                selectedSayadawId: sayadaw.id,
-                lineages,
-                sayadaws,
-              })
-            );
-            const audioItems = matchedDiscourses.flatMap((d) =>
-              (["viet", "eng", "burm"] as LanguageKey[])
-                .filter((lang) => Boolean(d.audioFiles[lang]))
-                .map((lang) => ({ discourse: d, lang }))
-            );
-
-            const isExpanded = expandedSayadawId === sayadaw.id;
-            const displayName =
-              sayadaw.name === UNKNOWN_SAYADAW_KEY
-                ? dict.unknownSayadaw
-                : sayadaw.name;
-            const bioText = pickLocalizedText(sayadaw.bio, locale);
-            const portrait = resolveDaylightPortrait(sayadaw.portraitImage, idx);
-
-            const fullSayadawTitle = (() => {
-              const hon = (sayadaw.honorific || "").trim();
-              if (!hon || sayadaw.name === UNKNOWN_SAYADAW_KEY) {
-                return displayName;
-              }
-              const honWords = hon.split(/\s+/);
-              const nameWords = displayName.trim().split(/\s+/);
-              const lastHon = honWords[honWords.length - 1]?.toLowerCase();
-              const firstName = nameWords[0]?.toLowerCase();
-              if (lastHon && firstName && lastHon === firstName) {
-                return `${honWords.slice(0, -1).join(" ")} ${displayName}`.trim();
-              }
-              if (
-                displayName.toLowerCase().startsWith(hon.toLowerCase())
-              ) {
-                return displayName;
-              }
-              return `${hon} ${displayName}`;
-            })();
-
-            const teacherHref = resolvePublicUrl(
-              `/teacher/${buildTeacherUrlSlug(sayadaw.name)}`
-            );
-
-            const handleTeacherLinkClick = (
-              event: MouseEvent<HTMLAnchorElement>
-            ) => {
-              if (
-                event.metaKey ||
-                event.ctrlKey ||
-                event.shiftKey ||
-                event.altKey ||
-                event.button !== 0
-              ) {
-                return;
-              }
-              event.preventDefault();
-              onFilterBySayadaw(sayadaw.lineageName, sayadaw.name);
-            };
-
-            const cardActionLabel =
-              matchedDiscourses.length > 0
-                ? `${dict.viewAllBySayadaw}: ${fullSayadawTitle}`
-                : `${fullSayadawTitle} — ${dict.booksLabel} · ${dict.audioLabel} · ${dict.articlesLabel}`;
-
-            return (
-              <article
-                key={sayadaw.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] transition-colors hover:border-[var(--border-strong)]"
-              >
-                <div className="grid flex-1 grid-cols-1 sm:grid-cols-12">
-                  {matchedDiscourses.length > 0 ? (
+                <h3 className="mt-1 font-serif text-2xl font-medium text-[var(--text-primary)] sm:text-[28px]">
+                  {activeEntry.matchedDiscourses.length > 0 ? (
                     <a
-                      href={teacherHref}
-                      onClick={handleTeacherLinkClick}
-                      aria-label={cardActionLabel}
-                      title={cardActionLabel}
-                      className="group/photo relative block min-h-[196px] overflow-hidden bg-[var(--bg-surface)] text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] sm:col-span-4"
+                      href={activeTeacherHref}
+                      onClick={(e) =>
+                        handleTeacherLinkClick(
+                          e,
+                          activeEntry.sayadaw.lineageName,
+                          activeEntry.sayadaw.name
+                        )
+                      }
+                      className="transition-colors hover:text-[var(--accent)]"
                     >
-                      <img
-                        src={portrait}
-                        alt={fullSayadawTitle}
-                        referrerPolicy="no-referrer"
-                        className="h-52 w-full object-cover transition-transform duration-300 ease-out group-hover/photo:scale-[1.03] sm:h-full"
-                      />
+                      {activeEntry.fullTitle}
                     </a>
                   ) : (
+                    activeEntry.fullTitle
+                  )}
+                </h3>
+
+                {(() => {
+                  const bioText = pickLocalizedText(
+                    activeEntry.sayadaw.bio,
+                    locale
+                  );
+                  if (!bioText) return null;
+                  return (
+                    <p className="mt-2.5 text-[14.5px] leading-[1.75] text-[var(--text-secondary)]">
+                      {bioText}
+                    </p>
+                  );
+                })()}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {activeEntry.matchedDiscourses.length > 0 && (
+                  <>
+                    <a
+                      href={activeTeacherHref}
+                      onClick={(e) =>
+                        handleTeacherLinkClick(
+                          e,
+                          activeEntry.sayadaw.lineageName,
+                          activeEntry.sayadaw.name
+                        )
+                      }
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
+                    >
+                      <span>
+                        {dict.viewAllBySayadaw} (
+                        {activeEntry.matchedDiscourses.length})
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+
+                    {onShareTeacherPlaylist && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleShareSayadaw(
+                            activeEntry.sayadaw.id,
+                            activeEntry.sayadaw.name,
+                            activeEntry.sayadaw.lineageName
+                          )
+                        }
+                        aria-label={`${dict.shareButton}: ${activeEntry.fullTitle}`}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] whitespace-nowrap"
+                      >
+                        {shareFeedback?.id === activeEntry.sayadaw.id ? (
+                          <>
+                            <Check
+                              className="h-3.5 w-3.5 text-[var(--accent)]"
+                              aria-hidden="true"
+                            />
+                            <span className="text-[var(--accent)]">
+                              {shareFeedback.outcome === "shared"
+                                ? dict.shareShared
+                                : dict.shareCopied}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{dict.shareButton}</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </>
+                )}
+
+                {activeEntry.matchedPracticeGuides.length > 0 &&
+                  onFilterPracticeBySayadaw && (
                     <button
                       type="button"
                       onClick={() =>
-                        setExpandedSayadawId(isExpanded ? null : sayadaw.id)
+                        onFilterPracticeBySayadaw(
+                          activeEntry.sayadaw.lineageName,
+                          activeEntry.sayadaw.name
+                        )
                       }
-                      aria-label={cardActionLabel}
-                      title={cardActionLabel}
-                      className="group/photo relative min-h-[196px] overflow-hidden bg-[var(--bg-surface)] text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] sm:col-span-4"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] whitespace-nowrap"
                     >
-                      <img
-                        src={portrait}
-                        alt={fullSayadawTitle}
-                        referrerPolicy="no-referrer"
-                        className="h-52 w-full object-cover transition-transform duration-300 ease-out group-hover/photo:scale-[1.03] sm:h-full"
-                      />
+                      <span>
+                        {dict.viewPracticeBySayadaw} (
+                        {activeEntry.matchedPracticeGuides.length})
+                      </span>
                     </button>
                   )}
-                  <div className="flex flex-col justify-between p-6 sm:col-span-8">
-                    <div>
-                      <p className="text-xs text-[var(--text-muted)]">
-                        {sayadaw.lineageName || dict.lineageLabel}
-                        {sayadaw.monastery &&
-                          sayadaw.monastery !== sayadaw.lineageName && (
-                            <> · {sayadaw.monastery}</>
-                          )}
-                      </p>
-                      <h3 className="mt-1 font-serif text-2xl font-medium text-[var(--text-primary)]">
-                        {matchedDiscourses.length > 0 ? (
-                          <a
-                            href={teacherHref}
-                            onClick={handleTeacherLinkClick}
-                            className="inline-block text-left transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                          >
-                            {fullSayadawTitle}
-                          </a>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setExpandedSayadawId(isExpanded ? null : sayadaw.id)
-                            }
-                            className="text-left transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                          >
-                            {fullSayadawTitle}
-                          </button>
-                        )}
-                      </h3>
-                      {bioText && (
-                        <p className="mt-2.5 text-sm leading-[1.7] text-[var(--text-secondary)]">
-                          {bioText}
-                        </p>
-                      )}
-                    </div>
 
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4 text-xs">
-                      <div className="flex items-center gap-2.5 text-[var(--text-muted)] tabular-nums">
-                        <span>
-                          {sayadaw.books.length} {dict.booksLabel}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>
-                          {audioItems.length} {dict.audioLabel}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>
-                          {matchedDiscourses.length} {dict.articlesLabel}
-                        </span>
-                      </div>
+                {activeEntry.matchedEvents.length > 0 &&
+                  onFilterEventsByLineage && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onFilterEventsByLineage(
+                          activeEntry.sayadaw.lineageId,
+                          activeEntry.sayadaw.id
+                        )
+                      }
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] whitespace-nowrap"
+                    >
+                      <span>
+                        {dict.viewEventsByLineage} (
+                        {activeEntry.matchedEvents.length})
+                      </span>
+                    </button>
+                  )}
 
-                      <div className="flex flex-wrap items-center gap-3">
-                        <button
-                          type="button"
-                          aria-expanded={isExpanded}
-                          onClick={() =>
-                            setExpandedSayadawId(isExpanded ? null : sayadaw.id)
-                          }
-                          className="font-medium text-[var(--accent)] hover:underline underline-offset-4"
-                        >
-                          {isExpanded
-                            ? dict.hideDetails
-                            : `${dict.booksLabel} · ${dict.audioLabel} · ${dict.articlesLabel}`}
-                        </button>
-                        {matchedDiscourses.length > 0 && (
-                          <>
-                            <a
-                              href={teacherHref}
-                              onClick={handleTeacherLinkClick}
-                              className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+                {activeEntry.matchedForms.length > 0 &&
+                  onFilterFormsByLineage && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onFilterFormsByLineage(
+                          activeEntry.sayadaw.lineageId,
+                          activeEntry.sayadaw.id
+                        )
+                      }
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] whitespace-nowrap"
+                    >
+                      <span>
+                        {dict.viewFormsByLineage} (
+                        {activeEntry.matchedForms.length})
+                      </span>
+                    </button>
+                  )}
+              </div>
+            </div>
+
+            {/* Real Works Only: Representative Discourses and/or Books */}
+            {activeEntry.matchedDiscourses.length > 0 ||
+            activeEntry.sayadaw.books.length > 0 ? (
+              <div
+                className={`mt-6 grid grid-cols-1 gap-6 border-t border-[var(--border-subtle)] pt-6 ${
+                  activeEntry.matchedDiscourses.length > 0 &&
+                  activeEntry.sayadaw.books.length > 0
+                    ? "lg:grid-cols-12"
+                    : ""
+                }`}
+              >
+                {activeEntry.matchedDiscourses.length > 0 && (
+                  <div
+                    className={
+                      activeEntry.sayadaw.books.length > 0 ? "lg:col-span-8" : ""
+                    }
+                  >
+                    <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                      <BookOpen
+                        className="h-3.5 w-3.5 text-[var(--accent)]"
+                        aria-hidden="true"
+                      />
+                      <span>{dict.navDiscourses}</span>
+                    </h4>
+
+                    <ul className="mt-3 divide-y divide-[var(--border-subtle)]/80">
+                      {activeEntry.matchedDiscourses.slice(0, 4).map((d) => {
+                        const { primary } = getDiscourseDisplayTitle(
+                          d,
+                          transcriptCache[d.id],
+                          locale
+                        );
+                        const bestAudioLang = preferredLangOrder.find((l) =>
+                          Boolean(d.audioFiles[l])
+                        );
+                        const isPlayingThis = bestAudioLang
+                          ? activeAudioId === `${d.id}:${bestAudioLang}`
+                          : false;
+
+                        return (
+                          <li
+                            key={d.id}
+                            className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => onOpenDiscourse(d)}
+                              className="flex min-w-0 flex-1 items-baseline gap-3 text-left transition-colors hover:text-[var(--accent)]"
                             >
-                              <span>{dict.viewAllBySayadaw}</span>
-                              <ArrowRight
-                                className="h-3 w-3"
+                              <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)] shrink-0">
+                                {d.number || "—"}
+                              </span>
+                              <span className="line-clamp-1 font-serif text-[15px] text-[var(--text-primary)] hover:text-[var(--accent)]">
+                                {primary}
+                              </span>
+                            </button>
+
+                            {bestAudioLang && (
+                              <button
+                                type="button"
+                                onClick={() => onPlayAudio(d, bestAudioLang)}
+                                aria-label={`${dict.ctaListen}: ${primary}`}
+                                className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-colors ${
+                                  isPlayingThis
+                                    ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                                }`}
+                              >
+                                {isPlayingThis ? (
+                                  <Volume2
+                                    className="h-3 w-3"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <Play
+                                    className="h-3 w-3 text-[var(--accent)]"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <span>
+                                  {bestAudioLang === "burm"
+                                    ? "MY"
+                                    : bestAudioLang === "eng"
+                                      ? "EN"
+                                      : "VI"}
+                                </span>
+                              </button>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+
+                {activeEntry.sayadaw.books.length > 0 && (
+                  <div
+                    className={
+                      activeEntry.matchedDiscourses.length > 0
+                        ? "lg:col-span-4"
+                        : ""
+                    }
+                  >
+                    <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                      <BookMarked
+                        className="h-3.5 w-3.5 text-[var(--accent)]"
+                        aria-hidden="true"
+                      />
+                      <span>{dict.booksLabel}</span>
+                    </h4>
+                    <ul className="mt-3 space-y-2">
+                      {activeEntry.sayadaw.books.map((book) => (
+                        <li key={book.id}>
+                          {isSafeHttpUrl(book.url) ? (
+                            <a
+                              href={book.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent)] hover:underline"
+                            >
+                              <span>{book.title}</span>
+                              <ExternalLink
+                                className="h-3.5 w-3.5 shrink-0"
                                 aria-hidden="true"
                               />
                             </a>
-                            {onShareTeacherPlaylist && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void handleShareSayadaw(
-                                    sayadaw.id,
-                                    sayadaw.name,
-                                    sayadaw.lineageName
-                                  )
-                                }
-                                aria-label={`${dict.shareButton}: ${fullSayadawTitle}`}
-                                title={dict.shareButton}
-                                className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
-                              >
-                                {shareFeedback?.id === sayadaw.id ? (
-                                  <>
-                                    <Check
-                                      className="h-3 w-3 text-[var(--accent)]"
-                                      aria-hidden="true"
-                                    />
-                                    <span className="text-[var(--accent)]">
-                                      {shareFeedback.outcome === "shared"
-                                        ? dict.shareShared
-                                        : dict.shareCopied}
-                                    </span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Share2
-                                      className="h-3 w-3"
-                                      aria-hidden="true"
-                                    />
-                                    <span>{dict.shareButton}</span>
-                                  </>
-                                )}
-                              </button>
-                            )}
-                          </>
-                        )}
-                        {matchedPracticeGuides.length > 0 &&
-                          onFilterPracticeBySayadaw && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                onFilterPracticeBySayadaw(
-                                  sayadaw.lineageName,
-                                  sayadaw.name
-                                )
-                              }
-                              className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
-                            >
-                              <span>
-                                {dict.viewPracticeBySayadaw} (
-                                {matchedPracticeGuides.length})
-                              </span>
-                            </button>
+                          ) : (
+                            <span className="text-sm text-[var(--text-primary)]">
+                              {book.title}
+                            </span>
                           )}
-                        {matchedEvents.length > 0 && onFilterEventsByLineage && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onFilterEventsByLineage(
-                                sayadaw.lineageId,
-                                sayadaw.id
-                              )
-                            }
-                            className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
-                          >
-                            <span>
-                              {dict.viewEventsByLineage} ({matchedEvents.length})
-                            </span>
-                          </button>
-                        )}
-                        {matchedForms.length > 0 && onFilterFormsByLineage && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onFilterFormsByLineage(
-                                sayadaw.lineageId,
-                                sayadaw.id
-                              )
-                            }
-                            className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
-                          >
-                            <span>
-                              {dict.viewFormsByLineage} ({matchedForms.length})
-                            </span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Expanded Dhamma Works: Books · Audio · Articles */}
-                {isExpanded && (
-                  <div className="grid grid-cols-1 gap-6 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 p-6 md:grid-cols-3">
-                    <div>
-                      <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
-                        <BookMarked className="h-3.5 w-3.5 text-[var(--accent)]" />
-                        <span>{dict.booksLabel}</span>
-                      </h4>
-                      {sayadaw.books.length === 0 ? (
-                        <p className="mt-2.5 text-xs text-[var(--text-muted)]">
-                          {dict.noBooksYet}
-                        </p>
-                      ) : (
-                        <ul className="mt-2.5 space-y-2">
-                          {sayadaw.books.map((book) => (
-                            <li key={book.id}>
-                              {isSafeHttpUrl(book.url) ? (
-                                <a
-                                  href={book.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent)] hover:underline"
-                                >
-                                  <span>{book.title}</span>
-                                  <ExternalLink className="h-3 w-3 shrink-0" />
-                                </a>
-                              ) : (
-                                <span className="text-xs text-[var(--text-primary)]">
-                                  {book.title}
-                                </span>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-
-                    <div>
-                      <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
-                        <Volume2 className="h-3.5 w-3.5 text-[var(--accent)]" />
-                        <span>{dict.audioLabel}</span>
-                      </h4>
-                      {audioItems.length === 0 ? (
-                        <p className="mt-2.5 text-xs text-[var(--text-muted)]">
-                          {dict.audioComingSoon}
-                        </p>
-                      ) : (
-                        <ul className="mt-2.5 space-y-2">
-                          {audioItems.slice(0, 6).map(({ discourse, lang }) => {
-                            const playing =
-                              activeAudioId === `${discourse.id}:${lang}`;
-                            const code =
-                              lang === "burm"
-                                ? "MY"
-                                : lang === "eng"
-                                  ? "EN"
-                                  : "VI";
-                            return (
-                              <li key={`${discourse.id}-${lang}`}>
-                                <button
-                                  type="button"
-                                  onClick={() => onPlayAudio(discourse, lang)}
-                                  className={`inline-flex items-center gap-1.5 text-left text-xs transition-colors ${
-                                    playing
-                                      ? "font-semibold text-[var(--accent)]"
-                                      : "text-[var(--text-primary)] hover:text-[var(--accent)]"
-                                  }`}
-                                >
-                                  <Play className="h-3 w-3 shrink-0 text-[var(--accent)]" />
-                                  <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                                    [{code}]
-                                  </span>
-                                  <span className="line-clamp-1">
-                                    {
-                                      getDiscourseDisplayTitle(
-                                        discourse,
-                                        transcriptCache[discourse.id],
-                                        locale
-                                      ).primary
-                                    }
-                                  </span>
-                                </button>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </div>
-
-                    <div>
-                      <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
-                        <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" />
-                        <span>{dict.articlesLabel}</span>
-                      </h4>
-                      {matchedDiscourses.length === 0 ? (
-                        <p className="mt-2.5 text-xs text-[var(--text-muted)]">
-                          {dict.emptyCatalog}
-                        </p>
-                      ) : (
-                        <ul className="mt-2.5 space-y-2">
-                          {matchedDiscourses.slice(0, 6).map((d) => {
-                            const { primary } = getDiscourseDisplayTitle(
-                              d,
-                              transcriptCache[d.id],
-                              locale
-                            );
-                            return (
-                              <li key={d.id}>
-                                <button
-                                  type="button"
-                                  onClick={() => onOpenDiscourse(d)}
-                                  className="text-left text-xs text-[var(--text-primary)] hover:text-[var(--accent)] hover:underline line-clamp-1"
-                                >
-                                  {primary}
-                                </button>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </div>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
-              </article>
-            );
-          })}
-        </div>
+              </div>
+            ) : (
+              <p className="mt-5 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--text-muted)]">
+                {dict.lineageComingSoon}
+              </p>
+            )}
+          </article>
+        )}
       </div>
     </section>
   );

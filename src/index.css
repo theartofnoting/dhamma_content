@@ -109,3 +109,61 @@ input[type="range"].audio-scrubber:hover::-webkit-slider-thumb {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Tactile horizontal slider scrubber for Lineage card gallery */
+input[type="range"].lineage-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: grab;
+}
+
+input[type="range"].lineage-slider:active {
+  cursor: grabbing;
+}
+
+input[type="range"].lineage-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+input[type="range"].lineage-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 64px;
+  height: 12px;
+  margin-top: -3px;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 2px 6px rgba(27, 100, 82, 0.28);
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+input[type="range"].lineage-slider:hover::-webkit-slider-thumb {
+  background: var(--accent-hover);
+  transform: scaleY(1.12);
+}
+
+input[type="range"].lineage-slider::-moz-range-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+input[type="range"].lineage-slider::-moz-range-thumb {
+  width: 64px;
+  height: 12px;
+  border: none;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 2px 6px rgba(27, 100, 82, 0.28);
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+input[type="range"].lineage-slider:hover::-moz-range-thumb {
+  background: var(--accent-hover);
+  transform: scaleY(1.12);
+}

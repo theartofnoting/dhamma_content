@@ -128,3 +128,92 @@ export function matchesAvailabilityFilter(
   if (filter === "audio") return Object.keys(d.audioFiles).length > 0;
   return true;
 }
+
+export type DiscourseSortOption =
+  | "number-asc"
+  | "number-desc"
+  | "date-desc"
+  | "date-asc"
+  | "title-asc";
+
+/**
+ * Parses a DD.MM.YYYY dateRaw string into a UTC epoch timestamp for reliable chronological sorting.
+ * Returns null if missing or invalid.
+ */
+export function parseDateRawTimestamp(dateRaw: string | undefined): number | null {
+  if (!dateRaw) return null;
+  const m = dateRaw.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+  if (!m) return null;
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  const year = Number(m[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const ts = Date.UTC(year, month - 1, day);
+  return Number.isFinite(ts) ? ts : null;
+}
+
+function compareDiscourseNumberNatural(
+  a: Pick<DiscourseRecord, "number" | "baseFilename">,
+  b: Pick<DiscourseRecord, "number" | "baseFilename">
+): number {
+  const parseTuple = (raw: string): [number, number] | null => {
+    const m = raw.trim().match(/^(\d+)(?:\.(\d+))?$/);
+    if (!m) return null;
+    if (m[2] !== undefined) {
+      return [Number(m[1]), Number(m[2])];
+    }
+    return [0, Number(m[1])];
+  };
+  const ta = parseTuple(a.number || "");
+  const tb = parseTuple(b.number || "");
+  if (ta && tb) {
+    if (ta[0] !== tb[0]) return ta[0] - tb[0];
+    if (ta[1] !== tb[1]) return ta[1] - tb[1];
+  }
+  return (a.number || a.baseFilename).localeCompare(
+    b.number || b.baseFilename,
+    undefined,
+    { numeric: true }
+  );
+}
+
+/**
+ * Returns a newly sorted array of discourses according to the selected sort mode.
+ * Undated discourses always settle cleanly after dated entries in chronological modes.
+ */
+export function sortDiscourses(
+  discourses: DiscourseRecord[],
+  sortBy: DiscourseSortOption,
+  getTitle?: (d: DiscourseRecord) => string,
+  locale = "vi"
+): DiscourseRecord[] {
+  const copy = [...discourses];
+  if (sortBy === "number-asc") {
+    return copy.sort(compareDiscourseNumberNatural);
+  }
+  if (sortBy === "number-desc") {
+    return copy.sort((a, b) => compareDiscourseNumberNatural(b, a));
+  }
+  if (sortBy === "date-desc" || sortBy === "date-asc") {
+    const dir = sortBy === "date-desc" ? -1 : 1;
+    return copy.sort((a, b) => {
+      const ta = parseDateRawTimestamp(a.dateRaw);
+      const tb = parseDateRawTimestamp(b.dateRaw);
+      if (ta !== null && tb !== null && ta !== tb) {
+        return (ta - tb) * dir;
+      }
+      if (ta !== null && tb === null) return -1;
+      if (ta === null && tb !== null) return 1;
+      return compareDiscourseNumberNatural(a, b);
+    });
+  }
+  return copy.sort((a, b) => {
+    const titleA = (getTitle ? getTitle(a) : a.slugTitle).trim();
+    const titleB = (getTitle ? getTitle(b) : b.slugTitle).trim();
+    const cmp = titleA.localeCompare(titleB, locale, {
+      sensitivity: "base",
+      numeric: true,
+    });
+    return cmp !== 0 ? cmp : compareDiscourseNumberNatural(a, b);
+  });
+}

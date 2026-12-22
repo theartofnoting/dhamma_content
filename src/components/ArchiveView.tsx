@@ -1,4 +1,5 @@
 import {
+  ArrowUpDown,
   BookOpen,
   Check,
   Heart,
@@ -20,7 +21,9 @@ import { UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
 import {
   matchesAvailabilityFilter,
   matchesDiscourseBaseFilters,
+  sortDiscourses,
   type AvailabilityFilter,
+  type DiscourseSortOption,
 } from "../utils/archiveFilters";
 import { paginateItems } from "../utils/pagination";
 import type { ShareOutcome } from "../utils/shareDiscourse";
@@ -135,6 +138,7 @@ export function ArchiveView({
   isStandalonePage = false,
 }: ArchiveViewProps) {
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortBy, setSortBy] = useState<DiscourseSortOption>("number-asc");
   const [shareFeedback, setShareFeedback] = useState<{
     id: string;
     outcome: "shared" | "copied";
@@ -214,6 +218,17 @@ export function ArchiveView({
     [availabilityFilter, baseMatchedDiscourses]
   );
 
+  const sortedDiscourses = useMemo(
+    () =>
+      sortDiscourses(
+        filteredDiscourses,
+        sortBy,
+        (d) => getDiscourseDisplayTitle(d, transcriptCache[d.id], locale).primary,
+        locale
+      ),
+    [filteredDiscourses, locale, sortBy, transcriptCache]
+  );
+
   const continuousPlayTarget = useMemo(() => {
     const preferredOrder: LanguageKey[] =
       availabilityFilter === "viet"
@@ -229,7 +244,7 @@ export function ArchiveView({
                 : ["eng", "viet", "burm"];
     let playableCount = 0;
     let first: { discourse: DiscourseRecord; lang: LanguageKey } | null = null;
-    for (const d of filteredDiscourses) {
+    for (const d of sortedDiscourses) {
       const lang = preferredOrder.find((l) => Boolean(d.audioFiles[l]));
       if (lang) {
         playableCount++;
@@ -239,16 +254,23 @@ export function ArchiveView({
       }
     }
     return playableCount >= 2 && first ? { ...first, playableCount } : null;
-  }, [availabilityFilter, filteredDiscourses, locale]);
+  }, [availabilityFilter, locale, sortedDiscourses]);
 
-  // Reset to page 1 whenever search or filters change
+  // Reset to page 1 whenever search, filters, or sort order change
   useEffect(() => {
     setCurrentPage(1);
-  }, [query, selectedLineage, selectedSayadaw, selectedTopic, availabilityFilter]);
+  }, [
+    query,
+    selectedLineage,
+    selectedSayadaw,
+    selectedTopic,
+    availabilityFilter,
+    sortBy,
+  ]);
 
   const pagination = useMemo(
-    () => paginateItems(filteredDiscourses, currentPage, pageSize),
-    [currentPage, filteredDiscourses, pageSize]
+    () => paginateItems(sortedDiscourses, currentPage, pageSize),
+    [currentPage, pageSize, sortedDiscourses]
   );
 
   const handlePageChange = (nextPage: number) => {
@@ -264,6 +286,7 @@ export function ArchiveView({
     onSelectSayadaw("all");
     onSelectTopic("all");
     onChangeAvailabilityFilter("all");
+    setSortBy("number-asc");
   };
 
   const langShortLabel = (lang: LanguageKey) =>
@@ -335,9 +358,33 @@ export function ArchiveView({
             )}
           </div>
 
-          {(continuousPlayTarget ||
+          {(allDiscourses.length > 1 ||
+            continuousPlayTarget ||
             (isTeacherPlaylistView && onShareTeacherPlaylist)) && (
             <div className="flex flex-wrap items-center gap-2">
+              {allDiscourses.length > 1 && (
+                <div className="relative">
+                  <ArrowUpDown
+                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]"
+                    aria-hidden="true"
+                  />
+                  <select
+                    aria-label={dict.sortLabel}
+                    title={dict.sortLabel}
+                    value={sortBy}
+                    onChange={(e) =>
+                      setSortBy(e.target.value as DiscourseSortOption)
+                    }
+                    className="min-h-[40px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2 pl-8 pr-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] focus:border-[var(--accent)] focus:outline-none"
+                  >
+                    <option value="number-asc">{dict.sortNumberAsc}</option>
+                    <option value="number-desc">{dict.sortNumberDesc}</option>
+                    <option value="date-desc">{dict.sortDateDesc}</option>
+                    <option value="date-asc">{dict.sortDateAsc}</option>
+                    <option value="title-asc">{dict.sortTitleAsc}</option>
+                  </select>
+                </div>
+              )}
               {isTeacherPlaylistView && onShareTeacherPlaylist && (
                 <button
                   type="button"
@@ -372,7 +419,7 @@ export function ArchiveView({
                     onPlayAudio(
                       continuousPlayTarget.discourse,
                       continuousPlayTarget.lang,
-                      filteredDiscourses
+                      sortedDiscourses
                     )
                   }
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
@@ -385,10 +432,10 @@ export function ArchiveView({
           )}
         </div>
 
-        {/* Clean Single-Row Discovery Toolbar: Search + Lineage, Sayadaw, Language */}
-        <div className="border-b border-[var(--border-subtle)] pb-6">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
-            <div className="relative sm:col-span-2 lg:col-span-5">
+        {/* Unified Single-Row Discovery Bar: Search + Lineage, Sayadaw, Language */}
+        <div className="border-b border-[var(--border-subtle)] pb-5">
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-0 md:divide-x md:divide-[var(--border-subtle)] md:rounded-xl md:border md:border-[var(--border-subtle)] md:bg-[var(--bg-canvas)] md:transition-colors md:focus-within:border-[var(--accent)]">
+            <div className="relative min-w-0 flex-1">
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
                 aria-hidden="true"
@@ -399,11 +446,11 @@ export function ArchiveView({
                 onChange={(e) => onChangeQuery(e.target.value)}
                 placeholder={dict.searchPlaceholder}
                 aria-label={dict.searchPlaceholder}
-                className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 py-2.5 pl-10 pr-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:bg-[var(--bg-canvas)] focus:outline-none"
+                className="min-h-[42px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 py-2 pl-10 pr-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:bg-[var(--bg-canvas)] focus:outline-none md:rounded-none md:border-0 md:bg-transparent md:focus:bg-transparent"
               />
             </div>
 
-            <div className="lg:col-span-3">
+            <div className="grid grid-cols-3 gap-1.5 md:flex md:shrink-0 md:items-center md:gap-0 md:divide-x md:divide-[var(--border-subtle)]">
               <select
                 aria-label={dict.lineageLabel}
                 value={selectedLineage}
@@ -419,7 +466,7 @@ export function ArchiveView({
                     if (!stillValid) onSelectSayadaw("all");
                   }
                 }}
-                className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="min-h-[40px] w-full truncate rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none sm:text-[13px] md:min-h-[42px] md:w-[152px] md:rounded-none md:border-0 md:bg-transparent md:px-3 lg:w-[184px]"
               >
                 <option value="all">{dict.filterAllLineages}</option>
                 {availableLineages.map((lin) => (
@@ -428,14 +475,12 @@ export function ArchiveView({
                   </option>
                 ))}
               </select>
-            </div>
 
-            <div className="lg:col-span-2">
               <select
                 aria-label={dict.sayadawLabel}
                 value={selectedSayadaw}
                 onChange={(e) => onSelectSayadaw(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="min-h-[40px] w-full truncate rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none sm:text-[13px] md:min-h-[42px] md:w-[140px] md:rounded-none md:border-0 md:bg-transparent md:px-3 lg:w-[168px]"
               >
                 <option value="all">{dict.filterAllSayadaws}</option>
                 {availableSayadaws.map((s) => (
@@ -444,9 +489,7 @@ export function ArchiveView({
                   </option>
                 ))}
               </select>
-            </div>
 
-            <div className="lg:col-span-2">
               <select
                 aria-label={dict.filterAllLanguages}
                 value={
@@ -461,7 +504,7 @@ export function ArchiveView({
                     e.target.value as AvailabilityFilter
                   )
                 }
-                className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="min-h-[40px] w-full truncate rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none sm:text-[13px] md:min-h-[42px] md:w-[126px] md:rounded-none md:border-0 md:bg-transparent md:px-3 lg:w-[144px]"
               >
                 <option value="all">{dict.filterAllLanguages}</option>
                 <option value="viet">{dict.langViet}</option>
@@ -614,7 +657,7 @@ export function ArchiveView({
                           key={lang}
                           type="button"
                           onClick={() =>
-                            onPlayAudio(discourse, lang, filteredDiscourses)
+                            onPlayAudio(discourse, lang, sortedDiscourses)
                           }
                           title={`${langFullLabel(lang)}${audio.size > 0 ? ` (${formatFileSize(audio.size)})` : ""}`}
                           className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${

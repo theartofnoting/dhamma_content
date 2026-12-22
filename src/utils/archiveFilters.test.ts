@@ -6,6 +6,8 @@ import {
   extractFilterableTopics,
   matchesAvailabilityFilter,
   matchesDiscourseBaseFilters,
+  parseDateRawTimestamp,
+  sortDiscourses,
 } from "./archiveFilters";
 
 function makeDiscourse(overrides: Partial<DiscourseRecord> = {}): DiscourseRecord {
@@ -131,5 +133,64 @@ test("computeAvailabilityCounts and matchesAvailabilityFilter compute exact live
       selectedTopic: "all",
     }),
     true
+  );
+});
+
+test("parseDateRawTimestamp parses valid DD.MM.YYYY strings and rejects invalid ones", () => {
+  assert.equal(parseDateRawTimestamp("21.9.2024"), Date.UTC(2024, 8, 21));
+  assert.equal(parseDateRawTimestamp("01.12.2023"), Date.UTC(2023, 11, 1));
+  assert.equal(parseDateRawTimestamp(""), null);
+  assert.equal(parseDateRawTimestamp("not-a-date"), null);
+  assert.equal(parseDateRawTimestamp("32.13.2024"), null);
+});
+
+test("sortDiscourses supports number, date (undated last), and title sorting without mutating input", () => {
+  const d1 = makeDiscourse({
+    id: "d1",
+    number: "1.002",
+    dateRaw: "10.03.2024",
+    slugTitle: "Chánh niệm hơi thở",
+  });
+  const d2 = makeDiscourse({
+    id: "d2",
+    number: "1.010",
+    dateRaw: "",
+    slugTitle: "An trú hiện tại",
+  });
+  const d3 = makeDiscourse({
+    id: "d3",
+    number: "1.001",
+    dateRaw: "25.11.2024",
+    slugTitle: "Định tĩnh tâm",
+  });
+
+  const original = [d1, d2, d3];
+
+  assert.deepEqual(
+    sortDiscourses(original, "number-asc").map((d) => d.id),
+    ["d3", "d1", "d2"]
+  );
+  assert.deepEqual(
+    sortDiscourses(original, "number-desc").map((d) => d.id),
+    ["d2", "d1", "d3"]
+  );
+  assert.deepEqual(
+    sortDiscourses(original, "date-desc").map((d) => d.id),
+    ["d3", "d1", "d2"]
+  );
+  assert.deepEqual(
+    sortDiscourses(original, "date-asc").map((d) => d.id),
+    ["d1", "d3", "d2"]
+  );
+  assert.deepEqual(
+    sortDiscourses(original, "title-asc", (d) => d.slugTitle, "vi").map(
+      (d) => d.id
+    ),
+    ["d2", "d1", "d3"]
+  );
+  // Original array must remain unmutated
+  assert.deepEqual(
+    original.map((d) => d.id),
+    ["d1", "d2", "d3"]
   );
 });
