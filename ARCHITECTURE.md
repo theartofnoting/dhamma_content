@@ -206,6 +206,15 @@ Follow these 7 rules on every PR or AI-assisted change:
   3. **Mandatory Remote Reconciliation Rule (`CONTEXT.md` Section 4.8):** Before editing `public/content/archive.json`, always reconcile against `main` so previously migrated external links are never lost.
 - **Consequences:** Missing Burmese, English, or Vietnamese audio tracks on any completed series now fail `npm run audit:site` deterministically before deployment.
 
+### ADR-018: Chirp 3: HD Ellipsis Sanitization & Runtime Hallucination Duration Guard
+- **Date:** 2026-12-21
+- **Context:** Forensic audio inspection of `2.005_Naya_Katha_20.8.2025_viet.mp3` at `3:12–3:40` and `5:19–5:23` revealed multi-second autoregressive gibberish loops (`"cù lúc cha lê..."` for ~20s, `"sao chao chao..."` for ~4s) triggered directly whenever a Cloud TTS Chirp 3: HD chunk started with a raw ellipsis (`...khi tâm an trú...`, `...thì còn có bốn bậc thiền vô sắc...`). A full 92-file transcript scan found leading ellipses across 7 Folder 02 talks and 4 upcoming Folder 01 talks (`1.001`–`1.010`).
+- **Decision:**
+  1. **Root-Cause Preprocessing (`sanitizeEllipsesForChirp` in `src/server/cloudChirpTts.ts`):** Applied unconditionally inside both `prepareVietnameseTextForChirp()` and `prepareEnglishTextForChirp()` without altering `.txt` transcripts on disk. Rejoins `... \n ...` split continuations cleanly, removes leading ellipses at line/quote starts, converts mid-sentence ellipses to `, `, and converts trailing ellipses to `.` — guaranteeing zero `..` or `…` ever reach Chirp 3: HD.
+  2. **Runtime Hallucination Guard (`evaluateChirpChunkDuration` in `generateChirpDiscourseMp3`):** Checks each synthesized 24 kHz PCM chunk against expected duration (~0.070 s/char scaled by `speakingRate`), rejecting cached or newly synthesized chunks that exceed `maxAllowedSec` (babbling loops) or fall below `minAllowedSec` (truncations) and retrying up to 3 attempts while selecting the closest-to-expected candidate.
+  3. **Permanent Rule & Tests:** Locked with unit tests in `src/server/cloudChirpTts.test.ts` and documented in `CONTEXT.md` Section 4.9.
+- **Consequences:** All future Cloud TTS Chirp 3: HD syntheses (both CLI `scripts/generate-chirp-tts.ts` and localhost dev route `/api/tts/chirp-generate`) are permanently protected against ellipsis-induced hallucinations and duration anomalies.
+
 ---
 
 ## 4. Commit Message Convention (For Human & AI Agent Traceability)

@@ -750,6 +750,52 @@ function escapeRegExp(str: string): string {
  *    + `EXTRA_VIET_PALI_READINGS` WITHOUT mutating source `.txt` files.
  * 4. Enhances storytelling rhythm (clean pauses around em-dashes and parentheticals).
  */
+/**
+ * DECISION (ADR-018): Strip/normalize all ellipses (`...`, `..`, `…`) before sending
+ * text to Cloud TTS Chirp 3: HD. Leading ellipses at paragraph/chunk starts trigger
+ * autoregressive babbling hallucinations in Chirp 3: HD (verified on 2.005_viet at
+ * 3:12–3:32 and 5:19–5:23). Never mutates source `.txt` transcripts on disk.
+ */
+export function sanitizeEllipsesForChirp(text: string): string {
+  let out = text;
+
+  // 1. Rejoin sentences artificially split across lines with trailing `...` + leading `...`
+  out = out.replace(
+    /([^\n]*?)\s*(?:\.{2,}|…)+\s*\r?\n+\s*(?:\.{2,}|…)+\s*/g,
+    (_m, before: string) => {
+      const trimmedBefore = before.trimEnd();
+      if (!trimmedBefore) return "";
+      const endsWithJoiner =
+        /[,;:—–-]$/.test(trimmedBefore) ||
+        /\b(?:và|hay|hoặc|mà|nhưng|nên|rồi|thì|and|or|but|so|then)$/iu.test(trimmedBefore);
+      return endsWithJoiner ? `${trimmedBefore} ` : `${trimmedBefore}, `;
+    }
+  );
+
+  // 2. Strip standalone leading ellipses at start of lines or right after opening quotes
+  out = out.replace(/(^|\r?\n)\s*(?:\.{2,}|…)+\s*/g, "$1");
+  out = out.replace(/(["“‘])\s*(?:\.{2,}|…)+\s*/g, "$1");
+
+  // 3. Replace trailing ellipses at end of lines (or before closing quotes) with a clean period
+  out = out.replace(/\s*(?:\.{2,}|…)+(?=\s*(?:["”’])?(?:\r?\n|$))/g, (match, offset, full) => {
+    const prevChar = offset > 0 ? full[offset - 1] : "";
+    return /[.!?,;:—–-]/.test(prevChar) ? "" : ".";
+  });
+
+  // 4. Replace remaining mid-sentence ellipses with a gentle breath comma
+  out = out.replace(/\s*(?:\.{2,}|…)+\s*/g, ", ");
+
+  // 5. Smooth doubled punctuation created around ellipsis boundaries
+  out = out.replace(/,\s*,+/g, ",");
+  out = out.replace(/,\s*([.!?;:])/g, "$1");
+  out = out.replace(/([.!?])\s*,/g, "$1");
+  out = out.replace(/\.{2,}/g, ".");
+  out = out.replace(/…/g, "");
+  out = out.replace(/[ \t]{2,}/g, " ");
+
+  return out;
+}
+
 export function prepareVietnameseTextForChirp(
   rawText: string,
   lookupMap?: Map<string, string>
@@ -817,6 +863,8 @@ export function prepareVietnameseTextForChirp(
   // Em-dashes become gentle storytelling breath commas/pauses
   text = text.replace(/\s*—\s*/g, ", ");
   text = text.replace(/\s*\/\s*/g, ", ");
+  // ADR-018: Remove/normalize all ellipses so Chirp 3: HD never enters babbling loops
+  text = sanitizeEllipsesForChirp(text);
   // Clean doubled punctuation like ", ," or ",."
   text = text.replace(/,\s*,+/g, ",");
   text = text.replace(/,\s*([.!?…;:])/g, "$1");
@@ -852,6 +900,8 @@ export function prepareEnglishTextForChirp(rawText: string): {
   // Storytelling punctuation smoothing: make parentheticals read smoothly
   text = text.replace(/\s*—\s*/g, " — ");
   text = text.replace(/\s*\/\s*/g, " or ");
+  // ADR-018: Remove/normalize all ellipses so Chirp 3: HD never enters babbling loops
+  text = sanitizeEllipsesForChirp(text);
   text = text.replace(/[ \t]{2,}/g, " ");
 
   const cleanText = text
@@ -1327,6 +1377,65 @@ export interface GenerateChirpDiscourseOptions {
   apiKey?: string;
 }
 
+export interface ChunkDurationCheck {
+  durationSec: number;
+  expectedSec: number;
+  maxAllowedSec: number;
+  minAllowedSec: number;
+  isAnomalous: boolean;
+  reason: "ok" | "too_long_hallucination" | "too_short_truncated";
+}
+
+/**
+ * DECISION (ADR-018): Runtime QA guard detecting Chirp 3: HD autoregressive babbling
+ * loops (e.g. +20s gibberish) or truncated chunks by comparing synthesized PCM duration
+ * against expected speaking duration (~0.070 s/char calibrated at 0.92 speaking rate).
+ */
+export function evaluateChirpChunkDuration(params: {
+  charCount: number;
+  pcmByteLength: number;
+  speakingRate: number;
+  sampleRate?: number;
+}): ChunkDurationCheck {
+  const sampleRate = params.sampleRate ?? TARGET_SAMPLE_RATE;
+  const durationSec = Number((params.pcmByteLength / (sampleRate * 2)).toFixed(2));
+  const rateScale = 0.92 / Math.max(params.speakingRate || 0.92, 0.5);
+  const expectedSec = Number((Math.max(params.charCount, 1) * 0.07 * rateScale).toFixed(2));
+  const maxAllowedSec = Number(Math.max(expectedSec * 1.45 + 4.0, 7.5).toFixed(2));
+  const minAllowedSec = Number(
+    (params.charCount >= 60 ? Math.max(expectedSec * 0.42 - 1.5, 0.8) : 0.2).toFixed(2)
+  );
+
+  if (durationSec > maxAllowedSec) {
+    return {
+      durationSec,
+      expectedSec,
+      maxAllowedSec,
+      minAllowedSec,
+      isAnomalous: true,
+      reason: "too_long_hallucination",
+    };
+  }
+  if (durationSec < minAllowedSec) {
+    return {
+      durationSec,
+      expectedSec,
+      maxAllowedSec,
+      minAllowedSec,
+      isAnomalous: true,
+      reason: "too_short_truncated",
+    };
+  }
+  return {
+    durationSec,
+    expectedSec,
+    maxAllowedSec,
+    minAllowedSec,
+    isAnomalous: false,
+    reason: "ok",
+  };
+}
+
 export interface GenerateChirpDiscourseResult {
   outputMp3Path: string;
   lang: ChirpTargetLang;
@@ -1337,6 +1446,8 @@ export interface GenerateChirpDiscourseResult {
   pronunciationCount: number;
   usedCustomPronunciationsChunks: number;
   customPronunciationWarnings: string[];
+  durationAnomalyRetries: number;
+  durationAnomalyWarnings: string[];
   qa: AudioQaMetrics;
 }
 
@@ -1401,6 +1512,8 @@ export async function generateChirpDiscourseMp3(
 
   let usedCustomPronunciationsChunks = 0;
   const customPronunciationWarnings: string[] = [];
+  let durationAnomalyRetries = 0;
+  const durationAnomalyWarnings: string[] = [];
   const wavBuffers: Array<Buffer | null> = new Array(chunks.length).fill(null);
 
   // Bounded concurrency (3) speeds up long discourses ~3.5x while preserving
@@ -1420,29 +1533,72 @@ export async function generateChirpDiscourseMp3(
         : null;
 
       if (cacheFile && fs.existsSync(cacheFile) && fs.statSync(cacheFile).size > 44) {
-        wavBuffers[i] = fs.readFileSync(cacheFile);
-        continue;
+        const cachedWav = fs.readFileSync(cacheFile);
+        const cachedCheck = evaluateChirpChunkDuration({
+          charCount: chunk.text.length,
+          pcmByteLength: extractPcmFromWav(cachedWav).length,
+          speakingRate,
+        });
+        if (!cachedCheck.isAnomalous) {
+          wavBuffers[i] = cachedWav;
+          continue;
+        }
       }
 
       const pronunciations =
         opts.lang === "eng" ? extractEnglishPaliPronunciations(chunk.text, 45) : undefined;
-      const synth = await synthesizeChirpChunkWav({
-        text: chunk.text,
-        lang: opts.lang,
-        voiceName,
-        speakingRate,
-        pronunciations,
-        apiKey: opts.apiKey,
-      });
-      wavBuffers[i] = synth.wavBuffer;
-      if (synth.usedCustomPronunciations) {
+
+      const MAX_QA_ATTEMPTS = 3;
+      let bestSynth: Awaited<ReturnType<typeof synthesizeChirpChunkWav>> | null = null;
+      let bestDelta = Infinity;
+      let lastCheck: ChunkDurationCheck | null = null;
+
+      for (let qaAttempt = 1; qaAttempt <= MAX_QA_ATTEMPTS; qaAttempt += 1) {
+        const synth = await synthesizeChirpChunkWav({
+          text: chunk.text,
+          lang: opts.lang,
+          voiceName,
+          speakingRate,
+          pronunciations,
+          apiKey: opts.apiKey,
+        });
+        const check = evaluateChirpChunkDuration({
+          charCount: chunk.text.length,
+          pcmByteLength: extractPcmFromWav(synth.wavBuffer).length,
+          speakingRate,
+        });
+        const delta = Math.abs(check.durationSec - check.expectedSec);
+        if (delta < bestDelta) {
+          bestDelta = delta;
+          bestSynth = synth;
+          lastCheck = check;
+        }
+        if (!check.isAnomalous) {
+          break;
+        }
+        if (qaAttempt < MAX_QA_ATTEMPTS) {
+          durationAnomalyRetries += 1;
+        }
+      }
+
+      if (!bestSynth) {
+        throw new Error(`Failed to synthesize chunk ${i}`);
+      }
+      if (lastCheck?.isAnomalous) {
+        durationAnomalyWarnings.push(
+          `chunk ${i}: ${lastCheck.reason} (${lastCheck.durationSec}s vs expected ~${lastCheck.expectedSec}s for ${chunk.text.length} chars)`
+        );
+      }
+
+      wavBuffers[i] = bestSynth.wavBuffer;
+      if (bestSynth.usedCustomPronunciations) {
         usedCustomPronunciationsChunks += 1;
       }
-      if (synth.customPronunciationWarning) {
-        customPronunciationWarnings.push(synth.customPronunciationWarning);
+      if (bestSynth.customPronunciationWarning) {
+        customPronunciationWarnings.push(bestSynth.customPronunciationWarning);
       }
       if (cacheFile) {
-        fs.writeFileSync(cacheFile, synth.wavBuffer);
+        fs.writeFileSync(cacheFile, bestSynth.wavBuffer);
       }
     }
   };
@@ -1479,6 +1635,8 @@ export async function generateChirpDiscourseMp3(
     pronunciationCount: totalPronunciations,
     usedCustomPronunciationsChunks,
     customPronunciationWarnings,
+    durationAnomalyRetries,
+    durationAnomalyWarnings,
     qa,
   };
 }

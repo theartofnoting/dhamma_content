@@ -80,6 +80,10 @@ The maintainer has **zero budget for recurring AI API billing**. Every agent MUS
    - **ALWAYS verify all 3 languages (Burmese original `burm` + English `eng` + Vietnamese `viet`) are present and linked** for every completed discourse and practice talk before shipping or pushing.
    - `npm run audit:site` hard-fails if ANY discourse across Series 1, 2, 3, or 4 is missing its Burmese audio (`burm`), OR if ANY completed Series 3 (`001–012`), Series 4 (`4.001–4.012`), or Practice (`001`) entry is missing any of `burm`, `eng`, or `viet`.
    - **Never silently overwrite remote `archive.json` URLs:** Before modifying `public/content/archive.json` from a local workspace, always reconcile against `main`'s `public/content/archive.json` so previously migrated Internet Archive links (e.g., `theartofnoting-aung-thu-kha-burmese`, `theartofnoting-aung-thu-kha-viet`) are never dropped.
+9. **Chirp 3: HD Ellipsis Sanitization & Hallucination Duration Guard (ADR-018):**
+   - **NEVER send raw ellipses (`...`, `..`, `…`) to Google Cloud TTS Chirp 3: HD** (especially leading ellipses at paragraph/chunk starts, which trigger multi-second autoregressive babbling hallucinations).
+   - `prepareVietnameseTextForChirp()` and `prepareEnglishTextForChirp()` in `src/server/cloudChirpTts.ts` MUST ALWAYS run `sanitizeEllipsesForChirp()` (rejoining `... \n ...` continuations seamlessly, stripping leading ellipses, converting mid-sentence ellipses to `, `, and trailing ellipses to `.`) without mutating source `.txt` transcripts.
+   - `generateChirpDiscourseMp3()` MUST ALWAYS validate every synthesized chunk WAV with `evaluateChirpChunkDuration()` and automatically retry anomalous chunks (hallucination loops or truncations) up to 3 attempts before stitching.
 
 ---
 

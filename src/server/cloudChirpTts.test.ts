@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import {
   breakOverlongSentences,
+  evaluateChirpChunkDuration,
   extractEnglishPaliPronunciations,
   extractPcmFromWav,
   findExistingExternalAudioInArchiveJson,
@@ -12,6 +13,7 @@ import {
   prepareEnglishTextForChirp,
   prepareVietnameseTextForChirp,
   resolveDiscourseRecordIdFromAudioPath,
+  sanitizeEllipsesForChirp,
   splitIntoParagraphChunks,
   wrapPcmAsWav,
 } from "./cloudChirpTts.ts";
@@ -163,3 +165,73 @@ test("breakOverlongSentences splits long semicolon/comma sentences safely under 
   }
 });
 
+test("sanitizeEllipsesForChirp eliminates all leading, trailing, continuation, and mid-sentence ellipses (ADR-018)", () => {
+  const input = [
+    "[02:55] nếu là ánh sáng thì chỉ còn ánh sáng ấy, và...",
+    "[03:01] ...khi tâm an trú vững chắc tại đó, ấy gọi là an chỉ định.",
+    "[04:20] ...thì còn có bốn bậc thiền vô sắc.",
+    "[05:50] sơ thiền... à, xin lỗi, thiền chỉ.",
+    "[07:10] Tướng vô thường là trạng thái không bền vững…",
+  ].join("\n\n");
+
+  const viPrepared = prepareVietnameseTextForChirp(input);
+  assert.ok(!/\.{2,}|…/.test(viPrepared), `Found leftover ellipsis in VI: ${viPrepared}`);
+  assert.ok(
+    viPrepared.includes("ánh sáng ấy, và khi tâm an trú vững chắc tại đó"),
+    `Expected seamless join across continuation ellipsis, got: ${viPrepared}`
+  );
+  assert.ok(
+    viPrepared.includes("thì còn có bốn bậc thiền vô sắc."),
+    `Expected clean leading-ellipsis removal, got: ${viPrepared}`
+  );
+  assert.ok(
+    viPrepared.includes("sơ thiền, à, xin lỗi, thiền chỉ."),
+    `Expected mid-sentence ellipsis -> comma, got: ${viPrepared}`
+  );
+  assert.ok(
+    viPrepared.includes("không bền vững."),
+    `Expected trailing Unicode ellipsis -> period, got: ${viPrepared}`
+  );
+
+  // Also verify English pipeline strips all ellipses cleanly
+  const enInput =
+    "Only light remains, and...\n\n...when the mind settles firmly there, it is appanā.\n\n...and four formless jhānas…";
+  const { text: enPrepared } = prepareEnglishTextForChirp(enInput);
+  assert.ok(!/\.{2,}|…/.test(enPrepared), `Found leftover ellipsis in EN: ${enPrepared}`);
+  assert.ok(enPrepared.includes("and when the mind settles firmly there"));
+
+  // Direct helper edge case: opening quote followed by ellipsis
+  const quoted = sanitizeEllipsesForChirp('"...khi tâm lắng xuống..."');
+  assert.ok(!/\.{2,}|…/.test(quoted), `Quoted ellipsis remained: ${quoted}`);
+});
+
+test("evaluateChirpChunkDuration flags hallucination babbling loops and truncated chunks (ADR-018)", () => {
+  const bytesPerSec = 24000 * 2; // 24 kHz mono 16-bit PCM
+
+  // Normal chunk: 420 chars taking ~29s at rate 0.93 -> ok
+  const okCheck = evaluateChirpChunkDuration({
+    charCount: 420,
+    pcmByteLength: 29 * bytesPerSec,
+    speakingRate: 0.93,
+  });
+  assert.equal(okCheck.isAnomalous, false);
+  assert.equal(okCheck.reason, "ok");
+
+  // Hallucination loop (like 2.005_viet chunk 10: 423 chars taking 52s with +23s gibberish) -> flagged
+  const longCheck = evaluateChirpChunkDuration({
+    charCount: 423,
+    pcmByteLength: 52 * bytesPerSec,
+    speakingRate: 0.93,
+  });
+  assert.equal(longCheck.isAnomalous, true);
+  assert.equal(longCheck.reason, "too_long_hallucination");
+
+  // Truncated/silent chunk: 300 chars taking only 2s -> flagged
+  const shortCheck = evaluateChirpChunkDuration({
+    charCount: 300,
+    pcmByteLength: 2 * bytesPerSec,
+    speakingRate: 0.93,
+  });
+  assert.equal(shortCheck.isAnomalous, true);
+  assert.equal(shortCheck.reason, "too_short_truncated");
+});
