@@ -205,6 +205,14 @@ function checkTranscriptPurityAndAlignment(): {
     path.join(ASSETS_DIR, "practice"),
   ];
 
+  const archivePath = path.join(PUBLIC_DIR, "content", "archive.json");
+  const archive = fs.existsSync(archivePath)
+    ? (JSON.parse(fs.readFileSync(archivePath, "utf8")) as {
+        discourseMeta?: Record<string, { externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }>;
+      })
+    : undefined;
+  const pramoteRoot = path.join(ASSETS_DIR, "discourses", "text", "Thai Forest", "Luang Por Pramote");
+
   const allTxtFiles: string[] = [];
   for (const r of textRoots) {
     if (!fs.existsSync(r)) continue;
@@ -237,7 +245,27 @@ function checkTranscriptPurityAndAlignment(): {
   for (const [base, langs] of Array.from(groups.entries()).sort((a, b) =>
     a[0].localeCompare(b[0]),
   )) {
-    const requiredLangs: Array<"burm" | "eng" | "viet"> = ["burm", "eng", "viet"];
+    // This collection has published Vietnamese recordings and single-language
+    // prose transcripts, not three aligned translations. Keep all per-file
+    // hygiene checks, and keep the standard alignment rule for other groups.
+    const pramoteNumber = path.dirname(base) === pramoteRoot
+      ? path.basename(base).match(/^Luang-Por-Pramote_(\d{3})_.+$/)?.[1]
+      : undefined;
+    const pramoteAudio = pramoteNumber
+      ? archive?.discourseMeta?.[`Thai Forest::Luang Por Pramote::${pramoteNumber}`]?.externalAudioUrls
+      : undefined;
+    const vietnameseOnlyPramote = Boolean(
+      langs.viet &&
+      !langs.burm &&
+      !langs.eng &&
+      typeof pramoteAudio?.viet === "string" &&
+      pramoteAudio.viet.startsWith("https://archive.org/download/loi-day-su-ong-pramote-pamojjo-tieng-viet/") &&
+      !pramoteAudio.burm &&
+      !pramoteAudio.eng
+    );
+    const requiredLangs: Array<"burm" | "eng" | "viet"> = vietnameseOnlyPramote
+      ? ["viet"]
+      : ["burm", "eng", "viet"];
     const missing = requiredLangs.filter((l) => !langs[l]);
     if (missing.length > 0) {
       recordError(
@@ -326,7 +354,7 @@ function checkTranscriptPurityAndAlignment(): {
       timestampSeqs[lang] = timestamps;
     }
 
-    if (missing.length === 0) {
+    if (requiredLangs.length === 3 && missing.length === 0) {
       const burmCount = lineCounts.burm;
       const engCount = lineCounts.eng;
       const vietCount = lineCounts.viet;
