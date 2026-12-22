@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-22T08:15:51.460Z",
+  "updatedAt": "2026-12-22T09:18:40.584Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -435,7 +435,9 @@
       "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Ven. Aung Thu Kha",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.010_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.010_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/1.010_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/1.010_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.001": {
