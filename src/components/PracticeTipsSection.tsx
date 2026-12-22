@@ -317,7 +317,6 @@ export function PracticeTipsSection({
             onShareDiscourse={onShareRecord}
             sectionId="practice-guides-section"
             heading={dict.navTips}
-            subtitle={dict.tipsSectionSubtitle}
             unitLabel={dict.practiceGuidesUnit}
             emptyCatalogLabel={dict.practiceEmptyCatalog}
             pageSize={10}
@@ -428,9 +427,6 @@ export function PracticeTipsSection({
             >
               {dict.practiceTabVisuals}
             </h1>
-            <p className="mt-2 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
-              {dict.tipsSectionSubtitle}
-            </p>
           </div>
 
           {/* Unified Filter Bar: Kind + Shared Lineage & Sayadaw */}

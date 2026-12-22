@@ -22,6 +22,10 @@ import {
 import lineageBodhiSkyImg from "../assets/images/lineage_bodhi_sky_1796803542077.jpg";
 import lineageLotusMinimalImg from "../assets/images/lineage_lotus_minimal_1796803541643.jpg";
 import lineageStupaMistImg from "../assets/images/lineage_stupa_mist_1796803545097.jpg";
+import theravadaAlmsBowlImg from "../assets/images/theravada_alms_bowl_1796801786785.jpg";
+import theravadaBodhiMorningImg from "../assets/images/theravada_bodhi_morning_1796801786519.jpg";
+import theravadaForestWalkwayImg from "../assets/images/theravada_forest_walkway_1796801784899.jpg";
+import theravadaPaliStudyImg from "../assets/images/theravada_pali_study_1796801788149.jpg";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import type {
   DiscourseRecord,
@@ -39,6 +43,11 @@ import {
   type SayadawProfile,
 } from "../types/archive";
 import { isSafeHttpUrl } from "../utils/helpers";
+import {
+  assignLineagePortraits,
+  resolveLineageCardAction,
+  type LineageArtworkKey,
+} from "../utils/lineageHelpers";
 import type { ShareOutcome } from "../utils/shareDiscourse";
 import { getDiscourseDisplayTitle } from "./ArchiveView";
 
@@ -65,29 +74,15 @@ interface LineageSectionProps {
   onFilterFormsByLineage?: (lineageId: string, sayadawId: string) => void;
 }
 
-const DAYLIGHT_LINEAGE_IMAGES = [
-  lineageLotusMinimalImg,
-  lineageBodhiSkyImg,
-  lineageStupaMistImg,
-];
-
-function resolveDaylightPortrait(
-  rawImage: string | undefined,
-  index: number
-): string {
-  const fallback =
-    DAYLIGHT_LINEAGE_IMAGES[index % DAYLIGHT_LINEAGE_IMAGES.length];
-  if (!rawImage || !rawImage.trim()) return fallback;
-  if (
-    rawImage.includes("sayadaw_vipassana_hall_") ||
-    rawImage.includes("sayadaw_abhidhamma_manuscript_") ||
-    rawImage.includes("sayadaw_nikaya_scrolls_") ||
-    rawImage.includes("hero_monastery_library_")
-  ) {
-    return fallback;
-  }
-  return resolvePublicUrl(rawImage);
-}
+const DAYLIGHT_LINEAGE_ARTWORK: Record<LineageArtworkKey, string> = {
+  "bodhi-sky": lineageBodhiSkyImg,
+  "forest-walkway": theravadaForestWalkwayImg,
+  "stupa-mist": lineageStupaMistImg,
+  "lotus-minimal": lineageLotusMinimalImg,
+  "alms-bowl": theravadaAlmsBowlImg,
+  "pali-study": theravadaPaliStudyImg,
+  "bodhi-morning": theravadaBodhiMorningImg,
+};
 
 function buildFullSayadawTitle(
   sayadaw: SayadawProfile,
@@ -143,6 +138,7 @@ export function LineageSection({
   const [isDragging, setIsDragging] = useState(false);
 
   const sliderRef = useRef<HTMLDivElement | null>(null);
+  const spotlightRef = useRef<HTMLElement | null>(null);
   const shareTimerRef = useRef<number | null>(null);
   const dragStateRef = useRef({
     active: false,
@@ -225,6 +221,12 @@ export function LineageSection({
       }
     }
 
+    const portraitMap = assignLineagePortraits(
+      baseList,
+      DAYLIGHT_LINEAGE_ARTWORK,
+      resolvePublicUrl
+    );
+
     const enriched = baseList.map((sayadaw, originalIdx) => {
       const matchedDiscourses = allDiscourses.filter(
         (d) =>
@@ -272,7 +274,8 @@ export function LineageSection({
         sayadaw,
         originalIdx,
         fullTitle: buildFullSayadawTitle(sayadaw, dict.unknownSayadaw),
-        portrait: resolveDaylightPortrait(sayadaw.portraitImage, originalIdx),
+        portrait:
+          portraitMap.get(sayadaw.id) ?? DAYLIGHT_LINEAGE_ARTWORK["bodhi-sky"],
         matchedDiscourses,
         matchedPracticeGuides,
         matchedEvents,
@@ -489,56 +492,118 @@ export function LineageSection({
               const hasContent =
                 entry.matchedDiscourses.length > 0 ||
                 entry.sayadaw.books.length > 0;
+              const cardAction = resolveLineageCardAction({
+                discourseCount: entry.matchedDiscourses.length,
+                practiceGuideCount: entry.matchedPracticeGuides.length,
+                hasPracticeHandler: Boolean(onFilterPracticeBySayadaw),
+              });
+              const teacherHref = resolvePublicUrl(
+                `/teacher/${buildTeacherUrlSlug(entry.sayadaw.name)}`
+              );
+
+              const cardInner = (
+                <div
+                  className={`relative h-[304px] w-full origin-center skew-y-[5deg] overflow-hidden rounded-[22px] bg-[var(--bg-surface)] transition-all duration-300 ease-out sm:h-[332px] ${
+                    isSelected
+                      ? "-translate-y-2 ring-2 ring-[var(--accent)] ring-offset-4 ring-offset-[var(--bg-canvas)] shadow-[0_22px_38px_-18px_rgba(20,34,29,0.34)]"
+                      : "shadow-[0_12px_26px_-16px_rgba(20,34,29,0.22)] group-hover:-translate-y-1 group-hover:shadow-[0_18px_32px_-16px_rgba(20,34,29,0.28)]"
+                  }`}
+                >
+                  <img
+                    src={entry.portrait}
+                    alt={entry.fullTitle}
+                    draggable={false}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full -skew-y-[5deg] scale-[1.18] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.22]"
+                  />
+
+                  {/* Deep editorial bottom scrim for WCAG AA contrast */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1d18]/92 via-[#0d1d18]/38 to-transparent"
+                  />
+
+                  {/* Upright Counter-Skewed Card Typography */}
+                  <div className="absolute inset-x-0 bottom-0 -skew-y-[5deg] px-5 pb-7 pt-10">
+                    <p className="line-clamp-1 text-[11px] font-medium tracking-wide text-white/80">
+                      {entry.sayadaw.lineageName || dict.lineageLabel}
+                    </p>
+                    <h2 className="mt-1 line-clamp-2 font-serif text-[20px] font-medium leading-[1.25] text-white">
+                      {entry.fullTitle}
+                    </h2>
+                    <p
+                      className={`mt-2 flex items-center justify-between gap-2 text-xs tabular-nums ${
+                        hasContent ? "text-white/90" : "text-white/65"
+                      }`}
+                    >
+                      <span className="truncate">{summaryLine}</span>
+                      {cardAction !== "scroll-spotlight" && (
+                        <ArrowRight
+                          className="h-3.5 w-3.5 shrink-0 text-white/80 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </p>
+                  </div>
+                </div>
+              );
+
+              if (cardAction === "open-teacher") {
+                return (
+                  <a
+                    key={entry.sayadaw.id}
+                    href={teacherHref}
+                    draggable={false}
+                    onMouseEnter={() => setSelectedSayadawId(entry.sayadaw.id)}
+                    onFocus={() => setSelectedSayadawId(entry.sayadaw.id)}
+                    onClick={(event) => {
+                      if (dragStateRef.current.didDrag) {
+                        event.preventDefault();
+                        return;
+                      }
+                      handleTeacherLinkClick(
+                        event,
+                        entry.sayadaw.lineageName,
+                        entry.sayadaw.name
+                      );
+                    }}
+                    className="group relative block w-[216px] shrink-0 snap-start text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] sm:w-[236px] lg:w-[244px]"
+                  >
+                    {cardInner}
+                  </a>
+                );
+              }
 
               return (
                 <button
                   key={entry.sayadaw.id}
                   type="button"
+                  onMouseEnter={() => setSelectedSayadawId(entry.sayadaw.id)}
+                  onFocus={() => setSelectedSayadawId(entry.sayadaw.id)}
                   onClick={() => {
                     if (dragStateRef.current.didDrag) return;
                     setSelectedSayadawId(entry.sayadaw.id);
+                    if (
+                      cardAction === "open-practice" &&
+                      onFilterPracticeBySayadaw
+                    ) {
+                      onFilterPracticeBySayadaw(
+                        entry.sayadaw.lineageName,
+                        entry.sayadaw.name
+                      );
+                      return;
+                    }
+                    window.requestAnimationFrame(() => {
+                      spotlightRef.current?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start",
+                      });
+                    });
                   }}
                   aria-pressed={isSelected}
                   className="group relative w-[216px] shrink-0 snap-start text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] sm:w-[236px] lg:w-[244px]"
                 >
-                  <div
-                    className={`relative h-[304px] w-full origin-center skew-y-[5deg] overflow-hidden rounded-[22px] bg-[var(--bg-surface)] transition-all duration-300 ease-out sm:h-[332px] ${
-                      isSelected
-                        ? "-translate-y-2 ring-2 ring-[var(--accent)] ring-offset-4 ring-offset-[var(--bg-canvas)] shadow-[0_22px_38px_-18px_rgba(20,34,29,0.34)]"
-                        : "shadow-[0_12px_26px_-16px_rgba(20,34,29,0.22)] group-hover:-translate-y-1 group-hover:shadow-[0_18px_32px_-16px_rgba(20,34,29,0.28)]"
-                    }`}
-                  >
-                    <img
-                      src={entry.portrait}
-                      alt={entry.fullTitle}
-                      draggable={false}
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full -skew-y-[5deg] scale-[1.18] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.22]"
-                    />
-
-                    {/* Deep editorial bottom scrim for WCAG AA contrast */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1d18]/92 via-[#0d1d18]/38 to-transparent"
-                    />
-
-                    {/* Upright Counter-Skewed Card Typography */}
-                    <div className="absolute inset-x-0 bottom-0 -skew-y-[5deg] px-5 pb-7 pt-10">
-                      <p className="line-clamp-1 text-[11px] font-medium tracking-wide text-white/80">
-                        {entry.sayadaw.lineageName || dict.lineageLabel}
-                      </p>
-                      <h2 className="mt-1 line-clamp-2 font-serif text-[20px] font-medium leading-[1.25] text-white">
-                        {entry.fullTitle}
-                      </h2>
-                      <p
-                        className={`mt-2 text-xs tabular-nums ${
-                          hasContent ? "text-white/90" : "text-white/65"
-                        }`}
-                      >
-                        {summaryLine}
-                      </p>
-                    </div>
-                  </div>
+                  {cardInner}
                 </button>
               );
             })}
@@ -582,7 +647,10 @@ export function LineageSection({
 
         {/* Focused Spotlight Detail Panel — Only Real, Non-Empty Content */}
         {activeEntry && (
-          <article className="mt-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 p-6 sm:p-8">
+          <article
+            ref={spotlightRef}
+            className="mt-2 scroll-mt-24 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 p-6 sm:p-8"
+          >
             <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
               <div className="max-w-2xl">
                 <p className="text-xs font-medium text-[var(--text-muted)]">
