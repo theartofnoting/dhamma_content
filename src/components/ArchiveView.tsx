@@ -56,6 +56,10 @@ interface ArchiveViewProps {
   noteIds?: ReadonlySet<string>;
   onToggleFavorite?: (recordId: string) => void;
   onShareDiscourse?: (discourse: DiscourseRecord) => Promise<ShareOutcome>;
+  onShareTeacherPlaylist?: (
+    sayadawName: string,
+    lineageName?: string
+  ) => Promise<ShareOutcome>;
   sectionId?: string;
   heading?: string;
   subtitle?: string;
@@ -121,6 +125,7 @@ export function ArchiveView({
   noteIds,
   onToggleFavorite,
   onShareDiscourse,
+  onShareTeacherPlaylist,
   sectionId = "discourses-section",
   heading,
   subtitle,
@@ -137,17 +142,31 @@ export function ArchiveView({
   const listTopRef = useRef<HTMLDivElement | null>(null);
   const shareTimerRef = useRef<number | null>(null);
 
+  const showShareFeedback = (id: string, outcome: "shared" | "copied") => {
+    if (shareTimerRef.current) {
+      window.clearTimeout(shareTimerRef.current);
+    }
+    setShareFeedback({ id, outcome });
+    shareTimerRef.current = window.setTimeout(() => {
+      setShareFeedback(null);
+    }, 2200);
+  };
+
   const handleShareClick = async (discourse: DiscourseRecord) => {
     if (!onShareDiscourse) return;
     const outcome = await onShareDiscourse(discourse);
     if (outcome === "failed") return;
-    if (shareTimerRef.current) {
-      window.clearTimeout(shareTimerRef.current);
-    }
-    setShareFeedback({ id: discourse.id, outcome });
-    shareTimerRef.current = window.setTimeout(() => {
-      setShareFeedback(null);
-    }, 2200);
+    showShareFeedback(discourse.id, outcome);
+  };
+
+  const handleShareTeacherClick = async () => {
+    if (!onShareTeacherPlaylist || selectedSayadaw === "all") return;
+    const outcome = await onShareTeacherPlaylist(
+      selectedSayadaw,
+      selectedLineage !== "all" ? selectedLineage : undefined
+    );
+    if (outcome === "failed") return;
+    showShareFeedback("__teacher_playlist__", outcome);
   };
   const availableLineages = useMemo(
     () =>
@@ -267,7 +286,19 @@ export function ArchiveView({
         ? d.dateDisplayMy
         : d.dateDisplayEng;
 
-  const effectiveHeading = heading ?? dict.navDiscourses;
+  const isTeacherPlaylistView = !heading && selectedSayadaw !== "all";
+  const effectiveHeading =
+    heading ??
+    (isTeacherPlaylistView ? formatSayadawName(selectedSayadaw) : dict.navDiscourses);
+  const effectiveSubtitle =
+    subtitle ??
+    (isTeacherPlaylistView &&
+    selectedLineage !== "all" &&
+    selectedLineage !== selectedSayadaw
+      ? `${dict.navDiscourses} · ${selectedLineage}`
+      : isTeacherPlaylistView
+        ? dict.navDiscourses
+        : undefined);
   const effectiveUnitLabel = unitLabel ?? dict.discoursesUnit;
   const effectiveEmptyCatalog = emptyCatalogLabel ?? dict.emptyCatalog;
 
@@ -297,29 +328,59 @@ export function ArchiveView({
                 {effectiveUnitLabel}
               </span>
             </div>
-            {subtitle && (
+            {effectiveSubtitle && (
               <p className="mt-2 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
-                {subtitle}
+                {effectiveSubtitle}
               </p>
             )}
           </div>
 
-          {continuousPlayTarget && (
-            <div className="flex items-center">
-              <button
-                type="button"
-                onClick={() =>
-                  onPlayAudio(
-                    continuousPlayTarget.discourse,
-                    continuousPlayTarget.lang,
-                    filteredDiscourses
-                  )
-                }
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
-              >
-                <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{dict.playFilteredContinuous}</span>
-              </button>
+          {(continuousPlayTarget ||
+            (isTeacherPlaylistView && onShareTeacherPlaylist)) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {isTeacherPlaylistView && onShareTeacherPlaylist && (
+                <button
+                  type="button"
+                  onClick={() => void handleShareTeacherClick()}
+                  aria-label={`${dict.shareButton}: ${effectiveHeading}`}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] whitespace-nowrap"
+                >
+                  {shareFeedback?.id === "__teacher_playlist__" ? (
+                    <>
+                      <Check
+                        className="h-3.5 w-3.5 text-[var(--accent)]"
+                        aria-hidden="true"
+                      />
+                      <span className="text-[var(--accent)]">
+                        {shareFeedback.outcome === "shared"
+                          ? dict.shareShared
+                          : dict.shareCopied}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{dict.shareButton}</span>
+                    </>
+                  )}
+                </button>
+              )}
+              {continuousPlayTarget && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onPlayAudio(
+                      continuousPlayTarget.discourse,
+                      continuousPlayTarget.lang,
+                      filteredDiscourses
+                    )
+                  }
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
+                >
+                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{dict.playFilteredContinuous}</span>
+                </button>
+              )}
             </div>
           )}
         </div>

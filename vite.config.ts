@@ -5,6 +5,7 @@ import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 import {
   buildCatalogFromEntries,
+  buildTeacherUrlSlug,
   encodeAssetPath,
   materializeDiscoursesWithMeta,
   type DiscourseMetaLike,
@@ -126,18 +127,36 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
       // Read archive.json overrides so titles, slugs, lineages, externalAudioUrls, and descriptions stay accurate
       let discourseMetaMap: Record<string, DiscourseMetaLike> = {};
       let practiceMetaMap: Record<string, DiscourseMetaLike> = {};
+      let archiveLineages: Array<{ id: string; name: string }> = [];
+      let archiveSayadaws: Array<{
+        id: string;
+        lineageId?: string;
+        name: string;
+        bio?: { vi?: string; en?: string; my?: string };
+      }> = [];
       const archivePath = path.join(publicDir, 'content', 'archive.json');
       if (fs.existsSync(archivePath)) {
         try {
           const parsed = JSON.parse(fs.readFileSync(archivePath, 'utf-8')) as {
             discourseMeta?: Record<string, DiscourseMetaLike>;
             practiceMeta?: Record<string, DiscourseMetaLike>;
+            lineages?: Array<{ id: string; name: string }>;
+            sayadaws?: Array<{
+              id: string;
+              lineageId?: string;
+              name: string;
+              bio?: { vi?: string; en?: string; my?: string };
+            }>;
           };
           discourseMetaMap = parsed.discourseMeta ?? {};
           practiceMetaMap = parsed.practiceMeta ?? {};
+          archiveLineages = parsed.lineages ?? [];
+          archiveSayadaws = parsed.sayadaws ?? [];
         } catch {
           discourseMetaMap = {};
           practiceMetaMap = {};
+          archiveLineages = [];
+          archiveSayadaws = [];
         }
       }
 
@@ -212,7 +231,13 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
       );
 
       // 2. Collect merged discourses & practice guides with real transcript summaries
-      const discourseLinks: Array<{ path: string; title: string; summary: string }> = [];
+      const discourseLinks: Array<{
+        path: string;
+        title: string;
+        summary: string;
+        sayadaw: string;
+        lineage: string;
+      }> = [];
       const practiceLinks: Array<{ path: string; title: string; summary: string }> = [];
       const itemRoutes: StaticSeoRouteSpec[] = [];
 
@@ -337,7 +362,13 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             },
           });
 
-          const linkItem = { path: routePath, title: displayTitle, summary: description };
+          const linkItem = {
+            path: routePath,
+            title: displayTitle,
+            summary: description,
+            sayadaw: merged.sayadaw,
+            lineage: merged.lineage,
+          };
           if (isPractice) {
             practiceLinks.push(linkItem);
           } else {
@@ -365,6 +396,86 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
               )
               .join('')}</ul>`
           : '';
+
+      // Collect dedicated `/teacher/<slug>` playlist routes for every Sayadaw
+      const teacherMap = new Map<
+        string,
+        {
+          slug: string;
+          name: string;
+          lineageName: string;
+          bio: string;
+        }
+      >();
+      for (const s of archiveSayadaws) {
+        if (!s.name?.trim()) continue;
+        const slug = buildTeacherUrlSlug(s.name);
+        const lineageName =
+          archiveLineages.find((l) => l.id === s.lineageId)?.name || '';
+        const bio = s.bio?.vi?.trim() || s.bio?.en?.trim() || '';
+        if (!teacherMap.has(slug)) {
+          teacherMap.set(slug, {
+            slug,
+            name: s.name.trim(),
+            lineageName,
+            bio,
+          });
+        }
+      }
+      for (const d of materializedDiscourses) {
+        if (!d.sayadaw?.trim() || d.sayadaw === 'Unknown') continue;
+        const slug = buildTeacherUrlSlug(d.sayadaw);
+        if (!teacherMap.has(slug)) {
+          teacherMap.set(slug, {
+            slug,
+            name: d.sayadaw.trim(),
+            lineageName: d.lineage || '',
+            bio: '',
+          });
+        }
+      }
+
+      const teacherLinks: Array<{ path: string; title: string }> = [];
+      const teacherRoutes: StaticSeoRouteSpec[] = [];
+      for (const teacher of teacherMap.values()) {
+        const routePath = `/teacher/${teacher.slug}`;
+        const talks = discourseLinks.filter(
+          (item) => buildTeacherUrlSlug(item.sayadaw) === teacher.slug
+        );
+        const description =
+          teacher.bio ||
+          `Danh sách pháp thoại của ${teacher.name}${
+            teacher.lineageName ? ` (${teacher.lineageName})` : ''
+          } tại Vipassana Bhavana.`;
+        teacherLinks.push({
+          path: routePath,
+          title: teacher.lineageName
+            ? `${teacher.name} (${teacher.lineageName})`
+            : teacher.name,
+        });
+        teacherRoutes.push({
+          path: routePath,
+          title: `${teacher.name} — Pháp thoại — Vipassana Bhavana`,
+          description,
+          keywords: [
+            ...BASE_SEO_KEYWORDS,
+            teacher.name,
+            ...(teacher.lineageName ? [teacher.lineageName] : []),
+          ],
+          priority: '0.8',
+          changefreq: 'weekly',
+          robots: 'index, follow',
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>${escapeHtml(teacher.name)}</h1>${teacher.lineageName ? `<p>${escapeHtml(teacher.lineageName)}</p>` : ''}${teacher.bio ? `<p>${escapeHtml(teacher.bio)}</p>` : ''}${listHtml(talks)}</main>`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: `${teacher.name} — Pháp thoại — Vipassana Bhavana`,
+            description,
+            url: buildCanonicalUrl(siteBase, routePath),
+            inLanguage: ['vi', 'en', 'my'],
+          },
+        });
+      }
 
       const sectionRoutes: StaticSeoRouteSpec[] = [
         {
@@ -415,7 +526,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           priority: '0.8',
           changefreq: 'monthly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Dòng thiền &amp; Chư vị Thiền sư</h1><p>Truyền thừa giáo pháp và hồ sơ các dòng thiền Minh Sát tại Vipassana Bhavana.</p></main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Dòng thiền &amp; Chư vị Thiền sư</h1><p>Truyền thừa giáo pháp và hồ sơ các dòng thiền Minh Sát tại Vipassana Bhavana.</p>${listHtml(teacherLinks)}</main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
@@ -582,7 +693,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         },
       ];
 
-      const allRoutes = [...sectionRoutes, ...itemRoutes];
+      const allRoutes = [...sectionRoutes, ...teacherRoutes, ...itemRoutes];
       const today = new Date().toISOString().slice(0, 10);
 
       // 3. Emit real static HTTP-200 HTML pages for every route

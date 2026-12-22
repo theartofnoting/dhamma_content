@@ -1,16 +1,24 @@
 import type { DiscourseRecord } from "../data/lectures";
+import { buildTeacherUrlSlug } from "../shared/catalog";
 import { buildCanonicalUrl } from "../shared/seoBuild";
 
 export type ShareOutcome = "shared" | "copied" | "failed";
 
+function getCurrentOrigin(): string {
+  return typeof window !== "undefined" && window.location?.origin
+    ? window.location.origin
+    : "https://theartofnoting.com";
+}
+
 export function buildRecordShareUrl(record: DiscourseRecord): string {
   const prefix = record.collection === "practice" ? "practice" : "discourse";
   const path = `/${prefix}/${record.urlSlug}`;
-  const origin =
-    typeof window !== "undefined" && window.location?.origin
-      ? window.location.origin
-      : "https://theartofnoting.com";
-  return buildCanonicalUrl(origin, path);
+  return buildCanonicalUrl(getCurrentOrigin(), path);
+}
+
+export function buildTeacherShareUrl(sayadawName: string): string {
+  const slug = buildTeacherUrlSlug(sayadawName);
+  return buildCanonicalUrl(getCurrentOrigin(), `/teacher/${slug}`);
 }
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -40,21 +48,17 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
   }
 }
 
-export async function shareDiscourseRecord(params: {
-  record: DiscourseRecord;
+async function shareOrCopyUrl(params: {
   title: string;
-  sayadaw?: string;
+  text: string;
+  url: string;
 }): Promise<ShareOutcome> {
-  const { record, title, sayadaw } = params;
-  const url = buildRecordShareUrl(record);
-  const shareText = sayadaw ? `${title} — ${sayadaw}` : title;
-
   if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
     try {
       await navigator.share({
-        title,
-        text: shareText,
-        url,
+        title: params.title,
+        text: params.text,
+        url: params.url,
       });
       return "shared";
     } catch (err) {
@@ -66,6 +70,32 @@ export async function shareDiscourseRecord(params: {
     }
   }
 
-  const copied = await copyTextToClipboard(url);
+  const copied = await copyTextToClipboard(params.url);
   return copied ? "copied" : "failed";
+}
+
+export async function shareDiscourseRecord(params: {
+  record: DiscourseRecord;
+  title: string;
+  sayadaw?: string;
+}): Promise<ShareOutcome> {
+  const { record, title, sayadaw } = params;
+  const url = buildRecordShareUrl(record);
+  const shareText = sayadaw ? `${title} — ${sayadaw}` : title;
+  return shareOrCopyUrl({ title, text: shareText, url });
+}
+
+export async function shareTeacherPlaylist(params: {
+  sayadawName: string;
+  lineageName?: string;
+  title?: string;
+}): Promise<ShareOutcome> {
+  const { sayadawName, lineageName, title } = params;
+  const url = buildTeacherShareUrl(sayadawName);
+  const resolvedTitle = title || sayadawName;
+  const shareText =
+    lineageName && lineageName !== sayadawName
+      ? `${resolvedTitle} · ${lineageName}`
+      : resolvedTitle;
+  return shareOrCopyUrl({ title: resolvedTitle, text: shareText, url });
 }

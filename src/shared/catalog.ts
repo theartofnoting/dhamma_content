@@ -175,6 +175,75 @@ export function findDiscourseByUrlParam(
 }
 
 /**
+ * Builds the clean, shareable URL slug for a Sayadaw / Teacher playlist route (`/teacher/<slug>`).
+ * Examples:
+ * - "Luang Por Pramote" -> "luang-por-pramote"
+ * - "Ven. Thantitharra" -> "ven-thantitharra"
+ * - "Ven. Aung Thu Kha" -> "ven-aung-thu-kha"
+ */
+export function buildTeacherUrlSlug(sayadawName: string): string {
+  return slugifyUrlPart(sayadawName) || "teacher";
+}
+
+export interface ResolvedTeacherRoute {
+  sayadawName: string;
+  lineageName: string;
+  slug: string;
+}
+
+/**
+ * Resolves `/teacher/<slug>` against configured sayadaws (by canonical name slug or legacy ID)
+ * and falls back to speakers discovered across discourses.
+ */
+export function resolveTeacherBySlug(
+  rawSlug: string,
+  sayadaws: Array<{ id: string; name: string; lineageId?: string }>,
+  lineages: Array<{ id: string; name: string }>,
+  discourses: Array<Pick<DiscourseRecord, "lineage" | "sayadaw">>
+): ResolvedTeacherRoute | null {
+  const trimmed = rawSlug.trim().replace(/^\/+|\/+$/g, "");
+  if (!trimmed) return null;
+
+  const decoded = safeDecodeURIComponent(trimmed).trim().replace(/^\/+|\/+$/g, "");
+  const normalized = slugifyUrlPart(decoded);
+  const lowerDecoded = decoded.toLowerCase();
+  if (!normalized && !lowerDecoded) return null;
+
+  const matchedProfile = sayadaws.find(
+    (s) =>
+      (normalized && buildTeacherUrlSlug(s.name) === normalized) ||
+      s.id.toLowerCase() === lowerDecoded
+  );
+  if (matchedProfile) {
+    const lineageFromProfile = matchedProfile.lineageId
+      ? lineages.find((l) => l.id === matchedProfile.lineageId)?.name || ""
+      : "";
+    const lineageFromDiscourse =
+      discourses.find(
+        (d) => d.sayadaw.toLowerCase() === matchedProfile.name.toLowerCase()
+      )?.lineage || "";
+    return {
+      sayadawName: matchedProfile.name,
+      lineageName: lineageFromProfile || lineageFromDiscourse,
+      slug: buildTeacherUrlSlug(matchedProfile.name),
+    };
+  }
+
+  const matchedDiscourse = discourses.find(
+    (d) => normalized && buildTeacherUrlSlug(d.sayadaw) === normalized
+  );
+  if (matchedDiscourse) {
+    return {
+      sayadawName: matchedDiscourse.sayadaw,
+      lineageName: matchedDiscourse.lineage,
+      slug: buildTeacherUrlSlug(matchedDiscourse.sayadaw),
+    };
+  }
+
+  return null;
+}
+
+/**
  * Sanitizes a single path segment (Lineage name, Sayadaw name, or filename stem)
  * so it can never introduce directory traversal or unsafe characters.
  */

@@ -16,8 +16,10 @@ import {
 } from "./services/catalogClient";
 import { resetGitHubAdminCaches } from "./services/githubAdmin";
 import {
+  buildTeacherUrlSlug,
   findDiscourseByUrlParam,
   materializeDiscoursesWithMeta,
+  resolveTeacherBySlug,
 } from "./shared/catalog";
 import type {
   AdminSession,
@@ -35,7 +37,10 @@ import {
   upsertMeditatorNote,
   type MeditatorLibraryState,
 } from "./utils/meditatorLibrary";
-import { shareDiscourseRecord } from "./utils/shareDiscourse";
+import {
+  shareDiscourseRecord,
+  shareTeacherPlaylist,
+} from "./utils/shareDiscourse";
 import {
   buildAutoPlayQueue,
   getNextQueueIndex,
@@ -145,7 +150,10 @@ export default function App() {
   const [formsLineageIdFilter, setFormsLineageIdFilter] = useState("all");
   const [formsSayadawIdFilter, setFormsSayadawIdFilter] = useState("all");
 
-  // Active reader refs (clean slugs or legacy IDs)
+  // Active reader & teacher playlist refs (clean slugs or legacy IDs)
+  const [activeTeacherSlug, setActiveTeacherSlug] = useState<string | null>(
+    null
+  );
   const [activeDiscourseRef, setActiveDiscourseRef] = useState<string | null>(
     null
   );
@@ -417,6 +425,17 @@ export default function App() {
         setViewMode("proofread");
         return;
       }
+      if (relPath.startsWith("teacher/")) {
+        const rawSlug = relPath.slice("teacher/".length).replace(/^\/+|\/+$/g, "");
+        if (rawSlug) {
+          setActiveTeacherSlug(rawSlug);
+          setActiveDiscourseRef(null);
+          setActivePracticeRef(null);
+          setActivePage("discourses");
+          setViewMode("public");
+          return;
+        }
+      }
       if (relPath.startsWith("discourse/")) {
         const ref = relPath.slice("discourse/".length);
         if (ref) {
@@ -436,16 +455,19 @@ export default function App() {
         }
       }
       if (relPath === "practice") {
+        setActiveTeacherSlug(null);
         setViewMode("public");
         setActivePage("tips");
         return;
       }
       if (relPath === "playlist") {
+        setActiveTeacherSlug(null);
         setViewMode("public");
         setActivePage("favorites");
         return;
       }
       if (relPath === "redistribution-policy") {
+        setActiveTeacherSlug(null);
         setViewMode("public");
         setActivePage("redistribution-policy");
         return;
@@ -453,6 +475,29 @@ export default function App() {
       if (validSections.includes(relPath as PublicSectionId)) {
         const sec = relPath as PublicSectionId;
         setViewMode("public");
+        if (sec === "discourses") {
+          const params = new URLSearchParams(window.location.search);
+          const sayadawParam = params.get("sayadaw")?.trim() || "";
+          const lineageParam = params.get("lineage")?.trim() || "";
+          if (sayadawParam) {
+            const teacherSlug = buildTeacherUrlSlug(sayadawParam);
+            setActiveTeacherSlug(teacherSlug);
+            setSelectedSayadawFilter(sayadawParam);
+            setSelectedLineageFilter(lineageParam || "all");
+            window.history.replaceState(
+              null,
+              "",
+              resolvePublicUrl(`/teacher/${teacherSlug}`)
+            );
+          } else {
+            setActiveTeacherSlug(null);
+            setSelectedSayadawFilter("all");
+            setSelectedLineageFilter(lineageParam || "all");
+          }
+          setActivePage("discourses");
+          return;
+        }
+        setActiveTeacherSlug(null);
         if (sec === "events" || sec === "forms") {
           setActiveUtilityTab(sec);
           setActivePage("utilities");
@@ -492,6 +537,22 @@ export default function App() {
         );
         return;
       }
+      if (hash.startsWith("teacher/")) {
+        const rawSlug = hash.slice("teacher/".length).replace(/^\/+|\/+$/g, "");
+        if (rawSlug) {
+          setActiveTeacherSlug(rawSlug);
+          setActiveDiscourseRef(null);
+          setActivePracticeRef(null);
+          setActivePage("discourses");
+          setViewMode("public");
+          window.history.replaceState(
+            null,
+            "",
+            resolvePublicUrl(`/teacher/${rawSlug}`)
+          );
+          return;
+        }
+      }
       if (hash.startsWith("discourse/")) {
         const ref = hash.slice("discourse/".length);
         if (ref) {
@@ -521,18 +582,21 @@ export default function App() {
         return;
       }
       if (hash === "practice") {
+        setActiveTeacherSlug(null);
         setViewMode("public");
         setActivePage("tips");
         window.history.replaceState(null, "", resolvePublicUrl("/tips"));
         return;
       }
       if (hash === "playlist") {
+        setActiveTeacherSlug(null);
         setViewMode("public");
         setActivePage("favorites");
         window.history.replaceState(null, "", resolvePublicUrl("/favorites"));
         return;
       }
       if (hash === "redistribution-policy") {
+        setActiveTeacherSlug(null);
         setViewMode("public");
         setActivePage("redistribution-policy");
         window.history.replaceState(
@@ -544,7 +608,12 @@ export default function App() {
       }
       if (validSections.includes(hash as PublicSectionId)) {
         const sec = hash as PublicSectionId;
+        setActiveTeacherSlug(null);
         setViewMode("public");
+        if (sec === "discourses") {
+          setSelectedLineageFilter("all");
+          setSelectedSayadawFilter("all");
+        }
         if (sec === "events" || sec === "forms") {
           setActiveUtilityTab(sec);
           setActivePage("utilities");
@@ -555,6 +624,7 @@ export default function App() {
         return;
       }
 
+      setActiveTeacherSlug(null);
       setViewMode("public");
       setActivePage("home");
     };
@@ -566,6 +636,33 @@ export default function App() {
       window.removeEventListener("popstate", syncFromLocation);
     };
   }, []);
+
+  // Resolve `/teacher/<slug>` into exact Sayadaw & Lineage filters once archive/catalog load
+  useEffect(() => {
+    if (!activeTeacherSlug) return;
+    const resolved = resolveTeacherBySlug(
+      activeTeacherSlug,
+      archive.sayadaws,
+      archive.lineages,
+      allDiscourses
+    );
+    if (!resolved) return;
+    setSelectedSayadawFilter(resolved.sayadawName);
+    setSelectedLineageFilter(resolved.lineageName || "all");
+    if (viewMode === "public" && activePage === "discourses") {
+      const expectedPath = resolvePublicUrl(`/teacher/${resolved.slug}`);
+      if (window.location.pathname !== expectedPath || window.location.hash) {
+        window.history.replaceState(null, "", expectedPath);
+      }
+    }
+  }, [
+    activePage,
+    activeTeacherSlug,
+    allDiscourses,
+    archive.lineages,
+    archive.sayadaws,
+    viewMode,
+  ]);
 
   // Automatically normalize legacy encoded/hash URLs to clean canonical slugs
   useEffect(() => {
@@ -663,26 +760,43 @@ export default function App() {
       forms: `${dict.navForms} — ${dict.brand}`,
     };
 
+    const isTeacherPlaylistView =
+      viewMode === "public" &&
+      activePage === "discourses" &&
+      selectedSayadawFilter !== "all";
+
     const pageTitle =
       viewMode === "admin"
         ? `${dict.navAdmin} — ${dict.brand}`
         : viewMode === "proofread"
           ? `Burmese Proofreading — ${dict.brand}`
-          : activePage === "home"
-            ? dict.pageTitle
-            : activePage === "redistribution-policy"
-              ? `${REDISTRIBUTION_POLICY_COPY[locale].title} — ${dict.brand}`
-              : sectionTitleMap[activePage];
+          : isTeacherPlaylistView
+            ? `${selectedSayadawFilter} — ${dict.navDiscourses} — ${dict.brand}`
+            : activePage === "home"
+              ? dict.pageTitle
+              : activePage === "redistribution-policy"
+                ? `${REDISTRIBUTION_POLICY_COPY[locale].title} — ${dict.brand}`
+                : sectionTitleMap[activePage];
 
     const pageDescription =
       activePage === "redistribution-policy"
         ? REDISTRIBUTION_POLICY_COPY[locale].seoDescription
-        : dict.pageDescription;
+        : isTeacherPlaylistView
+          ? `${dict.navDiscourses} — ${selectedSayadawFilter}${
+              selectedLineageFilter !== "all" ? ` (${selectedLineageFilter})` : ""
+            } · ${dict.brand}`
+          : dict.pageDescription;
 
     updatePageSeo({
       locale,
       pageTitle,
       pageDescription,
+      extraKeywords: isTeacherPlaylistView
+        ? [
+            selectedSayadawFilter,
+            ...(selectedLineageFilter !== "all" ? [selectedLineageFilter] : []),
+          ]
+        : [],
       events: archive.events,
       noIndex:
         viewMode === "admin" ||
@@ -705,6 +819,8 @@ export default function App() {
     dict.pageDescription,
     dict.pageTitle,
     locale,
+    selectedLineageFilter,
+    selectedSayadawFilter,
     transcriptCache,
     viewMode,
   ]);
@@ -716,6 +832,7 @@ export default function App() {
 
   const handleGoHome = useCallback(() => {
     setViewMode("public");
+    setActiveTeacherSlug(null);
     setActiveDiscourseRef(null);
     setActivePracticeRef(null);
     setActivePage("home");
@@ -725,6 +842,7 @@ export default function App() {
 
   const handleOpenRedistributionPolicy = useCallback(() => {
     setViewMode("public");
+    setActiveTeacherSlug(null);
     setActiveDiscourseRef(null);
     setActivePracticeRef(null);
     setActivePage("redistribution-policy");
@@ -738,8 +856,13 @@ export default function App() {
 
   const handleNavigateSection = useCallback((section: PublicSectionId) => {
     setViewMode("public");
+    setActiveTeacherSlug(null);
     setActiveDiscourseRef(null);
     setActivePracticeRef(null);
+    if (section === "discourses") {
+      setSelectedLineageFilter("all");
+      setSelectedSayadawFilter("all");
+    }
     if (section === "events" || section === "forms") {
       setActiveUtilityTab(section);
       setActivePage("utilities");
@@ -749,6 +872,52 @@ export default function App() {
       window.history.pushState(null, "", resolvePublicUrl(`/${section}`));
     }
     window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  const handleOpenTeacherPlaylist = useCallback(
+    (lineageName: string, sayadawName: string) => {
+      const cleanSayadaw = sayadawName.trim();
+      const cleanLineage = lineageName.trim();
+      setViewMode("public");
+      setActiveDiscourseRef(null);
+      setActivePracticeRef(null);
+      setActivePage("discourses");
+      setSearchQuery("");
+      setSelectedTopicFilter("all");
+      setAvailabilityFilter("all");
+      if (cleanSayadaw && cleanSayadaw !== "all") {
+        const slug = buildTeacherUrlSlug(cleanSayadaw);
+        setActiveTeacherSlug(slug);
+        setSelectedLineageFilter(cleanLineage || "all");
+        setSelectedSayadawFilter(cleanSayadaw);
+        window.history.pushState(null, "", resolvePublicUrl(`/teacher/${slug}`));
+      } else {
+        setActiveTeacherSlug(null);
+        setSelectedLineageFilter(cleanLineage || "all");
+        setSelectedSayadawFilter("all");
+        window.history.pushState(null, "", resolvePublicUrl("/discourses"));
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+    },
+    []
+  );
+
+  const handleSelectSayadawFilter = useCallback((nextSayadaw: string) => {
+    setSelectedSayadawFilter(nextSayadaw);
+    if (nextSayadaw && nextSayadaw !== "all") {
+      const slug = buildTeacherUrlSlug(nextSayadaw);
+      setActiveTeacherSlug(slug);
+      const targetPath = resolvePublicUrl(`/teacher/${slug}`);
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState(null, "", targetPath);
+      }
+    } else {
+      setActiveTeacherSlug(null);
+      const targetPath = resolvePublicUrl("/discourses");
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState(null, "", targetPath);
+      }
+    }
   }, []);
 
   const handleOpenDiscourse = useCallback((discourse: DiscourseRecord) => {
@@ -965,6 +1134,18 @@ export default function App() {
       });
     },
     [locale, transcriptCache]
+  );
+
+  const handleShareTeacherPlaylist = useCallback(
+    (sayadawName: string, lineageName?: string) => {
+      return shareTeacherPlaylist({
+        sayadawName,
+        lineageName:
+          lineageName && lineageName !== "all" ? lineageName : undefined,
+        title: `${sayadawName} — ${dict.navDiscourses} — ${dict.brand}`,
+      });
+    },
+    [dict.brand, dict.navDiscourses]
   );
 
   const handleOpenSavedRecord = useCallback(
@@ -1308,7 +1489,7 @@ export default function App() {
             selectedLineage={selectedLineageFilter}
             onSelectLineage={setSelectedLineageFilter}
             selectedSayadaw={selectedSayadawFilter}
-            onSelectSayadaw={setSelectedSayadawFilter}
+            onSelectSayadaw={handleSelectSayadawFilter}
             selectedTopic={selectedTopicFilter}
             onSelectTopic={setSelectedTopicFilter}
             availabilityFilter={availabilityFilter}
@@ -1320,6 +1501,7 @@ export default function App() {
             noteIds={noteIdSet}
             onToggleFavorite={handleToggleFavorite}
             onShareDiscourse={handleShareRecord}
+            onShareTeacherPlaylist={handleShareTeacherPlaylist}
             pageSize={10}
             isStandalonePage
           />
@@ -1337,11 +1519,8 @@ export default function App() {
             activeAudioId={activeTrack?.id ?? null}
             onOpenDiscourse={handleOpenDiscourse}
             onPlayAudio={handlePlayAudio}
-            onFilterBySayadaw={(linName, sayadawName) => {
-              setSelectedLineageFilter(linName || "all");
-              setSelectedSayadawFilter(sayadawName || "all");
-              handleNavigateSection("discourses");
-            }}
+            onFilterBySayadaw={handleOpenTeacherPlaylist}
+            onShareTeacherPlaylist={handleShareTeacherPlaylist}
             onFilterPracticeBySayadaw={(linName, sayadawName) => {
               setPracticeLineageFilter(linName || "all");
               setPracticeSayadawFilter(sayadawName || "all");

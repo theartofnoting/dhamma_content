@@ -2,11 +2,13 @@ import {
   ArrowRight,
   BookMarked,
   BookOpen,
+  Check,
   ExternalLink,
   Play,
+  Share2,
   Volume2,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type MouseEvent } from "react";
 import lineageBodhiSkyImg from "../assets/images/lineage_bodhi_sky_1796803542077.jpg";
 import lineageLotusMinimalImg from "../assets/images/lineage_lotus_minimal_1796803541643.jpg";
 import lineageStupaMistImg from "../assets/images/lineage_stupa_mist_1796803545097.jpg";
@@ -17,8 +19,9 @@ import type {
   LoadedTranscripts,
 } from "../data/lectures";
 import { resolvePublicUrl } from "../services/catalogClient";
-import { UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
+import { buildTeacherUrlSlug, UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
 import { matchesTaxonomyFilter } from "../shared/taxonomy";
+import type { ShareOutcome } from "../utils/shareDiscourse";
 import {
   pickLocalizedText,
   type ActivityEvent,
@@ -43,6 +46,10 @@ interface LineageSectionProps {
   onOpenDiscourse: (d: DiscourseRecord) => void;
   onPlayAudio: (d: DiscourseRecord, lang: LanguageKey) => void;
   onFilterBySayadaw: (lineageName: string, sayadawName: string) => void;
+  onShareTeacherPlaylist?: (
+    sayadawName: string,
+    lineageName?: string
+  ) => Promise<ShareOutcome>;
   onFilterPracticeBySayadaw?: (lineageName: string, sayadawName: string) => void;
   onFilterEventsByLineage?: (lineageId: string, sayadawId: string) => void;
   onFilterFormsByLineage?: (lineageId: string, sayadawId: string) => void;
@@ -90,6 +97,7 @@ export function LineageSection({
   onOpenDiscourse,
   onPlayAudio,
   onFilterBySayadaw,
+  onShareTeacherPlaylist,
   onFilterPracticeBySayadaw,
   onFilterEventsByLineage,
   onFilterFormsByLineage,
@@ -98,6 +106,28 @@ export function LineageSection({
   const [expandedSayadawId, setExpandedSayadawId] = useState<string | null>(
     null
   );
+  const [shareFeedback, setShareFeedback] = useState<{
+    id: string;
+    outcome: "shared" | "copied";
+  } | null>(null);
+  const shareTimerRef = useRef<number | null>(null);
+
+  const handleShareSayadaw = async (
+    sayadawId: string,
+    sayadawName: string,
+    lineageName: string
+  ) => {
+    if (!onShareTeacherPlaylist) return;
+    const outcome = await onShareTeacherPlaylist(sayadawName, lineageName);
+    if (outcome === "failed") return;
+    if (shareTimerRef.current) {
+      window.clearTimeout(shareTimerRef.current);
+    }
+    setShareFeedback({ id: sayadawId, outcome });
+    shareTimerRef.current = window.setTimeout(() => {
+      setShareFeedback(null);
+    }, 2200);
+  };
 
   // Merge configured lineages with any additional lineages auto-discovered from public/assets/
   const mergedLineages = useMemo(() => {
@@ -300,12 +330,24 @@ export function LineageSection({
               return `${hon} ${displayName}`;
             })();
 
-            const handlePrimaryCardAction = () => {
-              if (matchedDiscourses.length > 0) {
-                onFilterBySayadaw(sayadaw.lineageName, sayadaw.name);
-              } else {
-                setExpandedSayadawId(isExpanded ? null : sayadaw.id);
+            const teacherHref = resolvePublicUrl(
+              `/teacher/${buildTeacherUrlSlug(sayadaw.name)}`
+            );
+
+            const handleTeacherLinkClick = (
+              event: MouseEvent<HTMLAnchorElement>
+            ) => {
+              if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+              ) {
+                return;
               }
+              event.preventDefault();
+              onFilterBySayadaw(sayadaw.lineageName, sayadaw.name);
             };
 
             const cardActionLabel =
@@ -319,20 +361,39 @@ export function LineageSection({
                 className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] transition-colors hover:border-[var(--border-strong)]"
               >
                 <div className="grid flex-1 grid-cols-1 sm:grid-cols-12">
-                  <button
-                    type="button"
-                    onClick={handlePrimaryCardAction}
-                    aria-label={cardActionLabel}
-                    title={cardActionLabel}
-                    className="group/photo relative min-h-[196px] overflow-hidden bg-[var(--bg-surface)] text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] sm:col-span-4"
-                  >
-                    <img
-                      src={portrait}
-                      alt={fullSayadawTitle}
-                      referrerPolicy="no-referrer"
-                      className="h-52 w-full object-cover transition-transform duration-300 ease-out group-hover/photo:scale-[1.03] sm:h-full"
-                    />
-                  </button>
+                  {matchedDiscourses.length > 0 ? (
+                    <a
+                      href={teacherHref}
+                      onClick={handleTeacherLinkClick}
+                      aria-label={cardActionLabel}
+                      title={cardActionLabel}
+                      className="group/photo relative block min-h-[196px] overflow-hidden bg-[var(--bg-surface)] text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] sm:col-span-4"
+                    >
+                      <img
+                        src={portrait}
+                        alt={fullSayadawTitle}
+                        referrerPolicy="no-referrer"
+                        className="h-52 w-full object-cover transition-transform duration-300 ease-out group-hover/photo:scale-[1.03] sm:h-full"
+                      />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedSayadawId(isExpanded ? null : sayadaw.id)
+                      }
+                      aria-label={cardActionLabel}
+                      title={cardActionLabel}
+                      className="group/photo relative min-h-[196px] overflow-hidden bg-[var(--bg-surface)] text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] sm:col-span-4"
+                    >
+                      <img
+                        src={portrait}
+                        alt={fullSayadawTitle}
+                        referrerPolicy="no-referrer"
+                        className="h-52 w-full object-cover transition-transform duration-300 ease-out group-hover/photo:scale-[1.03] sm:h-full"
+                      />
+                    </button>
+                  )}
                   <div className="flex flex-col justify-between p-6 sm:col-span-8">
                     <div>
                       <p className="text-xs text-[var(--text-muted)]">
@@ -343,13 +404,25 @@ export function LineageSection({
                           )}
                       </p>
                       <h3 className="mt-1 font-serif text-2xl font-medium text-[var(--text-primary)]">
-                        <button
-                          type="button"
-                          onClick={handlePrimaryCardAction}
-                          className="text-left transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                        >
-                          {fullSayadawTitle}
-                        </button>
+                        {matchedDiscourses.length > 0 ? (
+                          <a
+                            href={teacherHref}
+                            onClick={handleTeacherLinkClick}
+                            className="inline-block text-left transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                          >
+                            {fullSayadawTitle}
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedSayadawId(isExpanded ? null : sayadaw.id)
+                            }
+                            className="text-left transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                          >
+                            {fullSayadawTitle}
+                          </button>
+                        )}
                       </h3>
                       {bioText && (
                         <p className="mt-2.5 text-sm leading-[1.7] text-[var(--text-secondary)]">
@@ -387,19 +460,56 @@ export function LineageSection({
                             : `${dict.booksLabel} · ${dict.audioLabel} · ${dict.articlesLabel}`}
                         </button>
                         {matchedDiscourses.length > 0 && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onFilterBySayadaw(
-                                sayadaw.lineageName,
-                                sayadaw.name
-                              )
-                            }
-                            className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
-                          >
-                            <span>{dict.viewAllBySayadaw}</span>
-                            <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                          </button>
+                          <>
+                            <a
+                              href={teacherHref}
+                              onClick={handleTeacherLinkClick}
+                              className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+                            >
+                              <span>{dict.viewAllBySayadaw}</span>
+                              <ArrowRight
+                                className="h-3 w-3"
+                                aria-hidden="true"
+                              />
+                            </a>
+                            {onShareTeacherPlaylist && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void handleShareSayadaw(
+                                    sayadaw.id,
+                                    sayadaw.name,
+                                    sayadaw.lineageName
+                                  )
+                                }
+                                aria-label={`${dict.shareButton}: ${fullSayadawTitle}`}
+                                title={dict.shareButton}
+                                className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
+                              >
+                                {shareFeedback?.id === sayadaw.id ? (
+                                  <>
+                                    <Check
+                                      className="h-3 w-3 text-[var(--accent)]"
+                                      aria-hidden="true"
+                                    />
+                                    <span className="text-[var(--accent)]">
+                                      {shareFeedback.outcome === "shared"
+                                        ? dict.shareShared
+                                        : dict.shareCopied}
+                                    </span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Share2
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                    <span>{dict.shareButton}</span>
+                                  </>
+                                )}
+                              </button>
+                            )}
+                          </>
                         )}
                         {matchedPracticeGuides.length > 0 &&
                           onFilterPracticeBySayadaw && (

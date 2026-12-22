@@ -4,6 +4,7 @@ import {
   buildCatalogFromEntries,
   buildDiscourseUrlSlug,
   buildLineageAssetPath,
+  buildTeacherUrlSlug,
   cascadeLineageRename,
   cascadeSayadawRename,
   compareDiscourseRecords,
@@ -11,6 +12,7 @@ import {
   materializeDiscoursesWithMeta,
   mergeDiscourseWithMeta,
   parseBaseMetadata,
+  resolveTeacherBySlug,
   sanitizePathSegment,
   slugifyUrlPart,
 } from "./catalog.ts";
@@ -571,6 +573,58 @@ describe("catalog discovery & metadata editing", () => {
 
     const atk = materialized.find((d) => d.id === "Aung Thu Kha::Aung Thu Kha::1.001");
     assert.equal(atk?.sayadaw, "Ven. Aung Thu Kha");
+  });
+
+  it("builds unique teacher playlist slugs and resolves them from both profiles and discourses", () => {
+    assert.equal(buildTeacherUrlSlug("Luang Por Pramote"), "luang-por-pramote");
+    assert.equal(buildTeacherUrlSlug("Ven. Thantitharra"), "ven-thantitharra");
+    assert.equal(buildTeacherUrlSlug("Ven. Aung Thu Kha"), "ven-aung-thu-kha");
+    assert.equal(buildTeacherUrlSlug("Ven. Parami"), "ven-parami");
+
+    const lineages = [
+      { id: "aung-thu-kha", name: "Aung Thu Kha Tradition" },
+      { id: "thai-forest", name: "Thai Forest" },
+    ];
+    const sayadaws = [
+      { id: "aung-thu-kha-thantitharra", lineageId: "aung-thu-kha", name: "Ven. Thantitharra" },
+      { id: "luang-por-pramote", lineageId: "thai-forest", name: "Luang Por Pramote" },
+    ];
+    const discourses = [
+      { lineage: "Aung Thu Kha Tradition", sayadaw: "Ven. Aung Thu Kha" },
+      { lineage: "Thai Forest", sayadaw: "Luang Por Pramote" },
+    ];
+
+    // Resolves configured Sayadaw by canonical slug
+    const lp = resolveTeacherBySlug("luang-por-pramote", sayadaws, lineages, discourses);
+    assert.deepEqual(lp, {
+      sayadawName: "Luang Por Pramote",
+      lineageName: "Thai Forest",
+      slug: "luang-por-pramote",
+    });
+
+    // Resolves configured Sayadaw by legacy ID and normalizes canonical slug
+    const thanti = resolveTeacherBySlug(
+      "aung-thu-kha-thantitharra",
+      sayadaws,
+      lineages,
+      discourses
+    );
+    assert.deepEqual(thanti, {
+      sayadawName: "Ven. Thantitharra",
+      lineageName: "Aung Thu Kha Tradition",
+      slug: "ven-thantitharra",
+    });
+
+    // Resolves speaker discovered only in discourses
+    const atk = resolveTeacherBySlug("ven-aung-thu-kha", sayadaws, lineages, discourses);
+    assert.deepEqual(atk, {
+      sayadawName: "Ven. Aung Thu Kha",
+      lineageName: "Aung Thu Kha Tradition",
+      slug: "ven-aung-thu-kha",
+    });
+
+    // Returns null for unknown slug
+    assert.equal(resolveTeacherBySlug("nonexistent-teacher", sayadaws, lineages, discourses), null);
   });
 });
 
