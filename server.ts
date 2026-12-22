@@ -1021,6 +1021,86 @@ async function createServer() {
       }
     });
 
+    app.post("/api/tts/chirp-snippet", async (req, res) => {
+      if (!isLoopbackRequest(req)) {
+        res.status(403).json({ error: "Chirp snippet synthesis is restricted to localhost in dev mode." });
+        return;
+      }
+      const body = (req.body ?? {}) as {
+        text?: unknown;
+        sampleFilename?: unknown;
+        lang?: unknown;
+        voiceName?: unknown;
+        speakingRate?: unknown;
+      };
+      const rawText = typeof body.text === "string" ? body.text.trim() : "";
+      const sampleFilename =
+        typeof body.sampleFilename === "string" ? body.sampleFilename.trim() : "";
+      const lang: ChirpTargetLang | null =
+        body.lang === "eng" || body.lang === "viet" ? body.lang : null;
+
+      if (
+        !lang ||
+        !rawText ||
+        rawText.length > 8000 ||
+        !SAFE_SAMPLE_FILENAME_RE.test(sampleFilename)
+      ) {
+        res.status(400).json({
+          error:
+            "Non-empty text (<= 8000 chars), safe .mp3 sampleFilename, and lang ('eng'|'viet') are required.",
+        });
+        return;
+      }
+
+      fs.mkdirSync(SAMPLES_DIR, { recursive: true });
+      const outputMp3Path = path.resolve(SAMPLES_DIR, sampleFilename);
+      if (!outputMp3Path.startsWith(SAMPLES_DIR + path.sep)) {
+        res.status(400).json({ error: "Invalid snippet output path." });
+        return;
+      }
+
+      const voiceName =
+        typeof body.voiceName === "string" && /^[a-z]{2}-[A-Z]{2}-Chirp3-HD-[A-Za-z]+$/.test(body.voiceName.trim())
+          ? body.voiceName.trim()
+          : DEFAULT_CHIRP_VOICES[lang];
+      const speakingRate =
+        typeof body.speakingRate === "number" &&
+        body.speakingRate >= 0.7 &&
+        body.speakingRate <= 1.25
+          ? body.speakingRate
+          : DEFAULT_SPEAKING_RATE[lang];
+
+      const tmpTxtPath = path.resolve(
+        SAMPLES_DIR,
+        `.snippet-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.txt`
+      );
+      try {
+        fs.writeFileSync(tmpTxtPath, rawText, "utf8");
+        const result = await generateChirpDiscourseMp3({
+          inputTextPath: tmpTxtPath,
+          outputMp3Path,
+          lang,
+          voiceName,
+          speakingRate,
+          allowOverwrite: true,
+        });
+        res.json({
+          ok: true,
+          previewUrl: `/api/tts/samples/${encodeURIComponent(sampleFilename)}`,
+          ...result,
+        });
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Cloud TTS Chirp snippet failed.";
+        console.error("[dev-chirp-snippet]", message);
+        res.status(502).json({ ok: false, error: message });
+      } finally {
+        if (fs.existsSync(tmpTxtPath)) {
+          fs.unlinkSync(tmpTxtPath);
+        }
+      }
+    });
+
     app.post("/api/tts/chirp-generate", async (req, res) => {
       if (!isLoopbackRequest(req)) {
         res.status(403).json({ error: "Chirp TTS generation is restricted to localhost in dev mode." });
