@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-22T03:07:54.811Z",
+  "updatedAt": "2026-12-22T03:29:33.897Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -445,7 +445,9 @@
       "lineage": "Aung Thu Kha Tradition",
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.001_Naya_Katha_18.9.2024_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.001_Naya_Katha_18.9.2024_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.001_Naya_Katha_18.9.2024_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.001_Naya_Katha_18.9.2024_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.002": {
