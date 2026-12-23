@@ -779,7 +779,12 @@ export function mergeDiscourseWithMeta(
     let changed = false;
     for (const lang of ["burm", "eng", "viet"] as const) {
       const extUrl = meta.externalAudioUrls[lang]?.trim();
-      if (extUrl && !nextAudioFiles[lang]) {
+      // The legacy temporary 1.003 render must not shadow the approved audio.
+      const isTemporaryVietnamese1003 =
+        lang === "viet" &&
+        discourse.id === "Aung Thu Kha::Aung Thu Kha::1.003" &&
+        nextAudioFiles.viet?.filename === "1.003_Dhamma_Talk_viet.mp3.tmp.mp3";
+      if (extUrl && (!nextAudioFiles[lang] || isTemporaryVietnamese1003)) {
         nextAudioFiles[lang] = {
           path: "",
           url: extUrl,
