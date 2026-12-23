@@ -69,6 +69,15 @@ Hệ thống web (`src/data/lectures.ts`) và bộ kiểm tra CI (`scripts/audit
 
 ---
 
+### 3.4. Riêng dòng thiền Myay Zin: lời Sayadaw và lời thiền sinh
+
+- Chọn đúng **một bài audio** cùng bản hướng dẫn sửa lỗi hiện hành. Trước mỗi bài, đối chiếu phiên bản Guide đang được chọn với `training/gemini_burmese_correction_guide.md` trên GitHub. Không nhúng danh sách từ sai/đúng cố định vào script hoặc prompt.
+- Phiên âm Myanmar Unicode trước. Tách lượt nói: `Speaker 1:` = Sayadaw; `Speaker 2:` = thiền sinh hoặc đại chúng đáp. Áp dụng cùng mã đoạn và cùng thứ tự lượt nói trong cả ba ngôn ngữ. Nếu một đoạn vừa có câu đáp vừa có câu hỏi kế tiếp, giữ nguyên mã đoạn và gắn từng nhãn tại đúng vị trí.
+- Các đoạn tụng dẫn–đáp hoặc cùng tụng phải giữ nguyên thứ tự và số lần lặp thực tế. Khi ASR không phân biệt được người nói, dùng `Speaker 1/2 (chant, turn uncertain):` trong bản nháp; không gán tùy tiện. Dùng `Speaker unknown:` cho đoạn chưa xác định.
+- Xuất ngay nội dung thực tế, không chỉ báo kế hoạch. Chốt một bản Miến đã kiểm, sau đó dịch Việt và Anh trực tiếp từ **cùng bản Miến**, không dịch gián tiếp hay tóm tắt. Xuất lần lượt ba tệp văn bản theo quy tắc tên tệp. Không dựng timestamp nếu nguồn không có.
+- Xử lý chỗ chưa rõ: đọc lại ASR gốc, các đoạn trước/sau, những câu lặp trong cùng audio và tra từ Pāli/Miến; ghi rõ đề xuất khôi phục theo ngữ cảnh, không biến kiến thức ngoài thành lời được cho là đã nghe. Lỗi chính tả có căn cứ được ghi vào `training/burmese_corrections.jsonl` và sinh lại guide theo quy trình hiện hành; từ đồng âm phải có ngữ cảnh cụ thể, không thay hàng loạt. Lời tụng, tên riêng, con số hoặc phần ASR mất hẳn vẫn cần nghe lại audio.
+- Trước khi đưa lên GitHub, nghiệm thu đủ ba ngôn ngữ, cùng mã và lượt nói, đủ đầu–cuối nội dung audio, không còn lỗi/chỗ chưa rõ chưa xử lý. Mã đoạn khớp chỉ là kiểm tra cấu trúc, không thay thế đối chiếu âm thanh. Không chuyển sang bài khác khi bài đang làm chưa hoàn tất bước nghiệm thu.
+
 ## 4. Quy tắc sinh Tiêu đề 3 ngôn ngữ (chuẩn giống `2.004 - Nayakathā`)
 
 Tiêu đề phải ngắn gọn, phản ánh đúng **chủ đề tu tập cốt lõi** của toàn bài (không dịch máy móc hay đặt chung chung kiểu "Bài giảng số 4"):
