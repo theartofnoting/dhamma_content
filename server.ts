@@ -531,26 +531,76 @@ async function createServer() {
     const SAMPLES_DIR = path.resolve(__dirname, "training", "tts_samples");
     const SAFE_SAMPLE_FILENAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{1,120}\.mp3$/;
 
-    const SAMPLE_DESCRIPTIONS: Record<string, { label: string; detail: string }> = {
+    const SAMPLE_DESCRIPTIONS: Record<string, { label: string; detail: string; order?: number }> = {
+      "voice_1010_charon_ssml_open_088.mp3": {
+        order: 1,
+        label: "Mẫu 1A (Bản chính · Phương án B nâng cấp) — Chirp3-HD-Charon 0.88 + SSML IPA toàn bộ từ chữ R · Mở đầu 1.010",
+        detail: "Chính là chất giọng ấm áp truyền cảm của Phương án B (vi-VN-Chirp3-HD-Charon, nhịp 0.88), giữ đủ 100% chú thích Pāli trong ngoặc đơn và tự động phát âm rõ chữ R thật cho mọi từ Pāli.",
+      },
+      "voice_1010_charon_ssml_r_terms_088.mp3": {
+        order: 2,
+        label: "Mẫu 1B (Kiểm tra từ chữ R) — Chirp3-HD-Charon 0.88 + SSML IPA · arahato, rūpa, dvāra, ārammaṇa, dhammaraso, ratana...",
+        detail: "Kiểm tra dày đặc toàn bộ các từ Pāli có chữ R (arahato, Arahant, arahatta, nāma-rūpa, rūpa, saṃsāra, dvāra, ārammaṇa, Sabbarasaṃ dhammaraso, Buddha/Dhamma/Saṅgha-ratana) — đọc rõ chữ R, không bỏ sót từ nào.",
+      },
+      "voice_1010_neural2d_open_088.mp3": {
+        order: 3,
+        label: "Mẫu 1C (Đối chiếu Neural2-D) — Neural2-D 0.88 · Mở đầu bài 1.010",
+        detail: "Giọng vi-VN-Neural2-D (nhịp 0.88) để đối chiếu với Chirp3-HD-Charon.",
+      },
+      "voice_1010_enceladus_085_lp.mp3": {
+        order: 4,
+        label: "Mẫu 2A (Đối chiếu Chirp) — Enceladus 0.85 · Mở đầu 1.010",
+        detail: "Giọng Chirp 3: HD Enceladus 0.85 để so sánh trực tiếp độ trong rõ với Neural2-D.",
+      },
+      "voice_1010_story_enceladus_085.mp3": {
+        order: 5,
+        label: "Mẫu 2B (Đối chiếu Chirp) — Enceladus 0.85 · Đoạn kể chuyện ngài Mālukyaputta",
+        detail: "Cùng giọng Chirp 3: HD Enceladus 0.85 ở đoạn kể chuyện.",
+      },
+      "voice_1010_algieba_085_lp.mp3": {
+        order: 6,
+        label: "Mẫu 3A (Đối chiếu Chirp) — Algieba 0.85 · Mở đầu 1.010",
+        detail: "Giọng Chirp 3: HD Algieba 0.85 để đối chiếu.",
+      },
+      "voice_1010_story_algieba_085.mp3": {
+        order: 7,
+        label: "Mẫu 3B (Đối chiếu Chirp) — Algieba 0.85 · Đoạn kể chuyện ngài Mālukyaputta",
+        detail: "Cùng giọng Chirp 3: HD Algieba 0.85 ở đoạn kể chuyện.",
+      },
+      "voice_1010_charon_085_lp.mp3": {
+        order: 8,
+        label: "Mẫu 4A (Đối chiếu Chirp) — Charon 0.85 · Mở đầu 1.010 (chất giọng 1.009)",
+        detail: "Chất giọng bài 1.009 hạ nhịp từ 0.93 xuống 0.85 để đối chiếu.",
+      },
+      "voice_1010_story_charon_085.mp3": {
+        order: 9,
+        label: "Mẫu 4B (Đối chiếu Chirp) — Charon 0.85 · Đoạn kể chuyện ngài Mālukyaputta",
+        detail: "Cùng giọng Charon 0.85 ở đoạn kể chuyện.",
+      },
       "compare_4.006_A_current_chirp.mp3": {
-        label: "Phương án A — Giọng Chirp 3: HD hiện tại (từ điển chữ Việt)",
-        detail: "Giọng đọc vi-VN-Chirp3-HD-Charon đang dùng hiện nay (nghe để đối chiếu lỗi đọc r → z ở từ rūpa).",
+        order: 10,
+        label: "Lưu trữ 4.006 — Phương án A (Chirp Charon cũ)",
+        detail: "Mẫu đối chiếu cũ của bài 4.006.",
       },
       "compare_4.006_B_chirp_ssml_ipa.mp3": {
-        label: "Phương án B — Chirp 3: HD + SSML IPA cho từ Pāli",
-        detail: "Gắn thẻ phát âm IPA trực tiếp vào các từ Pāli (nāma-rūpa, rūpa, vipāka-vaṭṭa, kamma-bhava) trên giọng Chirp 3: HD.",
+        order: 11,
+        label: "Lưu trữ 4.006 — Phương án B (SSML IPA)",
+        detail: "Mẫu đối chiếu cũ của bài 4.006.",
       },
       "compare_4.006_C_chirp_lang_en.mp3": {
-        label: "Phương án C — Chirp 3: HD + thẻ ngôn ngữ &lt;lang&gt; cho từ Pāli",
-        detail: "Bọc riêng các từ Pāli bằng thẻ &lt;lang xml:lang=\"en-US\"&gt; để kiểm tra độ chuẩn phát âm.",
+        order: 12,
+        label: "Lưu trữ 4.006 — Phương án C (lang en-US)",
+        detail: "Mẫu đối chiếu cũ của bài 4.006.",
       },
       "compare_4.006_D_neural2d_ipa.mp3": {
-        label: "Phương án D — Giọng Neural2-D + SSML IPA",
-        detail: "Giọng nam vi-VN-Neural2-D (hỗ trợ đầy đủ SSML &lt;phoneme&gt; IPA) để so sánh độ tự nhiên và phát âm Pāli.",
+        order: 13,
+        label: "Lưu trữ 4.006 — Phương án D (Neural2-D)",
+        detail: "Mẫu đối chiếu cũ của bài 4.006.",
       },
       "compare_4.006_E_chirp_spliced_charon.mp3": {
-        label: "Phương án E (Đề xuất) — Chirp 3: HD Charon tiếng Việt + ghép cùng giọng Charon (IPA chuẩn) riêng từ rūpa",
-        detail: "Giữ nguyên giọng tiếng Việt ấm áp của Chirp 3: HD Charon và chỉ ghép đúng từ Pāli có chữ r (nāma-rūpa, rūpa) bằng cùng giọng Charon có IPA chuẩn — hết hoàn toàn lỗi đọc zupa.",
+        order: 14,
+        label: "Lưu trữ 4.006 — Phương án E (Charon ghép rūpa)",
+        detail: "Mẫu đối chiếu cũ của bài 4.006.",
       },
     };
 
@@ -567,7 +617,11 @@ async function createServer() {
               const stat = fs.statSync(path.join(SAMPLES_DIR, d.name));
               return { name: d.name, kb: Math.round(stat.size / 1024) };
             })
-            .sort((a, b) => a.name.localeCompare(b.name))
+            .sort((a, b) => {
+              const oa = SAMPLE_DESCRIPTIONS[a.name]?.order ?? 99;
+              const ob = SAMPLE_DESCRIPTIONS[b.name]?.order ?? 99;
+              return oa !== ob ? oa - ob : a.name.localeCompare(b.name);
+            })
         : [];
       const itemsHtml = files
         .map((f, idx) => {
@@ -591,10 +645,10 @@ async function createServer() {
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.send(
-        `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>So sánh giọng đọc 4.006 (Dev Preview)</title></head>` +
+        `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Nghe thử giọng Neural2-D + Sửa toàn bộ chữ R Pāli (Bài 1.010)</title></head>` +
           `<body style="font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:32px auto;padding:0 20px;background:#f8f6f1;color:#2c2823;line-height:1.5;">` +
-          `<h1 style="font-size:22px;margin-bottom:6px;color:#142822;">Nghe thử &amp; So sánh giọng đọc bài 4.006</h1>` +
-          `<p style="color:#5c564e;margin-top:0;">Nghe thử các mẫu trích đoạn chứa từ <strong>nāma-rūpa</strong>, <strong>rūpa</strong>, <strong>vipāka-vaṭṭa</strong>, <strong>kamma-bhava</strong> để chọn phương án phát âm tự nhiên nhất.</p>` +
+          `<h1 style="font-size:22px;margin-bottom:6px;color:#142822;">Nghe thử giọng Neural2-D + Tự động sửa chữ R Pāli (Bài 1.010)</h1>` +
+          `<p style="color:#5c564e;margin-top:0;">3 mẫu đầu tiên (<strong>1A, 1B, 1C</strong>) dùng giọng <strong>vi-VN-Neural2-D</strong> (tốc độ <strong>0.88</strong>), <strong>giữ nguyên 100% chú thích Pāli trong ngoặc đơn</strong> và <strong>tự động sửa phát âm chữ R thật</strong> cho mọi từ Pāli có chữ R (<em>arahato, arahatta, Arahant, rūpa, nāma-rūpa, saṃsāra, dvāra, ārammaṇa, Sabbarasaṃ dhammaraso, ratana, asura...</em>).</p>` +
           (itemsHtml || `<p>Chưa có file mẫu nào trong training/tts_samples/.</p>`) +
           `<p style="margin-top:24px;font-size:13px;"><a href="/" style="color:#1e5b4c;">← Quay lại trang chính</a></p>` +
           `<script>(function(){` +
@@ -1060,7 +1114,8 @@ async function createServer() {
       }
 
       const voiceName =
-        typeof body.voiceName === "string" && /^[a-z]{2}-[A-Z]{2}-Chirp3-HD-[A-Za-z]+$/.test(body.voiceName.trim())
+        typeof body.voiceName === "string" &&
+        /^[a-z]{2}-[A-Z]{2}-(?:Chirp3-HD-[A-Za-z]+|Neural2-[A-Z]|Wavenet-[A-Z])$/.test(body.voiceName.trim())
           ? body.voiceName.trim()
           : DEFAULT_CHIRP_VOICES[lang];
       const speakingRate =
@@ -1069,12 +1124,32 @@ async function createServer() {
         body.speakingRate <= 1.25
           ? body.speakingRate
           : DEFAULT_SPEAKING_RATE[lang];
+      const isRawSsml = Boolean((body as { rawSsml?: unknown }).rawSsml) && rawText.startsWith("<speak>");
 
       const tmpTxtPath = path.resolve(
         SAMPLES_DIR,
         `.snippet-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.txt`
       );
       try {
+        if (isRawSsml) {
+          const { synthesizeChirpChunkWav, encodeNormalizedMp3AndQa } = await import("./src/server/cloudChirpTts.ts");
+          const synth = await synthesizeChirpChunkWav({
+            text: rawText,
+            lang,
+            voiceName,
+            speakingRate,
+            ssml: true,
+          });
+          const qa = encodeNormalizedMp3AndQa(synth.wavBuffer, outputMp3Path);
+          res.json({
+            ok: true,
+            previewUrl: `/api/tts/samples/${encodeURIComponent(sampleFilename)}`,
+            voiceName,
+            speakingRate,
+            qa,
+          });
+          return;
+        }
         fs.writeFileSync(tmpTxtPath, rawText, "utf8");
         const result = await generateChirpDiscourseMp3({
           inputTextPath: tmpTxtPath,
@@ -1112,9 +1187,11 @@ async function createServer() {
         lang?: unknown;
         voiceName?: unknown;
         speakingRate?: unknown;
+        allowOverwrite?: unknown;
       };
       const rawInput = typeof body.inputPath === "string" ? body.inputPath.trim() : "";
       const rawOutput = typeof body.outputPath === "string" ? body.outputPath.trim() : "";
+      const allowOverwrite = body.allowOverwrite === true;
       const lang: ChirpTargetLang | null =
         body.lang === "eng" || body.lang === "viet" ? body.lang : null;
 
@@ -1137,46 +1214,49 @@ async function createServer() {
         return;
       }
 
-      if (fs.existsSync(resolvedOutput) && fs.statSync(resolvedOutput).size > 44) {
-        res.status(409).json({
-          ok: false,
-          skipped: true,
-          error: `Audio already exists locally (${path.basename(resolvedOutput)}); refusing to overwrite.`,
-        });
-        return;
-      }
+      if (!allowOverwrite) {
+        if (fs.existsSync(resolvedOutput) && fs.statSync(resolvedOutput).size > 44) {
+          res.status(409).json({
+            ok: false,
+            skipped: true,
+            error: `Audio already exists locally (${path.basename(resolvedOutput)}); refusing to overwrite.`,
+          });
+          return;
+        }
 
-      const ghEntries = await fetchGitHubTreeEntries(
-        DEFAULT_GITHUB_OWNER,
-        DEFAULT_GITHUB_REPO,
-        DEFAULT_GITHUB_BRANCH,
-        false
-      );
-      if (ghEntries.some((e) => e.path === safeRelOutput)) {
-        res.status(409).json({
-          ok: false,
-          skipped: true,
-          error: `Audio already exists on GitHub main (${safeRelOutput}); refusing to overwrite.`,
-        });
-        return;
-      }
+        const ghEntries = await fetchGitHubTreeEntries(
+          DEFAULT_GITHUB_OWNER,
+          DEFAULT_GITHUB_REPO,
+          DEFAULT_GITHUB_BRANCH,
+          false
+        );
+        if (ghEntries.some((e) => e.path === safeRelOutput)) {
+          res.status(409).json({
+            ok: false,
+            skipped: true,
+            error: `Audio already exists on GitHub main (${safeRelOutput}); refusing to overwrite.`,
+          });
+          return;
+        }
 
-      const existingExternalUrl = findExistingExternalAudioInArchiveJson({
-        archiveJsonPath: path.resolve(PUBLIC_DIR, "content", "archive.json"),
-        repoRelAudioPath: safeRelOutput,
-        lang,
-      });
-      if (existingExternalUrl) {
-        res.status(409).json({
-          ok: false,
-          skipped: true,
-          error: `Audio already exists via archive.json externalAudioUrls (${existingExternalUrl}); refusing to re-generate.`,
+        const existingExternalUrl = findExistingExternalAudioInArchiveJson({
+          archiveJsonPath: path.resolve(PUBLIC_DIR, "content", "archive.json"),
+          repoRelAudioPath: safeRelOutput,
+          lang,
         });
-        return;
+        if (existingExternalUrl) {
+          res.status(409).json({
+            ok: false,
+            skipped: true,
+            error: `Audio already exists via archive.json externalAudioUrls (${existingExternalUrl}); refusing to re-generate.`,
+          });
+          return;
+        }
       }
 
       const voiceName =
-        typeof body.voiceName === "string" && /^[a-z]{2}-[A-Z]{2}-Chirp3-HD-[A-Za-z]+$/.test(body.voiceName.trim())
+        typeof body.voiceName === "string" &&
+        /^[a-z]{2}-[A-Z]{2}-(?:Chirp3-HD-[A-Za-z]+|Neural2-[A-Z]|Wavenet-[A-Z])$/.test(body.voiceName.trim())
           ? body.voiceName.trim()
           : DEFAULT_CHIRP_VOICES[lang];
       const speakingRate =
@@ -1189,6 +1269,9 @@ async function createServer() {
         .basename(resolvedOutput, ".mp3")
         .replace(/[^a-zA-Z0-9._-]+/g, "_");
       const resumeDir = path.resolve(__dirname, "training", ".tts_resume", resumeKey);
+      if (allowOverwrite && fs.existsSync(resumeDir)) {
+        fs.rmSync(resumeDir, { recursive: true, force: true });
+      }
 
       try {
         const result = await generateChirpDiscourseMp3({
@@ -1198,7 +1281,7 @@ async function createServer() {
           voiceName,
           speakingRate,
           resumeDir,
-          allowOverwrite: false,
+          allowOverwrite,
         });
         res.json({ ok: true, ...result });
       } catch (err) {

@@ -9,9 +9,13 @@ import {
   extractEnglishPaliPronunciations,
   extractPcmFromWav,
   findExistingExternalAudioInArchiveJson,
+  isNeural2OrWavenetVoice,
   paliToIpa,
+  paliWordToNeural2Ipa,
   prepareEnglishTextForChirp,
+  prepareVietnameseSsmlForNeural2,
   prepareVietnameseTextForChirp,
+  renderVietnameseNeural2SsmlChunk,
   resolveDiscourseRecordIdFromAudioPath,
   sanitizeEllipsesForChirp,
   splitIntoParagraphChunks,
@@ -49,6 +53,52 @@ test("prepareVietnameseTextForChirp maps diacritic, hyphenated, and ASCII Pali t
   assert.ok(prepared.includes("ma thi xết"), `expected ma-thi-seit reading, got: ${prepared}`);
   // Must NOT corrupt ordinary Vietnamese words
   assert.ok(prepared.includes("Tâm hữu phần"), "ordinary Vietnamese prose must stay intact");
+});
+
+test("prepareVietnameseTextForChirp preserves every parenthetical Pali gloss and lowercases mid-sentence initials", () => {
+  const sample =
+    "[00:00] Luân hồi (saṃsāra) và Giáo pháp (Sāsana). Bố thí (dāna), trì giới (sīla) và thiền chỉ (samatha).";
+  const prepared = prepareVietnameseTextForChirp(sample);
+
+  assert.ok(prepared.includes(", săm sa ra,"), `expected lowercased saṃsāra gloss, got: ${prepared}`);
+  assert.ok(prepared.includes(", sa sa na."), `expected lowercased Sāsana gloss, got: ${prepared}`);
+  assert.ok(prepared.includes(", đa na,"), `expected dāna gloss, got: ${prepared}`);
+  assert.ok(prepared.includes(", si la,"), `expected lowercased sīla gloss, got: ${prepared}`);
+  assert.ok(prepared.includes(", sa ma tha."), `expected lowercased samatha gloss, got: ${prepared}`);
+});
+
+test("prepareVietnameseSsmlForNeural2 wraps every Pali R-word in colon-free IPA <phoneme> tags without touching Vietnamese words", () => {
+  assert.equal(isNeural2OrWavenetVoice("vi-VN-Neural2-D"), true);
+  assert.equal(isNeural2OrWavenetVoice("vi-VN-Chirp3-HD-Charon"), false);
+
+  assert.deepEqual(paliWordToNeural2Ipa("arahato"), { asciiLabel: "arahato", ipa: "arahato" });
+  assert.deepEqual(paliWordToNeural2Ipa("Arahant"), { asciiLabel: "arahan", ipa: "arahan" });
+  assert.deepEqual(paliWordToNeural2Ipa("saṃsāra"), { asciiLabel: "samsara", ipa: "samsara" });
+  assert.deepEqual(paliWordToNeural2Ipa("rūpa"), { asciiLabel: "rupa", ipa: "rupa" });
+
+  const sample =
+    "[00:00] Luân hồi (saṃsāra), bậc Ứng Cúng (arahato), sắc pháp (rūpa), xúc trần (phoṭṭhabba-ārammaṇa), cakkhudvāra, và Sabbarasaṃ dhammaraso. Rồi người ta làm bố thí (dāna).";
+  const prep = prepareVietnameseSsmlForNeural2(sample);
+  const renderedChirp = renderVietnameseNeural2SsmlChunk(prep.tokenizedText, prep.placeholders);
+  const renderedNeural2 = renderVietnameseNeural2SsmlChunk(prep.tokenizedText, prep.placeholders, {
+    insertBreak: true,
+  });
+
+  assert.ok(renderedChirp.ssml.startsWith("<speak>") && renderedChirp.ssml.endsWith("</speak>"));
+  assert.ok(!renderedChirp.ssml.includes("<break"), "Chirp 3: HD SSML must never include <break> tags");
+  assert.ok(renderedNeural2.ssml.includes('<break time="110ms"/>'), "Neural2 SSML supports <break>");
+  assert.ok(renderedChirp.ssml.includes('<phoneme alphabet="ipa" ph="samsara">samsara</phoneme>'), renderedChirp.ssml);
+  assert.ok(renderedChirp.ssml.includes('<phoneme alphabet="ipa" ph="arahato">arahato</phoneme>'), renderedChirp.ssml);
+  assert.ok(renderedChirp.ssml.includes('<phoneme alphabet="ipa" ph="rupa">rupa</phoneme>'), renderedChirp.ssml);
+  assert.ok(renderedChirp.ssml.includes('<phoneme alphabet="ipa" ph="arammana">arammana</phoneme>'), renderedChirp.ssml);
+  assert.ok(renderedChirp.ssml.includes('chắc khu đờ <phoneme alphabet="ipa" ph="vara">vara</phoneme>'), renderedChirp.ssml);
+  assert.ok(renderedChirp.ssml.includes('sắp ba <phoneme alphabet="ipa" ph="rasam">rasam</phoneme>'), renderedChirp.ssml);
+  assert.ok(renderedChirp.ssml.includes('đăm ma <phoneme alphabet="ipa" ph="raso">raso</phoneme>'), renderedChirp.ssml);
+  // Non-R Pāli gloss stays pure Vietnamese phonetic & ordinary Vietnamese 'Rồi' stays untouched
+  assert.ok(renderedChirp.ssml.includes(", đa na."), renderedChirp.ssml);
+  assert.ok(renderedChirp.ssml.includes("Rồi người ta"), renderedChirp.ssml);
+  // Zero length colons inside <phoneme> (which cause skips)
+  assert.ok(!renderedChirp.ssml.includes("ː"), renderedChirp.ssml);
 });
 
 test("prepareEnglishTextForChirp extracts Pali IPA pronunciations and strips timestamps", () => {

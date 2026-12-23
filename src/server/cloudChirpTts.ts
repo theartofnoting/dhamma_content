@@ -26,7 +26,7 @@ export const ALTERNATIVE_STORYTELLING_VOICES: Record<ChirpTargetLang, string> = 
 
 export const DEFAULT_SPEAKING_RATE: Record<ChirpTargetLang, number> = {
   eng: 0.92,
-  viet: 0.93,
+  viet: 0.88,
 };
 
 export const TARGET_SAMPLE_RATE = 24000;
@@ -851,11 +851,14 @@ export function prepareVietnameseTextForChirp(
   });
 
   // Step 3: Storytelling punctuation smoothing
-  // Convert parenthetical Pāli readings like "tâm hữu phần (ba văng ga chít ta)" into
-  // natural spoken appositions ", tức ba văng ga chít ta,"? No—subtle commas sound
-  // much cleaner and never add unwanted words: "tâm hữu phần, ba văng ga chít ta,"
+  // Keep EVERY inline parenthetical Pāli gloss spoken aloud, formatted as a natural
+  // spoken apposition (", săm sa ra,"). Lowercasing a capitalized initial syllable
+  // inside mid-sentence parentheticals (", Si la," -> ", si la,") prevents Chirp 3: HD
+  // from misinterpreting short Pāli glosses as foreign proper nouns and babbling.
   text = text.replace(/\s*\(([^()]{1,90})\)/g, (_m, inner: string) => {
-    const cleanInner = inner.trim();
+    const cleanInner = inner
+      .trim()
+      .replace(/^(\p{Lu})(\p{Ll})/u, (_c, first: string, second: string) => `${first.toLowerCase()}${second}`);
     if (!cleanInner) return "";
     return `, ${cleanInner},`;
   });
@@ -875,6 +878,310 @@ export function prepareVietnameseTextForChirp(
     .map((line) => line.trim())
     .filter(Boolean)
     .join("\n\n");
+}
+
+/**
+ * Returns true for Google Cloud TTS Neural2 and Wavenet voices that support
+ * full SSML `<phoneme alphabet="ipa">` (e.g. `vi-VN-Neural2-D`).
+ */
+export function isNeural2OrWavenetVoice(voiceName: string): boolean {
+  return /-(?:Neural2|Wavenet)-[A-Z]$/i.test(voiceName.trim());
+}
+
+/**
+ * Curated Neural2-D-safe ASCII IPA overrides for high-frequency Pāli terms
+ * containing `r`. Strictly avoids length colons (`ː`) and diacritics inside
+ * `<phoneme>` because `vi-VN-Neural2-D` silently skips tags containing `aː`/`uː`
+ * or Pāli diacritic inner text.
+ */
+const NEURAL2_VIET_PALI_R_IPA: Record<string, string> = {
+  samsara: "samsara",
+  rupa: "rupa",
+  rupam: "rupam",
+  arupa: "arupa",
+  arahato: "arahato",
+  arahatta: "arahata",
+  arahant: "arahan",
+  arahan: "arahan",
+  vara: "vara",
+  dvara: "dvara",
+  arammana: "arammana",
+  ruparammana: "ruparammana",
+  raso: "raso",
+  rasam: "rasam",
+  ratim: "ratim",
+  sabbarasam: "sabbarasam",
+  sabbaratim: "sabbaratim",
+  dhammaraso: "dammaraso",
+  dhammarasa: "dammarasa",
+  ratana: "ratana",
+  asura: "asura",
+  ariya: "ariya",
+  iriyapatha: "iriyapata",
+  parami: "parami",
+  parinibbana: "parinibbana",
+  paramattha: "paramata",
+  theravada: "teravada",
+  nirodha: "niroda",
+  niraya: "niraya",
+  viriya: "viriya",
+  veramani: "veramani",
+  saranam: "saranam",
+  sarana: "sarana",
+  karuna: "karuna",
+  sankhara: "sankara",
+  samanera: "samanera",
+  sariputta: "sariputa",
+  roruva: "roruva",
+  rasa: "rasa",
+};
+
+/**
+ * Splits frequent unhyphenated Pāli compounds into a crisp Vietnamese phonetic
+ * prefix + an R-containing Pāli stem so non-R parts (like `cakkhu`, `nāma`,
+ * `dhamma`) retain pure Vietnamese pronunciation while the R-stem gets exact IPA `r`.
+ */
+const NEURAL2_PALI_R_COMPOUND_SPLITS: Record<string, { prefixViet: string; rStem: string }> = {
+  dvara: { prefixViet: "đờ", rStem: "vara" },
+  cakkhudvara: { prefixViet: "chắc khu đờ", rStem: "vara" },
+  sotadvara: { prefixViet: "sô ta đờ", rStem: "vara" },
+  ghanadvara: { prefixViet: "ga na đờ", rStem: "vara" },
+  jivhadvara: { prefixViet: "gi va đờ", rStem: "vara" },
+  kayadvara: { prefixViet: "ca ya đờ", rStem: "vara" },
+  manodvara: { prefixViet: "ma nô đờ", rStem: "vara" },
+  namarupa: { prefixViet: "na ma", rStem: "rupa" },
+  namarupam: { prefixViet: "na ma", rStem: "rupam" },
+  dhammaraso: { prefixViet: "đăm ma", rStem: "raso" },
+  dhammarasa: { prefixViet: "đăm ma", rStem: "rasa" },
+  sabbarasam: { prefixViet: "sắp ba", rStem: "rasam" },
+  sabbaratim: { prefixViet: "sắp ba", rStem: "ratim" },
+  dhammarammana: { prefixViet: "đăm ma", rStem: "arammana" },
+  saddarammana: { prefixViet: "sát đa", rStem: "arammana" },
+  gandharammana: { prefixViet: "găn đa", rStem: "arammana" },
+  photthabbarammana: { prefixViet: "phốt thắp ba", rStem: "arammana" },
+};
+
+function stripPaliDiacriticsToAscii(word: string): string {
+  return word
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/gi, "d")
+    .toLowerCase()
+    .replace(/[^a-z]/g, "");
+}
+
+/**
+ * Converts a Pāli word containing `r` into a verified `vi-VN-Neural2-D`-safe
+ * `<phoneme alphabet="ipa">` pair (pure ASCII label + colon-free IPA) so
+ * Neural2-D always pronounces an authentic alveolar `r` instead of Northern `z`.
+ */
+export function paliWordToNeural2Ipa(paliToken: string): { asciiLabel: string; ipa: string } {
+  const ascii = stripPaliDiacriticsToAscii(paliToken);
+  if (!ascii) return { asciiLabel: "", ipa: "" };
+
+  const curated = NEURAL2_VIET_PALI_R_IPA[ascii];
+  if (curated) {
+    // Use `arahan` inner text for `arahant` so Chirp 3: HD never appends a trailing "-ta"
+    const label = ascii === "arahant" ? "arahan" : ascii;
+    return { asciiLabel: label, ipa: curated };
+  }
+
+  let ipa = ascii;
+  // Normalize Pāli aspirates so English-trained IPA never reads th->θ, dh->ð, ph->f
+  ipa = ipa.replace(/th/g, "t");
+  ipa = ipa.replace(/dh/g, "d");
+  ipa = ipa.replace(/ph/g, "p");
+  ipa = ipa.replace(/bh/g, "b");
+  ipa = ipa.replace(/kh/g, "k");
+  ipa = ipa.replace(/gh/g, "g");
+  ipa = ipa.replace(/jh/g, "dʒ");
+  ipa = ipa.replace(/ch/g, "tʃ");
+  ipa = ipa.replace(/tt/g, "t");
+  ipa = ipa.replace(/dd/g, "d");
+  ipa = ipa.replace(/pp/g, "p");
+  ipa = ipa.replace(/kk/g, "k");
+
+  return { asciiLabel: ascii, ipa };
+}
+
+export interface VietNeural2SsmlPreparation {
+  /** Plain text with safe `PALIRTOKEN<n>X` placeholders ready for chunk splitting. */
+  tokenizedText: string;
+  /** Plain speakable text (without XML tags) for accurate duration QA estimation. */
+  plainText: string;
+  placeholders: Array<{ token: string; asciiLabel: string; ipa: string }>;
+}
+
+function escapeXmlForSsml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+/**
+ * Prepares Vietnamese discourse text for `vi-VN-Neural2-D` (or Wavenet) with:
+ * - 100% of inline parenthetical Pāli glosses preserved aloud
+ * - Pure Vietnamese phonetic readings for non-R Pāli words
+ * - Automatic SSML `<phoneme alphabet="ipa">` for EVERY Pāli term containing `r`
+ *   (e.g. `arahato`, `arahatta`, `arahant`, `rūpa`, `saṃsāra`, `dvāra`, `ārammaṇa`,
+ *   `dhammaraso`, `ratana`, `veramaṇī`, `theravāda`) so `r` is never read as `z`.
+ */
+export function prepareVietnameseSsmlForNeural2(
+  rawText: string,
+  lookupMap?: Map<string, string>
+): VietNeural2SsmlPreparation {
+  const dict = lookupMap ?? loadVietPaliLookupMap();
+  let text = rawText.normalize("NFC");
+
+  // Strip inline timestamps [MM:SS] or [HH:MM:SS]
+  text = text.replace(/\[\d{1,2}:\d{2}(?::\d{2})?\]\s*/g, "");
+  // Strip leading catalog numbering like "4.004. ", "1.007. ", or "Số 2.010. "
+  text = text.replace(/^\s*(?:Số\s+)?\d+(?:\.\d+)?\.\s+/gim, "");
+  // Strip stray markdown emphasis asterisks (*word*)
+  text = text.replace(/\*+/g, "");
+  // Remove redundant English parenthetical glosses inside Vietnamese text
+  text = text.replace(/\(\s*(?:coma|inner\s+self)\s*\)/gi, "");
+
+  const placeholders: Array<{ token: string; asciiLabel: string; ipa: string }> = [];
+  const makeRPlaceholder = (paliWord: string): string | null => {
+    const { asciiLabel, ipa } = paliWordToNeural2Ipa(paliWord);
+    if (!asciiLabel || asciiLabel.length < 4 || !asciiLabel.includes("r")) {
+      return null;
+    }
+    const token = `PALIRTOKEN${placeholders.length}X`;
+    placeholders.push({ token, asciiLabel, ipa });
+    return token;
+  };
+
+  // Step 1: Multi-word Pāli phrases that do NOT contain `r` (phrases with `r`
+  // fall through to Step 2 so each R-word gets crisp IPA `<phoneme>`).
+  const multiWordKeys = Array.from(dict.keys())
+    .filter((k) => k.includes(" ") && !k.includes("r"))
+    .sort((a, b) => b.length - a.length);
+  for (const key of multiWordKeys) {
+    if (!text.toLowerCase().includes(key)) continue;
+    const re = new RegExp(
+      `(?<![\\p{L}\\p{N}])${escapeRegExp(key)}(?![\\p{L}\\p{N}])`,
+      "giu"
+    );
+    text = text.replace(re, dict.get(key)!);
+  }
+
+  const mapSinglePaliWord = (word: string): string | null => {
+    const lower = word.toLowerCase();
+    const ascii = stripPaliDiacriticsToAscii(word);
+    const hasPaliDiacritic = PALI_DIACRITIC_RE.test(word);
+    const direct = dict.get(lower);
+
+    if (ascii.includes("r") && (direct || hasPaliDiacritic || NEURAL2_VIET_PALI_R_IPA[ascii] || NEURAL2_PALI_R_COMPOUND_SPLITS[ascii])) {
+      const splitCompound = NEURAL2_PALI_R_COMPOUND_SPLITS[ascii];
+      if (splitCompound) {
+        const rTok = makeRPlaceholder(splitCompound.rStem);
+        if (rTok) return `${splitCompound.prefixViet} ${rTok}`;
+      }
+      const rTok = makeRPlaceholder(word);
+      if (rTok) return rTok;
+    }
+
+    if (direct) return direct;
+    return null;
+  };
+
+  // Step 2: Token-by-token replacement supporting hyphenated compounds
+  text = text.replace(/[\p{L}]+(?:-[\p{L}]+)*/gu, (token) => {
+    if (token.includes("-")) {
+      const parts = token.split("-");
+      let replacedAny = false;
+      const mapped = parts.map((part) => {
+        const hit = mapSinglePaliWord(part);
+        if (hit) {
+          replacedAny = true;
+          return hit;
+        }
+        return part;
+      });
+      if (replacedAny) {
+        return mapped.join(" ");
+      }
+    }
+
+    const directHit = mapSinglePaliWord(token);
+    return directHit ?? token;
+  });
+
+  // Step 3: Storytelling punctuation smoothing (keep 100% of parentheticals aloud)
+  text = text.replace(/\s*\(([^()]{1,90})\)/g, (_m, inner: string) => {
+    const cleanInner = inner
+      .trim()
+      .replace(/^(\p{Lu})(\p{Ll})/u, (_c, first: string, second: string) => `${first.toLowerCase()}${second}`);
+    if (!cleanInner) return "";
+    return `, ${cleanInner},`;
+  });
+
+  text = text.replace(/\s*—\s*/g, ", ");
+  text = text.replace(/\s*\/\s*/g, ", ");
+  text = sanitizeEllipsesForChirp(text);
+  text = text.replace(/,\s*,+/g, ",");
+  text = text.replace(/,\s*([.!?…;:])/g, "$1");
+  text = text.replace(/[ \t]{2,}/g, " ");
+
+  const tokenizedText = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join("\n\n");
+
+  const plainText = tokenizedText.replace(/PALIRTOKEN(\d+)X/g, (_m, idxStr: string) => {
+    const entry = placeholders[Number(idxStr)];
+    return entry ? entry.asciiLabel : "";
+  });
+
+  return { tokenizedText, plainText, placeholders };
+}
+
+/**
+ * Expands a chunk of `tokenizedText` (from `prepareVietnameseSsmlForNeural2`)
+ * into a valid `<speak>...</speak>` SSML payload for both `vi-VN-Chirp3-HD-*`
+ * and `vi-VN-Neural2-*` / `Wavenet-*` voices.
+ *
+ * IMPORTANT: Chirp 3: HD must NOT receive `<break>` tags (they trigger
+ * autoregressive babble); only pass `insertBreak: true` for Neural2/Wavenet.
+ */
+export function renderVietnameseNeural2SsmlChunk(
+  chunkTokenizedText: string,
+  placeholders: Array<{ token: string; asciiLabel: string; ipa: string }>,
+  options?: { insertBreak?: boolean }
+): { ssml: string; plainCharCount: number; phonemeCount: number } {
+  const insertBreak = Boolean(options?.insertBreak);
+  let phonemeCount = 0;
+  const plainText = chunkTokenizedText.replace(/PALIRTOKEN(\d+)X/g, (_m, idxStr: string) => {
+    const entry = placeholders[Number(idxStr)];
+    return entry ? entry.asciiLabel : "";
+  });
+
+  const escaped = escapeXmlForSsml(chunkTokenizedText);
+  const body = escaped.replace(
+    /PALIRTOKEN(\d+)X(\s*[,;:.!?])?/g,
+    (_m, idxStr: string, trailingPunct?: string) => {
+      const entry = placeholders[Number(idxStr)];
+      if (!entry) return trailingPunct ?? "";
+      phonemeCount += 1;
+      const tag = `<phoneme alphabet="ipa" ph="${entry.ipa}">${entry.asciiLabel}</phoneme>`;
+      if (trailingPunct) {
+        return insertBreak ? `${tag}<break time="110ms"/>${trailingPunct}` : `${tag}${trailingPunct}`;
+      }
+      return tag;
+    }
+  );
+
+  return {
+    ssml: `<speak>${body}</speak>`,
+    plainCharCount: plainText.length,
+    phonemeCount,
+  };
 }
 
 /**
@@ -1081,11 +1388,12 @@ export interface ChirpSynthesizeChunkOptions {
   voiceName?: string;
   speakingRate?: number;
   pronunciations?: CustomPronunciationEntry[];
+  ssml?: boolean;
   apiKey?: string;
 }
 
 /**
- * Calls Google Cloud Text-to-Speech v1 `text:synthesize` with a Chirp 3: HD voice,
+ * Calls Google Cloud Text-to-Speech v1 `text:synthesize` with a Chirp 3: HD or Neural2/Wavenet voice,
  * returning a 24 kHz mono LINEAR16 WAV buffer. Automatically falls back if
  * `customPronunciations` is rejected by Cloud TTS for any edge-case token.
  */
@@ -1106,10 +1414,12 @@ export async function synthesizeChirpChunkWav(
   const voiceName = opts.voiceName || DEFAULT_CHIRP_VOICES[opts.lang];
   const languageCode = opts.lang === "eng" ? "en-US" : "vi-VN";
   const speakingRate = opts.speakingRate ?? DEFAULT_SPEAKING_RATE[opts.lang];
+  const isSsml = Boolean(opts.ssml) || opts.text.trimStart().startsWith("<speak>");
 
   const callApi = async (includePronunciations: boolean): Promise<Response> => {
-    const input: Record<string, unknown> = { text: opts.text };
+    const input: Record<string, unknown> = isSsml ? { ssml: opts.text } : { text: opts.text };
     if (
+      !isSsml &&
       includePronunciations &&
       opts.lang === "eng" &&
       opts.pronunciations &&
@@ -1481,19 +1791,33 @@ export async function generateChirpDiscourseMp3(
 
   const voiceName = opts.voiceName || DEFAULT_CHIRP_VOICES[opts.lang];
   const speakingRate = opts.speakingRate ?? DEFAULT_SPEAKING_RATE[opts.lang];
+  // Both vi-VN-Chirp3-HD-* (without <break>) and vi-VN-Neural2-* / Wavenet-*
+  // support colon-free pure-ASCII SSML <phoneme alphabet="ipa"> for authentic Pāli `r`.
+  const useVietPaliRSsml = opts.lang === "viet";
+  const insertBreakInSsml = isNeural2OrWavenetVoice(voiceName);
 
   let preparedText = "";
   let totalPronunciations = 0;
+  let neural2Placeholders: Array<{ token: string; asciiLabel: string; ipa: string }> = [];
 
   if (opts.lang === "viet") {
-    preparedText = prepareVietnameseTextForChirp(rawText);
+    if (useVietPaliRSsml) {
+      const ssmlPrep = prepareVietnameseSsmlForNeural2(rawText);
+      preparedText = ssmlPrep.tokenizedText;
+      neural2Placeholders = ssmlPrep.placeholders;
+      totalPronunciations = ssmlPrep.placeholders.length;
+    } else {
+      preparedText = prepareVietnameseTextForChirp(rawText);
+    }
   } else {
     const enPrep = prepareEnglishTextForChirp(rawText);
     preparedText = enPrep.text;
     totalPronunciations = enPrep.pronunciations.length;
   }
 
-  const chunks = splitIntoParagraphChunks(preparedText, 1800);
+  // SSML expands PALIRTOKEN placeholders into <phoneme> XML tags; keep a
+  // comfortable 1300-byte plain chunk budget so SSML stays well under Cloud TTS 5000-byte limit.
+  const chunks = splitIntoParagraphChunks(preparedText, useVietPaliRSsml ? 1300 : 1800);
   if (chunks.length === 0) {
     throw new Error(`No speakable text found in ${opts.inputTextPath}`);
   }
@@ -1528,6 +1852,14 @@ export async function generateChirpDiscourseMp3(
       nextIndex += 1;
 
       const chunk = chunks[i];
+      const renderedSsml = useVietPaliRSsml
+        ? renderVietnameseNeural2SsmlChunk(chunk.text, neural2Placeholders, {
+            insertBreak: insertBreakInSsml,
+          })
+        : null;
+      const effectiveText = renderedSsml ? renderedSsml.ssml : chunk.text;
+      const effectiveCharCount = renderedSsml ? renderedSsml.plainCharCount : chunk.text.length;
+
       const cacheFile = opts.resumeDir
         ? path.join(opts.resumeDir, `chunk_${String(i).padStart(4, "0")}.wav`)
         : null;
@@ -1535,7 +1867,7 @@ export async function generateChirpDiscourseMp3(
       if (cacheFile && fs.existsSync(cacheFile) && fs.statSync(cacheFile).size > 44) {
         const cachedWav = fs.readFileSync(cacheFile);
         const cachedCheck = evaluateChirpChunkDuration({
-          charCount: chunk.text.length,
+          charCount: effectiveCharCount,
           pcmByteLength: extractPcmFromWav(cachedWav).length,
           speakingRate,
         });
@@ -1555,15 +1887,16 @@ export async function generateChirpDiscourseMp3(
 
       for (let qaAttempt = 1; qaAttempt <= MAX_QA_ATTEMPTS; qaAttempt += 1) {
         const synth = await synthesizeChirpChunkWav({
-          text: chunk.text,
+          text: effectiveText,
           lang: opts.lang,
           voiceName,
           speakingRate,
           pronunciations,
+          ssml: Boolean(renderedSsml),
           apiKey: opts.apiKey,
         });
         const check = evaluateChirpChunkDuration({
-          charCount: chunk.text.length,
+          charCount: effectiveCharCount,
           pcmByteLength: extractPcmFromWav(synth.wavBuffer).length,
           speakingRate,
         });
@@ -1586,12 +1919,12 @@ export async function generateChirpDiscourseMp3(
       }
       if (lastCheck?.isAnomalous) {
         durationAnomalyWarnings.push(
-          `chunk ${i}: ${lastCheck.reason} (${lastCheck.durationSec}s vs expected ~${lastCheck.expectedSec}s for ${chunk.text.length} chars)`
+          `chunk ${i}: ${lastCheck.reason} (${lastCheck.durationSec}s vs expected ~${lastCheck.expectedSec}s for ${effectiveCharCount} chars)`
         );
       }
 
       wavBuffers[i] = bestSynth.wavBuffer;
-      if (bestSynth.usedCustomPronunciations) {
+      if (bestSynth.usedCustomPronunciations || (renderedSsml && renderedSsml.phonemeCount > 0)) {
         usedCustomPronunciationsChunks += 1;
       }
       if (bestSynth.customPronunciationWarning) {
