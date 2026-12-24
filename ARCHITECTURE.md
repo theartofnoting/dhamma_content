@@ -20,7 +20,7 @@ This document is the single source of truth for architectural boundaries, anti-o
    - Authenticated strictly via GitHub Personal Access Token (`AdminAuthMode = "github"`).
    - Publishes catalog edits, transcripts, visual guides, and Burmese proofread Pull Requests directly through the GitHub REST API (`src/services/githubAdmin.ts`).
 4. **Burmese Proofread Workflow (`/proofread` — Lazy-Loaded, Optional Firebase)**
-   - Uses Firebase Auth + Firestore (`src/services/firebaseClient.ts`, `src/services/proofreadStore.ts`, `firestore.rules`) with a strict Gmail allowlist enforced both client-side and in Firestore Rules.
+   - Uses Firebase Auth + Firestore (`src/services/firebaseClient.ts`, `src/services/proofreadStore.ts`, `firestore.rules`) where any Google account can suggest fixes and only the owner or allowlisted reviewers decide, enforced in Firestore Rules (ADR-019, ADR-020).
    - Safe fallback when Firebase credentials are absent: `isFirebaseConfigured === false` disables proofread sign-in cleanly without crashing the public site.
 
 ---
@@ -226,6 +226,12 @@ Follow these 7 rules on every PR or AI-assisted change:
   5. **No Firebase = still useful:** without credentials the page says so and lets yogis share a suggestion file that a reviewer opens on the same page.
   6. **Publishing is unchanged:** reviewers send the finished text to `/admin` as a revision, which becomes a Pull Request. `consolidateRevisionsForBatchPr` now merges different editors' changes line by line and refuses to guess when they clash (previously the newest silently overwrote the others).
 - **Consequences:** Yogis no longer duplicate or overwrite each other. Maintainer setup is described in `docs/BURMESE_EDITING_SETUP.md`; `firestore.rules` must be published in Firebase before online sending works.
+
+### ADR-020: One Proofread Page at `/proofread`
+- **Date:** 2026-12-24
+- **Context:** The invite-only `/proofread` page and the open `/burmese_editing` page did the same job with different rules. Fixes on the first went live without review and were invisible on the second.
+- **Decision:** Serve the ADR-019 page at `/proofread` and remove the old page. `/burmese_editing/...`, `/proof_read` and `/proofread?collection=...&slug=...` links are upgraded to the new address. Practice transcripts are included, since only the old page could edit them. This supersedes the highlight-to-fix page and instant publishing of ADR-009: every fix is now suggested, approved, then published by Pull Request. Live patches that already exist are still applied and can be turned off in `/admin`. Firestore collection names and `firestore.rules` are unchanged, so nothing needs republishing.
+- **Consequences:** Allowlisted reviewers no longer publish instantly; they approve on the same page as everyone else.
 
 ---
 

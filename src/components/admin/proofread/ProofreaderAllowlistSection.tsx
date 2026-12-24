@@ -133,10 +133,10 @@ export function ProofreaderAllowlistSection({
             Authorized Burmese Editors Allowlist
           </h2>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Only active Google accounts listed below (plus pre-authorized
-            bootstrap editors) can sign into{" "}
-            <span className="font-mono">/proofread</span>. Any other Google
-            account is signed out immediately and blocked by Firestore Rules.
+            Active accounts listed below (plus pre-authorized reviewers) can
+            approve or reject suggestions on{" "}
+            <span className="font-mono">/proofread</span>. Anyone else with a
+            Google account can only suggest. Firestore Rules enforce this.
           </p>
         </div>
         <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">

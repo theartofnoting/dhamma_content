@@ -5,7 +5,7 @@ import {
 } from "../shared/burmeseSuggestions";
 import type { DraftSegment } from "../shared/burmeseEditingPortal";
 
-/** Browser storage for `/burmese_editing`: unsent drafts and a cache of the shared list. */
+/** Browser storage for `/proofread`: unsent drafts and a cache of the shared list. */
 const DRAFT_PREFIX = "vb-burmese-editing-v2::";
 const LEGACY_PREFIX = "vb-burmese-editing-v1::";
 const CACHE_PREFIX = "vb-burmese-suggestions::";
