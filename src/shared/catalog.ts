@@ -694,7 +694,15 @@ export function buildCatalogFromEntries(
       lineageMap.set(lineage, discourseMap);
     }
 
-    const meta = datedMeta ?? parseBaseMetadata(effectiveBaseFilename);
+    // Series 3 text filenames carry the public number (3.001), while existing audio
+    // paths and archive.json metadata use the original three-digit catalog ID (001).
+    // Without this, those talks lose their audio, title and teacher.
+    const catalogBaseFilename =
+      normalizedPath.startsWith("public/assets/discourses/text/Aung Thu Kha/") &&
+      /^3\.\d{3}_Ovada_Katha_/i.test(effectiveBaseFilename)
+        ? effectiveBaseFilename.slice(2)
+        : effectiveBaseFilename;
+    const meta = datedMeta ?? parseBaseMetadata(catalogBaseFilename);
     const groupKey = meta.number
       ? `${sayadaw}::${meta.number}`
       : `${sayadaw}::${effectiveBaseFilename}`;
@@ -853,7 +861,12 @@ export function mergeDiscourseWithMeta(
     let changed = false;
     for (const lang of ["burm", "eng", "viet"] as const) {
       const extUrl = meta.externalAudioUrls[lang]?.trim();
-      if (extUrl && !nextAudioFiles[lang]) {
+      // The legacy temporary 1.003 render must not shadow the approved audio.
+      const isTemporaryVietnamese1003 =
+        lang === "viet" &&
+        discourse.id === "Aung Thu Kha::Aung Thu Kha::1.003" &&
+        nextAudioFiles.viet?.filename === "1.003_Dhamma_Talk_viet.mp3.tmp.mp3";
+      if (extUrl && (!nextAudioFiles[lang] || isTemporaryVietnamese1003)) {
         nextAudioFiles[lang] = {
           path: "",
           url: extUrl,

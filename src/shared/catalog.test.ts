@@ -629,3 +629,38 @@ describe("catalog discovery & metadata editing", () => {
 });
 
 
+
+describe("audio stays attached to its talk", () => {
+  const entry = (path: string) => ({ path, source: "local" as const, url: path.replace("public", "") });
+
+  it("joins series 3 text named 3.001_ with audio and metadata filed under 001", () => {
+    const catalog = buildCatalogFromEntries(
+      [
+        entry("public/assets/discourses/text/Aung Thu Kha/3.001_Ovada_Katha_21.9.2024_burm.txt"),
+        entry("public/assets/discourses/audio/Aung Thu Kha/3_eng/001_Ovada_Katha_21.9.2024_eng.mp3"),
+      ],
+      "owner/repo"
+    );
+    const talks = catalog.teachers.flatMap((t) => t.discourses);
+    assert.equal(talks.length, 1);
+    assert.equal(talks[0].id, "Aung Thu Kha::Aung Thu Kha::001");
+    const merged = mergeDiscourseWithMeta(talks[0], {
+      number: "3.001",
+      externalAudioUrls: { burm: "https://archive.org/download/x/001_burm.mp3" },
+    });
+    assert.equal(merged.number, "3.001");
+    assert.ok(merged.textFiles.burm && merged.audioFiles.burm && merged.audioFiles.eng);
+  });
+
+  it("plays the approved Vietnamese audio of 1.003 instead of the temporary render", () => {
+    const catalog = buildCatalogFromEntries(
+      [entry("public/assets/discourses/audio/Aung Thu Kha/1_viet/1.003_Dhamma_Talk_viet.mp3.tmp.mp3")],
+      "owner/repo"
+    );
+    const url = "https://archive.org/download/x/1.003_approved.mp3";
+    const merged = mergeDiscourseWithMeta(catalog.teachers[0].discourses[0], {
+      externalAudioUrls: { viet: url },
+    });
+    assert.equal(merged.audioFiles.viet?.url, url);
+  });
+});

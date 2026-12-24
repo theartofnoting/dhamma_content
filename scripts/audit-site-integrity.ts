@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   buildCatalogFromEntries,
+  mergeDiscourseWithMeta,
   parseDatedTeacherAsset,
   type RawAssetEntry,
 } from "../src/shared/catalog.ts";
@@ -930,6 +931,17 @@ function computeOffloadedDuplicateBytes(): number {
     };
   });
   const catalog = buildCatalogFromEntries(entries, "local/audit");
+  // Files can all exist and still not meet in one talk (e.g. text renamed to 3.001_
+  // while audio stays 001_), so check the catalog visitors actually get.
+  for (const group of catalog.teachers) {
+    for (const d of group.discourses) {
+      if (d.collection === "practice" || !d.textFiles.burm) continue;
+      const meta = archive.discourseMeta?.[d.id];
+      const talk = meta ? mergeDiscourseWithMeta(d, meta) : d;
+      if (!meta) recordError(`Talk "${d.id}" has text but no archive.json discourseMeta (title/teacher lost)`);
+      if (!talk.audioFiles.burm) recordError(`Talk "${d.id}" has Burmese text but no Burmese audio in the catalog`);
+    }
+  }
   const OFFLOAD_THRESHOLD_BYTES = 18 * MB;
   let offloadedBytes = 0;
   for (const group of catalog.teachers) {
