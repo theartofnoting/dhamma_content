@@ -5,28 +5,7 @@ export interface AudioQueueItem {
   lang: LanguageKey;
 }
 
-const AUTOPLAY_STORAGE_KEY = "vb_autoplay_enabled";
 const DEFAULT_LANG_FALLBACK_ORDER: LanguageKey[] = ["viet", "eng", "burm"];
-
-export function loadAutoPlayPreference(): boolean {
-  if (typeof window === "undefined") return true;
-  try {
-    const raw = window.localStorage.getItem(AUTOPLAY_STORAGE_KEY);
-    if (raw === null) return true;
-    return raw !== "false";
-  } catch {
-    return true;
-  }
-}
-
-export function saveAutoPlayPreference(enabled: boolean): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(AUTOPLAY_STORAGE_KEY, enabled ? "true" : "false");
-  } catch {
-    // ignore private-mode quota errors
-  }
-}
 
 export function pickPlayableLanguage(
   record: DiscourseRecord,

@@ -10,7 +10,6 @@ export interface UiDictionary {
   navEvents: string;
   navForms: string;
   navAdmin: string;
-  ctaListen: string;
   heroKicker: string;
   heroTitle: string;
   heroSubtitle: string;
@@ -33,7 +32,6 @@ export interface UiDictionary {
   filterHasAudio: string;
   clearFilters: string;
   allDiscoursesBack: string;
-  readAndListen: string;
   prevDiscourse: string;
   nextDiscourse: string;
   relatedDiscoursesTitle: string;
@@ -153,7 +151,6 @@ export interface UiDictionary {
   personalNoteSaved: string;
   personalNoteClear: string;
   personalNoteHasNote: string;
-  personalNoteOpenFavorites: string;
   notesBackupExport: string;
   notesBackupImport: string;
   notesBackupImported: string;
@@ -163,8 +160,6 @@ export interface UiDictionary {
   favoritesSavedUnit: string;
   notesUnit: string;
   playlistPlayAll: string;
-  playlistPlaying: string;
-  playlistLoopLabel: string;
   playlistPrevTrack: string;
   playlistNextTrack: string;
   playlistPreferredLang: string;
@@ -173,9 +168,6 @@ export interface UiDictionary {
   playlistAudioReadyUnit: string;
   playlistNoAudioHint: string;
   favoritesTabAudio: string;
-  autoPlayLabel: string;
-  autoPlayOnHint: string;
-  autoPlayOffHint: string;
   playFilteredContinuous: string;
   openCurrentDiscourseHint: string;
   sortLabel: string;
@@ -185,8 +177,35 @@ export interface UiDictionary {
   sortDateAsc: string;
   sortTitleAsc: string;
   lineageComingSoon: string;
-  sliderPrev: string;
-  sliderNext: string;
+  navMyLibrary: string;
+  navPrivacy: string;
+  backToList: string;
+  continueListening: string;
+  pauseAudio: string;
+  playAudio: string;
+  rewindTen: string;
+  forwardTen: string;
+  playbackSpeed: string;
+  closePlayer: string;
+  seekPosition: string;
+  playModeNext: string;
+  playModeLoop: string;
+  playModeStop: string;
+  timestampHint: string;
+  timestampLocked: string;
+  condensedNotice: string;
+  noteDeleted: string;
+  undo: string;
+  notesOnlyHeading: string;
+  searchLoading: string;
+  sortRecommended: string;
+  lineagesComingSoon: string;
+  pastEvents: string;
+  eventStatusOpen: string;
+  eventStatusUpcoming: string;
+  eventStatusEnded: string;
+  eventOnlineLink: string;
+  noFormsYet: string;
 }
 
 export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
@@ -201,7 +220,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     navEvents: "Lịch các hoạt động",
     navForms: "Biểu mẫu",
     navAdmin: "Quản trị",
-    ctaListen: "Nghe Pháp thoại",
     heroKicker: "Thư viện Pháp bảo · Theravāda Vipassanā",
     heroTitle: "Pháp Thoại & Sổ Tay Thực Hành Minh Sát",
     heroSubtitle:
@@ -226,7 +244,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     filterHasAudio: "Có pháp âm",
     clearFilters: "Xóa bộ lọc",
     allDiscoursesBack: "Tất cả Pháp thoại",
-    readAndListen: "Đọc & Nghe",
     prevDiscourse: "Bài trước",
     nextDiscourse: "Bài tiếp",
     relatedDiscoursesTitle: "Pháp thoại liên quan",
@@ -365,7 +382,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     personalNoteSaved: "Đã lưu tự động",
     personalNoteClear: "Xóa ghi chú",
     personalNoteHasNote: "Có ghi chú",
-    personalNoteOpenFavorites: "Mở Danh sách ưa thích",
     notesBackupExport: "Sao lưu (.json)",
     notesBackupImport: "Khôi phục (.json)",
     notesBackupImported: "Đã gộp Danh sách ưa thích và ghi chú thành công.",
@@ -377,8 +393,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     favoritesSavedUnit: "bài trong danh sách",
     notesUnit: "ghi chú",
     playlistPlayAll: "Phát danh sách",
-    playlistPlaying: "Đang phát danh sách",
-    playlistLoopLabel: "Lặp lại danh sách",
     playlistPrevTrack: "Bài trước trong danh sách",
     playlistNextTrack: "Bài tiếp theo",
     playlistPreferredLang: "Ưu tiên pháp âm",
@@ -387,9 +401,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     playlistAudioReadyUnit: "bài có pháp âm",
     playlistNoAudioHint: "Bài này chưa có pháp âm — chỉ đọc văn bản.",
     favoritesTabAudio: "Có pháp âm",
-    autoPlayLabel: "Tự động phát",
-    autoPlayOnHint: "Tự động chuyển sang bài tiếp theo khi hết bài (Đang bật)",
-    autoPlayOffHint: "Tự động chuyển bài đang tắt — nhấn để bật",
     playFilteredContinuous: "Phát liên tục",
     openCurrentDiscourseHint: "Mở bài pháp thoại đang phát",
     sortLabel: "Sắp xếp",
@@ -399,8 +410,35 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     sortDateAsc: "Ngày giảng cũ nhất",
     sortTitleAsc: "Tên bài (A → Z)",
     lineageComingSoon: "Đang cập nhật",
-    sliderPrev: "Trượt sang trái",
-    sliderNext: "Trượt sang phải",
+    navMyLibrary: "Của tôi",
+    navPrivacy: "Quyền riêng tư",
+    backToList: "Quay lại danh sách",
+    continueListening: "Nghe tiếp",
+    pauseAudio: "Tạm dừng",
+    playAudio: "Phát",
+    rewindTen: "Lùi 10 giây",
+    forwardTen: "Tới 10 giây",
+    playbackSpeed: "Tốc độ phát",
+    closePlayer: "Đóng trình phát",
+    seekPosition: "Vị trí đang nghe",
+    playModeNext: "Hết bài: phát bài tiếp theo",
+    playModeLoop: "Hết bài: phát tiếp và lặp lại cả danh sách",
+    playModeStop: "Hết bài: dừng lại",
+    timestampHint: "Mốc giờ theo bản giảng tiếng Miến. Bấm vào mốc để nghe bản gốc từ chỗ đó.",
+    timestampLocked: "Mốc giờ theo bản giảng tiếng Miến, không khớp với bản đọc bạn đang nghe nên tạm khóa.",
+    condensedNotice: "Văn bản này ngắn hơn nhiều so với bài giảng gốc, có thể là bản tóm lược.",
+    noteDeleted: "Đã xóa ghi chú.",
+    undo: "Hoàn tác",
+    notesOnlyHeading: "Ghi chú ngoài danh sách phát",
+    searchLoading: "Đang tải thêm nội dung để tìm",
+    sortRecommended: "Theo Thiền sư, ưu tiên bài có tiếng Việt",
+    lineagesComingSoon: "Dòng thiền sắp có bài",
+    pastEvents: "Hoạt động đã qua",
+    eventStatusOpen: "Đang nhận đăng ký",
+    eventStatusUpcoming: "Sắp diễn ra",
+    eventStatusEnded: "Đã kết thúc",
+    eventOnlineLink: "Mở liên kết trực tuyến",
+    noFormsYet: "Hiện chưa có biểu mẫu nào đang mở.",
   },
   en: {
     brand: "Vipassana Bhavana",
@@ -413,7 +451,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     navEvents: "Activities schedule",
     navForms: "Forms",
     navAdmin: "Admin",
-    ctaListen: "Listen",
     heroKicker: "Dhamma Archive · Theravāda Vipassanā",
     heroTitle: "Dhamma Discourses & Meditation Practice",
     heroSubtitle:
@@ -438,7 +475,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     filterHasAudio: "Audio ready",
     clearFilters: "Clear filters",
     allDiscoursesBack: "All Discourses",
-    readAndListen: "Read & Listen",
     prevDiscourse: "Previous",
     nextDiscourse: "Next",
     relatedDiscoursesTitle: "Related Discourses",
@@ -577,7 +613,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     personalNoteSaved: "Saved locally",
     personalNoteClear: "Clear note",
     personalNoteHasNote: "Has note",
-    personalNoteOpenFavorites: "Open Playlist",
     notesBackupExport: "Export (.json)",
     notesBackupImport: "Import (.json)",
     notesBackupImported: "Playlist and personal notes merged successfully.",
@@ -589,8 +624,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     favoritesSavedUnit: "in playlist",
     notesUnit: "notes",
     playlistPlayAll: "Play playlist",
-    playlistPlaying: "Playing playlist",
-    playlistLoopLabel: "Repeat playlist",
     playlistPrevTrack: "Previous track",
     playlistNextTrack: "Next track",
     playlistPreferredLang: "Preferred audio",
@@ -599,9 +632,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     playlistAudioReadyUnit: "with audio",
     playlistNoAudioHint: "Text only — no audio recording yet.",
     favoritesTabAudio: "Audio ready",
-    autoPlayLabel: "Auto-play",
-    autoPlayOnHint: "Automatically play the next discourse when finished (On)",
-    autoPlayOffHint: "Auto-play is off — click to enable",
     playFilteredContinuous: "Play all",
     openCurrentDiscourseHint: "Open currently playing discourse",
     sortLabel: "Sort",
@@ -611,8 +641,35 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     sortDateAsc: "Oldest date first",
     sortTitleAsc: "Title (A → Z)",
     lineageComingSoon: "Updating soon",
-    sliderPrev: "Scroll left",
-    sliderNext: "Scroll right",
+    navMyLibrary: "My library",
+    navPrivacy: "Privacy",
+    backToList: "Back to list",
+    continueListening: "Continue listening",
+    pauseAudio: "Pause",
+    playAudio: "Play",
+    rewindTen: "Back 10 seconds",
+    forwardTen: "Forward 10 seconds",
+    playbackSpeed: "Playback speed",
+    closePlayer: "Close player",
+    seekPosition: "Playback position",
+    playModeNext: "When finished: play the next talk",
+    playModeLoop: "When finished: continue and repeat the whole list",
+    playModeStop: "When finished: stop",
+    timestampHint: "Times follow the original Burmese recording. Select one to hear the original from there.",
+    timestampLocked: "Times follow the original Burmese recording. They do not match the reading you are hearing, so they are locked for now.",
+    condensedNotice: "This text is much shorter than the original talk and may be a condensed version.",
+    noteDeleted: "Note deleted.",
+    undo: "Undo",
+    notesOnlyHeading: "Notes outside the playlist",
+    searchLoading: "Loading more transcripts to search",
+    sortRecommended: "By teacher, English texts first",
+    lineagesComingSoon: "Lineages in preparation",
+    pastEvents: "Past activities",
+    eventStatusOpen: "Registration open",
+    eventStatusUpcoming: "Upcoming",
+    eventStatusEnded: "Ended",
+    eventOnlineLink: "Open online session link",
+    noFormsYet: "No forms are open right now.",
   },
   my: {
     brand: "Vipassana Bhavana",
@@ -625,7 +682,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     navEvents: "လှုပ်ရှားမှု အစီအစဉ်",
     navForms: "ဖောင်များ",
     navAdmin: "စီမံခန့်ခွဲရန်",
-    ctaListen: "တရားနာရန်",
     heroKicker: "ဓမ္မစာကြည့်တိုက် · ထေရဝါဒ ဝိပဿနာ",
     heroTitle: "တရားတော်များနှင့် ဝိပဿနာ ရှုမှတ်နည်းများ",
     heroSubtitle:
@@ -650,7 +706,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     filterHasAudio: "အသံဖိုင်ရှိသည်",
     clearFilters: "စစ်ထုတ်မှု ဖယ်ရှားရန်",
     allDiscoursesBack: "တရားတော်အားလုံး",
-    readAndListen: "ဖတ်ရှုနားဆင်ရန်",
     prevDiscourse: "ယခင်တရား",
     nextDiscourse: "နောက်တရား",
     relatedDiscoursesTitle: "ဆက်စပ် တရားတော်များ",
@@ -789,7 +844,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     personalNoteSaved: "အလိုအလျောက် သိမ်းပြီး",
     personalNoteClear: "မှတ်စု ဖျက်ရန်",
     personalNoteHasNote: "မှတ်စုရှိသည်",
-    personalNoteOpenFavorites: "နှစ်သက်ရာ စာရင်း ဖွင့်ရန်",
     notesBackupExport: "သိမ်းဆည်းရန် (.json)",
     notesBackupImport: "ပြန်ထည့်ရန် (.json)",
     notesBackupImported: "နှစ်သက်ရာ စာရင်းနှင့် မှတ်စုများကို ပေါင်းထည့်ပြီးပါပြီ။",
@@ -801,8 +855,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     favoritesSavedUnit: "ပုဒ်",
     notesUnit: "မှတ်စု",
     playlistPlayAll: "Playlist ဖွင့်ရန်",
-    playlistPlaying: "Playlist ဖွင့်နေသည်",
-    playlistLoopLabel: "ပြန်ကျော့ဖွင့်ရန်",
     playlistPrevTrack: "ယခင်တရား",
     playlistNextTrack: "နောက်တရား",
     playlistPreferredLang: "ဦးစားပေး အသံ",
@@ -811,9 +863,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     playlistAudioReadyUnit: "အသံဖိုင်ရှိသည်",
     playlistNoAudioHint: "စာသားသာရှိသည် — အသံဖိုင် မရှိသေးပါ။",
     favoritesTabAudio: "အသံဖိုင်ရှိသော",
-    autoPlayLabel: "အလိုအလျောက်ဖွင့်",
-    autoPlayOnHint: "တရားတစ်ပုဒ်ပြီးလျှင် နောက်တစ်ပုဒ်သို့ အလိုအလျောက် ကူးပြောင်းမည် (ဖွင့်ထားသည်)",
-    autoPlayOffHint: "အလိုအလျောက် ဆက်ဖွင့်ခြင်း ပိတ်ထားသည် — ဖွင့်ရန် နှိပ်ပါ",
     playFilteredContinuous: "ဆက်တိုက်နားဆင်ရန်",
     openCurrentDiscourseHint: "ဖွင့်နေသော တရားတော်ကို ဖွင့်ကြည့်ရန်",
     sortLabel: "စီရန်",
@@ -823,7 +872,34 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     sortDateAsc: "နေ့စွဲအဟောင်းဆုံး",
     sortTitleAsc: "ခေါင်းစဉ် (A → Z)",
     lineageComingSoon: "မကြာမီ ထည့်သွင်းမည်",
-    sliderPrev: "ဘယ်သို့ရွှေ့ရန်",
-    sliderNext: "ညာသို့ရွှေ့ရန်",
+    navMyLibrary: "ကျွန်ုပ်၏စာရင်း",
+    navPrivacy: "ကိုယ်ရေးအချက်အလက် မူဝါဒ",
+    backToList: "စာရင်းသို့ ပြန်သွားရန်",
+    continueListening: "ဆက်လက်နားထောင်ရန်",
+    pauseAudio: "ခေတ္တရပ်ရန်",
+    playAudio: "ဖွင့်ရန်",
+    rewindTen: "၁၀ စက္ကန့် နောက်သို့",
+    forwardTen: "၁၀ စက္ကန့် ရှေ့သို့",
+    playbackSpeed: "ဖွင့်နှုန်း",
+    closePlayer: "ပိတ်ရန်",
+    seekPosition: "နားထောင်နေသည့်နေရာ",
+    playModeNext: "ပြီးလျှင် နောက်တစ်ပုဒ် ဖွင့်မည်",
+    playModeLoop: "ပြီးလျှင် စာရင်းတစ်ခုလုံး ပြန်ကျော့မည်",
+    playModeStop: "ပြီးလျှင် ရပ်မည်",
+    timestampHint: "အချိန်မှတ်များသည် မူရင်းမြန်မာအသံအတိုင်း ဖြစ်သည်။ နှိပ်၍ ထိုနေရာမှ နားထောင်နိုင်သည်။",
+    timestampLocked: "အချိန်မှတ်များသည် မူရင်းမြန်မာအသံအတိုင်း ဖြစ်ပြီး ယခုနားထောင်နေသော အသံနှင့် မကိုက်ညီသဖြင့် ခေတ္တပိတ်ထားသည်။",
+    condensedNotice: "ဤစာသားသည် မူရင်းတရားတော်ထက် များစွာတိုသဖြင့် အကျဉ်းချုပ် ဖြစ်နိုင်ပါသည်။",
+    noteDeleted: "မှတ်စု ဖျက်ပြီးပါပြီ။",
+    undo: "ပြန်ဖော်ရန်",
+    notesOnlyHeading: "စာရင်းပြင်ပ မှတ်စုများ",
+    searchLoading: "ရှာဖွေရန် စာသားများ ထပ်မံဖွင့်နေသည်",
+    sortRecommended: "ဆရာတော်အလိုက်၊ မြန်မာစာ ဦးစွာ",
+    lineagesComingSoon: "ပြင်ဆင်ဆဲ အစဉ်အလာများ",
+    pastEvents: "ပြီးခဲ့သော လှုပ်ရှားမှုများ",
+    eventStatusOpen: "စာရင်းသွင်းနိုင်ပါသည်",
+    eventStatusUpcoming: "မကြာမီ",
+    eventStatusEnded: "ပြီးဆုံးပါပြီ",
+    eventOnlineLink: "အွန်လိုင်းလင့်ခ် ဖွင့်ရန်",
+    noFormsYet: "လောလောဆယ် ဖွင့်ထားသော ဖောင် မရှိသေးပါ။",
   },
 };

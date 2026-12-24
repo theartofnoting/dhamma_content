@@ -1,6 +1,6 @@
 import type { UiDictionary } from "../data/i18n";
 import type { PublicSectionId } from "../types/archive";
-import { HeroSection } from "./HeroSection";
+import { HeroSection, type ContinueListeningItem } from "./HeroSection";
 
 interface HomeOverviewProps {
   dict: UiDictionary;
@@ -10,6 +10,9 @@ interface HomeOverviewProps {
   totalEvents: number;
   quickQuery: string;
   onChangeQuickQuery: (q: string) => void;
+  onSearchDiscourses: () => void;
+  continueItem: ContinueListeningItem | null;
+  onContinueListening: () => void;
   onNavigateSection: (section: PublicSectionId) => void;
 }
 
@@ -21,6 +24,9 @@ export function HomeOverview({
   totalEvents,
   quickQuery,
   onChangeQuickQuery,
+  onSearchDiscourses,
+  continueItem,
+  onContinueListening,
   onNavigateSection,
 }: HomeOverviewProps) {
   return (
@@ -32,10 +38,11 @@ export function HomeOverview({
       totalEvents={totalEvents}
       quickQuery={quickQuery}
       onChangeQuickQuery={onChangeQuickQuery}
-      onJumpToDiscourses={() => onNavigateSection("discourses")}
+      onSearchDiscourses={onSearchDiscourses}
+      continueItem={continueItem}
+      onContinueListening={onContinueListening}
       onJumpToLineage={() => onNavigateSection("lineage")}
-      onJumpToPractice={() => onNavigateSection("tips")}
-      onJumpToSchedule={() => onNavigateSection("utilities")}
+      onJumpToSchedule={() => onNavigateSection("events")}
     />
   );
 }

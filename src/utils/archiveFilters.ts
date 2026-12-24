@@ -1,4 +1,9 @@
-import type { DiscourseRecord, LoadedTranscripts } from "../data/lectures";
+import type {
+  DiscourseRecord,
+  LanguageKey,
+  LoadedTranscripts,
+} from "../data/lectures";
+import { createTextMatcher } from "./searchText";
 
 export type AvailabilityFilter = "all" | "viet" | "eng" | "burm" | "audio";
 
@@ -73,25 +78,28 @@ export function matchesDiscourseBaseFilters(
     if (!matchesTopic) return false;
   }
 
-  const q = opts.query.trim().toLowerCase();
-  if (!q) return true;
+  if (!opts.query.trim()) return true;
 
-  return (
-    d.number.toLowerCase().includes(q) ||
-    d.lineage.toLowerCase().includes(q) ||
-    d.sayadaw.toLowerCase().includes(q) ||
-    d.slugTitle.toLowerCase().includes(q) ||
-    d.dateRaw.toLowerCase().includes(q) ||
-    d.dateDisplayEng.toLowerCase().includes(q) ||
-    d.dateDisplayViet.toLowerCase().includes(q) ||
-    d.keywords.some((k) => k.toLowerCase().includes(q)) ||
-    (tr?.titles.burm ?? "").toLowerCase().includes(q) ||
-    (tr?.titles.eng ?? "").toLowerCase().includes(q) ||
-    (tr?.titles.viet ?? "").toLowerCase().includes(q) ||
-    (tr?.raw.burm ?? "").toLowerCase().includes(q) ||
-    (tr?.raw.eng ?? "").toLowerCase().includes(q) ||
-    (tr?.raw.viet ?? "").toLowerCase().includes(q)
-  );
+  const matches = createTextMatcher(opts.query);
+  return [
+    d.number,
+    d.lineage,
+    d.sayadaw,
+    d.slugTitle,
+    d.dateRaw,
+    d.dateDisplayEng,
+    d.dateDisplayViet,
+    ...d.keywords,
+    d.customTitle?.vi,
+    d.customTitle?.en,
+    d.customTitle?.my,
+    tr?.titles.burm,
+    tr?.titles.eng,
+    tr?.titles.viet,
+    tr?.raw.burm,
+    tr?.raw.eng,
+    tr?.raw.viet,
+  ].some((text) => Boolean(text) && matches(text!));
 }
 
 export function computeAvailabilityCounts(
@@ -130,6 +138,7 @@ export function matchesAvailabilityFilter(
 }
 
 export type DiscourseSortOption =
+  | "recommended"
   | "number-asc"
   | "number-desc"
   | "date-desc"
@@ -178,6 +187,33 @@ function compareDiscourseNumberNatural(
 }
 
 /**
+ * Numbers only mean something within one teacher's collection, so the default order keeps teachers
+ * together. Talks readable in the visitor's language come first; the largest collection leads.
+ */
+export function sortByReadableThenTeacher(
+  discourses: DiscourseRecord[],
+  lang: LanguageKey
+): DiscourseRecord[] {
+  const isReadable = (d: DiscourseRecord) => Boolean(d.textFiles[lang]);
+  const teacherKey = (d: DiscourseRecord) => `${d.lineage}::${d.sayadaw}`;
+  const sizes = new Map<string, number>();
+  for (const d of discourses) {
+    const key = teacherKey(d);
+    sizes.set(key, (sizes.get(key) ?? 0) + 1);
+  }
+  return [...discourses].sort((a, b) => {
+    const readable = Number(isReadable(b)) - Number(isReadable(a));
+    if (readable !== 0) return readable;
+    const keyA = teacherKey(a);
+    const keyB = teacherKey(b);
+    if (keyA !== keyB) {
+      return sizes.get(keyB)! - sizes.get(keyA)! || keyA.localeCompare(keyB);
+    }
+    return compareDiscourseNumberNatural(a, b);
+  });
+}
+
+/**
  * Returns a newly sorted array of discourses according to the selected sort mode.
  * Undated discourses always settle cleanly after dated entries in chronological modes.
  */
@@ -187,6 +223,12 @@ export function sortDiscourses(
   getTitle?: (d: DiscourseRecord) => string,
   locale = "vi"
 ): DiscourseRecord[] {
+  if (sortBy === "recommended") {
+    return sortByReadableThenTeacher(
+      discourses,
+      locale === "vi" ? "viet" : locale === "my" ? "burm" : "eng"
+    );
+  }
   const copy = [...discourses];
   if (sortBy === "number-asc") {
     return copy.sort(compareDiscourseNumberNatural);

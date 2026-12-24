@@ -9,6 +9,8 @@ interface TopBarProps {
   viewMode: "public" | "reader" | "admin";
   activeSection: PublicSectionId | "home" | "admin";
   favoritesCount?: number;
+  /** Omitted while there is no current activity or form to show. */
+  utilitiesLabel?: string;
   adminSession: AdminSession;
   hasPendingAdminChanges: boolean;
   onChangeLocale: (locale: SiteLocale) => void;
@@ -30,6 +32,7 @@ export function TopBar({
   viewMode,
   activeSection,
   favoritesCount = 0,
+  utilitiesLabel,
   adminSession,
   hasPendingAdminChanges,
   onChangeLocale,
@@ -44,10 +47,12 @@ export function TopBar({
     { id: "tips", label: dict.navTips },
     {
       id: "favorites",
-      label: dict.navFavorites,
+      label: dict.navMyLibrary,
       count: favoritesCount > 0 ? favoritesCount : undefined,
     },
-    { id: "utilities", label: dict.navUtilities },
+    ...(utilitiesLabel
+      ? [{ id: "utilities" as const, label: utilitiesLabel }]
+      : []),
   ];
 
   const isNavActive = (itemId: PublicSectionId) => {
@@ -122,7 +127,7 @@ export function TopBar({
             />
           </button>
 
-          {/* Zone 2: Clear, high-contrast 5-link primary navigation (desktop) */}
+          {/* Zone 2: Clear, high-contrast primary navigation (desktop) */}
           <nav
             aria-label="Primary"
             className="hidden lg:flex h-full items-center gap-6 xl:gap-7"

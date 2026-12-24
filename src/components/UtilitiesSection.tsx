@@ -18,6 +18,7 @@ interface UtilitiesSectionProps {
   lineages: LineageProfile[];
   sayadaws: SayadawProfile[];
   events: ActivityEvent[];
+  pastEvents: ActivityEvent[];
   formTabs: GoogleFormTab[];
   activeFormTabId: string;
   initialLineageId?: string;
@@ -34,6 +35,7 @@ export function UtilitiesSection({
   lineages,
   sayadaws,
   events,
+  pastEvents,
   formTabs,
   activeFormTabId,
   initialLineageId = "all",
@@ -42,6 +44,19 @@ export function UtilitiesSection({
   onSelectFormTab,
   onRegisterWithForm,
 }: UtilitiesSectionProps) {
+  // With no form to offer there is nothing to switch between, so the page is simply the calendar.
+  const hasForms = formTabs.length > 0;
+  const heading = hasForms
+    ? dict.navUtilities
+    : activeTab === "events"
+      ? dict.navEvents
+      : dict.navForms;
+  const subtitle = hasForms
+    ? dict.utilitiesSectionSubtitle
+    : activeTab === "events"
+      ? dict.eventsSectionSubtitle
+      : dict.formsSectionSubtitle;
+
   return (
     <section
       id="utilities-section"
@@ -51,66 +66,71 @@ export function UtilitiesSection({
         <div className="flex flex-col gap-6 border-b border-[var(--border-subtle)] pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h1 className="font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[38px]">
-              {dict.navUtilities}
+              {heading}
             </h1>
             <p className="mt-2.5 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
-              {dict.utilitiesSectionSubtitle}
+              {subtitle}
             </p>
           </div>
 
-          <div
-            role="tablist"
-            aria-label={dict.navUtilities}
-            className="inline-flex w-full items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 sm:w-auto shrink-0"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "events"}
-              onClick={() => onChangeTab("events")}
-              className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap sm:flex-initial ${
-                activeTab === "events"
-                  ? "bg-[var(--accent)] font-semibold text-white"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
+          {hasForms && (
+            <div
+              role="tablist"
+              aria-label={dict.navUtilities}
+              className="inline-flex w-full items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 sm:w-auto shrink-0"
             >
-              <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{dict.navEvents}</span>
-              <span
-                className={`font-mono text-xs tabular-nums ${
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "events"}
+                onClick={() => onChangeTab("events")}
+                className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap sm:flex-initial ${
                   activeTab === "events"
-                    ? "opacity-85"
-                    : "text-[var(--text-muted)]"
+                    ? "bg-[var(--accent)] font-semibold text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                ({events.length})
-              </span>
-            </button>
+                <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{dict.navEvents}</span>
+                <span
+                  className={`font-mono text-xs tabular-nums ${
+                    activeTab === "events"
+                      ? "opacity-85"
+                      : "text-[var(--text-muted)]"
+                  }`}
+                >
+                  ({events.length})
+                </span>
+              </button>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "forms"}
-              onClick={() => onChangeTab("forms")}
-              className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap sm:flex-initial ${
-                activeTab === "forms"
-                  ? "bg-[var(--accent)] font-semibold text-white"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <FileSpreadsheet className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{dict.navForms}</span>
-              <span
-                className={`font-mono text-xs tabular-nums ${
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "forms"}
+                onClick={() => onChangeTab("forms")}
+                className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap sm:flex-initial ${
                   activeTab === "forms"
-                    ? "opacity-85"
-                    : "text-[var(--text-muted)]"
+                    ? "bg-[var(--accent)] font-semibold text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                ({formTabs.length})
-              </span>
-            </button>
-          </div>
+                <FileSpreadsheet
+                  className="h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{dict.navForms}</span>
+                <span
+                  className={`font-mono text-xs tabular-nums ${
+                    activeTab === "forms"
+                      ? "opacity-85"
+                      : "text-[var(--text-muted)]"
+                  }`}
+                >
+                  ({formTabs.length})
+                </span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="mt-8">
@@ -121,9 +141,11 @@ export function UtilitiesSection({
               lineages={lineages}
               sayadaws={sayadaws}
               events={events}
+              pastEvents={pastEvents}
+              formTabs={formTabs}
+              hideHeading={!hasForms}
               initialLineageId={initialLineageId}
               initialSayadawId={initialSayadawId}
-              embedded
               onRegisterWithForm={onRegisterWithForm}
             />
           ) : (
@@ -132,10 +154,10 @@ export function UtilitiesSection({
               lineages={lineages}
               sayadaws={sayadaws}
               formTabs={formTabs}
+              hideHeading={!hasForms}
               activeTabId={activeFormTabId}
               initialLineageId={initialLineageId}
               initialSayadawId={initialSayadawId}
-              embedded
               onSelectTab={onSelectFormTab}
             />
           )}

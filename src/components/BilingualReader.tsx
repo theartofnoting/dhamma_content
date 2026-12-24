@@ -1,6 +1,5 @@
 import {
   ArrowLeft,
-  BookOpen,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -10,13 +9,13 @@ import {
   Loader2,
   Minus,
   NotebookPen,
+  Pause,
   PencilLine,
   Play,
   Plus,
   Share2,
   Sparkles,
   Trash2,
-  Volume2,
 } from "lucide-react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
@@ -41,17 +40,12 @@ import {
 } from "../shared/catalog";
 import type { GitHubRepoTarget, VisualGuide } from "../types/archive";
 import type { ShareOutcome } from "../utils/shareDiscourse";
+import { isCondensedText } from "../utils/condensedText";
 import { getDiscourseDisplayTitle } from "./ArchiveView";
-import {
-  PaliHighlightedText,
-  PaliTermQuickModal,
-} from "./PaliHighlightedText";
+import { PaliHighlightedText, PaliTermQuickModal } from "./PaliHighlightedText";
 import { PaliStudyPanel, type PaliStudyTab } from "./PaliStudyPanel";
 import { REDISTRIBUTION_POLICY_COPY } from "./RedistributionPolicySection";
-import {
-  VisualGuideLightbox,
-  VisualSummaryStrip,
-} from "./VisualGuideLightbox";
+import { VisualGuideLightbox, VisualSummaryStrip } from "./VisualGuideLightbox";
 
 export type ReadingMode = "single" | "parallel";
 type ReadingTextScale = "compact" | "comfort" | "large";
@@ -75,13 +69,13 @@ interface BilingualReaderProps {
   onPlayAudio: (discourse: DiscourseRecord, lang: LanguageKey) => void;
   onSeekAudio: (seconds: number) => void;
   activeAudioId: string | null;
-  hasActiveAudioForDiscourse: boolean;
+  isAudioPlaying: boolean;
   isFavorite?: boolean;
   personalNote?: string;
   onToggleFavorite?: (recordId: string) => void;
   onSavePersonalNote?: (recordId: string, content: string) => void;
   onShareDiscourse?: (discourse: DiscourseRecord) => Promise<ShareOutcome>;
-  onOpenFavorites?: () => void;
+  onClearPersonalNote?: (recordId: string) => void;
   backLabel?: string;
   relatedTitle?: string;
   jumpSelectLabel?: string;
@@ -93,6 +87,16 @@ interface BilingualReaderProps {
 
 const ALL_LANGS: LanguageKey[] = ["viet", "eng", "burm"];
 const TEXT_SCALES: ReadingTextScale[] = ["compact", "comfort", "large"];
+const TEXT_SCALE_STORAGE_KEY = "vb_reader_text_scale";
+
+function loadTextScale(): ReadingTextScale {
+  try {
+    const saved = window.localStorage.getItem(TEXT_SCALE_STORAGE_KEY);
+    return TEXT_SCALES.find((scale) => scale === saved) ?? "comfort";
+  } catch {
+    return "comfort";
+  }
+}
 
 export function localeToLangKey(locale: SiteLocale): LanguageKey {
   if (locale === "vi") return "viet";
@@ -119,13 +123,13 @@ export function BilingualReader({
   onPlayAudio,
   onSeekAudio,
   activeAudioId,
-  hasActiveAudioForDiscourse,
+  isAudioPlaying,
   isFavorite = false,
   personalNote = "",
   onToggleFavorite,
   onSavePersonalNote,
   onShareDiscourse,
-  onOpenFavorites,
+  onClearPersonalNote,
   backLabel,
   relatedTitle,
   jumpSelectLabel,
@@ -134,7 +138,17 @@ export function BilingualReader({
   onOpenBurmeseProofread,
   onOpenRedistributionPolicy,
 }: BilingualReaderProps) {
-  const [textScale, setTextScale] = useState<ReadingTextScale>("comfort");
+  const [textScale, setTextScale] = useState<ReadingTextScale>(() =>
+    loadTextScale()
+  );
+  const changeTextScale = (next: ReadingTextScale) => {
+    setTextScale(next);
+    try {
+      window.localStorage.setItem(TEXT_SCALE_STORAGE_KEY, next);
+    } catch {
+      // Private mode: the size still applies until the page is closed.
+    }
+  };
   const [activeVisualGuide, setActiveVisualGuide] =
     useState<VisualGuide | null>(null);
   const [paliHighlightEnabled, setPaliHighlightEnabled] = useState<boolean>(
@@ -190,11 +204,21 @@ export function BilingualReader({
     });
   }, []);
 
-  const currentIdx = allDiscourses.findIndex((d) => d.id === discourse.id);
-  const prevDiscourse = currentIdx > 0 ? allDiscourses[currentIdx - 1] : null;
+  // Talk numbers restart for every teacher, so stepping and jumping stay within one teacher.
+  const teacherDiscourses = useMemo(
+    () =>
+      allDiscourses.filter(
+        (d) =>
+          d.sayadaw === discourse.sayadaw && d.lineage === discourse.lineage
+      ),
+    [allDiscourses, discourse.lineage, discourse.sayadaw]
+  );
+  const currentIdx = teacherDiscourses.findIndex((d) => d.id === discourse.id);
+  const prevDiscourse =
+    currentIdx > 0 ? teacherDiscourses[currentIdx - 1] : null;
   const nextDiscourse =
-    currentIdx >= 0 && currentIdx < allDiscourses.length - 1
-      ? allDiscourses[currentIdx + 1]
+    currentIdx >= 0 && currentIdx < teacherDiscourses.length - 1
+      ? teacherDiscourses[currentIdx + 1]
       : null;
 
   const orderedLangs = useMemo<LanguageKey[]>(() => {
@@ -312,6 +336,23 @@ export function BilingualReader({
     [rows]
   );
 
+  // DECISION (ADR-021): times follow the Burmese recording only. They stay locked while another
+  // language of this talk is loaded, because the same minute is a different passage there.
+  const isOtherReadingLoaded = (["viet", "eng"] as LanguageKey[]).some(
+    (l) => activeAudioId === `${discourse.id}:${l}`
+  );
+  const canSeek = Boolean(discourse.audioFiles.burm) && !isOtherReadingLoaded;
+  const isCondensed = useMemo(
+    () =>
+      (isParallelActive
+        ? effectiveParallelLangs
+        : resolvedSingleLang
+          ? [resolvedSingleLang]
+          : []
+      ).some((l) => isCondensedText(rows, l)),
+    [effectiveParallelLangs, isParallelActive, resolvedSingleLang, rows]
+  );
+
   const discoursePaliTerms = useMemo(() => {
     if (rows.length === 0) return [];
     const combined = rows
@@ -325,8 +366,7 @@ export function BilingualReader({
   }, [rows]);
 
   const masteredInDiscourseCount = useMemo(
-    () =>
-      discoursePaliTerms.filter((t) => masteredPaliSet.has(t.id)).length,
+    () => discoursePaliTerms.filter((t) => masteredPaliSet.has(t.id)).length,
     [discoursePaliTerms, masteredPaliSet]
   );
 
@@ -383,7 +423,7 @@ export function BilingualReader({
 
   const scaleIdx = TEXT_SCALES.indexOf(textScale);
   const canProofreadBurmese = Boolean(
-    discourse.textFiles.burm && onOpenBurmeseProofread
+    resolvedSingleLang === "burm" && onOpenBurmeseProofread
   );
   const proofreadBurmeseLabel =
     locale === "my"
@@ -402,7 +442,7 @@ export function BilingualReader({
         type="button"
         aria-label="Decrease text size"
         disabled={scaleIdx === 0}
-        onClick={() => setTextScale(TEXT_SCALES[Math.max(0, scaleIdx - 1)])}
+        onClick={() => changeTextScale(TEXT_SCALES[Math.max(0, scaleIdx - 1)])}
         className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] disabled:opacity-35"
       >
         <Minus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -415,7 +455,7 @@ export function BilingualReader({
         aria-label="Increase text size"
         disabled={scaleIdx === TEXT_SCALES.length - 1}
         onClick={() =>
-          setTextScale(
+          changeTextScale(
             TEXT_SCALES[Math.min(TEXT_SCALES.length - 1, scaleIdx + 1)]
           )
         }
@@ -425,6 +465,20 @@ export function BilingualReader({
       </button>
     </div>
   );
+
+  const renderTranscriptNotes = () => {
+    const showTimeNote =
+      hasAnyTimestamp && Boolean(discourse.audioFiles.burm) && rows.length > 0;
+    if (!showTimeNote && !isCondensed) return null;
+    return (
+      <div className="mt-4 space-y-1 text-xs leading-relaxed text-[var(--text-muted)]">
+        {isCondensed && <p>{dict.condensedNotice}</p>}
+        {showTimeNote && (
+          <p>{canSeek ? dict.timestampHint : dict.timestampLocked}</p>
+        )}
+      </div>
+    );
+  };
 
   const renderTitleBlock = () => (
     <>
@@ -476,9 +530,7 @@ export function BilingualReader({
   return (
     <div
       className={`mx-auto px-4 pb-28 pt-5 sm:px-8 sm:pb-32 sm:pt-7 ${
-        isParallelActive && colCount === 3
-          ? "max-w-[1380px]"
-          : "max-w-[1240px]"
+        isParallelActive && colCount === 3 ? "max-w-[1380px]" : "max-w-[1240px]"
       }`}
     >
       {/* Calm Back + Discourse Jump + Prev/Next Bar — aligned 1:1 with TopBar */}
@@ -492,18 +544,20 @@ export function BilingualReader({
           <span>{backLabel ?? dict.allDiscoursesBack}</span>
         </button>
 
-        {allDiscourses.length > 1 && (
+        {teacherDiscourses.length > 1 && (
           <div className="hidden md:block max-w-sm flex-1">
             <select
               aria-label={jumpSelectLabel ?? "Jump to discourse"}
               value={discourse.id}
               onChange={(e) => {
-                const found = allDiscourses.find((d) => d.id === e.target.value);
+                const found = teacherDiscourses.find(
+                  (d) => d.id === e.target.value
+                );
                 if (found) onSelectDiscourse(found);
               }}
               className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:bg-[var(--bg-canvas)] focus:outline-none"
             >
-              {allDiscourses.map((item) => {
+              {teacherDiscourses.map((item) => {
                 const { primary } = getDiscourseDisplayTitle(
                   item,
                   transcriptCache[item.id],
@@ -512,7 +566,9 @@ export function BilingualReader({
                 const badge = formatDiscourseNumberLabel(item.number);
                 return (
                   <option key={item.id} value={item.id}>
-                    {badge && !isDatedTeacherNumber(item.number) ? `${badge} · ` : ""}
+                    {badge && !isDatedTeacherNumber(item.number)
+                      ? `${badge} · `
+                      : ""}
                     {primary}
                   </option>
                 );
@@ -684,14 +740,15 @@ export function BilingualReader({
                           key={lang}
                           type="button"
                           onClick={() => onPlayAudio(discourse, lang)}
+                          aria-label={`${isPlayingThis && isAudioPlaying ? dict.pauseAudio : dict.playAudio}: ${audioButtonLabel(lang)}`}
                           className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                             isPlayingThis
                               ? "bg-[var(--accent)] text-white"
                               : "border border-[var(--accent-border)] bg-[var(--accent-soft)]/50 text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                           }`}
                         >
-                          {isPlayingThis ? (
-                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          {isPlayingThis && isAudioPlaying ? (
+                            <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                           ) : (
                             <Play
                               className="h-3 w-3 translate-x-[0.5px]"
@@ -742,7 +799,10 @@ export function BilingualReader({
                       onClick={() => setPaliStudyInitialTab("flashcard")}
                       className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] whitespace-nowrap"
                     >
-                      <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                      <Sparkles
+                        className="h-3.5 w-3.5 text-[var(--accent)]"
+                        aria-hidden="true"
+                      />
                       <span>
                         {paliUi.flashcards} &amp; {paliUi.quiz} (
                         {discoursePaliTerms.length})
@@ -787,21 +847,15 @@ export function BilingualReader({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  onSavePersonalNote(discourse.id, "")
+                                  onClearPersonalNote?.(discourse.id)
                                 }
                                 className="inline-flex items-center gap-1 hover:text-rose-600"
                               >
-                                <Trash2 className="h-3 w-3" aria-hidden="true" />
+                                <Trash2
+                                  className="h-3 w-3"
+                                  aria-hidden="true"
+                                />
                                 <span>{dict.personalNoteClear}</span>
-                              </button>
-                            )}
-                            {onOpenFavorites && (
-                              <button
-                                type="button"
-                                onClick={onOpenFavorites}
-                                className="font-medium text-[var(--accent)] hover:underline underline-offset-2"
-                              >
-                                {dict.personalNoteOpenFavorites}
                               </button>
                             )}
                           </div>
@@ -830,6 +884,7 @@ export function BilingualReader({
                   {dict.fallbackLangNotice}
                 </p>
               )}
+              {renderTranscriptNotes()}
             </header>
 
             {/* Immediate Seamless Book-Like Reading Canvas */}
@@ -867,16 +922,11 @@ export function BilingualReader({
                         {hasAnyTimestamp && (
                           <div className="mb-1 sm:mb-0">
                             {row.timestamp ? (
-                              availableAudioLangs.length > 0 &&
-                              row.seconds !== null ? (
+                              canSeek && row.seconds !== null ? (
                                 <button
                                   type="button"
                                   onClick={() => onSeekAudio(row.seconds!)}
-                                  title={
-                                    hasActiveAudioForDiscourse
-                                      ? `Seek audio to ${row.timestamp}`
-                                      : `${dict.ctaListen} (${row.timestamp})`
-                                  }
+                                  title={`${dict.audioBurm} · ${row.timestamp}`}
                                   className="inline-flex items-center gap-1 font-mono text-[11.5px] tabular-nums text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
                                 >
                                   <Clock
@@ -1002,6 +1052,7 @@ export function BilingualReader({
                             key={lang}
                             type="button"
                             onClick={() => onPlayAudio(discourse, lang)}
+                            aria-label={`${isPlayingThis && isAudioPlaying ? dict.pauseAudio : dict.playAudio}: ${audioButtonLabel(lang)}`}
                             className={`inline-flex min-h-[40px] w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
                               isPlayingThis
                                 ? "bg-[var(--accent)] text-white"
@@ -1009,8 +1060,8 @@ export function BilingualReader({
                             }`}
                           >
                             <span className="inline-flex items-center gap-2 min-w-0">
-                              {isPlayingThis ? (
-                                <Volume2
+                              {isPlayingThis && isAudioPlaying ? (
+                                <Pause
                                   className="h-3.5 w-3.5 shrink-0"
                                   aria-hidden="true"
                                 />
@@ -1104,7 +1155,10 @@ export function BilingualReader({
                     onClick={() => setPaliStudyInitialTab("flashcard")}
                     className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] whitespace-nowrap"
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                    <Sparkles
+                      className="h-3.5 w-3.5 text-[var(--accent)]"
+                      aria-hidden="true"
+                    />
                     <span>{paliUi.studyCta}</span>
                   </button>
                 </div>
@@ -1127,7 +1181,7 @@ export function BilingualReader({
                     {personalNote.trim() && (
                       <button
                         type="button"
-                        onClick={() => onSavePersonalNote(discourse.id, "")}
+                        onClick={() => onClearPersonalNote?.(discourse.id)}
                         className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] transition-colors hover:text-rose-600"
                       >
                         <Trash2 className="h-3 w-3" aria-hidden="true" />
@@ -1149,20 +1203,11 @@ export function BilingualReader({
                     <span>
                       {personalNote.trim() ? dict.personalNoteSaved : ""}
                     </span>
-                    {onOpenFavorites && (
-                      <button
-                        type="button"
-                        onClick={onOpenFavorites}
-                        className="font-medium text-[var(--accent)] hover:underline underline-offset-2"
-                      >
-                        {dict.personalNoteOpenFavorites}
-                      </button>
-                    )}
                   </div>
                 </div>
               )}
 
-              {/* 6. Discreet Burmese Proofreading Link (only when Burmese transcript exists) */}
+              {/* 6. Discreet Burmese Proofreading Link (only while the Burmese text is on screen) */}
               {canProofreadBurmese && onOpenBurmeseProofread && (
                 <div className="border-t border-[var(--border-subtle)] pt-3.5">
                   <button
@@ -1199,14 +1244,15 @@ export function BilingualReader({
                           key={lang}
                           type="button"
                           onClick={() => onPlayAudio(discourse, lang)}
+                          aria-label={`${isPlayingThis && isAudioPlaying ? dict.pauseAudio : dict.playAudio}: ${audioButtonLabel(lang)}`}
                           className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                             isPlayingThis
                               ? "bg-[var(--accent)] text-white"
                               : "border border-[var(--accent-border)] bg-[var(--accent-soft)]/50 text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                           }`}
                         >
-                          {isPlayingThis ? (
-                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          {isPlayingThis && isAudioPlaying ? (
+                            <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                           ) : (
                             <Play
                               className="h-3 w-3 translate-x-[0.5px]"
@@ -1216,7 +1262,8 @@ export function BilingualReader({
                           <span className="sm:hidden">{langLabel(lang)}</span>
                           <span className="hidden sm:inline">
                             {audioButtonLabel(lang)}
-                            {audio.size > 0 && ` · ${formatFileSize(audio.size)}`}
+                            {audio.size > 0 &&
+                              ` · ${formatFileSize(audio.size)}`}
                           </span>
                         </button>
                       );
@@ -1278,7 +1325,10 @@ export function BilingualReader({
                       onClick={() => setPaliStudyInitialTab("flashcard")}
                       className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] whitespace-nowrap"
                     >
-                      <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                      <Sparkles
+                        className="h-3.5 w-3.5 text-[var(--accent)]"
+                        aria-hidden="true"
+                      />
                       <span>Pāli ({discoursePaliTerms.length})</span>
                     </button>
                   )}
@@ -1314,6 +1364,7 @@ export function BilingualReader({
                 )}
               </div>
             </div>
+            {renderTranscriptNotes()}
           </header>
 
           {/* Adaptive 2-Column or 3-Column Parallel Timestamp-Aligned Reader */}
@@ -1361,16 +1412,11 @@ export function BilingualReader({
                       {row.timestamp && (
                         <>
                           <span aria-hidden="true">·</span>
-                          {availableAudioLangs.length > 0 &&
-                          row.seconds !== null ? (
+                          {canSeek && row.seconds !== null ? (
                             <button
                               type="button"
                               onClick={() => onSeekAudio(row.seconds!)}
-                              title={
-                                hasActiveAudioForDiscourse
-                                  ? `Seek audio to ${row.timestamp}`
-                                  : `${dict.ctaListen} (${row.timestamp})`
-                              }
+                              title={`${dict.audioBurm} · ${row.timestamp}`}
                               className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
                             >
                               <Clock
@@ -1461,24 +1507,6 @@ export function BilingualReader({
                 {paliUi.termsInTalkHint}
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setPaliStudyInitialTab("flashcard")}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] whitespace-nowrap"
-              >
-                <BookOpen className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-                <span>{paliUi.flashcards}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaliStudyInitialTab("quiz")}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-95 whitespace-nowrap"
-              >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{paliUi.quiz}</span>
-              </button>
-            </div>
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
@@ -1498,7 +1526,10 @@ export function BilingualReader({
                   <span className="font-serif text-[14px] font-medium">
                     {term.pali}
                   </span>
-                  <span lang="my" className="text-[12px] text-[var(--text-muted)]">
+                  <span
+                    lang="my"
+                    className="text-[12px] text-[var(--text-muted)]"
+                  >
                     {term.burmese}
                   </span>
                   {isMastered && (

@@ -387,8 +387,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         '  <a href="/discourses">Pháp thoại</a> | ',
         '  <a href="/lineage">Dòng thiền</a> | ',
         '  <a href="/tips">Sổ tay thực hành</a> | ',
-        '  <a href="/favorites">Danh sách ưa thích</a> | ',
-        '  <a href="/utilities">Tiện ích khác</a>',
+        '  <a href="/favorites">Của tôi</a>',
         '</nav>',
       ].join('');
 

@@ -194,3 +194,43 @@ test("sortDiscourses supports number, date (undated last), and title sorting wit
     ["d1", "d2", "d3"]
   );
 });
+
+test("recommended order puts readable talks first and keeps each teacher together", () => {
+  const burmOnly = {
+    burm: { filename: "b.txt", url: "/b", path: "b", source: "local" as const },
+  };
+  const make = (id: string, number: string, sayadaw: string, readable = true) =>
+    makeDiscourse({ id, number, sayadaw, ...(readable ? {} : { textFiles: burmOnly }) });
+  const list = [
+    make("p1", "001", "Pramote"),
+    make("m1", "1", "Myay Zin", false),
+    make("t2", "2.001", "Thantitharra"),
+    make("t1", "1.004", "Thantitharra"),
+    make("t3", "3.001", "Thantitharra"),
+  ];
+  assert.deepEqual(
+    sortDiscourses(list, "recommended", undefined, "vi").map((d) => d.id),
+    ["t1", "t2", "t3", "p1", "m1"]
+  );
+  assert.equal(sortDiscourses(list, "recommended", undefined, "my")[0].id, "m1");
+});
+
+test("search ignores missing diacritics in titles and transcripts", () => {
+  const d = makeDiscourse();
+  const tr = {
+    raw: { viet: "Giữ chánh niệm trên hơi thở" },
+    titles: {},
+    previews: {},
+    rows: [],
+  };
+  const search = (query: string) =>
+    matchesDiscourseBaseFilters(d, tr, {
+      query,
+      selectedLineage: "all",
+      selectedSayadaw: "all",
+      selectedTopic: "all",
+    });
+  assert.equal(search("chanh niem"), true);
+  assert.equal(search("chánh niệm"), true);
+  assert.equal(search("chành niêm"), false);
+});

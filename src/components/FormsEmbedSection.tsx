@@ -22,9 +22,11 @@ interface FormsEmbedSectionProps {
   activeTabId: string;
   initialLineageId?: string;
   initialSayadawId?: string;
-  embedded?: boolean;
+  hideHeading?: boolean;
   onSelectTab: (id: string) => void;
 }
+
+const SMALL_LIST_SIZE = 8;
 
 export function FormsEmbedSection({
   dict,
@@ -34,7 +36,7 @@ export function FormsEmbedSection({
   activeTabId,
   initialLineageId = "all",
   initialSayadawId = "all",
-  embedded = false,
+  hideHeading = false,
   onSelectTab,
 }: FormsEmbedSectionProps) {
   const [selectedLineageId, setSelectedLineageId] = useState(initialLineageId);
@@ -68,6 +70,12 @@ export function FormsEmbedSection({
   const activeTab =
     visibleTabs.find((t) => t.id === activeTabId) ?? visibleTabs[0] ?? null;
 
+  // A visitor arriving from a lineage link can always clear the filter again.
+  const showFilters =
+    formTabs.length > SMALL_LIST_SIZE ||
+    (formTabs.length > 0 &&
+      (selectedLineageId !== "all" || selectedSayadawId !== "all"));
+
   const validated = activeTab
     ? normalizeGoogleFormUrl(activeTab.embedUrl || activeTab.rawUrl)
     : null;
@@ -76,33 +84,22 @@ export function FormsEmbedSection({
   const activeSayadawName = resolveSayadawLabel(sayadaws, activeTab?.sayadawId);
 
   return (
-    <section
-      id="forms-section"
-      className={
-        embedded
-          ? ""
-          : "border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-16"
-      }
-    >
-      <div className={embedded ? "" : "mx-auto max-w-[1240px] px-4 sm:px-8"}>
+    <section id="forms-section">
+      <div>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-2xl">
-            <h2
-              className={
-                embedded
-                  ? "font-serif text-2xl font-medium text-[var(--text-primary)] sm:text-[28px]"
-                  : "font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[36px]"
-              }
-            >
-              {dict.navForms}
-            </h2>
-            <p className="mt-2 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
-              {dict.formsSectionSubtitle}
-            </p>
-          </div>
+          {!hideHeading && (
+            <div className="max-w-2xl">
+              <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)] sm:text-[28px]">
+                {dict.navForms}
+              </h2>
+              <p className="mt-2 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
+                {dict.formsSectionSubtitle}
+              </p>
+            </div>
+          )}
 
           {/* Shared Lineage & Sayadaw Filter Bar */}
-          {lineages.length > 0 && (
+          {showFilters && (
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <select
                 aria-label={dict.filterAllLineages}
@@ -165,7 +162,7 @@ export function FormsEmbedSection({
 
         {visibleTabs.length === 0 ? (
           <div className="mt-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 px-6 py-12 text-center text-sm text-[var(--text-muted)]">
-            {dict.formNotConfigured}
+            {dict.noFormsYet}
           </div>
         ) : (
           activeTab && (
