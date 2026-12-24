@@ -1,6 +1,6 @@
 import { Pause, Play, RotateCcw, RotateCw, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type RefObject } from "react";
-import { formatDuration } from "../proofread/proofreadCopy";
+import { formatDuration } from "./formatDuration";
 import type { EditingPortalCopy } from "./editingCopy";
 
 export interface EditingPlayerHandle {

@@ -22,6 +22,9 @@ import {
   resolveTeacherBySlug,
 } from "./shared/catalog";
 import {
+  buildBurmeseEditingPath,
+  buildEditingHierarchy,
+  findEditingPath,
   parseBurmeseEditingRoute,
   type BurmeseEditingRoute,
 } from "./shared/burmeseEditingPortal";
@@ -82,11 +85,6 @@ import { BackToTopButton } from "./components/BackToTopButton";
 const AdminPage = lazy(() =>
   import("./components/AdminPage").then((m) => ({ default: m.AdminPage }))
 );
-const BurmeseProofreadPage = lazy(() =>
-  import("./components/BurmeseProofreadPage").then((m) => ({
-    default: m.BurmeseProofreadPage,
-  }))
-);
 const BurmeseEditingPortal = lazy(() =>
   import("./components/BurmeseEditingPortal").then((m) => ({
     default: m.BurmeseEditingPortal,
@@ -116,7 +114,6 @@ type AppViewMode =
   | "discourse-reader"
   | "practice-reader"
   | "admin"
-  | "proofread"
   | "burmese-editing";
 
 const SITE_LOCALE_STORAGE_KEY = "vb-site-locale-v1";
@@ -183,10 +180,6 @@ export default function App() {
   const [activePracticeRef, setActivePracticeRef] = useState<string | null>(
     null
   );
-  const [proofreadTarget, setProofreadTarget] = useState<{
-    collection: "discourses" | "practice";
-    slug: string | null;
-  }>({ collection: "discourses", slug: null });
   const [editingRoute, setEditingRoute] = useState<BurmeseEditingRoute>({
     lineage: null,
     sayadaw: null,
@@ -355,7 +348,7 @@ export default function App() {
     );
   }, [archive.practiceMeta, catalog]);
 
-  const allSavedEligibleRecords = useMemo(
+  const allRecords = useMemo(
     () => [...allDiscourses, ...allPracticeGuides],
     [allDiscourses, allPracticeGuides]
   );
@@ -377,8 +370,8 @@ export default function App() {
 
   const totalSavedLibraryCount = useMemo(() => {
     const ids = new Set<string>([...favoriteIdSet, ...noteIdSet]);
-    return allSavedEligibleRecords.filter((r) => ids.has(r.id)).length;
-  }, [allSavedEligibleRecords, favoriteIdSet, noteIdSet]);
+    return allRecords.filter((r) => ids.has(r.id)).length;
+  }, [allRecords, favoriteIdSet, noteIdSet]);
 
   const activeDiscourse = useMemo(
     () =>
@@ -445,24 +438,17 @@ export default function App() {
       const editRoute = parseBurmeseEditingRoute(relPath);
       if (editRoute) {
         setEditingRoute(editRoute);
+        // Upgrade shared links to the page's current address; `?slug=` is resolved after the catalog loads.
+        const canonical = buildBurmeseEditingPath(editRoute);
+        if (`/${relPath}` !== canonical) {
+          window.history.replaceState(
+            null,
+            "",
+            resolvePublicUrl(`${canonical}${window.location.search}`)
+          );
+        }
         setActiveTrack(null);
         setViewMode("burmese-editing");
-        return;
-      }
-      if (
-        relPath === "proofread" ||
-        relPath.endsWith("/proofread") ||
-        relPath === "proof_read" ||
-        relPath.endsWith("/proof_read")
-      ) {
-        const params = new URLSearchParams(window.location.search);
-        const colParam = params.get("collection");
-        const slugParam = params.get("slug");
-        setProofreadTarget({
-          collection: colParam === "practice" ? "practice" : "discourses",
-          slug: slugParam ? slugParam.trim() : null,
-        });
-        setViewMode("proofread");
         return;
       }
       if (relPath.startsWith("teacher/")) {
@@ -554,7 +540,8 @@ export default function App() {
         window.history.replaceState(null, "", resolvePublicUrl("/admin"));
         return;
       }
-      const hashEditRoute = parseBurmeseEditingRoute(hash);
+      const [hashPath, hashQuery = ""] = hash.split("?");
+      const hashEditRoute = parseBurmeseEditingRoute(hashPath);
       if (hashEditRoute) {
         setEditingRoute(hashEditRoute);
         setActiveTrack(null);
@@ -562,35 +549,9 @@ export default function App() {
         window.history.replaceState(
           null,
           "",
-          resolvePublicUrl(`/${hash.replace(/^\/+/, "")}`)
-        );
-        return;
-      }
-      if (
-        hash === "proofread" ||
-        hash.startsWith("proofread?") ||
-        hash === "proof_read" ||
-        hash.startsWith("proof_read?")
-      ) {
-        const qIndex = hash.indexOf("?");
-        const params = new URLSearchParams(
-          qIndex >= 0 ? hash.slice(qIndex + 1) : window.location.search
-        );
-        const colParam = params.get("collection");
-        const slugParam = params.get("slug");
-        const col = colParam === "practice" ? "practice" : "discourses";
-        setProofreadTarget({
-          collection: col,
-          slug: slugParam ? slugParam.trim() : null,
-        });
-        setViewMode("proofread");
-        const querySuffix = slugParam
-          ? `?collection=${col}&slug=${encodeURIComponent(slugParam)}`
-          : "";
-        window.history.replaceState(
-          null,
-          "",
-          resolvePublicUrl(`/proofread${querySuffix}`)
+          resolvePublicUrl(
+            `${buildBurmeseEditingPath(hashEditRoute)}${hashQuery ? `?${hashQuery}` : ""}`
+          )
         );
         return;
       }
@@ -825,10 +786,8 @@ export default function App() {
     const pageTitle =
       viewMode === "admin"
         ? `${dict.navAdmin} — ${dict.brand}`
-        : viewMode === "proofread"
-          ? `Burmese Proofreading — ${dict.brand}`
-          : viewMode === "burmese-editing"
-            ? `Burmese Editing Portal — ${dict.brand}`
+        : viewMode === "burmese-editing"
+            ? `Burmese Proofreading — ${dict.brand}`
             : isTeacherPlaylistView
             ? `${selectedSayadawFilter} — ${dict.navDiscourses} — ${dict.brand}`
             : activePage === "home"
@@ -859,7 +818,6 @@ export default function App() {
       events: archive.events,
       noIndex:
         viewMode === "admin" ||
-        viewMode === "proofread" ||
         viewMode === "burmese-editing" ||
         activePage === "favorites",
     });
@@ -1017,32 +975,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
-  const handleOpenBurmeseProofread = useCallback(
-    (record?: DiscourseRecord) => {
-      // Stop global bottom AudioDock so it never overlaps the integrated Burmese audio double-check player
-      setActiveTrack(null);
-      if (record) {
-        const col: "discourses" | "practice" =
-          record.collection === "practice" ? "practice" : "discourses";
-        setProofreadTarget({ collection: col, slug: record.urlSlug });
-        setViewMode("proofread");
-        window.history.pushState(
-          null,
-          "",
-          resolvePublicUrl(
-            `/proofread?collection=${col}&slug=${encodeURIComponent(record.urlSlug)}`
-          )
-        );
-      } else {
-        setProofreadTarget({ collection: "discourses", slug: null });
-        setViewMode("proofread");
-        window.history.pushState(null, "", resolvePublicUrl("/proofread"));
-      }
-      window.scrollTo({ top: 0, behavior: "auto" });
-    },
-    []
-  );
-
   const handleNavigateEditingPath = useCallback((path: string) => {
     const normalizedPath = path.startsWith("/") ? path : `/${path}`;
     const parsed = parseBurmeseEditingRoute(normalizedPath);
@@ -1054,6 +986,32 @@ export default function App() {
     window.history.pushState(null, "", resolvePublicUrl(normalizedPath));
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
+
+  const findProofreadPath = useCallback(
+    (urlSlug: string) =>
+      findEditingPath(
+        buildEditingHierarchy(allRecords, archive.lineages, archive.sayadaws),
+        urlSlug
+      ),
+    [archive.lineages, archive.sayadaws, allRecords]
+  );
+
+  const handleOpenBurmeseProofread = useCallback(
+    (record?: DiscourseRecord) =>
+      handleNavigateEditingPath(findProofreadPath(record?.urlSlug ?? "")),
+    [findProofreadPath, handleNavigateEditingPath]
+  );
+
+  // Links from the previous proofread page: `/proofread?collection=…&slug=…`.
+  useEffect(() => {
+    if (viewMode !== "burmese-editing" || allRecords.length === 0) return;
+    const slug = new URLSearchParams(window.location.search).get("slug")?.trim();
+    if (!slug) return;
+    const path = findProofreadPath(slug);
+    window.history.replaceState(null, "", resolvePublicUrl(path));
+    const target = parseBurmeseEditingRoute(path);
+    if (target) setEditingRoute(target);
+  }, [allRecords, findProofreadPath, viewMode]);
 
   const buildAudioTrack = useCallback(
     (discourse: DiscourseRecord, lang: LanguageKey): ActiveAudioTrack | null => {
@@ -1329,7 +1287,7 @@ export default function App() {
       lang={locale}
       className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-200"
     >
-      {viewMode !== "proofread" && viewMode !== "burmese-editing" && (
+      {viewMode !== "burmese-editing" && (
         <TopBar
           dict={dict}
           locale={locale}
@@ -1439,32 +1397,11 @@ export default function App() {
               locale={locale}
               onChangeLocale={handleChangeLocale}
               route={editingRoute}
-              allDiscourses={allDiscourses}
+              allDiscourses={allRecords}
               lineages={archive.lineages}
               sayadaws={archive.sayadaws}
               repoTarget={repoTarget}
               onNavigate={handleNavigateEditingPath}
-              onExit={handleGoHome}
-            />
-          </Suspense>
-        ) : viewMode === "proofread" ? (
-          <Suspense
-            fallback={
-              <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-center px-5 py-28 text-center">
-                <Loader2
-                  className="h-6 w-6 animate-spin text-[var(--accent)]"
-                  aria-hidden="true"
-                />
-              </div>
-            }
-          >
-            <BurmeseProofreadPage
-              allDiscourses={allDiscourses}
-              allPracticeGuides={allPracticeGuides}
-              initialCollection={proofreadTarget.collection}
-              initialSlug={proofreadTarget.slug}
-              repoTarget={repoTarget}
-              defaultLocale="my"
               onExit={handleGoHome}
             />
           </Suspense>
@@ -1673,7 +1610,7 @@ export default function App() {
           <FavoritesSection
             dict={dict}
             locale={locale}
-            allRecords={allSavedEligibleRecords}
+            allRecords={allRecords}
             transcriptCache={transcriptCache}
             library={meditatorLibrary}
             activeAudioId={activeTrack?.id ?? null}
@@ -1734,7 +1671,6 @@ export default function App() {
       </main>
 
       {viewMode !== "admin" &&
-        viewMode !== "proofread" &&
         viewMode !== "burmese-editing" &&
         !isLoadingInitial &&
         !loadError && (
@@ -1748,7 +1684,6 @@ export default function App() {
         )}
 
       {viewMode !== "admin" &&
-        viewMode !== "proofread" &&
         viewMode !== "burmese-editing" && (
         <BackToTopButton
           label={dict.backToTop}
@@ -1802,7 +1737,7 @@ export default function App() {
         }}
         onOpenTrackDiscourse={() => {
           if (!activeTrack) return;
-          const target = allSavedEligibleRecords.find(
+          const target = allRecords.find(
             (r) => r.id === activeTrack.discourseId
           );
           if (target) {

@@ -1,7 +1,7 @@
 import { Check, Play } from "lucide-react";
 import { useState } from "react";
 import type { TextSuggestion } from "../../shared/burmeseSuggestions";
-import { formatDuration } from "../proofread/proofreadCopy";
+import { formatDuration } from "./formatDuration";
 import type { EditingPortalCopy } from "./editingCopy";
 
 export type CardAction = "edit" | "withdraw" | "support" | "alternative" | "accept" | "reject" | "reopen";

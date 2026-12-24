@@ -543,7 +543,7 @@ export function AdminProofreadTab({
               onClick={onOpenProofreadPage}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]"
             >
-              <span>Preview /proofread workspace</span>
+              <span>Open the proofread page</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -566,7 +566,7 @@ export function AdminProofreadTab({
             <span className="font-mono text-[var(--text-primary)]">
               {firebaseUser?.email}
             </span>{" "}
-            · Only allowlisted emails can sign into{" "}
+            · Anyone can suggest fixes; only allowlisted reviewers approve them on{" "}
             <span className="font-mono text-[var(--text-primary)]">
               /proofread
             </span>
@@ -812,13 +812,13 @@ export function AdminProofreadTab({
         <div className="flex flex-col gap-2 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="font-serif text-xl font-medium text-[var(--text-primary)]">
-              Instant Auto-Live Burmese Highlight Patches
+              Earlier Instant Fixes
             </h2>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              Fixes submitted by authorized Sayadaws via highlight-to-fix on{" "}
-              <span className="font-mono">/proofread</span> go live immediately
-              for public readers (no PR review needed). Toggle active status
-              below if you ever need to undo a patch.
+              Fixes made on the previous proofread page, which went live without
+              review. New fixes are suggested and approved on{" "}
+              <span className="font-mono">/proofread</span>, then published by
+              Pull Request. Turn a fix off below to undo it.
             </p>
           </div>
           <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
@@ -830,9 +830,7 @@ export function AdminProofreadTab({
         <div className="mt-4 divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)]">
           {livePatches.length === 0 ? (
             <p className="px-4 py-6 text-center text-xs text-[var(--text-muted)]">
-              No highlight patches submitted yet. When Sayadaw highlights a word
-              in <span className="font-mono">/proofread</span> and clicks Apply
-              Now, it goes live instantly and appears here.
+              No earlier instant fixes.
             </p>
           ) : (
             livePatches.slice(0, 25).map((patch) => (

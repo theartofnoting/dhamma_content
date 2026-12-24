@@ -5,7 +5,9 @@ import {
   type DiscourseRecord,
 } from "./catalog";
 
-export const BURMESE_EDITING_BASE_PATH = "/burmese_editing";
+export const BURMESE_EDITING_BASE_PATH = "/proofread";
+/** Older addresses that were shared before the page moved. They must keep working. */
+const EDITING_PATH_PREFIXES = ["proofread", "proof_read", "burmese_editing"];
 
 export interface BurmeseEditingRoute {
   lineage: string | null;
@@ -65,21 +67,17 @@ export interface ResolvedEditingSelection {
 }
 
 /**
- * Parses `/burmese_editing[/lineage[/sayadaw[/discourse]]]` paths cleanly.
+ * Parses `/proofread[/lineage[/sayadaw[/discourse]]]` and its older aliases.
  */
 export function parseBurmeseEditingRoute(
   rawRelPath: string
 ): BurmeseEditingRoute | null {
   const clean = rawRelPath.replace(/^\/+|\/+$/g, "");
-  if (clean === "burmese_editing") {
-    return { lineage: null, sayadaw: null, discourse: null };
-  }
-  if (!clean.startsWith("burmese_editing/")) {
+  const [prefix, ...rest] = clean.split("/");
+  if (!EDITING_PATH_PREFIXES.includes(prefix)) {
     return null;
   }
-  const parts = clean
-    .slice("burmese_editing/".length)
-    .split("/")
+  const parts = rest
     .filter(Boolean)
     .map((p) => {
       try {
@@ -278,8 +276,28 @@ const LEGACY_SAYADAW_ALIASES: Record<string, string> = {
   "sayadaw-u-panna-dipa": "pannadipa",
 };
 
+/** Path that opens one transcript, or the start page when it has no Burmese text. */
+export function findEditingPath(
+  hierarchy: EditingLineageNode[],
+  urlSlug: string
+): string {
+  for (const lineage of hierarchy) {
+    for (const sayadaw of lineage.sayadaws) {
+      const item = sayadaw.discourses.find((d) => d.record.urlSlug === urlSlug);
+      if (item) {
+        return buildBurmeseEditingPath({
+          lineage: lineage.slug,
+          sayadaw: sayadaw.slug,
+          discourse: item.slug,
+        });
+      }
+    }
+  }
+  return BURMESE_EDITING_BASE_PATH;
+}
+
 /**
- * Resolves `/burmese_editing/<lineage>/<sayadaw>/<discourse>` against the live
+ * Resolves `/proofread/<lineage>/<sayadaw>/<discourse>` against the live
  * archive.json hierarchy, accepting canonical slugs, display names, and legacy folder aliases.
  */
 export function resolveEditingHierarchyRoute(

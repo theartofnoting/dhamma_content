@@ -21,10 +21,6 @@ import {
   isValidEmailAddress,
   MAX_DISPLAY_NAME_LENGTH,
   MAX_NOTE_LENGTH,
-  MAX_PATCH_CONTEXT_LENGTH,
-  MAX_PATCH_NOTE_LENGTH,
-  MAX_PATCH_RIGHT_LENGTH,
-  MAX_PATCH_WRONG_LENGTH,
   MAX_TEXT_LENGTH,
   normalizeEmailKey,
   type BurmeseErrorType,
@@ -415,25 +411,6 @@ function mapRevisionDoc(
   };
 }
 
-export async function listMyBurmeseRevisions(
-  authorUid: string
-): Promise<BurmeseRevisionRecord[]> {
-  const colPath = "burmese_revisions";
-  try {
-    const q = query(
-      collection(requireFirebaseDb(), colPath),
-      where("authorUid", "==", authorUid),
-      limit(50)
-    );
-    const snap = await getDocs(q);
-    return snap.docs
-      .map((d) => mapRevisionDoc(d.id, d.data() as Record<string, unknown>))
-      .sort((a, b) => b.createdAtMs - a.createdAtMs);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, colPath);
-  }
-}
-
 export async function listAllBurmeseRevisions(): Promise<
   BurmeseRevisionRecord[]
 > {
@@ -518,12 +495,6 @@ export function invalidateBurmesePatchCache(targetFilePath?: string): void {
   } else {
     livePatchCache.clear();
   }
-}
-
-function generateSafePatchId(): string {
-  const ts = Date.now().toString(36);
-  const rand = Math.random().toString(36).slice(2, 10);
-  return `patch_${ts}_${rand}`;
 }
 
 function normalizeErrorType(raw: unknown): BurmeseErrorType {
@@ -620,92 +591,6 @@ export async function listAllBurmeseLivePatches(): Promise<
     );
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, colPath);
-  }
-}
-
-export async function submitBurmeseLivePatch(params: {
-  collection: "discourses" | "practice";
-  itemId: string;
-  urlSlug: string;
-  itemTitle: string;
-  targetFilePath: string;
-  segmentIndex: number;
-  timestamp: string;
-  wrongText: string;
-  rightText: string;
-  contextSnippet: string;
-  errorType: BurmeseErrorType;
-  note?: string;
-}): Promise<BurmeseLivePatchRecord> {
-  const targetFilePath = params.targetFilePath.trim();
-  if (!isValidBurmeseTranscriptPath(targetFilePath)) {
-    throw new Error(
-      "Only Burmese transcript files (*_burm.txt) can receive live patches."
-    );
-  }
-
-  const wrongText = params.wrongText.trim().slice(0, MAX_PATCH_WRONG_LENGTH);
-  const rightText = params.rightText.trim().slice(0, MAX_PATCH_RIGHT_LENGTH);
-  if (!wrongText || !rightText) {
-    throw new Error("Both the highlighted wrong word and the corrected word are required.");
-  }
-  if (wrongText === rightText) {
-    throw new Error("The corrected text must differ from the highlighted text.");
-  }
-
-  const segmentIndex = Math.max(-1, Math.min(5000, Math.round(params.segmentIndex)));
-  const timestamp = params.timestamp.trim().slice(0, 24);
-  const contextSnippet = params.contextSnippet
-    .trim()
-    .slice(0, MAX_PATCH_CONTEXT_LENGTH);
-  const errorType = normalizeErrorType(params.errorType);
-  const note = (params.note ?? "").trim().slice(0, MAX_PATCH_NOTE_LENGTH);
-  const itemTitle = params.itemTitle.trim().slice(0, 300) || params.urlSlug;
-
-  const patchId = generateSafePatchId();
-  const docPath = `burmese_live_patches/${patchId}`;
-
-  try {
-    await setDoc(doc(requireFirebaseDb(), "burmese_live_patches", patchId), {
-      collection: params.collection,
-      itemId: params.itemId.slice(0, 200),
-      urlSlug: params.urlSlug.slice(0, 200),
-      itemTitle,
-      targetFilePath,
-      segmentIndex,
-      timestamp,
-      wrongText,
-      rightText,
-      contextSnippet,
-      errorType,
-      note,
-      active: true,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-
-    invalidateBurmesePatchCache(targetFilePath);
-    const now = Date.now();
-    return {
-      id: patchId,
-      collection: params.collection,
-      itemId: params.itemId,
-      urlSlug: params.urlSlug,
-      itemTitle,
-      targetFilePath,
-      segmentIndex,
-      timestamp,
-      wrongText,
-      rightText,
-      contextSnippet,
-      errorType,
-      note,
-      active: true,
-      createdAtMs: now,
-      updatedAtMs: now,
-    };
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, docPath);
   }
 }
 

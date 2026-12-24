@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   buildBurmeseEditingPath,
   buildEditingHierarchy,
+  findEditingPath,
   parseBurmeseDraftSegments,
   parseBurmeseEditingRoute,
   replaceSegmentBodies,
@@ -40,6 +41,14 @@ test("parseBurmeseEditingRoute and buildBurmeseEditingPath handle all 4 hierarch
     }
   );
   assert.equal(parseBurmeseEditingRoute("discourses"), null);
+  assert.equal(parseBurmeseEditingRoute("proofreading"), null);
+  for (const prefix of ["proofread", "proof_read", "burmese_editing"]) {
+    assert.deepEqual(
+      parseBurmeseEditingRoute(`/${prefix}/a/b/c/`),
+      { lineage: "a", sayadaw: "b", discourse: "c" },
+      prefix
+    );
+  }
 
   assert.equal(
     buildBurmeseEditingPath({
@@ -47,7 +56,7 @@ test("parseBurmeseEditingRoute and buildBurmeseEditingPath handle all 4 hierarch
       sayadaw: "Sayadaw_Kelasa",
       discourse: "02_08_26_Sayadaw_Kelasa_burm.txt",
     }),
-    "/burmese_editing/MyayZin/Sayadaw_Kelasa/02_08_26_Sayadaw_Kelasa_burm.txt"
+    "/proofread/MyayZin/Sayadaw_Kelasa/02_08_26_Sayadaw_Kelasa_burm.txt"
   );
 });
 
@@ -238,3 +247,26 @@ test("buildEditingHierarchy and resolveEditingHierarchyRoute follow archive.json
   assert.equal(legacy.discourse?.slug, "20260802-sayadaw-kelasa");
 });
 
+
+test("findEditingPath opens the talk behind a reader link and falls back to the start page", () => {
+  const record = {
+    id: "x",
+    collection: "practice",
+    urlSlug: "aung-thu-kha-tradition/001",
+    lineage: "Aung Thu Kha Tradition",
+    sayadaw: "Ven. Thantitharra",
+    number: "001",
+    baseFilename: "001_Aloke",
+    slugTitle: "Aloke",
+    dateRaw: "",
+    keywords: [],
+    textFiles: { burm: { path: "p_burm.txt", url: "/p_burm.txt", filename: "p_burm.txt", size: 1, source: "local" } },
+    audioFiles: {},
+  } as unknown as DiscourseRecord;
+  const hierarchy = buildEditingHierarchy([record]);
+  assert.equal(
+    findEditingPath(hierarchy, "aung-thu-kha-tradition/001"),
+    "/proofread/aung-thu-kha-tradition/ven-thantitharra/001"
+  );
+  assert.equal(findEditingPath(hierarchy, "missing"), "/proofread");
+});

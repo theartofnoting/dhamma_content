@@ -993,7 +993,7 @@ function checkStorageAndDist(assetsBytes: number, checkDist: boolean) {
     "favicon.svg",
     "robots.txt",
     "sitemap.xml",
-    "burmese_editing/index.html",
+    "burmese_editing/index.html", // older address of /proofread
     "proofread/index.html",
     "proof_read/index.html",
   ];
