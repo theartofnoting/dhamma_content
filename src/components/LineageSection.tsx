@@ -33,7 +33,11 @@ import type {
   LoadedTranscripts,
 } from "../data/lectures";
 import { resolvePublicUrl } from "../services/catalogClient";
-import { buildTeacherUrlSlug, UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
+import {
+  buildTeacherUrlSlug,
+  formatDiscourseNumberLabel,
+  UNKNOWN_SAYADAW_KEY,
+} from "../shared/catalog";
 import { matchesTaxonomyFilter } from "../shared/taxonomy";
 import {
   pickLocalizedText,
@@ -862,7 +866,7 @@ export function LineageSection({
                               className="flex min-w-0 flex-1 items-baseline gap-3 text-left transition-colors hover:text-[var(--accent)]"
                             >
                               <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)] shrink-0">
-                                {d.number || "—"}
+                                {formatDiscourseNumberLabel(d.number) || "—"}
                               </span>
                               <span className="line-clamp-1 font-serif text-[15px] text-[var(--text-primary)] hover:text-[var(--accent)]">
                                 {primary}

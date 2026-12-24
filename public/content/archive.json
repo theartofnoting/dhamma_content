@@ -1341,6 +1341,936 @@
       "externalAudioUrls": {
         "viet": "https://archive.org/download/loi-day-su-ong-pramote-pamojjo-tieng-viet/22.%20Bi%E1%BA%BFt%20k%E1%BB%8Bp%20th%E1%BB%9Di%20t%C3%A2m%20m%C3%ACnh%2C%20%C4%91%C3%B3%20ch%C3%ADnh%20l%C3%A0%20tu%20t%E1%BA%ADp%20-%20full.mp3"
       }
+    },
+    "MyayZin::Others::20260813-others": {
+      "number": "20260813-others",
+      "slugTitle": "Others - 13/08/2026",
+      "dateRaw": "13.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Others",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/13-08-2026%20Others.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Myay Zin (Others) — 13/08/2026",
+        "en": "Myay Zin (Others) — 13/08/2026",
+        "my": "မြေဇင်း (အခြား) — 13/08/2026"
+      },
+      "keywords": [
+        "Myay Zin"
+      ]
+    },
+    "MyayZin::Others::20260825-others": {
+      "number": "20260825-others",
+      "slugTitle": "Others - 25/08/2026",
+      "dateRaw": "25.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Others",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/25-08-2026%20Others.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Myay Zin (Others) — 25/08/2026",
+        "en": "Myay Zin (Others) — 25/08/2026",
+        "my": "မြေဇင်း (အခြား) — 25/08/2026"
+      },
+      "keywords": [
+        "Myay Zin"
+      ]
+    },
+    "MyayZin::Others::20260929-others": {
+      "number": "20260929-others",
+      "slugTitle": "Others - 29/09/2026",
+      "dateRaw": "29.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Others",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/29-09-2026%20Others.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Myay Zin (Others) — 29/09/2026",
+        "en": "Myay Zin (Others) — 29/09/2026",
+        "my": "မြေဇင်း (အခြား) — 29/09/2026"
+      },
+      "keywords": [
+        "Myay Zin"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260802-sayadaw-kelasa": {
+      "number": "20260802-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 02/08/2026",
+      "dateRaw": "2.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/2026-08-02_Sayadaw_Kelasa_Dhamma_Talk.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 02/08/2026",
+        "en": "Sayadaw U Kelasa — 02/08/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 02/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260803-sayadaw-kelasa": {
+      "number": "20260803-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 03/08/2026",
+      "dateRaw": "3.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/2026-08-03_Sayadaw_Kelasa_Dhamma_Talk.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 03/08/2026",
+        "en": "Sayadaw U Kelasa — 03/08/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 03/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260811-sayadaw-kelasa": {
+      "number": "20260811-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 11/08/2026",
+      "dateRaw": "11.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/11-08-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 11/08/2026",
+        "en": "Sayadaw U Kelasa — 11/08/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 11/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260817-sayadaw-kelasa-01": {
+      "number": "20260817-sayadaw-kelasa-01",
+      "slugTitle": "Sayadaw Kelasa - 17/08/2026 (01)",
+      "dateRaw": "17.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/17-08-2026%20Sayadaw%20Kelasa%2001.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 17/08/2026 (01)",
+        "en": "Sayadaw U Kelasa — 17/08/2026 (01)",
+        "my": "ဆရာတော် ဦးကေလာသ — 17/08/2026 (01)"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260817-sayadaw-kelasa-02": {
+      "number": "20260817-sayadaw-kelasa-02",
+      "slugTitle": "Sayadaw Kelasa - 17/08/2026 (02)",
+      "dateRaw": "17.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/17-08-2026%20Sayadaw%20Kelasa%2002.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 17/08/2026 (02)",
+        "en": "Sayadaw U Kelasa — 17/08/2026 (02)",
+        "my": "ဆရာတော် ဦးကေလာသ — 17/08/2026 (02)"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260817-sayadaw-kelasa-03": {
+      "number": "20260817-sayadaw-kelasa-03",
+      "slugTitle": "Sayadaw Kelasa - 17/08/2026 (03)",
+      "dateRaw": "17.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/17-08-2026%20Sayadaw%20Kelasa%2003.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 17/08/2026 (03)",
+        "en": "Sayadaw U Kelasa — 17/08/2026 (03)",
+        "my": "ဆရာတော် ဦးကေလာသ — 17/08/2026 (03)"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260818-sayadaw-kelasa": {
+      "number": "20260818-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 18/08/2026",
+      "dateRaw": "18.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/18-08-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 18/08/2026",
+        "en": "Sayadaw U Kelasa — 18/08/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 18/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260821-sayadaw-kelasa": {
+      "number": "20260821-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 21/08/2026",
+      "dateRaw": "21.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/21-08-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 21/08/2026",
+        "en": "Sayadaw U Kelasa — 21/08/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 21/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260827-sayadaw-kelasa": {
+      "number": "20260827-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 27/08/2026",
+      "dateRaw": "27.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/27-08-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 27/08/2026",
+        "en": "Sayadaw U Kelasa — 27/08/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 27/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260828-sayadaw-kelasa": {
+      "number": "20260828-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 28/08/2026",
+      "dateRaw": "28.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/28-08-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 28/08/2026",
+        "en": "Sayadaw U Kelasa — 28/08/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 28/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260829-sayadaw-kelasa": {
+      "number": "20260829-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 29/08/2026",
+      "dateRaw": "29.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/29-08-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 29/08/2026",
+        "en": "Sayadaw U Kelasa — 29/08/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 29/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260830-sayadaw-kelasa": {
+      "number": "20260830-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 30/08/2026",
+      "dateRaw": "30.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/30-08-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 30/08/2026",
+        "en": "Sayadaw U Kelasa — 30/08/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 30/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260902-sayadaw-kelasa": {
+      "number": "20260902-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 02/09/2026",
+      "dateRaw": "2.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/02-09-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 02/09/2026",
+        "en": "Sayadaw U Kelasa — 02/09/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 02/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260903-sayadaw-kelasa": {
+      "number": "20260903-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 03/09/2026",
+      "dateRaw": "3.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/03-09-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 03/09/2026",
+        "en": "Sayadaw U Kelasa — 03/09/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 03/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260910-sayadaw-kelasa": {
+      "number": "20260910-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 10/09/2026",
+      "dateRaw": "10.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/10-09-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 10/09/2026",
+        "en": "Sayadaw U Kelasa — 10/09/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 10/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260913-sayadaw-kelasa": {
+      "number": "20260913-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 13/09/2026",
+      "dateRaw": "13.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/13-09-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 13/09/2026",
+        "en": "Sayadaw U Kelasa — 13/09/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 13/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260916-sayadaw-kelasa": {
+      "number": "20260916-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 16/09/2026",
+      "dateRaw": "16.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/16-09-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 16/09/2026",
+        "en": "Sayadaw U Kelasa — 16/09/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 16/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260917-sayadaw-kelasa": {
+      "number": "20260917-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 17/09/2026",
+      "dateRaw": "17.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/17-09-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 17/09/2026",
+        "en": "Sayadaw U Kelasa — 17/09/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 17/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260918-sayadaw-kelasa": {
+      "number": "20260918-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 18/09/2026",
+      "dateRaw": "18.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/18-09-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 18/09/2026",
+        "en": "Sayadaw U Kelasa — 18/09/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 18/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw Kelasa::20260919-sayadaw-kelasa": {
+      "number": "20260919-sayadaw-kelasa",
+      "slugTitle": "Sayadaw Kelasa - 19/09/2026",
+      "dateRaw": "19.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs2rjv-kbmdcn",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "U Kelasa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/19-09-2026%20Sayadaw%20Kelasa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Kelasa — 19/09/2026",
+        "en": "Sayadaw U Kelasa — 19/09/2026",
+        "my": "ဆရာတော် ဦးကေလာသ — 19/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "U Kelasa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260807-sayadaw-u-panna-dipa": {
+      "number": "20260807-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 07/08/2026",
+      "dateRaw": "7.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/07-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 07/08/2026",
+        "en": "Sayadaw U Pannadipa — 07/08/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 07/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260808-sayadaw-u-panna-dipa": {
+      "number": "20260808-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 08/08/2026",
+      "dateRaw": "8.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/08-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 08/08/2026",
+        "en": "Sayadaw U Pannadipa — 08/08/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 08/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260809-sayadaw-u-panna-dipa": {
+      "number": "20260809-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 09/08/2026",
+      "dateRaw": "9.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/2026-08-09_Sayadaw_U_Panna_Dipa_Dhamma_Talk.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 09/08/2026",
+        "en": "Sayadaw U Pannadipa — 09/08/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 09/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260810-sayadaw-u-panna-dipa": {
+      "number": "20260810-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 10/08/2026",
+      "dateRaw": "10.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/10-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 10/08/2026",
+        "en": "Sayadaw U Pannadipa — 10/08/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 10/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260812-sayadaw-u-panna-dipa": {
+      "number": "20260812-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 12/08/2026",
+      "dateRaw": "12.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/12-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 12/08/2026",
+        "en": "Sayadaw U Pannadipa — 12/08/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 12/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260820-sayadaw-u-panna-dipa": {
+      "number": "20260820-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 20/08/2026",
+      "dateRaw": "20.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/20-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 20/08/2026",
+        "en": "Sayadaw U Pannadipa — 20/08/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 20/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260822-sayadaw-u-panna-dipa": {
+      "number": "20260822-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 22/08/2026",
+      "dateRaw": "22.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/22-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 22/08/2026",
+        "en": "Sayadaw U Pannadipa — 22/08/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 22/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260825-sayadaw-u-panna-dipa": {
+      "number": "20260825-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 25/08/2026",
+      "dateRaw": "25.8.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/25-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 25/08/2026",
+        "en": "Sayadaw U Pannadipa — 25/08/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 25/08/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260920-sayadaw-u-panna-dipa": {
+      "number": "20260920-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 20/09/2026",
+      "dateRaw": "20.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/20-09-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 20/09/2026",
+        "en": "Sayadaw U Pannadipa — 20/09/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 20/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260921-sayadaw-u-panna-dipa": {
+      "number": "20260921-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 21/09/2026",
+      "dateRaw": "21.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/21-09-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 21/09/2026",
+        "en": "Sayadaw U Pannadipa — 21/09/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 21/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260922-sayadaw-u-panna-dipa": {
+      "number": "20260922-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 22/09/2026",
+      "dateRaw": "22.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/22-09-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 22/09/2026",
+        "en": "Sayadaw U Pannadipa — 22/09/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 22/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260923-sayadaw-u-panna-dipa": {
+      "number": "20260923-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 23/09/2026",
+      "dateRaw": "23.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/23-09-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 23/09/2026",
+        "en": "Sayadaw U Pannadipa — 23/09/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 23/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260924-sayadaw-u-panna-dipa": {
+      "number": "20260924-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 24/09/2026",
+      "dateRaw": "24.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/24-09-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 24/09/2026",
+        "en": "Sayadaw U Pannadipa — 24/09/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 24/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260927-sayadaw-u-panna-dipa": {
+      "number": "20260927-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 27/09/2026",
+      "dateRaw": "27.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/27-09-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 27/09/2026",
+        "en": "Sayadaw U Pannadipa — 27/09/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 27/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20260928-sayadaw-u-panna-dipa": {
+      "number": "20260928-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 28/09/2026",
+      "dateRaw": "28.9.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/28-09-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 28/09/2026",
+        "en": "Sayadaw U Pannadipa — 28/09/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 28/09/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
+    },
+    "MyayZin::Sayadaw U Panna Dipa::20261223-sayadaw-u-panna-dipa": {
+      "number": "20261223-sayadaw-u-panna-dipa",
+      "slugTitle": "Sayadaw U Panna Dipa - 23/12/2026",
+      "dateRaw": "23.12.2026",
+      "lineageId": "lineage-mxfrzof2-rmk61p",
+      "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+      "lineage": "Myay Zin Tradition",
+      "sayadaw": "Pannadipa",
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/23-12-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+      },
+      "transcriptLanguages": [
+        "burm"
+      ],
+      "title": {
+        "vi": "Sayadaw U Pannadipa — 23/12/2026",
+        "en": "Sayadaw U Pannadipa — 23/12/2026",
+        "my": "ဆရာတော် ဦးပညာဒီပ — 23/12/2026"
+      },
+      "keywords": [
+        "Myay Zin",
+        "Pannadipa"
+      ]
     }
   },
   "practiceMeta": {

@@ -54,6 +54,10 @@ import {
   type BurmeseLivePatchRecord,
   type EditableBurmeseDocument,
 } from "../shared/burmeseProofread";
+import {
+  formatDiscourseNumberLabel,
+  isDatedTeacherNumber,
+} from "../shared/catalog";
 import type { GitHubRepoTarget } from "../types/archive";
 import { getDiscourseDisplayTitle } from "./ArchiveView";
 import {
@@ -700,7 +704,7 @@ export function BurmeseProofreadPage({
                         item.customTitle?.my ||
                         item.customTitle?.vi ||
                         item.customTitle?.en ||
-                        `${item.number ? `${item.number}. ` : ""}${item.slugTitle}`;
+                        `${item.number && !isDatedTeacherNumber(item.number) ? `${item.number}. ` : ""}${item.slugTitle}`;
                       return (
                         <option key={item.id} value={item.id}>
                           {label}
@@ -729,7 +733,7 @@ export function BurmeseProofreadPage({
                           ? ` · ${selectedItem.sayadaw}`
                           : ""}
                         {selectedItem.number
-                          ? ` · No. ${selectedItem.number}`
+                          ? ` · ${isDatedTeacherNumber(selectedItem.number) ? formatDiscourseNumberLabel(selectedItem.number) : `No. ${selectedItem.number}`}`
                           : ""}
                       </p>
                       <h1 className="mt-1 font-serif text-xl font-semibold text-[var(--text-primary)] sm:text-2xl">

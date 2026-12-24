@@ -7,6 +7,7 @@ import {
   buildCatalogFromEntries,
   buildTeacherUrlSlug,
   encodeAssetPath,
+  isDatedTeacherNumber,
   materializeDiscoursesWithMeta,
   type DiscourseMetaLike,
   type RawAssetEntry,
@@ -23,6 +24,10 @@ import {
   resolveCanonicalSiteBase,
   type StaticSeoRouteSpec,
 } from './src/shared/seoBuild';
+import {
+  buildBurmeseEditingPath,
+  buildEditingHierarchy,
+} from './src/shared/burmeseEditingPortal';
 
 const BASE_SEO_KEYWORDS = [
   'Vipassana Bhavana',
@@ -272,7 +277,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             vietSummary.title ||
             merged.customTitle?.en?.trim() ||
             engSummary.title ||
-            `${merged.number ? `${merged.number}. ` : ''}${merged.slugTitle}`;
+            `${merged.number && !isDatedTeacherNumber(merged.number) ? `${merged.number}. ` : ''}${merged.slugTitle}`;
 
           const description =
             vietSummary.excerpt ||
@@ -691,6 +696,52 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             name: 'Burmese Proofreading — Vipassana Bhavana',
           },
         },
+        ...(() => {
+          const editingHierarchy = buildEditingHierarchy(
+            materializedDiscourses,
+            archiveLineages,
+            archiveSayadaws
+          );
+          const paths = new Set<string>([buildBurmeseEditingPath({})]);
+          for (const lin of editingHierarchy) {
+            paths.add(buildBurmeseEditingPath({ lineage: lin.slug }));
+            for (const say of lin.sayadaws) {
+              paths.add(
+                buildBurmeseEditingPath({
+                  lineage: lin.slug,
+                  sayadaw: say.slug,
+                })
+              );
+              for (const disc of say.discourses) {
+                paths.add(
+                  buildBurmeseEditingPath({
+                    lineage: lin.slug,
+                    sayadaw: say.slug,
+                    discourse: disc.slug,
+                  })
+                );
+              }
+            }
+          }
+          return Array.from(paths).map(
+            (editingPath): StaticSeoRouteSpec => ({
+              path: editingPath,
+              title: 'Burmese Editing Portal — Vipassana Bhavana',
+              description:
+                'Dedicated Burmese transcript review and Word-style suggestion editing workspace.',
+              keywords: ['Vipassana Bhavana'],
+              priority: '0.1',
+              changefreq: 'monthly',
+              robots: 'noindex, nofollow',
+              prerenderHtml: '',
+              jsonLd: {
+                '@context': 'https://schema.org',
+                '@type': 'WebPage',
+                name: 'Burmese Editing Portal — Vipassana Bhavana',
+              },
+            })
+          );
+        })(),
       ];
 
       const allRoutes = [...sectionRoutes, ...teacherRoutes, ...itemRoutes];

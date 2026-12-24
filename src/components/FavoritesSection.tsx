@@ -20,7 +20,10 @@ import {
   type LanguageKey,
   type LoadedTranscripts,
 } from "../data/lectures";
-import { UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
+import {
+  formatDiscourseNumberLabel,
+  UNKNOWN_SAYADAW_KEY,
+} from "../shared/catalog";
 import {
   resolveOrderedLibraryIds,
   type MeditatorLibraryState,
@@ -465,7 +468,7 @@ export function FavoritesSection({
                             {record.number && (
                               <>
                                 <span className="font-mono tabular-nums">
-                                  {record.number}
+                                  {formatDiscourseNumberLabel(record.number)}
                                 </span>
                                 <span aria-hidden="true">·</span>
                               </>

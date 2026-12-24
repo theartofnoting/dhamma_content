@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { buildLoadedTranscripts, parseTranscript } from "../data/lectures.ts";
+import {
+  buildCatalogFromEntries,
+  formatDiscourseNumberLabel,
+  isDatedTeacherNumber,
+  materializeDiscoursesWithMeta,
+  parseDatedTeacherAsset,
+  type DiscourseMetaLike,
+  type RawAssetEntry,
+} from "./catalog.ts";
+
+const root = path.resolve(import.meta.dirname, "../..");
+const lineage = "MyayZin";
+const textRoot = path.join(root, "public/assets/discourses/text", lineage);
+const archive = JSON.parse(
+  fs.readFileSync(path.join(root, "public/content/archive.json"), "utf8")
+) as {
+  discourseMeta: Record<string, DiscourseMetaLike>;
+};
+
+test("Myay Zin original recording URLs, concise titles, and local drafts map 1-to-1", () => {
+  const meta = Object.entries(archive.discourseMeta).filter(([id]) =>
+    id.startsWith(`${lineage}::`)
+  );
+  assert.equal(meta.length, 39);
+  const urls = new Set<string>();
+  for (const [id, record] of meta) {
+    const input = record.externalAudioUrls?.burm;
+    assert(input, `Missing externalAudioUrls.burm on ${id}`);
+    const url = new URL(input);
+    assert.equal(url.origin, "https://archive.org");
+    assert.ok(url.pathname.startsWith("/download/theartofnoting-myay-zin/"));
+    const name = decodeURIComponent(url.pathname.split("/").at(-1)!);
+    const dmy = name.match(
+      /^(\d{2})-(\d{2})-(\d{4}) (.+?)(?: (\d{2}))?\.m4a$/
+    );
+    const iso = dmy
+      ? null
+      : name.match(/^(\d{4})-(\d{2})-(\d{2})_(.+?)_Dhamma_Talk\.m4a$/);
+    assert.ok(dmy || iso, name);
+    const [dd, mm, yyyy, teacher, part] = dmy
+      ? dmy.slice(1)
+      : [iso![3], iso![2], iso![1], iso![4].replaceAll("_", " "), undefined];
+    const teacherFolder = teacher.replaceAll(" ", "_");
+    const stem = [dd, mm, yyyy.slice(-2), teacherFolder, part]
+      .filter(Boolean)
+      .join("_");
+    const expected = parseDatedTeacherAsset(lineage, teacherFolder, stem);
+    assert.ok(expected);
+    assert.equal(id, `${lineage}::${expected.sayadaw}::${expected.number}`);
+    assert.equal(record.number, expected.number);
+    assert.equal(record.dateRaw, expected.dateRaw);
+    assert.deepEqual(record.transcriptLanguages, ["burm"]);
+    assert.ok(record.title?.vi && record.title?.en && record.title?.my);
+    assert.ok(!record.externalAudioUrls?.eng && !record.externalAudioUrls?.viet);
+    assert.ok(!urls.has(input), `Duplicate recording URL ${input}`);
+    urls.add(input);
+  }
+
+  const entries: RawAssetEntry[] = [];
+  for (const teacher of fs
+    .readdirSync(textRoot, { withFileTypes: true })
+    .filter((d) => d.isDirectory())) {
+    for (const name of fs
+      .readdirSync(path.join(textRoot, teacher.name))
+      .filter((n) => n.endsWith("_burm.txt"))) {
+      const rel = `public/assets/discourses/text/${lineage}/${teacher.name}/${name}`;
+      entries.push({ path: rel, url: `/${rel.slice(7)}`, source: "local" });
+    }
+  }
+  assert.equal(entries.length, 15);
+  const discovered = buildCatalogFromEntries(entries, "test").teachers.flatMap(
+    (g) => g.discourses
+  );
+  assert.equal(discovered.length, entries.length);
+  const results = materializeDiscoursesWithMeta(
+    discovered,
+    Object.fromEntries(meta)
+  );
+  assert.equal(results.length, meta.length);
+  assert.equal(new Set(results.map((d) => d.urlSlug)).size, meta.length);
+  for (const d of discovered) {
+    const found = results.find((r) => r.id === d.id);
+    assert.ok(
+      found?.textFiles.burm &&
+        found.audioFiles.burm?.url ===
+          archive.discourseMeta[d.id]?.externalAudioUrls?.burm
+    );
+    assert.equal(found.textFiles.burm.path, d.textFiles.burm?.path);
+  }
+});
+
+test("formatDiscourseNumberLabel condenses dated teacher slugs without altering regular numbers", () => {
+  assert.equal(isDatedTeacherNumber("20260802-sayadaw-kelasa"), true);
+  assert.equal(isDatedTeacherNumber("20260817-sayadaw-kelasa-01"), true);
+  assert.equal(isDatedTeacherNumber("3.001"), false);
+  assert.equal(isDatedTeacherNumber("020"), false);
+
+  assert.equal(formatDiscourseNumberLabel("20260802-sayadaw-kelasa"), "02.08.26");
+  assert.equal(
+    formatDiscourseNumberLabel("20260817-sayadaw-kelasa-01"),
+    "17.08.26 · 01"
+  );
+  assert.equal(formatDiscourseNumberLabel("3.001"), "3.001");
+  assert.equal(formatDiscourseNumberLabel("020"), "020");
+});
+
+test("parseTranscript preserves [P001] [Speaker ...] and [uncertain] paragraphs without consuming first line as title", () => {
+  const sample = [
+    "[P001] [Speaker 1 / Speaker 2 - mixed] တစ်မျိုး မင်္ဂ လက်မိုးအထက်",
+    "[P008] [uncertain] ကြီးသောချမ်းသာ",
+  ].join("\n\n");
+  const parsed = parseTranscript(sample);
+  assert.equal(parsed.headerTitle, null);
+  assert.equal(parsed.segments.length, 2);
+  assert.equal(parsed.segments[0].speaker, "Speaker 1 / Speaker 2 - mixed");
+  assert.equal(parsed.segments[1].speaker, "uncertain");
+  assert.ok(parsed.segments[0].text.startsWith("[P001] "));
+  assert.ok(parsed.segments.every((s) => s.timestamp === null && s.seconds === null));
+
+  const loaded = buildLoadedTranscripts({ burm: sample });
+  assert.equal(loaded.rows.length, 2);
+  assert.ok(loaded.rows.every((r) => r.burm && !r.eng && !r.viet));
+});

@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { buildCatalogFromEntries, type RawAssetEntry } from "../src/shared/catalog.ts";
+import {
+  buildCatalogFromEntries,
+  parseDatedTeacherAsset,
+  type RawAssetEntry,
+} from "../src/shared/catalog.ts";
 
 /**
  * Automated site integrity & hygiene safeguard (ADR-013).
@@ -205,14 +209,6 @@ function checkTranscriptPurityAndAlignment(): {
     path.join(ASSETS_DIR, "practice"),
   ];
 
-  const archivePath = path.join(PUBLIC_DIR, "content", "archive.json");
-  const archive = fs.existsSync(archivePath)
-    ? (JSON.parse(fs.readFileSync(archivePath, "utf8")) as {
-        discourseMeta?: Record<string, { externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }>;
-      })
-    : undefined;
-  const pramoteRoot = path.join(ASSETS_DIR, "discourses", "text", "Thai Forest", "Luang Por Pramote");
-
   const allTxtFiles: string[] = [];
   for (const r of textRoots) {
     if (!fs.existsSync(r)) continue;
@@ -242,30 +238,44 @@ function checkTranscriptPurityAndAlignment(): {
   const discourseBurmFiles: string[] = [];
   const practiceBurmFiles: string[] = [];
 
+  const archivePath = path.join(PUBLIC_DIR, "content", "archive.json");
+  const archive = fs.existsSync(archivePath)
+    ? (JSON.parse(fs.readFileSync(archivePath, "utf8")) as {
+        discourseMeta?: Record<
+          string,
+          {
+            externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>>;
+            transcriptLanguages?: Array<"burm" | "eng" | "viet">;
+          }
+        >;
+      })
+    : undefined;
+
   for (const [base, langs] of Array.from(groups.entries()).sort((a, b) =>
     a[0].localeCompare(b[0]),
   )) {
-    // This collection has published Vietnamese recordings and single-language
-    // prose transcripts, not three aligned translations. Keep all per-file
-    // hygiene checks, and keep the standard alignment rule for other groups.
-    const pramoteNumber = path.dirname(base) === pramoteRoot
-      ? path.basename(base).match(/^Luang-Por-Pramote_(\d{3})_.+$/)?.[1]
+    const relParts = path
+      .relative(path.join(ASSETS_DIR, "discourses", "text"), base)
+      .split(path.sep);
+    const dated =
+      relParts.length === 3
+        ? parseDatedTeacherAsset(relParts[0], relParts[1], relParts[2])
+        : null;
+    const datedRecord = dated
+      ? archive?.discourseMeta?.[`${relParts[0]}::${dated.sayadaw}::${dated.number}`]
       : undefined;
-    const pramoteAudio = pramoteNumber
-      ? archive?.discourseMeta?.[`Thai Forest::Luang Por Pramote::${pramoteNumber}`]?.externalAudioUrls
-      : undefined;
-    const vietnameseOnlyPramote = Boolean(
-      langs.viet &&
-      !langs.burm &&
-      !langs.eng &&
-      typeof pramoteAudio?.viet === "string" &&
-      pramoteAudio.viet.startsWith("https://archive.org/download/loi-day-su-ong-pramote-pamojjo-tieng-viet/") &&
-      !pramoteAudio.burm &&
-      !pramoteAudio.eng
+    const declared = datedRecord?.transcriptLanguages;
+    const single = declared?.length === 1 ? declared[0] : undefined;
+    const singleLanguageRecording = Boolean(
+      single &&
+        ["burm", "eng", "viet"].includes(single) &&
+        langs[single] &&
+        Object.keys(langs).length === 1 &&
+        datedRecord?.externalAudioUrls?.[single]?.startsWith("https://") &&
+        Object.keys(datedRecord?.externalAudioUrls ?? {}).length === 1
     );
-    const requiredLangs: Array<"burm" | "eng" | "viet"> = vietnameseOnlyPramote
-      ? ["viet"]
-      : ["burm", "eng", "viet"];
+    const requiredLangs: Array<"burm" | "eng" | "viet"> =
+      singleLanguageRecording && single ? [single] : ["burm", "eng", "viet"];
     const missing = requiredLangs.filter((l) => !langs[l]);
     if (missing.length > 0) {
       recordError(
@@ -354,7 +364,7 @@ function checkTranscriptPurityAndAlignment(): {
       timestampSeqs[lang] = timestamps;
     }
 
-    if (requiredLangs.length === 3 && missing.length === 0) {
+    if (missing.length === 0) {
       const burmCount = lineCounts.burm;
       const engCount = lineCounts.eng;
       const vietCount = lineCounts.viet;
@@ -431,7 +441,7 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
     const baseName = path.basename(file);
 
     // Series 3 (001-012): MUST have all 3 languages (burm + eng + viet) via local file or HTTPS externalAudioUrls
-    const series3Match = baseName.match(/^(?:3\.)?(\d{3})_Ovada_Katha_.*_burm\.txt$/);
+    const series3Match = baseName.match(/^(\d{3})_Ovada_Katha_.*_burm\.txt$/);
     if (series3Match) {
       const num = series3Match[1];
       const metaKey = `Aung Thu Kha::Aung Thu Kha::${num}`;

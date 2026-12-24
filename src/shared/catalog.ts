@@ -489,6 +489,74 @@ function extractLineageAndSayadawFromDirectPath(
   };
 }
 
+const DATED_TEACHER_NUMBER_RE = /^(\d{4})(\d{2})(\d{2})-[a-z0-9-]+?(?:-(\d{2}))?$/;
+
+/**
+ * Returns true for collision-free dated teacher identifiers such as
+ * `20260802-sayadaw-kelasa` or `20260817-sayadaw-kelasa-01`.
+ */
+export function isDatedTeacherNumber(rawNumber: string | undefined): boolean {
+  if (!rawNumber) return false;
+  return DATED_TEACHER_NUMBER_RE.test(rawNumber.trim());
+}
+
+/**
+ * Formats a discourse number for compact UI badges.
+ * Regular numeric codes (`3.001`, `020`) are returned unchanged, while long
+ * dated-teacher slugs (`20260817-sayadaw-kelasa-01`) condense to `17.08.26 · 01`.
+ */
+export function formatDiscourseNumberLabel(rawNumber: string | undefined): string {
+  const trimmed = (rawNumber ?? "").trim();
+  if (!trimmed) return "";
+  const match = trimmed.match(DATED_TEACHER_NUMBER_RE);
+  if (!match) return trimmed;
+  const [, yyyy, mm, dd, part] = match;
+  const compactDate = `${dd}.${mm}.${yyyy.slice(-2)}`;
+  return part ? `${compactDate} · ${part}` : compactDate;
+}
+
+/**
+ * Date-first recordings under Lineage/Teacher. Require the teacher in the
+ * filename to match its folder; date, teacher and optional clip part identify
+ * one recording. Slugs include the teacher so same-date talks cannot collide.
+ */
+export function parseDatedTeacherAsset(
+  lineage: string,
+  teacherFolder: string,
+  baseFilename: string
+): { sayadaw: string; number: string; slugTitle: string; dateRaw: string } | null {
+  const match = baseFilename.match(/^(\d{2})_(\d{2})_(\d{2})_(.+)$/);
+  if (!match) return null;
+  const [, dd, mm, yy, rest] = match;
+  const year = 2000 + Number(yy);
+  const date = new Date(Date.UTC(year, Number(mm) - 1, Number(dd)));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== Number(mm) - 1 ||
+    date.getUTCDate() !== Number(dd)
+  ) {
+    return null;
+  }
+
+  const normalizedTeacher = teacherFolder.replace(/[_-]+/g, " ").trim();
+  const folderStem = teacherFolder.replace(/[ _-]+/g, "_");
+  const restStem = rest.replace(/[ _-]+/g, "_");
+  let part = "";
+  if (restStem !== folderStem) {
+    if (!restStem.startsWith(`${folderStem}_`)) return null;
+    part = restStem.slice(folderStem.length + 1);
+    if (!/^\d{2}$/.test(part) || Number(part) < 1) return null;
+  }
+  const teacherSlug = slugifyUrlPart(normalizedTeacher);
+  if (!lineage || !teacherSlug) return null;
+  return {
+    sayadaw: normalizedTeacher,
+    number: `${year}${mm}${dd}-${teacherSlug}${part ? `-${part}` : ""}`,
+    slugTitle: `${normalizedTeacher} - ${dd}/${mm}/${year}${part ? ` (${part})` : ""}`,
+    dateRaw: `${Number(dd)}.${Number(mm)}.${year}`,
+  };
+}
+
 /**
  * Pure zero-hardcode dual-pattern catalog builder.
  * Supports legacy typed folders, moved typed folders under `discourses`, and
@@ -595,7 +663,19 @@ export function buildCatalogFromEntries(
     if (kind === "audio" && !(identity.ext in AUDIO_FORMAT_PRIORITY)) continue;
 
     let effectiveBaseFilename = identity.baseFilename;
-    if (!isLegacyTypedFolder) {
+    const isDatedTeacherPath =
+      collection === "discourses" &&
+      !isLegacyTypedFolder &&
+      topFolderLower === "discourses" &&
+      subfolders.length === 1 &&
+      /^\d{2}_\d{2}_\d{2}_/.test(effectiveBaseFilename);
+    const datedMeta = isDatedTeacherPath
+      ? parseDatedTeacherAsset(lineage, subfolders[0], effectiveBaseFilename)
+      : null;
+    if (isDatedTeacherPath && !datedMeta) continue;
+    if (datedMeta) {
+      sayadaw = datedMeta.sayadaw;
+    } else if (!isLegacyTypedFolder) {
       const extracted = extractLineageAndSayadawFromDirectPath(
         lineage,
         identity.baseFilename
@@ -614,14 +694,7 @@ export function buildCatalogFromEntries(
       lineageMap.set(lineage, discourseMap);
     }
 
-    // Series 3 text filenames carry the public number, while existing audio
-    // paths and archive metadata use the original three-digit catalog ID.
-    const catalogBaseFilename =
-      normalizedPath.startsWith("public/assets/discourses/text/Aung Thu Kha/") &&
-      /^3\.\d{3}_Ovada_Katha_/i.test(effectiveBaseFilename)
-        ? effectiveBaseFilename.slice(2)
-        : effectiveBaseFilename;
-    const meta = parseBaseMetadata(catalogBaseFilename);
+    const meta = datedMeta ?? parseBaseMetadata(effectiveBaseFilename);
     const groupKey = meta.number
       ? `${sayadaw}::${meta.number}`
       : `${sayadaw}::${effectiveBaseFilename}`;
@@ -738,6 +811,7 @@ export interface DiscourseMetaLike {
   lineage?: string;
   sayadaw?: string;
   externalAudioUrls?: Partial<Record<LanguageKey, string>>;
+  transcriptLanguages?: LanguageKey[];
 }
 
 /**
@@ -779,16 +853,14 @@ export function mergeDiscourseWithMeta(
     let changed = false;
     for (const lang of ["burm", "eng", "viet"] as const) {
       const extUrl = meta.externalAudioUrls[lang]?.trim();
-      // The legacy temporary 1.003 render must not shadow the approved audio.
-      const isTemporaryVietnamese1003 =
-        lang === "viet" &&
-        discourse.id === "Aung Thu Kha::Aung Thu Kha::1.003" &&
-        nextAudioFiles.viet?.filename === "1.003_Dhamma_Talk_viet.mp3.tmp.mp3";
-      if (extUrl && (!nextAudioFiles[lang] || isTemporaryVietnamese1003)) {
+      if (extUrl && !nextAudioFiles[lang]) {
         nextAudioFiles[lang] = {
           path: "",
           url: extUrl,
-          filename: `${nextNumber || discourse.baseFilename}_${lang}.mp3`,
+          filename: extractFilenameFromUrl(
+            extUrl,
+            `${nextNumber || discourse.baseFilename}_${lang}.mp3`
+          ),
           size: 0,
           source: "github",
         };

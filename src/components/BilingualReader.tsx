@@ -34,7 +34,11 @@ import {
   savePaliHighlightEnabled,
   type PaliTerm,
 } from "../data/paliGlossary";
-import { UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
+import {
+  formatDiscourseNumberLabel,
+  isDatedTeacherNumber,
+  UNKNOWN_SAYADAW_KEY,
+} from "../shared/catalog";
 import type { GitHubRepoTarget, VisualGuide } from "../types/archive";
 import type { ShareOutcome } from "../utils/shareDiscourse";
 import { getDiscourseDisplayTitle } from "./ArchiveView";
@@ -434,7 +438,7 @@ export function BilingualReader({
             <span>{discourse.lineage}</span>
           </>
         )}
-        {discourse.number && (
+        {discourse.number && !isDatedTeacherNumber(discourse.number) && (
           <>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">
@@ -505,9 +509,10 @@ export function BilingualReader({
                   transcriptCache[item.id],
                   locale
                 );
+                const badge = formatDiscourseNumberLabel(item.number);
                 return (
                   <option key={item.id} value={item.id}>
-                    {item.number ? `${item.number} · ` : ""}
+                    {badge && !isDatedTeacherNumber(item.number) ? `${badge} · ` : ""}
                     {primary}
                   </option>
                 );
@@ -1547,7 +1552,7 @@ export function BilingualReader({
                   className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 text-left transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--bg-surface)]"
                 >
                   <p className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
-                    {rel.number || "—"} ·{" "}
+                    {formatDiscourseNumberLabel(rel.number) || "—"} ·{" "}
                     {rel.sayadaw === UNKNOWN_SAYADAW_KEY
                       ? dict.unknownSayadaw
                       : rel.sayadaw}

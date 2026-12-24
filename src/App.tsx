@@ -21,6 +21,10 @@ import {
   materializeDiscoursesWithMeta,
   resolveTeacherBySlug,
 } from "./shared/catalog";
+import {
+  parseBurmeseEditingRoute,
+  type BurmeseEditingRoute,
+} from "./shared/burmeseEditingPortal";
 import type {
   AdminSession,
   ArchiveStoreData,
@@ -83,6 +87,11 @@ const BurmeseProofreadPage = lazy(() =>
     default: m.BurmeseProofreadPage,
   }))
 );
+const BurmeseEditingPortal = lazy(() =>
+  import("./components/BurmeseEditingPortal").then((m) => ({
+    default: m.BurmeseEditingPortal,
+  }))
+);
 
 const EMPTY_ARCHIVE: ArchiveStoreData = {
   version: 2,
@@ -107,10 +116,23 @@ type AppViewMode =
   | "discourse-reader"
   | "practice-reader"
   | "admin"
-  | "proofread";
+  | "proofread"
+  | "burmese-editing";
+
+const SITE_LOCALE_STORAGE_KEY = "vb-site-locale-v1";
+
+function loadInitialLocale(): SiteLocale {
+  try {
+    const raw = window.localStorage.getItem(SITE_LOCALE_STORAGE_KEY);
+    if (raw === "vi" || raw === "en" || raw === "my") return raw;
+  } catch {
+    // ignore storage errors
+  }
+  return "vi";
+}
 
 export default function App() {
-  const [locale, setLocale] = useState<SiteLocale>("vi");
+  const [locale, setLocale] = useState<SiteLocale>(() => loadInitialLocale());
   const dict = UI_DICTIONARY[locale];
 
   const [repoTarget, setRepoTarget] = useState<GitHubRepoTarget>(() =>
@@ -165,9 +187,14 @@ export default function App() {
     collection: "discourses" | "practice";
     slug: string | null;
   }>({ collection: "discourses", slug: null });
+  const [editingRoute, setEditingRoute] = useState<BurmeseEditingRoute>({
+    lineage: null,
+    sayadaw: null,
+    discourse: null,
+  });
   const [readingMode, setReadingMode] = useState<ReadingMode>("single");
-  const [selectedSingleLang, setSelectedSingleLang] = useState<LanguageKey>(
-    localeToLangKey("vi")
+  const [selectedSingleLang, setSelectedSingleLang] = useState<LanguageKey>(() =>
+    localeToLangKey(loadInitialLocale())
   );
   const [parallelLangs, setParallelLangs] = useState<LanguageKey[]>([
     "viet",
@@ -415,6 +442,13 @@ export default function App() {
         setViewMode("admin");
         return;
       }
+      const editRoute = parseBurmeseEditingRoute(relPath);
+      if (editRoute) {
+        setEditingRoute(editRoute);
+        setActiveTrack(null);
+        setViewMode("burmese-editing");
+        return;
+      }
       if (relPath === "proofread" || relPath.endsWith("/proofread")) {
         const params = new URLSearchParams(window.location.search);
         const colParam = params.get("collection");
@@ -513,6 +547,18 @@ export default function App() {
       if (hash === "admin") {
         setViewMode("admin");
         window.history.replaceState(null, "", resolvePublicUrl("/admin"));
+        return;
+      }
+      const hashEditRoute = parseBurmeseEditingRoute(hash);
+      if (hashEditRoute) {
+        setEditingRoute(hashEditRoute);
+        setActiveTrack(null);
+        setViewMode("burmese-editing");
+        window.history.replaceState(
+          null,
+          "",
+          resolvePublicUrl(`/${hash.replace(/^\/+/, "")}`)
+        );
         return;
       }
       if (hash === "proofread" || hash.startsWith("proofread?")) {
@@ -771,7 +817,9 @@ export default function App() {
         ? `${dict.navAdmin} — ${dict.brand}`
         : viewMode === "proofread"
           ? `Burmese Proofreading — ${dict.brand}`
-          : isTeacherPlaylistView
+          : viewMode === "burmese-editing"
+            ? `Burmese Editing Portal — ${dict.brand}`
+            : isTeacherPlaylistView
             ? `${selectedSayadawFilter} — ${dict.navDiscourses} — ${dict.brand}`
             : activePage === "home"
               ? dict.pageTitle
@@ -802,6 +850,7 @@ export default function App() {
       noIndex:
         viewMode === "admin" ||
         viewMode === "proofread" ||
+        viewMode === "burmese-editing" ||
         activePage === "favorites",
     });
   }, [
@@ -829,6 +878,11 @@ export default function App() {
   const handleChangeLocale = useCallback((nextLocale: SiteLocale) => {
     setLocale(nextLocale);
     setSelectedSingleLang(localeToLangKey(nextLocale));
+    try {
+      window.localStorage.setItem(SITE_LOCALE_STORAGE_KEY, nextLocale);
+    } catch {
+      // ignore storage errors
+    }
   }, []);
 
   const handleGoHome = useCallback(() => {
@@ -978,6 +1032,18 @@ export default function App() {
     },
     []
   );
+
+  const handleNavigateEditingPath = useCallback((path: string) => {
+    const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+    const parsed = parseBurmeseEditingRoute(normalizedPath);
+    if (parsed) {
+      setEditingRoute(parsed);
+    }
+    setActiveTrack(null);
+    setViewMode("burmese-editing");
+    window.history.pushState(null, "", resolvePublicUrl(normalizedPath));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
 
   const buildAudioTrack = useCallback(
     (discourse: DiscourseRecord, lang: LanguageKey): ActiveAudioTrack | null => {
@@ -1253,7 +1319,7 @@ export default function App() {
       lang={locale}
       className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-200"
     >
-      {viewMode !== "proofread" && (
+      {viewMode !== "proofread" && viewMode !== "burmese-editing" && (
         <TopBar
           dict={dict}
           locale={locale}
@@ -1348,6 +1414,29 @@ export default function App() {
               {dict.retry}
             </button>
           </div>
+        ) : viewMode === "burmese-editing" ? (
+          <Suspense
+            fallback={
+              <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-center px-5 py-28 text-center">
+                <Loader2
+                  className="h-6 w-6 animate-spin text-[var(--accent)]"
+                  aria-hidden="true"
+                />
+              </div>
+            }
+          >
+            <BurmeseEditingPortal
+              locale={locale}
+              onChangeLocale={handleChangeLocale}
+              route={editingRoute}
+              allDiscourses={allDiscourses}
+              lineages={archive.lineages}
+              sayadaws={archive.sayadaws}
+              repoTarget={repoTarget}
+              onNavigate={handleNavigateEditingPath}
+              onExit={handleGoHome}
+            />
+          </Suspense>
         ) : viewMode === "proofread" ? (
           <Suspense
             fallback={
@@ -1629,6 +1718,7 @@ export default function App() {
 
       {viewMode !== "admin" &&
         viewMode !== "proofread" &&
+        viewMode !== "burmese-editing" &&
         !isLoadingInitial &&
         !loadError && (
           <Footer
@@ -1640,7 +1730,9 @@ export default function App() {
           />
         )}
 
-      {viewMode !== "admin" && viewMode !== "proofread" && (
+      {viewMode !== "admin" &&
+        viewMode !== "proofread" &&
+        viewMode !== "burmese-editing" && (
         <BackToTopButton
           label={dict.backToTop}
           hasAudioDock={Boolean(activeTrack)}

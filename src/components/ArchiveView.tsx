@@ -17,7 +17,11 @@ import {
   type LanguageKey,
   type LoadedTranscripts,
 } from "../data/lectures";
-import { UNKNOWN_SAYADAW_KEY } from "../shared/catalog";
+import {
+  formatDiscourseNumberLabel,
+  isDatedTeacherNumber,
+  UNKNOWN_SAYADAW_KEY,
+} from "../shared/catalog";
 import {
   matchesAvailabilityFilter,
   matchesDiscourseBaseFilters,
@@ -83,9 +87,10 @@ export function getDiscourseDisplayTitle(
   const titleEng = discourse.customTitle?.en || transcripts?.titles.eng;
   const titleBurm = discourse.customTitle?.my || transcripts?.titles.burm;
 
-  const fallback = discourse.number
-    ? `${discourse.number}. ${discourse.slugTitle}`
-    : discourse.slugTitle;
+  const fallback =
+    discourse.number && !isDatedTeacherNumber(discourse.number)
+      ? `${discourse.number}. ${discourse.slugTitle}`
+      : discourse.slugTitle;
 
   if (locale === "vi") {
     return {
@@ -577,7 +582,7 @@ export function ArchiveView({
                     className="flex min-w-0 flex-1 items-start gap-4 text-left sm:gap-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
                   >
                     <span className="mt-1.5 font-mono text-xs font-medium tabular-nums text-[var(--text-muted)] shrink-0">
-                      {discourse.number || "—"}
+                      {formatDiscourseNumberLabel(discourse.number) || "—"}
                     </span>
 
                     <div className="min-w-0">

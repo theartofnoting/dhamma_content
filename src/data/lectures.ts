@@ -82,6 +82,24 @@ export function parseTranscript(rawText: string): ParsedTranscript {
       continue;
     }
 
+    // Notebook transcription paragraphs carry a source index ([P001]), not an audio
+    // timestamp. Preserve the first paragraph (do not consume it as a title).
+    const paragraphMatch = line.match(
+      /^\[(P\d{3,})\]\s*(?:\[((?:Speaker[^\]]*|uncertain))\]\s*)?(.*)$/i
+    );
+    if (paragraphMatch) {
+      const [, paragraphId, speaker, body] = paragraphMatch;
+      if (body.trim()) {
+        segments.push({
+          timestamp: null,
+          seconds: null,
+          speaker: speaker?.trim() ?? null,
+          text: `[${paragraphId}] ${body.trim()}`,
+        });
+      }
+      continue;
+    }
+
     if (
       !headerTitle &&
       segments.length === 0 &&
