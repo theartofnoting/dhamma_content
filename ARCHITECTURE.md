@@ -215,6 +215,18 @@ Follow these 7 rules on every PR or AI-assisted change:
   3. **Permanent Rule & Tests:** Locked with unit tests in `src/server/cloudChirpTts.test.ts` and documented in `CONTEXT.md` Section 4.9.
 - **Consequences:** All future Cloud TTS Chirp 3: HD syntheses (both CLI `scripts/generate-chirp-tts.ts` and localhost dev route `/api/tts/chirp-generate`) are permanently protected against ellipsis-induced hallucinations and duration anomalies.
 
+### ADR-019: Shared Yogi Suggestions on `/burmese_editing` with Overlap Handling at $0
+- **Date:** 2026-12-24
+- **Context:** The first `/burmese_editing` page saved suggestions only in each yogi's browser although its button said "send": nobody else, including the maintainer, could ever see them, so overlap could not be detected and "delete" could not withdraw anything. It also mutated the transcript locally, always changed the FIRST occurrence of a repeated phrase, mixed demo suggestions into a real talk, and offered bulk deletion of call-and-response chanting. The maintainer requires zero recurring cost.
+- **Decision:**
+  1. **Anchored, derived model (`src/shared/burmeseSuggestions.ts`):** a suggestion stores segment, exact offset, phrase and surrounding text of the SOURCE transcript. Accepted text is always derived, never mutated. If the transcript changes, a suggestion follows its phrase only when the surrounding text proves it; otherwise it is listed as no longer matching.
+  2. **Overlap rules:** same resulting sentence = agreement (one vote), different wording on an overlapping range = alternative on the same spot, own overlap = edit the existing one. Accepting one closes the overlapping ones in a single transaction; reopening it brings them back. Withdrawn and rejected suggestions free the passage immediately.
+  3. **Lifecycle:** `pending -> accepted | rejected | withdrawn`. Authors edit or withdraw only while pending; changing the wording clears earlier agreement; a reviewer cannot accept wording that changed after they saw it. Any verified Google account may propose; only the owner or an active proofreader decides (`firestore.rules`, `burmese_editing_talks/{talk}/suggestions`). No emails are stored.
+  4. **Free-plan budget:** no realtime listeners. A visit downloads only suggestions changed since the last one (`updatedAt > lastSync`, cached per account and cleared on sign-out). The talk list reads one marker document per active talk. When the daily quota or the network fails, work stays on the device and can be sent later.
+  5. **No Firebase = still useful:** without credentials the page says so and lets yogis share a suggestion file that a reviewer opens on the same page.
+  6. **Publishing is unchanged:** reviewers send the finished text to `/admin` as a revision, which becomes a Pull Request. `consolidateRevisionsForBatchPr` now merges different editors' changes line by line and refuses to guess when they clash (previously the newest silently overwrote the others).
+- **Consequences:** Yogis no longer duplicate or overwrite each other. Maintainer setup is described in `docs/BURMESE_EDITING_SETUP.md`; `firestore.rules` must be published in Firebase before online sending works.
+
 ---
 
 ## 4. Commit Message Convention (For Human & AI Agent Traceability)

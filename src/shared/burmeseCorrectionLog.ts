@@ -557,13 +557,42 @@ export function buildGeminiBurmeseCorrectionGuideMarkdown(
  * per `targetFilePath` (using the newest submission per file) so a single GitHub PR
  * can publish an entire proofreading session in ONE build instead of N builds.
  */
+/**
+ * Adds one revision's line changes on top of text that already contains others.
+ * Returns the line numbers both sides changed differently instead of picking one.
+ */
+export function mergeRevisionText(
+  base: string,
+  original: string,
+  proposed: string
+): { text: string; conflictLines: number[] } {
+  if (base === original || base === proposed) return { text: proposed, conflictLines: [] };
+  const baseLines = base.split("\n");
+  const originalLines = original.split("\n");
+  const proposedLines = proposed.split("\n");
+  if (baseLines.length !== originalLines.length || proposedLines.length !== originalLines.length) {
+    return { text: base, conflictLines: [0] };
+  }
+  const conflictLines: number[] = [];
+  const merged = baseLines.map((line, i) => {
+    if (proposedLines[i] === originalLines[i] || proposedLines[i] === line) return line;
+    if (line === originalLines[i]) return proposedLines[i];
+    conflictLines.push(i + 1);
+    return line;
+  });
+  return { text: merged.join("\n"), conflictLines };
+}
+
 export function consolidateRevisionsForBatchPr(
   revisions: BurmeseRevisionRecord[]
 ): BatchedBurmeseFileUpdate[] {
   const sorted = [...revisions].sort((a, b) => a.createdAtMs - b.createdAtMs);
   const byFile = new Map<string, BatchedBurmeseFileUpdate>();
+  const authorsByFile = new Map<string, Set<string>>();
 
   for (const rev of sorted) {
+    const authorUids = authorsByFile.get(rev.targetFilePath) ?? new Set<string>();
+    authorsByFile.set(rev.targetFilePath, authorUids.add(rev.authorUid));
     const existing = byFile.get(rev.targetFilePath);
     if (!existing) {
       byFile.set(rev.targetFilePath, {
@@ -577,7 +606,17 @@ export function consolidateRevisionsForBatchPr(
         notes: rev.proofreaderNote.trim() ? [rev.proofreaderNote.trim()] : [],
       });
     } else {
-      existing.proposedText = rev.proposedText;
+      const merged = mergeRevisionText(existing.proposedText, rev.originalText, rev.proposedText);
+      // One person's newer revision replaces their older one; other people's work never vanishes.
+      if (merged.conflictLines.length > 0 && authorUids.size === 1) {
+        merged.text = rev.proposedText;
+      } else if (merged.conflictLines.length > 0) {
+        const where = merged.conflictLines[0] === 0 ? "" : ` (line ${merged.conflictLines.join(", ")})`;
+        throw new Error(
+          `Two revisions of "${rev.itemTitle}" change the same passage${where}. Create their Pull Requests one at a time, or reject one first.`
+        );
+      }
+      existing.proposedText = merged.text;
       existing.revisionIds.push(rev.id);
       existing.totalChangedSegments += rev.changedSegmentCount;
       if (rev.authorName && !existing.authors.includes(rev.authorName)) {

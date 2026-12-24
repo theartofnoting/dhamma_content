@@ -1,5 +1,6 @@
 import { initializeApp, type FirebaseApp } from "firebase/app";
 import {
+  connectAuthEmulator,
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
@@ -8,6 +9,7 @@ import {
   type User,
 } from "firebase/auth";
 import {
+  connectFirestoreEmulator,
   doc,
   getDocFromServer,
   getFirestore,
@@ -94,6 +96,11 @@ if (isFirebaseConfigured) {
     ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
     : getFirestore(app);
   authInstance = getAuth(app);
+  // Local testing only; stripped from production builds.
+  if (import.meta.env.DEV && env.VITE_FIREBASE_EMULATOR === "1") {
+    connectFirestoreEmulator(firestoreInstance, "127.0.0.1", 8080);
+    connectAuthEmulator(authInstance, "http://127.0.0.1:9099", { disableWarnings: true });
+  }
 }
 
 export const db: Firestore | null = firestoreInstance;
