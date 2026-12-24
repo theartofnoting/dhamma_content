@@ -72,11 +72,14 @@ test("Myay Zin original recording URLs, concise titles, and local drafts map 1-t
       entries.push({ path: rel, url: `/${rel.slice(7)}`, source: "local" });
     }
   }
-  assert.equal(entries.length, 15);
+  // The transcript set grows as native-review drafts are added; validate identity, not a stale count.
+  assert.ok(entries.length > 0, "Expected at least one Burmese transcript");
+  assert.ok(entries.length <= meta.length, "More transcripts than original recordings");
   const discovered = buildCatalogFromEntries(entries, "test").teachers.flatMap(
     (g) => g.discourses
   );
   assert.equal(discovered.length, entries.length);
+  assert.equal(new Set(discovered.map((d) => d.id)).size, entries.length);
   const results = materializeDiscoursesWithMeta(
     discovered,
     Object.fromEntries(meta)
