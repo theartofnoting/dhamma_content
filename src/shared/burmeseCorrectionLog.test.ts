@@ -158,3 +158,15 @@ test("consolidateRevisionsForBatchPr merges multiple edits to the same file usin
   assert.equal(firstFile.totalChangedSegments, 4);
   assert.deepEqual(firstFile.authors, ["Sayadaw", "Yogi A"]);
 });
+
+test("consolidateRevisionsForBatchPr keeps every editor's changes and refuses to pick a winner", () => {
+  const originalText = "[00:00] က\n\n[00:10] ခ";
+  const first = makeRevision({ id: "a", authorUid: "u1", originalText, proposedText: "[00:00] ကာ\n\n[00:10] ခ", createdAtMs: 1 });
+  const second = makeRevision({ id: "b", authorUid: "u2", originalText, proposedText: "[00:00] က\n\n[00:10] ခါ", createdAtMs: 2 });
+  assert.equal(
+    consolidateRevisionsForBatchPr([first, second])[0].proposedText,
+    "[00:00] ကာ\n\n[00:10] ခါ"
+  );
+  const clash = makeRevision({ id: "c", authorUid: "u3", originalText, proposedText: "[00:00] ကိ\n\n[00:10] ခ", createdAtMs: 3 });
+  assert.throws(() => consolidateRevisionsForBatchPr([first, second, clash]), /line 1/);
+});
