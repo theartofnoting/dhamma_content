@@ -19,6 +19,7 @@ import {
 import type {
   ActivityEvent,
   ActivityEventType,
+  GoogleFormTab,
   LineageProfile,
   SayadawProfile,
 } from "../types/archive";
@@ -35,9 +36,12 @@ interface EventsCalendarSectionProps {
   lineages: LineageProfile[];
   sayadaws: SayadawProfile[];
   events: ActivityEvent[];
+  pastEvents: ActivityEvent[];
+  /** Forms visitors can open; events linked to any other form get no register button. */
+  formTabs: GoogleFormTab[];
   initialLineageId?: string;
   initialSayadawId?: string;
-  embedded?: boolean;
+  hideHeading?: boolean;
   onRegisterWithForm: (formTabId: string) => void;
 }
 
@@ -49,15 +53,20 @@ const EVENT_TYPES: Array<ActivityEventType | "All"> = [
   "Study Circle",
 ];
 
+// Below this size the whole list is visible at once and filters would only add clutter.
+const SMALL_LIST_SIZE = 8;
+
 export function EventsCalendarSection({
   dict,
   locale,
   lineages,
   sayadaws,
   events,
+  pastEvents,
+  formTabs,
   initialLineageId = "all",
   initialSayadawId = "all",
-  embedded = false,
+  hideHeading = false,
   onRegisterWithForm,
 }: EventsCalendarSectionProps) {
   const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
@@ -87,6 +96,23 @@ export function EventsCalendarSection({
     if (type === "Dhamma Talk") return dict.eventTypeTalk;
     return dict.eventTypeStudy;
   };
+
+  const statusLabel = (ev: ActivityEvent, isPast: boolean) => {
+    if (isPast) return dict.eventStatusEnded;
+    return ev.status === "Registration Open"
+      ? dict.eventStatusOpen
+      : dict.eventStatusUpcoming;
+  };
+
+  const canRegister = (ev: ActivityEvent) =>
+    formTabs.some((tab) => tab.id === ev.linkedFormTabId);
+
+  const showListControls = events.length > SMALL_LIST_SIZE;
+  // A visitor arriving from a lineage link can always clear the filter again.
+  const showFilters =
+    showListControls ||
+    (events.length > 0 &&
+      (selectedLineageId !== "all" || selectedSayadawId !== "all"));
 
   const initialDate = useMemo(() => {
     const first = events[0]?.startDate;
@@ -157,113 +183,215 @@ export function EventsCalendarSection({
     setCursorMonth(next.getMonth());
   };
 
-  return (
-    <section
-      id="events-section"
-      className={
-        embedded
-          ? ""
-          : "border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/45 py-16"
-      }
-    >
-      <div className={embedded ? "" : "mx-auto max-w-[1240px] px-4 sm:px-8"}>
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-2xl">
-            <h2
-              className={
-                embedded
-                  ? "font-serif text-2xl font-medium text-[var(--text-primary)] sm:text-[28px]"
-                  : "font-serif text-3xl font-medium text-[var(--text-primary)] sm:text-[36px]"
-              }
-            >
-              {dict.navEvents}
-            </h2>
-            <p className="mt-2 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
-              {dict.eventsSectionSubtitle}
+  const renderEvent = (ev: ActivityEvent, isPast: boolean) => {
+    const isLinkLocation = isSafeHttpUrl(ev.locationOrLink);
+    const evLineageName = resolveLineageLabel(lineages, ev.lineageId);
+    const evTeacherName = resolveSayadawLabel(
+      sayadaws,
+      ev.sayadawId,
+      ev.teacher
+    );
+    return (
+      <article
+        key={ev.id}
+        className="flex flex-col gap-5 px-6 py-6 lg:flex-row lg:items-start lg:justify-between"
+      >
+        <div className="min-w-0 max-w-3xl">
+          <p className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+            {ev.startDate}
+            {ev.endDate && ev.endDate !== ev.startDate
+              ? ` – ${ev.endDate}`
+              : ""}
+            <span aria-hidden="true"> · </span>
+            <span>{eventTypeLabel(ev.eventType)}</span>
+            {evLineageName && (
+              <>
+                <span aria-hidden="true"> · </span>
+                <span>{evLineageName}</span>
+              </>
+            )}
+            <span aria-hidden="true"> · </span>
+            <span className="font-medium text-[var(--accent)]">
+              {statusLabel(ev, isPast)}
+            </span>
+          </p>
+          <h3 className="mt-1.5 font-serif text-2xl font-medium text-[var(--text-primary)]">
+            {ev.title}
+          </h3>
+          {ev.description && (
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {ev.description}
             </p>
-          </div>
+          )}
 
-          <div className="inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => setViewMode("list")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                viewMode === "list"
-                  ? "bg-[var(--accent)] font-semibold text-white"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <List className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{dict.viewList}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("calendar")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                viewMode === "calendar"
-                  ? "bg-[var(--accent)] font-semibold text-white"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <CalendarIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{dict.viewCalendar}</span>
-            </button>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--text-secondary)]">
+            {ev.timeRange && (
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                <span>{ev.timeRange}</span>
+              </span>
+            )}
+            {evTeacherName && (
+              <span>
+                {dict.sayadawLabel}: <strong>{evTeacherName}</strong>
+              </span>
+            )}
+            {ev.locationOrLink && (
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                {isLinkLocation ? (
+                  <a
+                    href={ev.locationOrLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[var(--accent)] hover:underline"
+                  >
+                    {dict.eventOnlineLink}
+                  </a>
+                ) : (
+                  <span>{ev.locationOrLink}</span>
+                )}
+              </span>
+            )}
           </div>
+        </div>
+
+        {!isPast && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => downloadEventIcs(ev)}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface)] whitespace-nowrap"
+            >
+              <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <span>{dict.downloadIcs}</span>
+            </button>
+
+            <a
+              href={buildGoogleCalendarUrl(ev)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)] whitespace-nowrap"
+            >
+              <ExternalLink className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <span>{dict.addToGoogleCal}</span>
+            </a>
+
+            {canRegister(ev) && (
+              <button
+                type="button"
+                onClick={() => onRegisterWithForm(ev.linkedFormTabId!)}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
+              >
+                <span>{dict.registerNow}</span>
+              </button>
+            )}
+          </div>
+        )}
+      </article>
+    );
+  };
+
+  return (
+    <section id="events-section">
+      <div>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          {!hideHeading && (
+            <div className="max-w-2xl">
+              <h2 className="font-serif text-2xl font-medium text-[var(--text-primary)] sm:text-[28px]">
+                {dict.navEvents}
+              </h2>
+              <p className="mt-2 text-[15px] leading-[1.7] text-[var(--text-secondary)]">
+                {dict.eventsSectionSubtitle}
+              </p>
+            </div>
+          )}
+
+          {showListControls && (
+            <div className="inline-flex items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => setViewMode("list")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                  viewMode === "list"
+                    ? "bg-[var(--accent)] font-semibold text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <List className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{dict.viewList}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("calendar")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                  viewMode === "calendar"
+                    ? "bg-[var(--accent)] font-semibold text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <CalendarIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{dict.viewCalendar}</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Event Type + Shared Lineage & Sayadaw Filters */}
-        <div className="mt-6 flex flex-wrap items-center gap-2">
-          {EVENT_TYPES.map((type) => (
-            <button
-              key={type}
-              type="button"
-              aria-pressed={selectedType === type}
-              onClick={() => setSelectedType(type)}
-              className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
-                selectedType === type
-                  ? "border-[var(--accent)] bg-[var(--accent)] font-semibold text-white"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              {eventTypeLabel(type)}
-            </button>
-          ))}
+        {showFilters && (
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            {EVENT_TYPES.map((type) => (
+              <button
+                key={type}
+                type="button"
+                aria-pressed={selectedType === type}
+                onClick={() => setSelectedType(type)}
+                className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                  selectedType === type
+                    ? "border-[var(--accent)] bg-[var(--accent)] font-semibold text-white"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {eventTypeLabel(type)}
+              </button>
+            ))}
 
-          {lineages.length > 0 && (
-            <select
-              aria-label={dict.filterAllLineages}
-              value={selectedLineageId}
-              onChange={(e) => {
-                setSelectedLineageId(e.target.value);
-                setSelectedSayadawId("all");
-              }}
-              className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-            >
-              <option value="all">{dict.filterAllLineages}</option>
-              {lineages.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
-                </option>
-              ))}
-            </select>
-          )}
+            {lineages.length > 0 && (
+              <select
+                aria-label={dict.filterAllLineages}
+                value={selectedLineageId}
+                onChange={(e) => {
+                  setSelectedLineageId(e.target.value);
+                  setSelectedSayadawId("all");
+                }}
+                className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+              >
+                <option value="all">{dict.filterAllLineages}</option>
+                {lineages.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            )}
 
-          {sayadawOptions.length > 0 && (
-            <select
-              aria-label={dict.filterAllSayadaws}
-              value={selectedSayadawId}
-              onChange={(e) => setSelectedSayadawId(e.target.value)}
-              className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-            >
-              <option value="all">{dict.filterAllSayadaws}</option>
-              {sayadawOptions.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
+            {sayadawOptions.length > 0 && (
+              <select
+                aria-label={dict.filterAllSayadaws}
+                value={selectedSayadawId}
+                onChange={(e) => setSelectedSayadawId(e.target.value)}
+                className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+              >
+                <option value="all">{dict.filterAllSayadaws}</option>
+                {sayadawOptions.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+        )}
 
         {filteredEvents.length === 0 ? (
           <div className="mt-7 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-6 py-12 text-center text-sm text-[var(--text-muted)]">
@@ -271,115 +399,7 @@ export function EventsCalendarSection({
           </div>
         ) : viewMode === "list" ? (
           <div className="mt-7 divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-            {filteredEvents.map((ev) => {
-              const isLinkLocation = isSafeHttpUrl(ev.locationOrLink);
-              const evLineageName = resolveLineageLabel(
-                lineages,
-                ev.lineageId
-              );
-              const evTeacherName = resolveSayadawLabel(
-                sayadaws,
-                ev.sayadawId,
-                ev.teacher
-              );
-              return (
-                <article
-                  key={ev.id}
-                  className="flex flex-col gap-5 px-6 py-6 lg:flex-row lg:items-start lg:justify-between"
-                >
-                  <div className="min-w-0 max-w-3xl">
-                    <p className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
-                      {ev.startDate}
-                      {ev.endDate && ev.endDate !== ev.startDate
-                        ? ` – ${ev.endDate}`
-                        : ""}
-                      <span aria-hidden="true"> · </span>
-                      <span>{eventTypeLabel(ev.eventType)}</span>
-                      {evLineageName && (
-                        <>
-                          <span aria-hidden="true"> · </span>
-                          <span>{evLineageName}</span>
-                        </>
-                      )}
-                      <span aria-hidden="true"> · </span>
-                      <span className="font-medium text-[var(--accent)]">
-                        {ev.status}
-                      </span>
-                    </p>
-                    <h3 className="mt-1.5 font-serif text-2xl font-medium text-[var(--text-primary)]">
-                      {ev.title}
-                    </h3>
-                    {ev.description && (
-                      <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                        {ev.description}
-                      </p>
-                    )}
-
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--text-secondary)]">
-                      {ev.timeRange && (
-                        <span className="inline-flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-                          <span>{ev.timeRange}</span>
-                        </span>
-                      )}
-                      {evTeacherName && (
-                        <span>
-                          {dict.sayadawLabel}: <strong>{evTeacherName}</strong>
-                        </span>
-                      )}
-                      {ev.locationOrLink && (
-                        <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-                          {isLinkLocation ? (
-                            <a
-                              href={ev.locationOrLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[var(--accent)] hover:underline"
-                            >
-                              Online Session Link
-                            </a>
-                          ) : (
-                            <span>{ev.locationOrLink}</span>
-                          )}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => downloadEventIcs(ev)}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface)] whitespace-nowrap"
-                    >
-                      <Download className="h-3.5 w-3.5 text-[var(--accent)]" />
-                      <span>{dict.downloadIcs}</span>
-                    </button>
-
-                    <a
-                      href={buildGoogleCalendarUrl(ev)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)] whitespace-nowrap"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5 text-[var(--accent)]" />
-                      <span>{dict.addToGoogleCal}</span>
-                    </a>
-
-                    {ev.linkedFormTabId && (
-                      <button
-                        type="button"
-                        onClick={() => onRegisterWithForm(ev.linkedFormTabId!)}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
-                      >
-                        <span>{dict.registerNow}</span>
-                      </button>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
+            {filteredEvents.map((ev) => renderEvent(ev, false))}
           </div>
         ) : (
           <div className="mt-7 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
@@ -509,7 +529,7 @@ export function EventsCalendarSection({
                         <ExternalLink className="h-3.5 w-3.5 text-[var(--accent)]" />
                         <span>{dict.addToGoogleCal}</span>
                       </a>
-                      {activeEv.linkedFormTabId && (
+                      {canRegister(activeEv) && (
                         <button
                           type="button"
                           onClick={() =>
@@ -524,6 +544,19 @@ export function EventsCalendarSection({
                   </div>
                 );
               })()}
+          </div>
+        )}
+
+        {pastEvents.length > 0 && (
+          <div className="mt-10">
+            <h3 className="font-serif text-xl font-medium text-[var(--text-primary)]">
+              {dict.pastEvents}
+            </h3>
+            <div className="mt-3 divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55">
+              {[...pastEvents]
+                .sort((a, b) => b.startDate.localeCompare(a.startDate))
+                .map((ev) => renderEvent(ev, true))}
+            </div>
           </div>
         )}
       </div>

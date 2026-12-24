@@ -72,21 +72,46 @@ input[type="range"].audio-scrubber {
 input[type="range"].audio-scrubber::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--progress, 0%),
+    var(--border-strong) var(--progress, 0%)
+  );
+}
+
+input[type="range"].audio-scrubber::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--border-strong);
+}
+
+input[type="range"].audio-scrubber::-moz-range-progress {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--accent);
 }
 
 input[type="range"].audio-scrubber::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   border-radius: 9999px;
   background: var(--accent);
-  margin-top: -4px;
+  margin-top: -6px;
   transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+input[type="range"].audio-scrubber::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 9999px;
+  background: var(--accent);
+}
+
 input[type="range"].audio-scrubber:hover::-webkit-slider-thumb {
-  transform: scale(1.2);
+  transform: scale(1.15);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -108,62 +133,4 @@ input[type="range"].audio-scrubber:hover::-webkit-slider-thumb {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
-}
-
-/* Tactile horizontal slider scrubber for Lineage card gallery */
-input[type="range"].lineage-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  cursor: grab;
-}
-
-input[type="range"].lineage-slider:active {
-  cursor: grabbing;
-}
-
-input[type="range"].lineage-slider::-webkit-slider-runnable-track {
-  height: 8px;
-  border-radius: 9999px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-}
-
-input[type="range"].lineage-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 64px;
-  height: 12px;
-  margin-top: -3px;
-  border-radius: 9999px;
-  background: var(--accent);
-  box-shadow: 0 2px 6px rgba(27, 100, 82, 0.28);
-  transition: background-color 150ms ease, transform 150ms ease;
-}
-
-input[type="range"].lineage-slider:hover::-webkit-slider-thumb {
-  background: var(--accent-hover);
-  transform: scaleY(1.12);
-}
-
-input[type="range"].lineage-slider::-moz-range-track {
-  height: 8px;
-  border-radius: 9999px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-}
-
-input[type="range"].lineage-slider::-moz-range-thumb {
-  width: 64px;
-  height: 12px;
-  border: none;
-  border-radius: 9999px;
-  background: var(--accent);
-  box-shadow: 0 2px 6px rgba(27, 100, 82, 0.28);
-  transition: background-color 150ms ease, transform 150ms ease;
-}
-
-input[type="range"].lineage-slider:hover::-moz-range-thumb {
-  background: var(--accent-hover);
-  transform: scaleY(1.12);
 }

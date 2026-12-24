@@ -1,5 +1,5 @@
 import type { SiteLocale, UiDictionary } from "../data/i18n";
-import type { PublicSectionId } from "../types/archive";
+import { resolvePublicUrl } from "../services/catalogClient";
 import { BrandLockup } from "./BrandMark";
 import { REDISTRIBUTION_POLICY_COPY } from "./RedistributionPolicySection";
 
@@ -7,15 +7,19 @@ interface FooterProps {
   dict: UiDictionary;
   locale: SiteLocale;
   onGoHome: () => void;
-  onNavigateSection: (section: PublicSectionId) => void;
+  /** Set while activities are left out of the main menu. */
+  onOpenEvents?: () => void;
   onOpenRedistributionPolicy?: () => void;
 }
+
+const LINK_CLASS =
+  "inline-flex min-h-[40px] items-center transition-colors hover:text-[var(--accent)]";
 
 export function Footer({
   dict,
   locale,
   onGoHome,
-  onNavigateSection,
+  onOpenEvents,
   onOpenRedistributionPolicy,
 }: FooterProps) {
   const policyLabel = REDISTRIBUTION_POLICY_COPY[locale].navLabel;
@@ -37,52 +41,22 @@ export function Footer({
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--text-secondary)]">
-          <div className="flex flex-wrap items-center gap-5">
-            <button
-              type="button"
-              onClick={() => onNavigateSection("discourses")}
-              className="transition-colors hover:text-[var(--accent)]"
-            >
-              {dict.navDiscourses}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateSection("lineage")}
-              className="transition-colors hover:text-[var(--accent)]"
-            >
-              {dict.navLineage}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateSection("tips")}
-              className="transition-colors hover:text-[var(--accent)]"
-            >
-              {dict.navTips}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateSection("favorites")}
-              className="transition-colors hover:text-[var(--accent)]"
-            >
-              {dict.navFavorites}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateSection("utilities")}
-              className="transition-colors hover:text-[var(--accent)]"
-            >
-              {dict.navUtilities}
-            </button>
-          </div>
-
+        <div className="flex flex-wrap items-center gap-x-6 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--text-secondary)]">
           {onOpenRedistributionPolicy && (
             <button
               type="button"
               onClick={onOpenRedistributionPolicy}
-              className="text-[var(--text-muted)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--accent)]"
+              className={LINK_CLASS}
             >
               {policyLabel}
+            </button>
+          )}
+          <a href={resolvePublicUrl("/privacy/")} className={LINK_CLASS}>
+            {dict.navPrivacy}
+          </a>
+          {onOpenEvents && (
+            <button type="button" onClick={onOpenEvents} className={LINK_CLASS}>
+              {dict.navEvents}
             </button>
           )}
         </div>

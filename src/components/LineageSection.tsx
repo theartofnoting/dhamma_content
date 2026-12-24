@@ -3,23 +3,13 @@ import {
   BookMarked,
   BookOpen,
   Check,
-  ChevronLeft,
-  ChevronRight,
   ExternalLink,
+  Pause,
   Play,
   Share2,
   Users,
-  Volume2,
 } from "lucide-react";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type MouseEvent,
-  type PointerEvent,
-} from "react";
+import { useMemo, useRef, useState, type MouseEvent } from "react";
 import lineageBodhiSkyImg from "../assets/images/lineage_bodhi_sky_1796803542077.jpg";
 import lineageLotusMinimalImg from "../assets/images/lineage_lotus_minimal_1796803541643.jpg";
 import lineageStupaMistImg from "../assets/images/lineage_stupa_mist_1796803545097.jpg";
@@ -57,6 +47,7 @@ import {
 } from "../utils/lineageHelpers";
 import type { ShareOutcome } from "../utils/shareDiscourse";
 import { getDiscourseDisplayTitle } from "./ArchiveView";
+import { AudioLangButton } from "./AudioLangButton";
 
 interface LineageSectionProps {
   dict: UiDictionary;
@@ -69,6 +60,8 @@ interface LineageSectionProps {
   formTabs?: GoogleFormTab[];
   transcriptCache: Record<string, LoadedTranscripts>;
   activeAudioId: string | null;
+  isAudioPlaying: boolean;
+  onTogglePlayback: () => void;
   onOpenDiscourse: (d: DiscourseRecord) => void;
   onPlayAudio: (d: DiscourseRecord, lang: LanguageKey) => void;
   onFilterByLineage?: (lineageName: string) => void;
@@ -77,7 +70,10 @@ interface LineageSectionProps {
     sayadawName: string,
     lineageName?: string
   ) => Promise<ShareOutcome>;
-  onFilterPracticeBySayadaw?: (lineageName: string, sayadawName: string) => void;
+  onFilterPracticeBySayadaw?: (
+    lineageName: string,
+    sayadawName: string
+  ) => void;
   onFilterEventsByLineage?: (lineageId: string, sayadawId: string) => void;
   onFilterFormsByLineage?: (lineageId: string, sayadawId: string) => void;
 }
@@ -101,7 +97,6 @@ interface LineageSectionMicroCopy {
   noSayadawYet: string;
   otherSayadawsLabel: string;
   listenNow: string;
-  playingNow: string;
   featuredTalksHeading: string;
 }
 
@@ -117,7 +112,6 @@ const LINEAGE_MICRO_COPY: Record<SiteLocale, LineageSectionMicroCopy> = {
       "Hồ sơ Thiền sư và pháp thoại của dòng thiền này đang được cập nhật.",
     otherSayadawsLabel: "Các vị Thiền sư khác",
     listenNow: "Nghe ngay",
-    playingNow: "Đang phát",
     featuredTalksHeading: "Nghe nhanh pháp thoại tiêu biểu",
   },
   en: {
@@ -131,7 +125,6 @@ const LINEAGE_MICRO_COPY: Record<SiteLocale, LineageSectionMicroCopy> = {
       "Sayadaw profiles and discourses for this lineage are being prepared.",
     otherSayadawsLabel: "Other Sayadaws",
     listenNow: "Listen",
-    playingNow: "Playing",
     featuredTalksHeading: "Quick-listen representative discourses",
   },
   my: {
@@ -141,11 +134,9 @@ const LINEAGE_MICRO_COPY: Record<SiteLocale, LineageSectionMicroCopy> = {
     sayadawClickHint: "ဆရာတော်ကို နှိပ်၍ တရားတော်အားလုံးကို ချက်ချင်းဖွင့်ပါ",
     viewAllInLineage: "တရားအစဉ်အလာအလိုက် အားလုံး",
     traditionKicker: "ဝိပဿနာ ကျင့်စဉ်အစဉ်အလာ",
-    noSayadawYet:
-      "ဤတရားအစဉ်အလာ၏ ဆရာတော်များနှင့် တရားတော်များကို ထည့်သွင်းနေပါသည်။",
+    noSayadawYet: "ဤတရားအစဉ်အလာ၏ ဆရာတော်များနှင့် တရားတော်များကို ထည့်သွင်းနေပါသည်။",
     otherSayadawsLabel: "အခြား ဆရာတော်များ",
     listenNow: "နားထောင်ရန်",
-    playingNow: "ဖွင့်နေသည်",
     featuredTalksHeading: "အမြန်နားထောင်ရန် တရားတော်များ",
   },
 };
@@ -228,6 +219,8 @@ export function LineageSection({
   formTabs = [],
   transcriptCache,
   activeAudioId,
+  isAudioPlaying,
+  onTogglePlayback,
   onOpenDiscourse,
   onPlayAudio,
   onFilterByLineage,
@@ -246,21 +239,8 @@ export function LineageSection({
     id: string;
     outcome: "shared" | "copied";
   } | null>(null);
-  const [scrollPos, setScrollPos] = useState(0);
-  const [maxScroll, setMaxScroll] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-
-  const sliderRef = useRef<HTMLDivElement | null>(null);
   const sanctuaryRef = useRef<HTMLElement | null>(null);
   const shareTimerRef = useRef<number | null>(null);
-  const dragStateRef = useRef({
-    active: false,
-    pointerId: -1,
-    startX: 0,
-    startScrollLeft: 0,
-    didDrag: false,
-  });
-
   const handleShareSayadaw = async (
     sayadawId: string,
     sayadawName: string,
@@ -301,7 +281,7 @@ export function LineageSection({
   }, [allDiscourses, lineages]);
 
   // Build hierarchical Lineage -> Sayadaws view model with distinct covers & zero duplicate folder defaults
-  const { lineageGroups, totalSayadawCount } = useMemo(() => {
+  const { lineageGroups, upcomingLineageNames } = useMemo(() => {
     const lineageByName = new Map<string, LineageProfile>();
     for (const l of mergedLineages) {
       lineageByName.set(l.name.toLowerCase(), l);
@@ -536,9 +516,14 @@ export function LineageSection({
       return a.originalIdx - b.originalIdx;
     });
 
+    // Lineages without any material yet are named in one line instead of filling half the page.
+    const hasMaterial = (g: EnrichedLineageGroup) =>
+      g.totalDiscourses + g.totalBooks + g.totalPracticeGuides > 0;
     return {
-      lineageGroups: groups,
-      totalSayadawCount: enrichedSayadaws.length,
+      lineageGroups: groups.filter(hasMaterial),
+      upcomingLineageNames: groups
+        .filter((g) => !hasMaterial(g))
+        .map((g) => g.lineage.name),
     };
   }, [
     allDiscourses,
@@ -552,6 +537,11 @@ export function LineageSection({
     micro.otherSayadawsLabel,
     sayadaws,
   ]);
+
+  const totalSayadawCount = lineageGroups.reduce(
+    (sum, g) => sum + g.sayadaws.length,
+    0
+  );
 
   const activeLineageGroup = useMemo(() => {
     if (lineageGroups.length === 0) return null;
@@ -578,89 +568,6 @@ export function LineageSection({
         });
       });
     }
-  };
-
-  const syncScrollMetrics = useCallback(() => {
-    const el = sliderRef.current;
-    if (!el) return;
-    const max = Math.max(0, Math.round(el.scrollWidth - el.clientWidth));
-    setMaxScroll(max);
-    setScrollPos(Math.min(max, Math.round(el.scrollLeft)));
-  }, []);
-
-  useEffect(() => {
-    syncScrollMetrics();
-    const timer = window.setTimeout(syncScrollMetrics, 120);
-    window.addEventListener("resize", syncScrollMetrics);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("resize", syncScrollMetrics);
-    };
-  }, [syncScrollMetrics, lineageGroups.length]);
-
-  const scrollSliderBy = (direction: -1 | 1) => {
-    const el = sliderRef.current;
-    if (!el) return;
-    const step = Math.max(250, Math.round(el.clientWidth * 0.65));
-    el.scrollBy({ left: direction * step, behavior: "smooth" });
-  };
-
-  const handleRangeChange = (nextLeft: number) => {
-    const el = sliderRef.current;
-    if (!el) return;
-    el.scrollLeft = nextLeft;
-    setScrollPos(nextLeft);
-  };
-
-  const handleTrackPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
-    const el = sliderRef.current;
-    if (!el) return;
-    dragStateRef.current = {
-      active: true,
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startScrollLeft: el.scrollLeft,
-      didDrag: false,
-    };
-  };
-
-  const handleTrackPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const drag = dragStateRef.current;
-    const el = sliderRef.current;
-    if (!drag.active || !el) return;
-    const dx = e.clientX - drag.startX;
-    if (!drag.didDrag && Math.abs(dx) > 6) {
-      drag.didDrag = true;
-      setIsDragging(true);
-      try {
-        el.setPointerCapture(drag.pointerId);
-      } catch {
-        // Ignore capture failure in non-supporting environments
-      }
-    }
-    if (drag.didDrag) {
-      el.scrollLeft = drag.startScrollLeft - dx;
-      syncScrollMetrics();
-    }
-  };
-
-  const handleTrackPointerEnd = () => {
-    const drag = dragStateRef.current;
-    if (!drag.active) return;
-    const el = sliderRef.current;
-    if (el && drag.didDrag) {
-      try {
-        el.releasePointerCapture(drag.pointerId);
-      } catch {
-        // Ignore release errors
-      }
-    }
-    drag.active = false;
-    setIsDragging(false);
-    window.setTimeout(() => {
-      dragStateRef.current.didDrag = false;
-    }, 0);
   };
 
   const preferredLangOrder: LanguageKey[] =
@@ -728,9 +635,6 @@ export function LineageSection({
     return parts.length > 0 ? parts.join(" · ") : dict.lineageComingSoon;
   };
 
-  const canScrollLeft = scrollPos > 6;
-  const canScrollRight = maxScroll - scrollPos > 6;
-
   return (
     <section
       id="lineage-section"
@@ -751,132 +655,86 @@ export function LineageSection({
           {micro.introHint}
         </p>
 
-        {/* Layer 1: Horizontal Slanted Editorial Lineage Gallery */}
-        <div className="relative mt-1">
-          <div
-            ref={sliderRef}
-            onScroll={syncScrollMetrics}
-            onPointerDown={handleTrackPointerDown}
-            onPointerMove={handleTrackPointerMove}
-            onPointerUp={handleTrackPointerEnd}
-            onPointerCancel={handleTrackPointerEnd}
-            className={`flex gap-5 overflow-x-auto px-1 py-6 no-scrollbar select-none ${
-              isDragging
-                ? "cursor-grabbing"
-                : "cursor-grab snap-x snap-mandatory scroll-smooth"
-            }`}
-          >
-            {lineageGroups.map((group) => {
-              const isSelected =
-                activeLineageGroup?.lineage.id === group.lineage.id;
-              const summaryLine = formatLineageCardSummary(group);
-              const hasContent =
-                group.totalDiscourses > 0 || group.totalBooks > 0;
-              const teacherCountLine =
-                group.sayadaws.length > 0
-                  ? `${group.sayadaws.length} ${dict.sayadawLabel}`
-                  : micro.traditionKicker;
+        {/* Layer 1: Lineage cards — every card is visible, so nothing needs scrolling sideways */}
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-5 gap-y-9 px-1 py-7 sm:grid-cols-[repeat(auto-fill,232px)]">
+          {lineageGroups.map((group) => {
+            const isSelected =
+              activeLineageGroup?.lineage.id === group.lineage.id;
+            const summaryLine = formatLineageCardSummary(group);
+            const hasContent =
+              group.totalDiscourses > 0 || group.totalBooks > 0;
+            const teacherCountLine =
+              group.sayadaws.length > 0
+                ? `${group.sayadaws.length} ${dict.sayadawLabel}`
+                : micro.traditionKicker;
 
-              return (
-                <button
-                  key={group.lineage.id}
-                  type="button"
-                  onClick={() => {
-                    if (dragStateRef.current.didDrag) return;
-                    handleSelectLineage(group.lineage.id, true);
-                  }}
-                  aria-pressed={isSelected}
-                  className="group relative w-[216px] shrink-0 snap-start text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] sm:w-[232px] lg:w-[240px]"
+            return (
+              <button
+                key={group.lineage.id}
+                type="button"
+                onClick={() => handleSelectLineage(group.lineage.id, true)}
+                aria-pressed={isSelected}
+                className="group relative text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+              >
+                <div
+                  className={`relative h-[216px] w-full origin-center skew-y-[5deg] overflow-hidden rounded-[22px] bg-[var(--bg-surface)] transition-all duration-300 ease-out sm:h-[288px] ${
+                    isSelected
+                      ? "-translate-y-2 ring-2 ring-[var(--accent)] ring-offset-4 ring-offset-[var(--bg-canvas)] shadow-[0_22px_38px_-18px_rgba(20,34,29,0.34)]"
+                      : "shadow-[0_12px_26px_-16px_rgba(20,34,29,0.22)] group-hover:-translate-y-1 group-hover:shadow-[0_18px_32px_-16px_rgba(20,34,29,0.28)]"
+                  }`}
                 >
+                  <img
+                    src={group.coverImage}
+                    alt={group.lineage.name}
+                    draggable={false}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full -skew-y-[5deg] scale-[1.18] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.22]"
+                  />
+
+                  {/* Deep editorial bottom scrim for WCAG AA contrast */}
                   <div
-                    className={`relative h-[268px] w-full origin-center skew-y-[5deg] overflow-hidden rounded-[22px] bg-[var(--bg-surface)] transition-all duration-300 ease-out sm:h-[288px] ${
-                      isSelected
-                        ? "-translate-y-2 ring-2 ring-[var(--accent)] ring-offset-4 ring-offset-[var(--bg-canvas)] shadow-[0_22px_38px_-18px_rgba(20,34,29,0.34)]"
-                        : "shadow-[0_12px_26px_-16px_rgba(20,34,29,0.22)] group-hover:-translate-y-1 group-hover:shadow-[0_18px_32px_-16px_rgba(20,34,29,0.28)]"
-                    }`}
-                  >
-                    <img
-                      src={group.coverImage}
-                      alt={group.lineage.name}
-                      draggable={false}
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full -skew-y-[5deg] scale-[1.18] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.22]"
-                    />
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1d18]/92 via-[#0d1d18]/40 to-transparent"
+                  />
 
-                    {/* Deep editorial bottom scrim for WCAG AA contrast */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1d18]/92 via-[#0d1d18]/40 to-transparent"
-                    />
-
-                    {/* Upright Counter-Skewed Lineage Typography */}
-                    <div className="absolute inset-x-0 bottom-0 -skew-y-[5deg] px-5 pb-7 pt-10">
-                      <p className="line-clamp-1 text-[11px] font-medium tracking-wide text-white/80 tabular-nums">
-                        {teacherCountLine}
-                      </p>
-                      <h2 className="mt-1 line-clamp-2 font-serif text-[20px] font-medium leading-[1.25] text-white">
-                        {group.lineage.name}
-                      </h2>
-                      <p
-                        className={`mt-2 flex items-center justify-between gap-2 text-xs tabular-nums ${
-                          hasContent ? "text-white/90" : "text-white/65"
-                        }`}
-                      >
-                        <span className="truncate">{summaryLine}</span>
-                        {isSelected ? (
-                          <Check
-                            className="h-3.5 w-3.5 shrink-0 text-white"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <ArrowRight
-                            className="h-3.5 w-3.5 shrink-0 text-white/75 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </p>
-                    </div>
+                  {/* Upright Counter-Skewed Lineage Typography */}
+                  <div className="absolute inset-x-0 bottom-0 -skew-y-[5deg] px-4 pb-6 pt-10 sm:px-5 sm:pb-7">
+                    <p className="line-clamp-1 text-[11px] font-medium tracking-wide text-white/80 tabular-nums">
+                      {teacherCountLine}
+                    </p>
+                    <h2 className="mt-1 line-clamp-2 font-serif text-[17px] font-medium leading-[1.25] text-white sm:text-[20px]">
+                      {group.lineage.name}
+                    </h2>
+                    <p
+                      className={`mt-2 flex items-center justify-between gap-2 text-xs tabular-nums ${
+                        hasContent ? "text-white/90" : "text-white/65"
+                      }`}
+                    >
+                      <span className="truncate">{summaryLine}</span>
+                      {isSelected ? (
+                        <Check
+                          className="h-3.5 w-3.5 shrink-0 text-white"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <ArrowRight
+                          className="h-3.5 w-3.5 shrink-0 text-white/75 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </p>
                   </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Tactile Draggable Slider Bar + Prev/Next Buttons */}
-          {maxScroll > 0 && (
-            <div className="mt-1 flex items-center gap-3 pb-4 sm:gap-4">
-              <button
-                type="button"
-                onClick={() => scrollSliderBy(-1)}
-                disabled={!canScrollLeft}
-                aria-label={dict.sliderPrev}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--text-primary)] shadow-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
-              >
-                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </div>
               </button>
-
-              <input
-                type="range"
-                min={0}
-                max={maxScroll}
-                value={scrollPos}
-                onChange={(e) => handleRangeChange(Number(e.target.value))}
-                aria-label={dict.navLineage}
-                className="lineage-slider h-6 flex-1"
-              />
-
-              <button
-                type="button"
-                onClick={() => scrollSliderBy(1)}
-                disabled={!canScrollRight}
-                aria-label={dict.sliderNext}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--text-primary)] shadow-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
-              >
-                <ChevronRight className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-          )}
+            );
+          })}
         </div>
+
+        {upcomingLineageNames.length > 0 && (
+          <p className="mb-6 text-sm text-[var(--text-muted)]">
+            {dict.lineagesComingSoon}: {upcomingLineageNames.join(" · ")}
+          </p>
+        )}
 
         {/* Layer 2: Unified Curated Lineage Sanctuary — 1-Click Sayadaw Filter + Instant Play */}
         {activeLineageGroup && (
@@ -960,15 +818,18 @@ export function LineageSection({
                     const firstPlayable = findFirstPlayable(
                       entry.matchedDiscourses
                     );
-                    const isPlayingThisTeacher = Boolean(
+                    const isTeacherLoaded = Boolean(
                       firstPlayable &&
-                        entry.matchedDiscourses.some((d) =>
-                          (["viet", "eng", "burm"] as LanguageKey[]).some(
-                            (l) => activeAudioId === `${d.id}:${l}`
-                          )
+                      entry.matchedDiscourses.some((d) =>
+                        (["viet", "eng", "burm"] as LanguageKey[]).some(
+                          (l) => activeAudioId === `${d.id}:${l}`
                         )
+                      )
                     );
-                    const bioText = pickLocalizedText(entry.sayadaw.bio, locale);
+                    const bioText = pickLocalizedText(
+                      entry.sayadaw.bio,
+                      locale
+                    );
                     const hasSecondaryLinks =
                       entry.matchedPracticeGuides.length > 0 ||
                       entry.matchedEvents.length > 0 ||
@@ -1068,19 +929,17 @@ export function LineageSection({
                               <button
                                 type="button"
                                 onClick={() =>
-                                  onPlayAudio(
-                                    firstPlayable.discourse,
-                                    firstPlayable.lang
-                                  )
+                                  isTeacherLoaded
+                                    ? onTogglePlayback()
+                                    : onPlayAudio(
+                                        firstPlayable.discourse,
+                                        firstPlayable.lang
+                                      )
                                 }
-                                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap sm:px-3.5 ${
-                                  isPlayingThisTeacher
-                                    ? "bg-[var(--accent-hover)] text-white"
-                                    : "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
-                                }`}
+                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
                               >
-                                {isPlayingThisTeacher ? (
-                                  <Volume2
+                                {isTeacherLoaded && isAudioPlaying ? (
+                                  <Pause
                                     className="h-3.5 w-3.5"
                                     aria-hidden="true"
                                   />
@@ -1091,34 +950,13 @@ export function LineageSection({
                                   />
                                 )}
                                 <span>
-                                  {isPlayingThisTeacher
-                                    ? micro.playingNow
-                                    : micro.listenNow}
+                                  {!isTeacherLoaded
+                                    ? micro.listenNow
+                                    : isAudioPlaying
+                                      ? dict.pauseAudio
+                                      : dict.playAudio}
                                 </span>
                               </button>
-                            )}
-
-                            {hasDiscourses && (
-                              <a
-                                href={teacherHref}
-                                onClick={(e) =>
-                                  handleTeacherLinkClick(
-                                    e,
-                                    entry.sayadaw.lineageName,
-                                    entry.sayadaw.name
-                                  )
-                                }
-                                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--bg-canvas)] hover:text-[var(--accent)] whitespace-nowrap sm:gap-1.5 sm:px-3"
-                              >
-                                <span>
-                                  {dict.navDiscourses} (
-                                  {entry.matchedDiscourses.length})
-                                </span>
-                                <ArrowRight
-                                  className="h-3 w-3"
-                                  aria-hidden="true"
-                                />
-                              </a>
                             )}
 
                             {entry.matchedPracticeGuides.length > 0 &&
@@ -1257,9 +1095,6 @@ export function LineageSection({
                           const bestAudioLang = preferredLangOrder.find((l) =>
                             Boolean(d.audioFiles[l])
                           );
-                          const isPlayingThis = bestAudioLang
-                            ? activeAudioId === `${d.id}:${bestAudioLang}`
-                            : false;
 
                           return (
                             <li
@@ -1289,35 +1124,17 @@ export function LineageSection({
                               </button>
 
                               {bestAudioLang && (
-                                <button
-                                  type="button"
-                                  onClick={() => onPlayAudio(d, bestAudioLang)}
-                                  aria-label={`${dict.ctaListen}: ${primary}`}
-                                  className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition-colors ${
-                                    isPlayingThis
-                                      ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                                  }`}
-                                >
-                                  {isPlayingThis ? (
-                                    <Volume2
-                                      className="h-3 w-3"
-                                      aria-hidden="true"
-                                    />
-                                  ) : (
-                                    <Play
-                                      className="h-3 w-3 text-[var(--accent)]"
-                                      aria-hidden="true"
-                                    />
-                                  )}
-                                  <span>
-                                    {bestAudioLang === "burm"
-                                      ? "MY"
-                                      : bestAudioLang === "eng"
-                                        ? "EN"
-                                        : "VI"}
-                                  </span>
-                                </button>
+                                <AudioLangButton
+                                  dict={dict}
+                                  lang={bestAudioLang}
+                                  audio={d.audioFiles[bestAudioLang]!}
+                                  title={primary}
+                                  isActive={
+                                    activeAudioId === `${d.id}:${bestAudioLang}`
+                                  }
+                                  isPlaying={isAudioPlaying}
+                                  onPress={() => onPlayAudio(d, bestAudioLang)}
+                                />
                               )}
                             </li>
                           );

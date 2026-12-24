@@ -1,9 +1,16 @@
-import { Compass, Search } from "lucide-react";
+import { Play, Search } from "lucide-react";
 import type { UiDictionary } from "../data/i18n";
+import { formatTimecode } from "../data/lectures";
 import { resolvePublicUrl } from "../services/catalogClient";
 
 const MYANMAR_MONASTERY_HERO_IMAGE =
   "/assets/aistudio/939705623_122154095427110394_7672531894338171166_n_83643bd7.jpg";
+
+export interface ContinueListeningItem {
+  title: string;
+  seconds: number;
+  duration: number;
+}
 
 interface HeroSectionProps {
   dict: UiDictionary;
@@ -13,9 +20,10 @@ interface HeroSectionProps {
   totalEvents: number;
   quickQuery: string;
   onChangeQuickQuery: (val: string) => void;
-  onJumpToDiscourses: () => void;
+  onSearchDiscourses: () => void;
   onJumpToLineage: () => void;
-  onJumpToPractice: () => void;
+  continueItem: ContinueListeningItem | null;
+  onContinueListening: () => void;
   onJumpToSchedule: () => void;
 }
 
@@ -27,9 +35,10 @@ export function HeroSection({
   totalEvents,
   quickQuery,
   onChangeQuickQuery,
-  onJumpToDiscourses,
+  onSearchDiscourses,
   onJumpToLineage,
-  onJumpToPractice,
+  continueItem,
+  onContinueListening,
   onJumpToSchedule,
 }: HeroSectionProps) {
   return (
@@ -61,11 +70,11 @@ export function HeroSection({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              onJumpToDiscourses();
+              onSearchDiscourses();
             }}
-            className="mx-auto mt-6 flex max-w-[680px] flex-col gap-2.5 sm:flex-row sm:items-center"
+            className="mx-auto mt-6 max-w-[680px]"
           >
-            <div className="flex flex-1 flex-col gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-1.5 transition-colors focus-within:border-[var(--accent)] sm:flex-row sm:items-center sm:gap-0 sm:p-1">
+            <div className="flex flex-col gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-1.5 transition-colors focus-within:border-[var(--accent)] sm:flex-row sm:items-center sm:gap-0 sm:p-1">
               <div className="flex flex-1 items-center">
                 <Search
                   className="ml-2.5 h-4 w-4 shrink-0 text-[var(--text-muted)] sm:ml-3"
@@ -87,45 +96,49 @@ export function HeroSection({
                 {dict.heroBrowseDiscourses}
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={onJumpToPractice}
-              className="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--accent-border)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)] whitespace-nowrap"
-            >
-              <Compass
-                className="h-4 w-4 text-[var(--accent)]"
-                aria-hidden="true"
-              />
-              <span>{dict.navTips}</span>
-            </button>
           </form>
 
-          <nav
-            aria-label="Archive summary"
-            className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]"
-          >
+          {continueItem && (
             <button
               type="button"
-              onClick={onJumpToDiscourses}
-              className="tabular-nums transition-colors hover:text-[var(--accent)] hover:underline underline-offset-4"
+              onClick={onContinueListening}
+              className="mx-auto mt-3 flex min-h-[52px] w-full max-w-[680px] items-center gap-3 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2 text-left transition-colors hover:border-[var(--accent)]"
             >
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white">
+                <Play
+                  className="h-4 w-4 translate-x-[1px]"
+                  aria-hidden="true"
+                />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs text-[var(--text-secondary)]">
+                  {dict.continueListening}
+                </span>
+                <span className="block truncate text-sm font-medium text-[var(--text-primary)]">
+                  {continueItem.title}
+                </span>
+              </span>
+              <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
+                {formatTimecode(continueItem.seconds)} /{" "}
+                {formatTimecode(continueItem.duration)}
+              </span>
+            </button>
+          )}
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]">
+            <span className="tabular-nums">
               <strong className="font-medium text-[var(--text-secondary)]">
                 {totalDiscourses}
               </strong>{" "}
               {dict.discoursesUnit}
-            </button>
+            </span>
             <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={onJumpToDiscourses}
-              className="tabular-nums transition-colors hover:text-[var(--accent)] hover:underline underline-offset-4"
-            >
+            <span className="tabular-nums">
               <strong className="font-medium text-[var(--text-secondary)]">
                 {totalAudioFiles}
               </strong>{" "}
               {dict.audioReadyUnit}
-            </button>
+            </span>
             <span aria-hidden="true">·</span>
             <button
               type="button"
@@ -152,7 +165,7 @@ export function HeroSection({
                 </button>
               </>
             )}
-          </nav>
+          </div>
         </div>
       </div>
     </section>

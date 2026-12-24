@@ -6,6 +6,7 @@ import {
   mergeImportedMeditatorLibrary,
   movePlaylistItem,
   resolveOrderedLibraryIds,
+  resolvePlaylistIds,
   toggleFavoriteRecord,
   upsertMeditatorNote,
 } from "./meditatorLibrary.ts";
@@ -88,6 +89,22 @@ describe("meditatorLibrary favorites and personal notes", () => {
       "disc-1",
       "disc-2",
     ]);
+  });
+
+  it("keeps talks that only have a note out of the playlist", () => {
+    let state = createEmptyMeditatorLibrary();
+    state = toggleFavoriteRecord(state, "a", "2026-12-21T01:00:00.000Z");
+    state = toggleFavoriteRecord(state, "b", "2026-12-21T02:00:00.000Z");
+    state = toggleFavoriteRecord(state, "c", "2026-12-21T03:00:00.000Z");
+    state = upsertMeditatorNote(state, "b", "note", "2026-12-21T04:00:00.000Z");
+    state = toggleFavoriteRecord(state, "b", "2026-12-21T05:00:00.000Z");
+    assert.deepEqual(resolvePlaylistIds(state), ["a", "c"]);
+    assert.ok(state.notes.b);
+
+    // One press moves past the hidden note-only talk instead of appearing to do nothing.
+    state = movePlaylistItem(state, "c", "up");
+    assert.deepEqual(resolvePlaylistIds(state), ["c", "a"]);
+    assert.ok(resolveOrderedLibraryIds(state).includes("b"));
   });
 
   it("exports and merges imported backups without losing newer local notes", () => {

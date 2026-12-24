@@ -156,8 +156,7 @@ export const REDISTRIBUTION_POLICY_COPY: Record<SiteLocale, PolicyCopy> = {
       "အရင်းအမြစ်: [တရားခေါင်းစဉ်] — [ဆရာတော်အမည်] (ရက်စွဲ: DD/MM/YYYY) · theartofnoting.com",
     copyLabel: "ကူးယူရန်",
     copiedLabel: "ကူးယူပြီး",
-    contactPrefix:
-      "စာအုပ်ပုံနှိပ်ရန် သို့မဟုတ် ဓာတ်ပုံဖြင့် တွဲဖက်အသုံးပြုရန် ခွင့်တောင်းလိုပါသလား?",
+    contactPrefix: "စာအုပ်ပုံနှိပ်ရန် သို့မဟုတ် ဓာတ်ပုံဖြင့် တွဲဖက်အသုံးပြုရန် ခွင့်တောင်းလိုပါသလား?",
     contactLink: "ဖောင်မှတစ်ဆင့် ဆက်သွယ်ရန်",
     readerWhisperPrefix:
       "အခမဲ့ ဓမ္မဒါန · ပြန်လည်မျှဝေပါက မူရင်းအတိုင်းနှင့် ဟောကြားရက်စွဲကို ဖော်ပြပေးပါ ·",
@@ -169,7 +168,8 @@ export const REDISTRIBUTION_POLICY_COPY: Record<SiteLocale, PolicyCopy> = {
 interface RedistributionPolicySectionProps {
   locale: SiteLocale;
   onBackToDiscourses: () => void;
-  onOpenForms: () => void;
+  /** Omitted while no contact form is available. */
+  onOpenForms?: () => void;
 }
 
 export function RedistributionPolicySection({
@@ -296,16 +296,18 @@ export function RedistributionPolicySection({
         </div>
 
         {/* Calm permission request link */}
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-relaxed text-[var(--text-muted)]">
-          <span>{copy.contactPrefix}</span>
-          <button
-            type="button"
-            onClick={onOpenForms}
-            className="font-medium text-[var(--accent)] underline decoration-[var(--accent-border)] underline-offset-4 transition-colors hover:text-[var(--accent-hover)]"
-          >
-            {copy.contactLink}
-          </button>
-        </p>
+        {onOpenForms && (
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-relaxed text-[var(--text-muted)]">
+            <span>{copy.contactPrefix}</span>
+            <button
+              type="button"
+              onClick={onOpenForms}
+              className="font-medium text-[var(--accent)] underline decoration-[var(--accent-border)] underline-offset-4 transition-colors hover:text-[var(--accent-hover)]"
+            >
+              {copy.contactLink}
+            </button>
+          </p>
+        )}
       </div>
     </section>
   );

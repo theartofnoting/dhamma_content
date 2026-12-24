@@ -33,7 +33,7 @@ import {
   type VisualGuide,
   type VisualGuideKind,
 } from "../types/archive";
-import type { ShareOutcome } from "../utils/shareDiscourse";
+import type { DiscourseSortOption } from "../utils/archiveFilters";
 import { ArchiveView, type AvailabilityFilter } from "./ArchiveView";
 import { PaliStudyPanel } from "./PaliStudyPanel";
 import {
@@ -53,15 +53,13 @@ interface PracticeTipsSectionProps {
   visualGuides: VisualGuide[];
   transcriptCache: Record<string, LoadedTranscripts>;
   activeAudioId: string | null;
-  isRefreshing: boolean;
+  isAudioPlaying: boolean;
   initialLineageFilter?: string;
   initialSayadawFilter?: string;
   repoTarget?: GitHubRepoTarget;
   favoriteIds?: ReadonlySet<string>;
   noteIds?: ReadonlySet<string>;
   onToggleFavorite?: (recordId: string) => void;
-  onShareRecord?: (record: DiscourseRecord) => Promise<ShareOutcome>;
-  onRefresh: () => void;
   onOpenPractice: (guide: DiscourseRecord) => void;
   onPlayAudio: (guide: DiscourseRecord, lang: LanguageKey) => void;
 }
@@ -75,6 +73,9 @@ const CATEGORIES: Array<TipCategory | "All"> = [
   "Abhidhamma",
 ];
 
+// Filters only help once the gallery no longer fits on one screen.
+const SMALL_GALLERY_SIZE = 8;
+
 export function PracticeTipsSection({
   dict,
   locale,
@@ -85,15 +86,13 @@ export function PracticeTipsSection({
   visualGuides,
   transcriptCache,
   activeAudioId,
-  isRefreshing,
+  isAudioPlaying,
   initialLineageFilter = "all",
   initialSayadawFilter = "all",
   repoTarget,
   favoriteIds,
   noteIds,
   onToggleFavorite,
-  onShareRecord,
-  onRefresh,
   onOpenPractice,
   onPlayAudio,
 }: PracticeTipsSectionProps) {
@@ -126,6 +125,8 @@ export function PracticeTipsSection({
   const [selectedTopic, setSelectedTopic] = useState("all");
   const [availabilityFilter, setAvailabilityFilter] =
     useState<AvailabilityFilter>("all");
+  const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState<DiscourseSortOption>("recommended");
 
   // Visual Guides & Notes shared taxonomy filters (by ID)
   const [visualKindFilter, setVisualKindFilter] = useState<
@@ -143,6 +144,7 @@ export function PracticeTipsSection({
   useEffect(() => {
     setSelectedLineage(initialLineageFilter);
     setSelectedSayadaw(initialSayadawFilter);
+    setPage(1);
   }, [initialLineageFilter, initialSayadawFilter]);
 
   const visualSayadawOptions = useMemo(
@@ -224,7 +226,10 @@ export function PracticeTipsSection({
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <BookOpen className="hidden h-3.5 w-3.5 shrink-0 sm:inline-block" aria-hidden="true" />
+              <BookOpen
+                className="hidden h-3.5 w-3.5 shrink-0 sm:inline-block"
+                aria-hidden="true"
+              />
               <span>{dict.practiceTabGuides}</span>
               <span
                 className={`font-mono text-[11px] tabular-nums ${
@@ -248,7 +253,10 @@ export function PracticeTipsSection({
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <ImageIcon className="hidden h-3.5 w-3.5 shrink-0 sm:inline-block" aria-hidden="true" />
+              <ImageIcon
+                className="hidden h-3.5 w-3.5 shrink-0 sm:inline-block"
+                aria-hidden="true"
+              />
               <span>{dict.practiceTabVisuals}</span>
               <span
                 className={`font-mono text-[11px] tabular-nums ${
@@ -272,7 +280,10 @@ export function PracticeTipsSection({
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <Sparkles className="hidden h-3.5 w-3.5 shrink-0 sm:inline-block" aria-hidden="true" />
+              <Sparkles
+                className="hidden h-3.5 w-3.5 shrink-0 sm:inline-block"
+                aria-hidden="true"
+              />
               <span>{dict.practiceTabPali}</span>
               <span
                 className={`font-mono text-[11px] tabular-nums ${
@@ -297,7 +308,7 @@ export function PracticeTipsSection({
             allDiscourses={practiceGuides}
             transcriptCache={transcriptCache}
             activeAudioId={activeAudioId}
-            isRefreshing={isRefreshing}
+            isAudioPlaying={isAudioPlaying}
             query={query}
             onChangeQuery={setQuery}
             selectedLineage={selectedLineage}
@@ -308,13 +319,15 @@ export function PracticeTipsSection({
             onSelectTopic={setSelectedTopic}
             availabilityFilter={availabilityFilter}
             onChangeAvailabilityFilter={setAvailabilityFilter}
-            onRefresh={onRefresh}
+            page={page}
+            onChangePage={setPage}
+            sortBy={sortBy}
+            onChangeSortBy={setSortBy}
             onOpenDiscourse={onOpenPractice}
             onPlayAudio={onPlayAudio}
             favoriteIds={favoriteIds}
             noteIds={noteIds}
             onToggleFavorite={onToggleFavorite}
-            onShareDiscourse={onShareRecord}
             sectionId="practice-guides-section"
             heading={dict.navTips}
             unitLabel={dict.practiceGuidesUnit}
@@ -430,62 +443,64 @@ export function PracticeTipsSection({
           </div>
 
           {/* Unified Filter Bar: Kind + Shared Lineage & Sayadaw */}
-          <div className="mt-7 flex flex-wrap items-center gap-2.5">
-            {(["all", "infographic", "comic"] as const).map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                aria-pressed={visualKindFilter === kind}
-                onClick={() => setVisualKindFilter(kind)}
-                className={`min-h-[38px] rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  visualKindFilter === kind
-                    ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {kind === "all"
-                  ? dict.allFilter
-                  : kind === "infographic"
-                    ? dict.visualKindInfographic
-                    : dict.visualKindComic}
-              </button>
-            ))}
+          {visualGuides.length > SMALL_GALLERY_SIZE && (
+            <div className="mt-7 flex flex-wrap items-center gap-2.5">
+              {(["all", "infographic", "comic"] as const).map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  aria-pressed={visualKindFilter === kind}
+                  onClick={() => setVisualKindFilter(kind)}
+                  className={`min-h-[38px] rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    visualKindFilter === kind
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {kind === "all"
+                    ? dict.allFilter
+                    : kind === "infographic"
+                      ? dict.visualKindInfographic
+                      : dict.visualKindComic}
+                </button>
+              ))}
 
-            {lineages.length > 0 && (
-              <select
-                aria-label={dict.filterAllLineages}
-                value={visualLineageId}
-                onChange={(e) => {
-                  setVisualLineageId(e.target.value);
-                  setVisualSayadawId("all");
-                }}
-                className="min-h-[38px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-              >
-                <option value="all">{dict.filterAllLineages}</option>
-                {lineages.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
-                  </option>
-                ))}
-              </select>
-            )}
+              {lineages.length > 0 && (
+                <select
+                  aria-label={dict.filterAllLineages}
+                  value={visualLineageId}
+                  onChange={(e) => {
+                    setVisualLineageId(e.target.value);
+                    setVisualSayadawId("all");
+                  }}
+                  className="min-h-[38px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                >
+                  <option value="all">{dict.filterAllLineages}</option>
+                  {lineages.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+              )}
 
-            {visualSayadawOptions.length > 0 && (
-              <select
-                aria-label={dict.filterAllSayadaws}
-                value={visualSayadawId}
-                onChange={(e) => setVisualSayadawId(e.target.value)}
-                className="min-h-[38px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-              >
-                <option value="all">{dict.filterAllSayadaws}</option>
-                {visualSayadawOptions.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
+              {visualSayadawOptions.length > 0 && (
+                <select
+                  aria-label={dict.filterAllSayadaws}
+                  value={visualSayadawId}
+                  onChange={(e) => setVisualSayadawId(e.target.value)}
+                  className="min-h-[38px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                >
+                  <option value="all">{dict.filterAllSayadaws}</option>
+                  {visualSayadawOptions.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          )}
 
           {filteredVisualGuides.length === 0 ? (
             <div className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 px-6 py-16 text-center text-sm text-[var(--text-secondary)]">
@@ -558,7 +573,10 @@ export function PracticeTipsSection({
                           onClick={() => setActiveVisualGuide(guide)}
                           className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent)] hover:underline underline-offset-4"
                         >
-                          <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Maximize2
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                           <span>{dict.visualOpenViewer}</span>
                         </button>
 

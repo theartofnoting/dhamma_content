@@ -233,6 +233,19 @@ Follow these 7 rules on every PR or AI-assisted change:
 - **Decision:** Serve the ADR-019 page at `/proofread` and remove the old page. `/burmese_editing/...`, `/proof_read` and `/proofread?collection=...&slug=...` links are upgraded to the new address. Practice transcripts are included, since only the old page could edit them. This supersedes the highlight-to-fix page and instant publishing of ADR-009: every fix is now suggested, approved, then published by Pull Request. Live patches that already exist are still applied and can be turned off in `/admin`. Firestore collection names and `firestore.rules` are unchanged, so nothing needs republishing.
 - **Consequences:** Allowlisted reviewers no longer publish instantly; they approve on the same page as everyone else.
 
+### ADR-021: Listener-Safe Playback, Address-Backed Lists & No Dead Ends
+- **Date:** 2026-12-24
+- **Context:** A full review of the public site found that transcript times jumped to a different talk (they come from the Burmese recording, but were applied to much shorter VI/EN readings), Back lost the list page and filters, phones had no scrubber, talks with only a private note played as part of the favorites playlist, and visitors were offered empty forms and a finished event marked "Registration Open".
+- **Decision:**
+  1. **Times belong to the Burmese recording.** Selecting one opens the Burmese audio there. Times are locked while the VI or EN reading of that talk is loaded, and `AudioDock` ignores any time past the end of a file.
+  2. **Position, speed and end-of-talk mode are remembered** in `localStorage` (`src/utils/playbackMemory.ts`), per talk and per language. One button cycles next / repeat list / stop.
+  3. **The discourse list lives in the address** (`src/utils/listRoute.ts`: `q`, `lineage`, `lang`, `sort`, `page`).
+  4. **Search ignores missing diacritics** (`src/utils/searchText.ts`); a query typed with diacritics stays exact. No build-time index was added: transcripts still load in the background and the list says so while a search is incomplete.
+  5. **The playlist holds hearted talks only.** Note-only talks sit in their own group; deleting a note can be undone; favorites and notes can be exported and imported.
+  6. **Visitors only see what works** (`src/utils/publicContent.ts`): forms with a valid link, events that have not ended, lineages with material. The utilities menu entry returns by itself once a form or a current event is published. Admin still shows everything.
+  7. Filters and sorting are hidden for lists of 8 items or fewer.
+- **Consequences:** `archive.json` and transcripts are unchanged. Player state moved to `src/hooks/usePlaybackQueue.ts` and favorites/notes to `src/hooks/useMeditatorLibrary.ts`. VI/EN texts far shorter than the original talk carry a "may be a condensed version" note computed from their length (`src/utils/condensedText.ts`), not from an editor's confirmation.
+
 ---
 
 ## 4. Commit Message Convention (For Human & AI Agent Traceability)

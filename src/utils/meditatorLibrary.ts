@@ -116,6 +116,11 @@ export function resolveOrderedLibraryIds(
   return normalizePlaylistOrder(state.playlistOrder, state.favorites, state.notes);
 }
 
+/** The playlist holds hearted talks only; a private note alone never adds a talk to it. */
+export function resolvePlaylistIds(state: MeditatorLibraryState): string[] {
+  return resolveOrderedLibraryIds(state).filter((id) => state.favorites[id]);
+}
+
 export function loadMeditatorLibrary(): MeditatorLibraryState {
   if (typeof window === "undefined") return createEmptyMeditatorLibrary();
   try {
@@ -210,20 +215,21 @@ export function movePlaylistItem(
   recordId: string,
   direction: "up" | "down"
 ): MeditatorLibraryState {
-  const order = resolveOrderedLibraryIds(state);
-  const idx = order.indexOf(recordId);
+  const playlist = resolvePlaylistIds(state);
+  const idx = playlist.indexOf(recordId);
   if (idx < 0) return state;
 
   const targetIdx = direction === "up" ? idx - 1 : idx + 1;
-  if (targetIdx < 0 || targetIdx >= order.length) return state;
+  if (targetIdx < 0 || targetIdx >= playlist.length) return state;
 
-  const nextOrder = [...order];
-  const [moved] = nextOrder.splice(idx, 1);
-  nextOrder.splice(targetIdx, 0, moved);
+  [playlist[idx], playlist[targetIdx]] = [playlist[targetIdx], playlist[idx]];
+  const noteOnlyIds = resolveOrderedLibraryIds(state).filter(
+    (id) => !state.favorites[id]
+  );
 
   return {
     ...state,
-    playlistOrder: nextOrder,
+    playlistOrder: [...playlist, ...noteOnlyIds],
   };
 }
 

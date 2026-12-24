@@ -85,6 +85,10 @@ The maintainer has **zero budget for recurring AI API billing**. Every agent MUS
    - **NEVER send raw ellipses (`...`, `..`, `…`) to Google Cloud TTS Chirp 3: HD** (especially leading ellipses at paragraph/chunk starts, which trigger multi-second autoregressive babbling hallucinations).
    - `prepareVietnameseTextForChirp()` and `prepareEnglishTextForChirp()` in `src/server/cloudChirpTts.ts` MUST ALWAYS run `sanitizeEllipsesForChirp()` (rejoining `... \n ...` continuations seamlessly, stripping leading ellipses, converting mid-sentence ellipses to `, `, and trailing ellipses to `.`) without mutating source `.txt` transcripts.
    - `generateChirpDiscourseMp3()` MUST ALWAYS validate every synthesized chunk WAV with `evaluateChirpChunkDuration()` and automatically retry anomalous chunks (hallucination loops or truncations) up to 3 attempts before stitching.
+10. **Listener-Safe Playback & No Dead Ends (ADR-021):**
+   - Transcript times come from the Burmese recording. NEVER seek a Vietnamese or English reading with them.
+   - The favorites playlist holds hearted talks only; a private note alone must never add a talk to it.
+   - Public pages must not offer forms without a valid link, or finished events as open. Use `src/utils/publicContent.ts`; Admin still shows everything.
 
 ---
 

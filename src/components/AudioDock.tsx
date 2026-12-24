@@ -1,8 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import {
   AlertCircle,
   ExternalLink,
-  ListMusic,
+  ListEnd,
   Loader2,
   Pause,
   Play,
@@ -11,8 +17,7 @@ import {
   RotateCw,
   SkipBack,
   SkipForward,
-  Volume2,
-  VolumeX,
+  Square,
   X,
 } from "lucide-react";
 import { formatTimecode } from "../data/lectures";
@@ -21,6 +26,15 @@ import {
   buildGoogleDrivePreviewEmbedUrl,
   resolveAudioCrossOrigin,
 } from "../shared/audioCors";
+import {
+  loadPlaybackMemory,
+  loadPlaybackSpeed,
+  rememberPlaybackPosition,
+  savePlaybackSpeed,
+  SPEED_OPTIONS,
+  type PlayMode,
+} from "../utils/playbackMemory";
+import type { UiDictionary } from "../data/i18n";
 import {
   fadeOutTransitionBell,
   MEDITATION_BELL_CONFIG,
@@ -40,68 +54,62 @@ export interface ActiveAudioTrack {
 }
 
 interface AudioDockProps {
+  dict: UiDictionary;
   track: ActiveAudioTrack | null;
   seekRequest: { seconds: number; nonce: number } | null;
+  /** Bumped when the visitor presses the play button of the track that is already loaded. */
+  toggleNonce: number;
+  onPlayingChange: (isPlaying: boolean) => void;
   onClose: () => void;
-  errorMessage?: string;
-  retryLabel?: string;
-  openExternalLabel?: string;
   playlistPosition?: { index: number; total: number } | null;
   canPrevTrack?: boolean;
   canNextTrack?: boolean;
-  isLoopEnabled?: boolean;
-  isAutoPlayEnabled?: boolean;
+  playMode: PlayMode;
   onPrevTrack?: () => void;
   onNextTrack?: () => void;
-  onToggleLoop?: () => void;
-  onToggleAutoPlay?: () => void;
+  onCyclePlayMode: () => void;
   onTrackEnded?: () => void;
   onOpenTrackDiscourse?: () => void;
-  prevTrackLabel?: string;
-  nextTrackLabel?: string;
-  loopLabel?: string;
-  autoPlayLabel?: string;
-  autoPlayHint?: string;
-  openTrackHint?: string;
 }
 
-const SPEED_OPTIONS = [0.85, 1, 1.15, 1.25];
+const POSITION_SAVE_INTERVAL_MS = 5000;
+const TRANSPORT_BUTTON_CLASS =
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] disabled:opacity-35 sm:h-8 sm:w-8";
 
 export function AudioDock({
+  dict,
   track,
   seekRequest,
+  toggleNonce,
+  onPlayingChange,
   onClose,
-  errorMessage,
-  retryLabel = "Retry",
-  openExternalLabel = "Open on Google Drive",
   playlistPosition = null,
   canPrevTrack = false,
   canNextTrack = false,
-  isLoopEnabled = false,
-  isAutoPlayEnabled = true,
+  playMode,
   onPrevTrack,
   onNextTrack,
-  onToggleLoop,
-  onToggleAutoPlay,
+  onCyclePlayMode,
   onTrackEnded,
   onOpenTrackDiscourse,
-  prevTrackLabel = "Previous track",
-  nextTrackLabel = "Next track",
-  loopLabel = "Repeat playlist",
-  autoPlayLabel = "Auto-play",
-  autoPlayHint = "Automatically play the next discourse",
-  openTrackHint = "Open currently playing discourse",
 }: AudioDockProps) {
+  const retryLabel = dict.retry;
+  const openExternalLabel = dict.audioOpenOnDrive;
+  const prevTrackLabel = dict.playlistPrevTrack;
+  const nextTrackLabel = dict.playlistNextTrack;
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const isMutedRef = useRef(false);
+  // A place asked for before the file's length is known; applied once metadata arrives.
+  const pendingSeekRef = useRef<number | null>(null);
+  // Set while the loaded file's clock can be trusted, so a track switch never saves 0:00.
+  const positionReadyRef = useRef(false);
+  const lastSavedAtRef = useRef(0);
   const needsBlendInRef = useRef(false);
   const volumeFadeRafRef = useRef<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [playbackRate, setPlaybackRate] = useState(1);
-  const [isMuted, setIsMuted] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(() => loadPlaybackSpeed());
   const [audioError, setAudioError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [driveSeekBadge, setDriveSeekBadge] = useState<{
@@ -113,10 +121,31 @@ export function AudioDock({
   const drivePreviewUrl = track
     ? buildGoogleDrivePreviewEmbedUrl(track.url)
     : null;
-  const crossOriginMode = track ? resolveAudioCrossOrigin(track.url) : undefined;
+  const crossOriginMode = track
+    ? resolveAudioCrossOrigin(track.url)
+    : undefined;
   const fallbackOpenUrl = track
     ? buildGoogleDriveFallbackOpenUrl(track.url)
     : null;
+
+  const trackId = track?.id ?? null;
+
+  const savePosition = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !trackId || !positionReadyRef.current) return;
+    lastSavedAtRef.current = Date.now();
+    rememberPlaybackPosition(trackId, audio.currentTime, audio.duration);
+  }, [trackId]);
+
+  useEffect(() => {
+    window.addEventListener("pagehide", savePosition);
+    return () => window.removeEventListener("pagehide", savePosition);
+  }, [savePosition]);
+
+  const isDriveTrack = Boolean(drivePreviewUrl);
+  useEffect(() => {
+    onPlayingChange(Boolean(trackId) && (isDriveTrack || isPlaying));
+  }, [isDriveTrack, isPlaying, onPlayingChange, trackId]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -146,18 +175,18 @@ export function AudioDock({
     // Ring one gentle, extended bronze meditation bell right from Track 1 and on every track switch
     // to softly fill Archive.org loading gaps, then smoothly crossfade as the talk begins.
     primeTransitionBell();
-    if (!isMutedRef.current) {
-      playTransitionBell({ muted: false });
-      needsBlendInRef.current = true;
-      audio.volume = 0.08;
-    } else {
-      needsBlendInRef.current = false;
-      audio.volume = 1;
-    }
+    playTransitionBell({ muted: false });
+    needsBlendInRef.current = true;
+    audio.volume = 0.08;
+
+    // Every language keeps its own place, because the readings have different lengths.
+    positionReadyRef.current = false;
+    pendingSeekRef.current = loadPlaybackMemory()[track.id]?.seconds ?? null;
 
     audio.src = track.url;
+    // load() resets playbackRate to defaultPlaybackRate, so both are set.
+    audio.defaultPlaybackRate = playbackRate;
     audio.playbackRate = playbackRate;
-    audio.muted = isMuted;
     audio.load();
 
     const playPromise = audio.play();
@@ -185,6 +214,7 @@ export function AudioDock({
 
     return () => {
       cancelVolumeFade();
+      savePosition();
     };
   }, [track?.id, track?.url, drivePreviewUrl, crossOriginMode, retryNonce]);
 
@@ -213,31 +243,62 @@ export function AudioDock({
     }
     if (!audioRef.current) return;
     const audio = audioRef.current;
-    const target = Number.isFinite(audio.duration)
-      ? Math.min(audio.duration, Math.max(0, seekRequest.seconds))
-      : Math.max(0, seekRequest.seconds);
-    audio.currentTime = target;
-    setCurrentTime(target);
+    const target = Math.max(0, seekRequest.seconds);
+    if (!positionReadyRef.current) {
+      pendingSeekRef.current = target;
+    } else if (target < audio.duration) {
+      // DECISION (ADR-021): never clamp to the end. A time past the end would finish the talk
+      // and auto-play would jump to a different one.
+      audio.currentTime = target;
+      setCurrentTime(target);
+    }
     if (audio.paused) {
-      audio.play().then(() => setIsPlaying(true)).catch(() => {});
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {});
     }
   }, [seekRequest?.nonce, drivePreviewUrl, track?.id]);
 
   useEffect(() => {
     if (audioRef.current) {
+      audioRef.current.defaultPlaybackRate = playbackRate;
       audioRef.current.playbackRate = playbackRate;
     }
+    savePlaybackSpeed(playbackRate);
   }, [playbackRate]);
 
+  const togglePlay = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      primeTransitionBell();
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {});
+    } else {
+      fadeOutTransitionBell(0.2);
+      audio.pause();
+      setIsPlaying(false);
+    }
+  }, []);
+
+  const seekTo = useCallback((seconds: number) => {
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(audio.duration)) return;
+    audio.currentTime = Math.max(0, Math.min(audio.duration, seconds));
+    setCurrentTime(audio.currentTime);
+  }, []);
+
+  const skipBy = useCallback(
+    (delta: number) => seekTo((audioRef.current?.currentTime ?? 0) + delta),
+    [seekTo]
+  );
+
   useEffect(() => {
-    isMutedRef.current = isMuted;
-    if (audioRef.current) {
-      audioRef.current.muted = isMuted;
-    }
-    if (isMuted) {
-      fadeOutTransitionBell(0.18);
-    }
-  }, [isMuted]);
+    if (toggleNonce > 0) togglePlay();
+  }, [toggleNonce, togglePlay]);
 
   useEffect(() => {
     if (
@@ -256,21 +317,33 @@ export function AudioDock({
           album: "Vipassana Bhavana",
         });
       }
-      navigator.mediaSession.setActionHandler(
-        "previoustrack",
-        canPrevTrack && onPrevTrack ? () => onPrevTrack() : null
-      );
-      navigator.mediaSession.setActionHandler(
-        "nexttrack",
-        canNextTrack && onNextTrack ? () => onNextTrack() : null
-      );
+      const handlers: Array<
+        [MediaSessionAction, MediaSessionActionHandler | null]
+      > = [
+        [
+          "previoustrack",
+          canPrevTrack && onPrevTrack ? () => onPrevTrack() : null,
+        ],
+        ["nexttrack", canNextTrack && onNextTrack ? () => onNextTrack() : null],
+        ["seekbackward", () => skipBy(-10)],
+        ["seekforward", () => skipBy(10)],
+      ];
+      for (const [action, handler] of handlers) {
+        navigator.mediaSession.setActionHandler(action, handler);
+      }
     } catch {
       // ignore unsupported Media Session actions
     }
     return () => {
       try {
-        navigator.mediaSession.setActionHandler("previoustrack", null);
-        navigator.mediaSession.setActionHandler("nexttrack", null);
+        for (const action of [
+          "previoustrack",
+          "nexttrack",
+          "seekbackward",
+          "seekforward",
+        ] as const) {
+          navigator.mediaSession.setActionHandler(action, null);
+        }
       } catch {
         // ignore
       }
@@ -281,8 +354,14 @@ export function AudioDock({
     drivePreviewUrl,
     onNextTrack,
     onPrevTrack,
+    skipBy,
     track,
   ]);
+
+  const handleClose = () => {
+    savePosition();
+    onClose();
+  };
 
   if (!track) return null;
 
@@ -322,8 +401,8 @@ export function AudioDock({
             </div>
             <button
               type="button"
-              onClick={onClose}
-              aria-label="Close audio bar"
+              onClick={handleClose}
+              aria-label={dict.closePlayer}
               className="sm:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
             >
               <X className="h-4 w-4" />
@@ -376,8 +455,8 @@ export function AudioDock({
             )}
             <button
               type="button"
-              onClick={onClose}
-              aria-label="Close audio bar"
+              onClick={handleClose}
+              aria-label={dict.closePlayer}
               className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
             >
               <X className="h-4 w-4" />
@@ -388,33 +467,17 @@ export function AudioDock({
     );
   }
 
-  const togglePlay = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) {
-      primeTransitionBell();
-      audio.play().then(() => setIsPlaying(true)).catch(() => {});
-    } else {
-      fadeOutTransitionBell(0.2);
-      audio.pause();
-      setIsPlaying(false);
-    }
-  };
-
-  const skipBy = (delta: number) => {
-    const audio = audioRef.current;
-    if (!audio || !Number.isFinite(audio.duration)) return;
-    audio.currentTime = Math.max(
-      0,
-      Math.min(audio.duration, audio.currentTime + delta)
-    );
-    setCurrentTime(audio.currentTime);
-  };
-
   const cycleSpeed = () => {
     const idx = SPEED_OPTIONS.indexOf(playbackRate);
     setPlaybackRate(SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length]);
   };
+
+  const playModeLabel =
+    playMode === "loop"
+      ? dict.playModeLoop
+      : playMode === "next"
+        ? dict.playModeNext
+        : dict.playModeStop;
 
   const progressPct =
     duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
@@ -432,9 +495,22 @@ export function AudioDock({
         preload="metadata"
         controlsList="nodownload"
         onContextMenu={(e) => e.preventDefault()}
-        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+        onTimeUpdate={(e) => {
+          setCurrentTime(e.currentTarget.currentTime);
+          if (Date.now() - lastSavedAtRef.current > POSITION_SAVE_INTERVAL_MS) {
+            savePosition();
+          }
+        }}
         onLoadedMetadata={(e) => {
-          setDuration(e.currentTarget.duration);
+          const audio = e.currentTarget;
+          const pending = pendingSeekRef.current;
+          pendingSeekRef.current = null;
+          if (pending !== null && pending < audio.duration) {
+            audio.currentTime = pending;
+            setCurrentTime(pending);
+          }
+          positionReadyRef.current = true;
+          setDuration(audio.duration);
           setIsBuffering(false);
           setAudioError(null);
         }}
@@ -479,9 +555,14 @@ export function AudioDock({
         }}
         onEnded={() => {
           setIsPlaying(false);
+          savePosition();
           onTrackEnded?.();
         }}
-        onPause={() => setIsPlaying(false)}
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => {
+          setIsPlaying(false);
+          savePosition();
+        }}
         onError={() => {
           if (volumeFadeRafRef.current !== null) {
             window.cancelAnimationFrame(volumeFadeRafRef.current);
@@ -494,10 +575,7 @@ export function AudioDock({
           setIsPlaying(false);
           setIsBuffering(false);
           fadeOutTransitionBell(0.2);
-          setAudioError(
-            errorMessage ||
-              "Unable to stream this audio directly in the browser."
-          );
+          setAudioError(dict.audioLoadError);
         }}
       />
 
@@ -508,7 +586,10 @@ export function AudioDock({
         >
           <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2 sm:px-4">
             <span className="inline-flex items-center gap-1.5 font-medium">
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <AlertCircle
+                className="h-3.5 w-3.5 shrink-0"
+                aria-hidden="true"
+              />
               <span>{audioError}</span>
             </span>
             <div className="flex items-center gap-3">
@@ -535,22 +616,14 @@ export function AudioDock({
         </div>
       )}
 
-      {/* Mobile thin top progress bar */}
-      <div className="h-1 w-full bg-[var(--bg-subtle)] sm:hidden">
-        <div
-          className="h-full bg-[var(--accent)] transition-[width] duration-150"
-          style={{ width: `${progressPct}%` }}
-        />
-      </div>
-
-      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-2 sm:gap-4 sm:py-2.5 sm:px-8">
+      <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2 sm:flex sm:justify-between sm:gap-4 sm:px-8 sm:py-2.5">
         {/* Track Info */}
-        <div className="min-w-0 flex-1 sm:max-w-[320px]">
+        <div className="min-w-0 sm:max-w-[320px] sm:flex-1">
           {onOpenTrackDiscourse ? (
             <button
               type="button"
               onClick={onOpenTrackDiscourse}
-              title={openTrackHint}
+              title={dict.openCurrentDiscourseHint}
               className="block max-w-full truncate text-left text-xs font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"
             >
               {track.label}
@@ -568,15 +641,33 @@ export function AudioDock({
                 · {playlistPosition.index + 1}/{playlistPosition.total}
               </span>
             )}
-            <span className="sm:hidden font-mono tabular-nums">
-              {" "}
-              · {formatTimecode(currentTime)}/{formatTimecode(duration)}
-            </span>
           </p>
         </div>
 
-        {/* Transport & Scrubber */}
-        <div className="flex items-center justify-center gap-1.5 sm:flex-1 sm:gap-2.5 sm:max-w-[560px]">
+        {/* Transport & Scrubber: a full-width scrubber row, then the buttons, on phones */}
+        <div className="col-span-2 row-start-2 flex flex-wrap items-center justify-center gap-x-3 sm:flex-1 sm:max-w-[560px] sm:flex-nowrap sm:gap-2.5">
+          <div className="flex w-full items-center gap-2.5 sm:order-last sm:w-auto sm:flex-1">
+            <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+              {formatTimecode(currentTime)}
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={duration || 100}
+              step={0.1}
+              value={currentTime}
+              disabled={!duration}
+              aria-label={dict.seekPosition}
+              aria-valuetext={`${formatTimecode(currentTime)} / ${formatTimecode(duration)}`}
+              onChange={(e) => seekTo(Number(e.target.value))}
+              className="audio-scrubber h-8 min-w-0 flex-1 sm:h-6"
+              style={{ "--progress": `${progressPct}%` } as CSSProperties}
+            />
+            <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+              {formatTimecode(duration)}
+            </span>
+          </div>
+
           {playlistPosition && playlistPosition.total > 1 && (
             <button
               type="button"
@@ -584,26 +675,33 @@ export function AudioDock({
               onClick={() => onPrevTrack?.()}
               aria-label={prevTrackLabel}
               title={prevTrackLabel}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] disabled:opacity-35"
+              className={TRANSPORT_BUTTON_CLASS}
             >
-              <SkipBack className="h-3.5 w-3.5" aria-hidden="true" />
+              <SkipBack
+                className="h-4 w-4 sm:h-3.5 sm:w-3.5"
+                aria-hidden="true"
+              />
             </button>
           )}
 
           <button
             type="button"
             onClick={() => skipBy(-10)}
-            aria-label="Rewind 10 seconds"
-            className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+            aria-label={dict.rewindTen}
+            title={dict.rewindTen}
+            className={TRANSPORT_BUTTON_CLASS}
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw
+              className="h-4 w-4 sm:h-3.5 sm:w-3.5"
+              aria-hidden="true"
+            />
           </button>
 
           <button
             type="button"
             onClick={togglePlay}
-            aria-label={isPlaying ? "Pause audio" : "Play audio"}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white transition-colors hover:bg-[var(--accent-hover)]"
+            aria-label={isPlaying ? dict.pauseAudio : dict.playAudio}
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white transition-colors hover:bg-[var(--accent-hover)] sm:h-10 sm:w-10"
           >
             {isBuffering && isPlaying ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -617,10 +715,14 @@ export function AudioDock({
           <button
             type="button"
             onClick={() => skipBy(10)}
-            aria-label="Forward 10 seconds"
-            className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+            aria-label={dict.forwardTen}
+            title={dict.forwardTen}
+            className={TRANSPORT_BUTTON_CLASS}
           >
-            <RotateCw className="h-3.5 w-3.5" />
+            <RotateCw
+              className="h-4 w-4 sm:h-3.5 sm:w-3.5"
+              aria-hidden="true"
+            />
           </button>
 
           {playlistPosition && playlistPosition.total > 1 && (
@@ -630,107 +732,55 @@ export function AudioDock({
               onClick={() => onNextTrack?.()}
               aria-label={nextTrackLabel}
               title={nextTrackLabel}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] disabled:opacity-35"
+              className={TRANSPORT_BUTTON_CLASS}
             >
-              <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
+              <SkipForward
+                className="h-4 w-4 sm:h-3.5 sm:w-3.5"
+                aria-hidden="true"
+              />
             </button>
           )}
-
-          <div className="hidden sm:flex flex-1 items-center gap-2.5">
-            <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-              {formatTimecode(currentTime)}
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={duration || 100}
-              step={0.1}
-              value={currentTime}
-              disabled={!duration}
-              aria-label="Seek audio position"
-              onChange={(e) => {
-                const nextTime = Number(e.target.value);
-                if (audioRef.current) {
-                  audioRef.current.currentTime = nextTime;
-                }
-                setCurrentTime(nextTime);
-              }}
-              className="audio-scrubber h-2 w-full"
-              style={{
-                background: `linear-gradient(to right, var(--accent) ${progressPct}%, var(--border-subtle) ${progressPct}%)`,
-                borderRadius: "9999px",
-              }}
-            />
-            <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-              {formatTimecode(duration)}
-            </span>
-          </div>
         </div>
 
         {/* Utility Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {playlistPosition && playlistPosition.total > 1 && onToggleAutoPlay && (
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {playlistPosition && playlistPosition.total > 1 && (
             <button
               type="button"
-              aria-pressed={isAutoPlayEnabled}
-              onClick={onToggleAutoPlay}
-              aria-label={autoPlayHint}
-              title={autoPlayHint}
-              className={`inline-flex h-8 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors whitespace-nowrap ${
-                isAutoPlayEnabled
-                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                  : "border-[var(--border-subtle)] bg-transparent text-[var(--text-muted)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+              onClick={onCyclePlayMode}
+              aria-label={playModeLabel}
+              title={playModeLabel}
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-md border transition-colors sm:h-8 sm:w-8 ${
+                playMode === "stop"
+                  ? "border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  : "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
               }`}
             >
-              <ListMusic className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="hidden lg:inline">{autoPlayLabel}</span>
-            </button>
-          )}
-
-          {playlistPosition && playlistPosition.total > 1 && onToggleLoop && (
-            <button
-              type="button"
-              aria-pressed={isLoopEnabled}
-              onClick={onToggleLoop}
-              aria-label={loopLabel}
-              title={loopLabel}
-              className={`hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
-                isLoopEnabled
-                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                  : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
+              {playMode === "loop" ? (
+                <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : playMode === "next" ? (
+                <ListEnd className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Square className="h-3 w-3" aria-hidden="true" />
+              )}
             </button>
           )}
 
           <button
             type="button"
             onClick={cycleSpeed}
-            title="Playback speed"
-            className="hidden md:inline-flex h-8 items-center rounded-md border border-[var(--border-subtle)] px-2.5 font-mono text-[11px] tabular-nums text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] whitespace-nowrap"
+            aria-label={`${dict.playbackSpeed}: ${playbackRate}x`}
+            title={dict.playbackSpeed}
+            className="inline-flex h-10 min-w-10 items-center justify-center rounded-md border border-[var(--border-subtle)] px-2.5 font-mono text-[11px] tabular-nums text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] whitespace-nowrap sm:h-8"
           >
             {playbackRate}x
           </button>
 
           <button
             type="button"
-            onClick={() => setIsMuted((m) => !m)}
-            aria-label={isMuted ? "Unmute" : "Mute"}
-            className="hidden md:inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
-          >
-            {isMuted ? (
-              <VolumeX className="h-4 w-4" />
-            ) : (
-              <Volume2 className="h-4 w-4" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close audio bar"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+            onClick={handleClose}
+            aria-label={dict.closePlayer}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] sm:h-8 sm:w-8"
           >
             <X className="h-4 w-4" />
           </button>
