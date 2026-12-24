@@ -490,6 +490,43 @@ function extractLineageAndSayadawFromDirectPath(
 }
 
 /**
+ * Date-first recordings under Lineage/Teacher. Require the teacher in the
+ * filename to match its folder; date, teacher and optional clip part identify
+ * one recording. Slugs include the teacher so same-date talks cannot collide.
+ */
+export function parseDatedTeacherAsset(
+  lineage: string,
+  teacherFolder: string,
+  baseFilename: string
+): { sayadaw: string; number: string; slugTitle: string; dateRaw: string } | null {
+  const match = baseFilename.match(/^(\d{2})_(\d{2})_(\d{2})_(.+)$/);
+  if (!match) return null;
+  const [, dd, mm, yy, rest] = match;
+  const year = 2000 + Number(yy);
+  const date = new Date(Date.UTC(year, Number(mm) - 1, Number(dd)));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== Number(mm) - 1 ||
+      date.getUTCDate() !== Number(dd)) return null;
+
+  const normalizedTeacher = teacherFolder.replace(/[_-]+/g, " ").trim();
+  const folderStem = teacherFolder.replace(/[ _-]+/g, "_");
+  const restStem = rest.replace(/[ _-]+/g, "_");
+  let part = "";
+  if (restStem !== folderStem) {
+    if (!restStem.startsWith(folderStem + "_")) return null;
+    part = restStem.slice(folderStem.length + 1);
+    if (!/^\d{2}$/.test(part) || Number(part) < 1) return null;
+  }
+  const teacherSlug = slugifyUrlPart(normalizedTeacher);
+  if (!lineage || !teacherSlug) return null;
+  return {
+    sayadaw: normalizedTeacher,
+    number: `${year}${mm}${dd}-${teacherSlug}${part ? "-" + part : ""}`,
+    slugTitle: `${normalizedTeacher} - ${dd}/${mm}/${year}${part ? " (" + part + ")" : ""}`,
+    dateRaw: `${Number(dd)}.${Number(mm)}.${year}`,
+  };
+}
+
+/**
  * Pure zero-hardcode dual-pattern catalog builder.
  * Supports legacy typed folders, moved typed folders under `discourses`, and
  * canonical Lineage+Sayadaw uploads.
@@ -595,7 +632,17 @@ export function buildCatalogFromEntries(
     if (kind === "audio" && !(identity.ext in AUDIO_FORMAT_PRIORITY)) continue;
 
     let effectiveBaseFilename = identity.baseFilename;
-    if (!isLegacyTypedFolder) {
+    const isDatedTeacherPath = collection === "discourses" && !isLegacyTypedFolder &&
+      topFolderLower === "discourses" && subfolders.length === 1 &&
+      /^\d{2}_\d{2}_\d{2}_/.test(effectiveBaseFilename);
+    const datedMeta = isDatedTeacherPath
+      ? parseDatedTeacherAsset(lineage, subfolders[0], effectiveBaseFilename)
+      : null;
+    // An invalid date or teacher mismatch is not eligible for a legacy day-only fallback.
+    if (isDatedTeacherPath && !datedMeta) continue;
+    if (datedMeta) {
+      sayadaw = datedMeta.sayadaw;
+    } else if (!isLegacyTypedFolder) {
       const extracted = extractLineageAndSayadawFromDirectPath(
         lineage,
         identity.baseFilename
@@ -621,7 +668,7 @@ export function buildCatalogFromEntries(
       /^3\.\d{3}_Ovada_Katha_/i.test(effectiveBaseFilename)
         ? effectiveBaseFilename.slice(2)
         : effectiveBaseFilename;
-    const meta = parseBaseMetadata(catalogBaseFilename);
+    const meta = datedMeta ?? parseBaseMetadata(catalogBaseFilename);
     const groupKey = meta.number
       ? `${sayadaw}::${meta.number}`
       : `${sayadaw}::${effectiveBaseFilename}`;
@@ -738,6 +785,7 @@ export interface DiscourseMetaLike {
   lineage?: string;
   sayadaw?: string;
   externalAudioUrls?: Partial<Record<LanguageKey, string>>;
+  transcriptLanguages?: LanguageKey[];
 }
 
 /**
@@ -788,7 +836,7 @@ export function mergeDiscourseWithMeta(
         nextAudioFiles[lang] = {
           path: "",
           url: extUrl,
-          filename: `${nextNumber || discourse.baseFilename}_${lang}.mp3`,
+          filename: extractFilenameFromUrl(extUrl, `${nextNumber || discourse.baseFilename}_${lang}.mp3`),
           size: 0,
           source: "github",
         };

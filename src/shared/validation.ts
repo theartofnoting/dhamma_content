@@ -323,6 +323,15 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       }
 
       const entry: DiscourseMetadataOverride = {};
+      if (Array.isArray(rec.transcriptLanguages)) {
+        const langs = rec.transcriptLanguages.filter(
+          (lang): lang is "burm" | "eng" | "viet" =>
+            lang === "burm" || lang === "eng" || lang === "viet"
+        );
+        if (langs.length && langs.length === rec.transcriptLanguages.length) {
+          entry.transcriptLanguages = [...new Set(langs)];
+        }
+      }
       if (number) entry.number = number;
       if (slugTitle) entry.slugTitle = slugTitle;
       if (dateRaw) entry.dateRaw = dateRaw;

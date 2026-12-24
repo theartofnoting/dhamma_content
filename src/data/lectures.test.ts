@@ -75,3 +75,16 @@ test("parseTranscript skips leading markdown filename comments and parses trilin
     "Namo Tassa Bhagavato Arahato Sammasambuddhassa."
   );
 });
+
+test("preserves P001 in a Burmese-only untimed transcript and never fabricates timestamps", () => {
+  const burm = "[P001] [Speaker 1] နမော တဿ\n[P002] [Speaker 2] သာဓု";
+  const p = parseTranscript(burm);
+  assert.equal(p.headerTitle, null);
+  assert.equal(p.segments.length, 2);
+  assert.equal(p.segments[0].text, "[P001] နမော တဿ");
+  assert.equal(p.segments[1].speaker, "Speaker 2");
+  assert(p.segments.every(s=>s.timestamp===null&&s.seconds===null));
+  const loaded=buildLoadedTranscripts({burm});
+  assert.equal(loaded.rows.length,2);
+  assert(loaded.rows.every(r=>r.burm&&!r.eng&&!r.viet));
+});

@@ -41,6 +41,8 @@ export interface DiscourseMetadataOverride {
   summary?: LocalizedText;
   /** Optional direct HTTPS stream URLs (e.g. public Google Drive Burmese MP3s not committed to GitHub). */
   externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>>;
+  /** Explicitly expected transcript languages for monolingual recording collections. */
+  transcriptLanguages?: Array<"burm" | "eng" | "viet">;
 }
 
 export type TipCategory =

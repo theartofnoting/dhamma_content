@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { buildCatalogFromEntries, type RawAssetEntry } from "../src/shared/catalog.ts";
+import { buildCatalogFromEntries, parseDatedTeacherAsset, type RawAssetEntry } from "../src/shared/catalog.ts";
 
 /**
  * Automated site integrity & hygiene safeguard (ADR-013).
@@ -208,7 +208,10 @@ function checkTranscriptPurityAndAlignment(): {
   const archivePath = path.join(PUBLIC_DIR, "content", "archive.json");
   const archive = fs.existsSync(archivePath)
     ? (JSON.parse(fs.readFileSync(archivePath, "utf8")) as {
-        discourseMeta?: Record<string, { externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }>;
+        discourseMeta?: Record<string, {
+          externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>>;
+          transcriptLanguages?: Array<"burm" | "eng" | "viet">;
+        }>;
       })
     : undefined;
   const pramoteRoot = path.join(ASSETS_DIR, "discourses", "text", "Thai Forest", "Luang Por Pramote");
@@ -263,9 +266,29 @@ function checkTranscriptPurityAndAlignment(): {
       !pramoteAudio.burm &&
       !pramoteAudio.eng
     );
-    const requiredLangs: Array<"burm" | "eng" | "viet"> = vietnameseOnlyPramote
-      ? ["viet"]
-      : ["burm", "eng", "viet"];
+    // Dated recording collections opt into a single language per record in metadata.
+    // A filename without exact matching identity and source audio cannot bypass the alignment rule.
+    const relParts = path.relative(path.join(ASSETS_DIR, "discourses", "text"), base).split(path.sep);
+    const dated = relParts.length === 3
+      ? parseDatedTeacherAsset(relParts[0], relParts[1], relParts[2])
+      : null;
+    const datedRecord = dated
+      ? archive?.discourseMeta?.[`${relParts[0]}::${dated.sayadaw}::${dated.number}`]
+      : undefined;
+    const declared = datedRecord?.transcriptLanguages;
+    const single = declared?.length === 1 ? declared[0] : undefined;
+    const singleLanguageRecording = Boolean(single &&
+      ["burm", "eng", "viet"].includes(single) &&
+      langs[single] &&
+      Object.keys(langs).length === 1 &&
+      datedRecord?.externalAudioUrls?.[single]?.startsWith("https://") &&
+      Object.keys(datedRecord?.externalAudioUrls ?? {}).length === 1
+    );
+    const requiredLangs: Array<"burm" | "eng" | "viet"> = singleLanguageRecording && single
+      ? [single]
+      : vietnameseOnlyPramote
+        ? ["viet"]
+        : ["burm", "eng", "viet"];
     const missing = requiredLangs.filter((l) => !langs[l]);
     if (missing.length > 0) {
       recordError(

@@ -629,3 +629,54 @@ describe("catalog discovery & metadata editing", () => {
 });
 
 
+
+describe("date-first nested teacher recordings", () => {
+  const pathFor = (folder: string, stem: string, lang = "burm") =>
+    `public/assets/discourses/text/MyayZin/${folder}/${stem}_${lang}.txt`;
+  const entry = (path: string) => ({ path, url: "/" + path, source: "local" as const });
+
+  it("keeps dates, teachers and multiple clips separate and joins matching audio metadata", () => {
+    const files = [
+      pathFor("Sayadaw_Kelasa", "02_08_26_Sayadaw_Kelasa"),
+      pathFor("Sayadaw_Kelasa", "02_09_26_Sayadaw_Kelasa"),
+      pathFor("Sayadaw_Kelasa", "17_08_26_Sayadaw_Kelasa_01"),
+      pathFor("Sayadaw_Kelasa", "17_08_26_Sayadaw_Kelasa_02"),
+      pathFor("Sayadaw_Kelasa", "17_08_26_Sayadaw_Kelasa_03"),
+      pathFor("Sayadaw_U_Panna_Dipa", "25_08_26_Sayadaw_U_Panna_Dipa"),
+      pathFor("Others", "25_08_26_Others"),
+    ];
+    const discovered = buildCatalogFromEntries(files.map(entry), "tests").teachers.flatMap(g => g.discourses);
+    assert.equal(discovered.length, 7);
+    assert.equal(new Set(discovered.map(d => d.id)).size, 7);
+    assert.equal(new Set(discovered.map(d => d.urlSlug)).size, 7);
+    const meta = Object.fromEntries(discovered.map(d => [d.id, {
+      externalAudioUrls: { burm: `https://example.org/${d.number}.m4a` },
+      transcriptLanguages: ["burm" as const]
+    }]));
+    const mixed = materializeDiscoursesWithMeta(discovered, meta);
+    for (const d of mixed) {
+      assert.equal(d.audioFiles.burm?.url, `https://example.org/${d.number}.m4a`);
+      assert(d.textFiles.burm?.path);
+      assert.equal(d.audioFiles.eng, undefined);
+    }
+    assert.equal(mixed.find(d=>d.number==="20260802-sayadaw-kelasa")?.dateRaw, "2.8.2026");
+    assert.equal(mixed.find(d=>d.number==="20260902-sayadaw-kelasa")?.dateRaw, "2.9.2026");
+    assert(mixed.some(d=>d.number==="20260817-sayadaw-kelasa-03"));
+  });
+
+  it("rejects invalid dates, wrong teacher folders and invalid clip numbers instead of day-only fallback", () => {
+    const invalid = [
+      pathFor("Sayadaw_Kelasa", "31_02_26_Sayadaw_Kelasa"),
+      pathFor("Sayadaw_Kelasa", "02_08_26_Sayadaw_U_Panna_Dipa"),
+      pathFor("Sayadaw_Kelasa", "17_08_26_Sayadaw_Kelasa_00"),
+    ];
+    assert.equal(buildCatalogFromEntries(invalid.map(entry), "tests").teachers.length, 0);
+  });
+
+  it("merges future languages for the same recording without duplicating the route", () => {
+    const files = ["burm", "eng", "viet"].map(lang=>pathFor("Sayadaw_Kelasa", "02_08_26_Sayadaw_Kelasa",lang));
+    const d=buildCatalogFromEntries(files.map(entry),"tests").teachers.flatMap(g=>g.discourses);
+    assert.equal(d.length,1);
+    assert.deepEqual(Object.keys(d[0].textFiles).sort(),["burm","eng","viet"]);
+  });
+});
