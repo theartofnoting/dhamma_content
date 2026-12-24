@@ -696,6 +696,21 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             name: 'Burmese Proofreading — Vipassana Bhavana',
           },
         },
+        {
+          path: '/proof_read',
+          title: 'Burmese Proofreading — Vipassana Bhavana',
+          description: 'Authorized Burmese transcript proofreading workspace.',
+          keywords: ['Vipassana Bhavana'],
+          priority: '0.1',
+          changefreq: 'monthly',
+          robots: 'noindex, nofollow',
+          prerenderHtml: '',
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: 'Burmese Proofreading — Vipassana Bhavana',
+          },
+        },
         ...(() => {
           const editingHierarchy = buildEditingHierarchy(
             materializedDiscourses,

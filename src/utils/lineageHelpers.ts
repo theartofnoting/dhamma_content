@@ -143,3 +143,154 @@ export function resolveLineageCardAction(input: {
   }
   return "scroll-spotlight";
 }
+
+function normalizeTaxonomyToken(raw: string): string {
+  return raw
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/**
+ * Resolves a folder-default lineage name (e.g. "Aung Thu Kha", "MyayZin")
+ * onto its canonical configured Lineage profile name (e.g. "Aung Thu Kha Tradition",
+ * "Myay Zin Tradition") when a matching configured lineage exists.
+ */
+export function canonicalizeLineageName(
+  rawLineage: string,
+  configuredLineages: ReadonlyArray<{ name: string }>
+): string {
+  const trimmed = rawLineage.trim();
+  if (!trimmed) return "";
+  const norm = normalizeTaxonomyToken(trimmed);
+  const compact = norm.replace(/\s+/g, "");
+
+  for (const lin of configuredLineages) {
+    const linNorm = normalizeTaxonomyToken(lin.name);
+    if (linNorm === norm) return lin.name;
+    const linNoTrad = linNorm.replace(/\btradition\b/g, "").trim();
+    if (
+      linNoTrad &&
+      (linNoTrad === norm || linNoTrad.replace(/\s+/g, "") === compact)
+    ) {
+      return lin.name;
+    }
+  }
+  return trimmed;
+}
+
+/**
+ * Resolves a folder-default Sayadaw name (e.g. "Aung Thu Kha") onto its
+ * canonical configured Sayadaw profile name (e.g. "Ven. Aung Thu Kha")
+ * within the same lineage so discourses never split across duplicate teacher entries.
+ */
+export function canonicalizeSayadawName(
+  rawSayadaw: string,
+  lineageId: string | undefined,
+  configuredSayadaws: ReadonlyArray<{ name: string; lineageId?: string }>
+): string {
+  const trimmed = rawSayadaw.trim();
+  if (!trimmed) return "";
+  const norm = normalizeTaxonomyToken(trimmed);
+  const stripHonorific = (s: string) =>
+    normalizeTaxonomyToken(s)
+      .replace(/^(sayadaw|ven|venerable|ashin|u|luang por)\s+/g, "")
+      .trim();
+  const stripped = stripHonorific(trimmed);
+
+  const scoped = lineageId
+    ? configuredSayadaws.filter((s) => s.lineageId === lineageId)
+    : configuredSayadaws;
+  const pool = scoped.length > 0 ? scoped : configuredSayadaws;
+
+  for (const s of pool) {
+    const sNorm = normalizeTaxonomyToken(s.name);
+    if (sNorm === norm) return s.name;
+    const sStripped = stripHonorific(s.name);
+    if (stripped && sStripped && sStripped === stripped) return s.name;
+  }
+  return trimmed;
+}
+
+export interface LineageCoverTarget {
+  id: string;
+  name: string;
+  coverImage?: string;
+}
+
+export function resolvePreferredLineageCoverKey(
+  lineage: Pick<LineageCoverTarget, "id" | "name">
+): LineageArtworkKey | null {
+  const token = `${lineage.id} ${lineage.name}`
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+  if (token.includes("aung thu kha") || token.includes("aung-thu-kha")) {
+    return "bodhi-sky";
+  }
+  if (token.includes("thai forest") || token.includes("thai-forest")) {
+    return "forest-walkway";
+  }
+  if (token.includes("myay zin") || token.includes("myayzin")) {
+    return "stupa-mist";
+  }
+  if (token.includes("mogok")) {
+    return "lotus-minimal";
+  }
+  if (token.includes("mahasi")) {
+    return "pali-study";
+  }
+  if (token.includes("thae inn gu") || token.includes("thae-inn-gu")) {
+    return "bodhi-morning";
+  }
+  return null;
+}
+
+/**
+ * Assigns a distinct daylight editorial cover image for every Meditation Lineage
+ * while honoring custom non-placeholder admin cover uploads.
+ */
+export function assignLineageCovers<T extends LineageCoverTarget>(
+  lineages: readonly T[],
+  artworkMap: Record<LineageArtworkKey, string>,
+  resolveUrl: (raw: string) => string = (raw) => raw
+): Map<string, string> {
+  const assigned = new Map<string, string>();
+  const usedKeys = new Set<LineageArtworkKey>();
+  const pending: T[] = [];
+
+  for (const lin of lineages) {
+    const raw = lin.coverImage?.trim();
+    if (raw && !isLegacyPlaceholderImage(raw)) {
+      assigned.set(lin.id, resolveUrl(raw));
+    } else {
+      pending.push(lin);
+    }
+  }
+
+  const stillPending: T[] = [];
+  for (const lin of pending) {
+    const preferred = resolvePreferredLineageCoverKey(lin);
+    if (preferred && !usedKeys.has(preferred)) {
+      usedKeys.add(preferred);
+      assigned.set(lin.id, artworkMap[preferred]);
+    } else {
+      stillPending.push(lin);
+    }
+  }
+
+  const unusedKeys = LINEAGE_ARTWORK_ORDER.filter((key) => !usedKeys.has(key));
+  let overflowIdx = 0;
+  for (const lin of stillPending) {
+    const nextKey =
+      unusedKeys.shift() ??
+      LINEAGE_ARTWORK_ORDER[overflowIdx++ % LINEAGE_ARTWORK_ORDER.length];
+    assigned.set(lin.id, artworkMap[nextKey]);
+  }
+
+  return assigned;
+}
+

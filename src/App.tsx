@@ -449,7 +449,12 @@ export default function App() {
         setViewMode("burmese-editing");
         return;
       }
-      if (relPath === "proofread" || relPath.endsWith("/proofread")) {
+      if (
+        relPath === "proofread" ||
+        relPath.endsWith("/proofread") ||
+        relPath === "proof_read" ||
+        relPath.endsWith("/proof_read")
+      ) {
         const params = new URLSearchParams(window.location.search);
         const colParam = params.get("collection");
         const slugParam = params.get("slug");
@@ -561,7 +566,12 @@ export default function App() {
         );
         return;
       }
-      if (hash === "proofread" || hash.startsWith("proofread?")) {
+      if (
+        hash === "proofread" ||
+        hash.startsWith("proofread?") ||
+        hash === "proof_read" ||
+        hash.startsWith("proof_read?")
+      ) {
         const qIndex = hash.indexOf("?");
         const params = new URLSearchParams(
           qIndex >= 0 ? hash.slice(qIndex + 1) : window.location.search
@@ -1611,6 +1621,13 @@ export default function App() {
             activeAudioId={activeTrack?.id ?? null}
             onOpenDiscourse={handleOpenDiscourse}
             onPlayAudio={handlePlayAudio}
+            onFilterByLineage={(lineageName) => {
+              setSelectedLineageFilter(lineageName || "all");
+              setSelectedSayadawFilter("all");
+              setSelectedTopicFilter("all");
+              setActiveTeacherSlug(null);
+              handleNavigateSection("discourses");
+            }}
             onFilterBySayadaw={handleOpenTeacherPlaylist}
             onShareTeacherPlaylist={handleShareTeacherPlaylist}
             onFilterPracticeBySayadaw={(linName, sayadawName) => {
