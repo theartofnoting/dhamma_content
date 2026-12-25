@@ -8,6 +8,8 @@ import {
   buildTeacherUrlSlug,
   encodeAssetPath,
   isDatedTeacherNumber,
+  isPublicDiscourseAsset,
+  publicDiscourseMeta,
   materializeDiscoursesWithMeta,
   type DiscourseMetaLike,
   type RawAssetEntry,
@@ -116,8 +118,17 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
       if (!fs.existsSync(distDir) || !fs.existsSync(templatePath)) return;
 
       const templateHtml = fs.readFileSync(templatePath, 'utf-8');
-      const entries: RawAssetEntry[] = [];
-      walkAssetsDir(path.join(publicDir, 'assets'), publicDir, entries);
+      const scannedEntries: RawAssetEntry[] = [];
+      walkAssetsDir(path.join(publicDir, 'assets'), publicDir, scannedEntries);
+      const entries = scannedEntries.filter((entry) => isPublicDiscourseAsset(entry.path));
+      // Vite copies public/ BEFORE the catalog/SEO plugin runs. Pruning from
+      // the manifest alone leaves the public raw transcript URL accessible.
+      for (const entry of scannedEntries) {
+        if (isPublicDiscourseAsset(entry.path)) continue;
+        const target = path.resolve(distDir, entry.path.replace(/^public\/+/, ''));
+        if (!target.startsWith(distDir + path.sep)) throw new Error('Invalid quarantined asset path');
+        if (fs.existsSync(target)) fs.unlinkSync(target);
+      }
 
       const owner = (process.env.VITE_GITHUB_OWNER || 'theartofnoting').trim();
       const repo = (process.env.VITE_GITHUB_REPO || 'dhamma_content').trim();
@@ -160,17 +171,15 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             }>;
             audioBooks?: AudioBook[];
           };
-          discourseMetaMap = parsed.discourseMeta ?? {};
-          practiceMetaMap = parsed.practiceMeta ?? {};
+          discourseMetaMap = publicDiscourseMeta(parsed.discourseMeta);
+          practiceMetaMap = publicDiscourseMeta(parsed.practiceMeta);
+          fs.writeFileSync(path.join(distDir, 'content', 'archive.json'),
+            JSON.stringify({ ...parsed, discourseMeta: discourseMetaMap, practiceMeta: practiceMetaMap }, null, 2));
           archiveLineages = parsed.lineages ?? [];
           archiveSayadaws = parsed.sayadaws ?? [];
           archiveBooks = parsed.audioBooks ?? [];
         } catch {
-          discourseMetaMap = {};
-          practiceMetaMap = {};
-          archiveLineages = [];
-          archiveSayadaws = [];
-          archiveBooks = [];
+          throw new Error("Invalid public archive metadata; refusing to emit an unchecked artifact");
         }
       }
 

@@ -9,6 +9,8 @@ import { isValidGoogleDriveFileId } from "./src/utils/driveAudio.ts";
 import {
   buildCatalogFromEntries,
   encodeAssetPath,
+  isPublicDiscourseAsset,
+  publicDiscourseMeta,
   type CatalogResponse,
   type RawAssetEntry,
 } from "./src/shared/catalog.ts";
@@ -297,6 +299,26 @@ async function createServer() {
     next();
   });
 
+  // Enforce the same gate for direct static paths in the dev and production server.
+  app.use((req, res, next) => {
+    let pathname: string;
+    try { pathname = decodeURIComponent(req.path).replace(/\\/g, "/"); }
+    catch { return res.status(404).end(); }
+    const match = pathname.match(/(?:^|\/)assets\/(.*)$/i);
+    if (match && !isPublicDiscourseAsset("public/assets/" + match[1])) {
+      return res.status(404).end();
+    }
+    next();
+  });
+  app.get("/content/archive.json", (_req, res) => {
+    try {
+      const archive = JSON.parse(fs.readFileSync(path.resolve(PUBLIC_DIR, "content", "archive.json"), "utf8"));
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ ...archive, discourseMeta: publicDiscourseMeta(archive.discourseMeta),
+        practiceMeta: publicDiscourseMeta(archive.practiceMeta) });
+    } catch { res.status(503).end(); }
+  });
+
   // --- Public Read-Only Catalog & Transcripts ---
   // DECISION (ADR-012): Mirror static Vite dist/pali-audio-manifest.json in dev mode.
   app.get("/pali-audio-manifest.json", (_req, res) => {
@@ -336,6 +358,7 @@ async function createServer() {
       return;
     }
 
+    if (!isPublicDiscourseAsset(safeRelPath)) return res.status(404).end();
     const resolvedLocal = resolveSafeAssetPath(safeRelPath);
     if (
       resolvedLocal &&

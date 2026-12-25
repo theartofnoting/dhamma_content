@@ -1,4 +1,4 @@
-import type { DiscourseRecord, LanguageKey } from "../shared/catalog";
+import { isDiscoursePublic, type DiscourseRecord, type LanguageKey } from "../shared/catalog";
 import type {
   AudioBook,
   BookAttribution,
@@ -61,7 +61,7 @@ export function resolveAudioBooks(
     return {
       ...book,
       chapters: book.chapters.map((chapter) => {
-        const talks = chapter.recordIds.map((id): BookTalk => {
+        const talks = chapter.recordIds.filter((id) => isDiscoursePublic(id, discourseMeta[id]?.lineage)).map((id): BookTalk => {
           const record = byId.get(id) ?? null;
           const meta = discourseMeta[id];
           const number =

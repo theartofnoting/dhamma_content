@@ -1,4 +1,4 @@
-import type { DiscourseRecord, LanguageKey } from "../shared/catalog";
+import { isDiscoursePublic, type DiscourseRecord, type LanguageKey } from "../shared/catalog";
 
 export interface AudioQueueItem {
   record: DiscourseRecord;
@@ -11,6 +11,7 @@ export function pickPlayableLanguage(
   record: DiscourseRecord,
   preferredLang: LanguageKey
 ): LanguageKey | null {
+  if (!isDiscoursePublic(record.id, record.lineage)) return null;
   if (record.audioFiles[preferredLang]) return preferredLang;
   for (const lang of DEFAULT_LANG_FALLBACK_ORDER) {
     if (record.audioFiles[lang]) return lang;
@@ -33,11 +34,12 @@ export function buildAutoPlayQueue(params: {
   matchLanguageOnly?: boolean;
 }): { queue: AudioQueueItem[]; startIndex: number } {
   const {
-    records,
+    records: candidates,
     startRecordId,
     preferredLang,
     matchLanguageOnly = true,
   } = params;
+  const records = candidates.filter((record) => isDiscoursePublic(record.id, record.lineage));
 
   const sameLangQueue: AudioQueueItem[] = [];
   for (const record of records) {

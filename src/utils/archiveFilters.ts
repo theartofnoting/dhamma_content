@@ -1,3 +1,4 @@
+import { isDiscoursePublic } from "../shared/catalog";
 import type {
   DiscourseRecord,
   LanguageKey,
@@ -63,6 +64,7 @@ export function matchesDiscourseBaseFilters(
     selectedTopic: string;
   }
 ): boolean {
+  if (!isDiscoursePublic(d.id, d.lineage)) return false;
   if (opts.selectedLineage !== "all" && d.lineage !== opts.selectedLineage) {
     return false;
   }

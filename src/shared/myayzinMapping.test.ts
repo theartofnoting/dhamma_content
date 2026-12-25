@@ -1,3 +1,4 @@
+import publicationPolicy from "../data/discourse-publication.json";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -26,7 +27,8 @@ test("Myay Zin original recording URLs, concise titles, and local drafts map 1-t
   const meta = Object.entries(archive.discourseMeta).filter(([id]) =>
     id.startsWith(`${lineage}::`)
   );
-  assert.equal(meta.length, 39);
+  const expectedPublic = Object.entries(publicationPolicy.records).filter(([id, state]) => id.startsWith(lineage + "::") && ["public_teaching", "legacy_unreviewed"].includes(state));
+  assert.deepEqual(meta.map(([id]) => id).sort(), expectedPublic.map(([id]) => id).sort());
   const urls = new Set<string>();
   for (const [id, record] of meta) {
     const input = record.externalAudioUrls?.burm;
@@ -41,10 +43,12 @@ test("Myay Zin original recording URLs, concise titles, and local drafts map 1-t
     const iso = dmy
       ? null
       : name.match(/^(\d{4})-(\d{2})-(\d{2})_(.+?)_Dhamma_Talk\.m4a$/);
-    assert.ok(dmy || iso, name);
+    const clean = name.match(/^(\d{2})_(\d{2})_(\d{2})_(.+?)_Teaching_Only_burm\.m4a$/);
+    assert.ok(dmy || iso || clean, name);
     const [dd, mm, yyyy, teacher, part] = dmy
       ? dmy.slice(1)
-      : [iso![3], iso![2], iso![1], iso![4].replaceAll("_", " "), undefined];
+      : iso ? [iso[3], iso[2], iso[1], iso[4].replaceAll("_", " "), undefined]
+      : [clean![1], clean![2], "20" + clean![3], clean![4].replaceAll("_", " "), undefined];
     const teacherFolder = teacher.replaceAll(" ", "_");
     const stem = [dd, mm, yyyy.slice(-2), teacherFolder, part]
       .filter(Boolean)

@@ -9,6 +9,9 @@ import {
 import {
   buildCatalogFromEntries,
   encodeAssetPath,
+  isPublicDiscourseAsset,
+  isDiscoursePublic,
+  publicDiscourseMeta,
   type RawAssetEntry,
 } from "../shared/catalog";
 import type { ArchiveStoreData, GitHubRepoTarget } from "../types/archive";
@@ -168,7 +171,7 @@ function normalizeCatalogUrls(catalog: CatalogResponse): CatalogResponse {
     ...catalog,
     teachers: catalog.teachers.map((teacher) => ({
       ...teacher,
-      discourses: teacher.discourses.map(normalizeRecord),
+      discourses: teacher.discourses.filter((record) => isDiscoursePublic(record.id, record.lineage)).map(normalizeRecord),
     })),
     books: (catalog.books ?? []).map((item) => ({
       ...item,
@@ -347,8 +350,8 @@ export async function fetchArchiveStore(
         return {
           ...fallback,
           ...liveArchive,
-          discourseMeta: liveArchive.discourseMeta ?? {},
-          practiceMeta: liveArchive.practiceMeta ?? {},
+          discourseMeta: publicDiscourseMeta(liveArchive.discourseMeta),
+          practiceMeta: publicDiscourseMeta(liveArchive.practiceMeta),
           visualGuides: Array.isArray(liveArchive.visualGuides)
             ? liveArchive.visualGuides
             : [],
@@ -372,8 +375,8 @@ export async function fetchArchiveStore(
           ...data,
           lineages: Array.isArray(data.lineages) ? data.lineages : [],
           sayadaws: Array.isArray(data.sayadaws) ? data.sayadaws : [],
-          discourseMeta: data.discourseMeta ?? {},
-          practiceMeta: data.practiceMeta ?? {},
+          discourseMeta: publicDiscourseMeta(data.discourseMeta),
+          practiceMeta: publicDiscourseMeta(data.practiceMeta),
           tips: Array.isArray(data.tips) ? data.tips : [],
           visualGuides: Array.isArray(data.visualGuides)
             ? data.visualGuides
@@ -399,8 +402,8 @@ export async function fetchArchiveStore(
           ...data,
           lineages: Array.isArray(data.lineages) ? data.lineages : [],
           sayadaws: Array.isArray(data.sayadaws) ? data.sayadaws : [],
-          discourseMeta: data.discourseMeta ?? {},
-          practiceMeta: data.practiceMeta ?? {},
+          discourseMeta: publicDiscourseMeta(data.discourseMeta),
+          practiceMeta: publicDiscourseMeta(data.practiceMeta),
           tips: Array.isArray(data.tips) ? data.tips : [],
           visualGuides: Array.isArray(data.visualGuides)
             ? data.visualGuides
@@ -441,6 +444,7 @@ export async function fetchSingleText(
   authToken?: string,
   forceRefresh = false
 ): Promise<string> {
+  if (!isPublicDiscourseAsset(ref.path)) return "";
   const target = repoTarget ?? detectDefaultRepoTarget();
 
   // 1. In GitHub Admin mode, read live uncached text directly from GitHub API
