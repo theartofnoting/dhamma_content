@@ -8,37 +8,44 @@
   "originalTitle": "Dhammacakkhu (2002) và Dassana Pāragū (2003)",
   "source": "Bản tiếng Anh của Tỳ-kheo Uttamo, nanda.online-dhamma.net, cập nhật tháng 7/2026; bản Việt hiệu chỉnh 25/12/2026.",
   "rights": {
-    "vi": "Theo lời Tỳ-kheo Uttamo, sách chỉ để ấn tống như một món quà Pháp (Dhamma Dāna). Được phép trình bày lại, in lại, dịch và phân phối lại dưới mọi hình thức."
+    "vi": "Theo lời Tỳ-kheo Uttamo, sách chỉ để ấn tống như một món quà Pháp (Dhamma Dāna). Được phép trình bày lại, in lại, dịch và phân phối lại dưới mọi hình thức.",
+    "en": "According to the translator—Bhikkhu Uttamo's words, this is strictly for free distribution only, as a gift of Dhamma—Dhamma Dāna. You may re-format, reprint, translate, and redistribute this work in any medium. HTML source edition: CC BY-NC-SA 3.0 TW (https://creativecommons.org/licenses/by-nc-sa/3.0/tw/)."
   },
   "chapters": {
     "loi-mo-dau": {
       "label": {
-        "vi": "Lời mở đầu"
+        "vi": "Lời mở đầu",
+        "en": "Introduction"
       }
     },
     "tong-quan-he-thong-kanni": {
       "title": {
-        "vi": "Tổng quan về hệ thống Kanni"
+        "vi": "Tổng quan về hệ thống Kanni",
+        "en": "General Views on Kanni System"
       }
     },
     "dhammacakkhu": {
       "title": {
-        "vi": "Dhammacakkhu (Mắt Giáo Pháp)"
+        "vi": "Dhammacakkhu (Mắt Giáo Pháp)",
+        "en": "Dhammacakkhu (Eye of Dhamma)"
       }
     },
     "dassana-paragu": {
       "title": {
-        "vi": "Dassana Pāragū (Thấu suốt rốt ráo / Thấy bờ bên kia)"
+        "vi": "Dassana Pāragū (Thấu suốt rốt ráo / Thấy bờ bên kia)",
+        "en": "Dassana Pāragū (Seeing Beyond)"
       }
     },
     "trai-nghiem-hanh-gia": {
       "title": {
-        "vi": "Trải nghiệm của các hành giả"
+        "vi": "Trải nghiệm của các hành giả",
+        "en": "Yogis' Experiences"
       }
     },
     "loi-ket": {
       "label": {
-        "vi": "Kết luận"
+        "vi": "Kết luận",
+        "en": "Conclusion"
       }
     }
   }
