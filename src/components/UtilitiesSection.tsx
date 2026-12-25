@@ -86,7 +86,7 @@ export function UtilitiesSection({
                 onClick={() => onChangeTab("events")}
                 className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap sm:flex-initial ${
                   activeTab === "events"
-                    ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]"
+                    ? "bg-[var(--accent)] font-semibold text-white"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -110,7 +110,7 @@ export function UtilitiesSection({
                 onClick={() => onChangeTab("forms")}
                 className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap sm:flex-initial ${
                   activeTab === "forms"
-                    ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]"
+                    ? "bg-[var(--accent)] font-semibold text-white"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >

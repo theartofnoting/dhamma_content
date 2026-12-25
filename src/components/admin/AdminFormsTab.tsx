@@ -154,7 +154,7 @@ export function AdminFormsTab({
         <button
           type="button"
           onClick={openNew}
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Add Form Tab</span>
@@ -164,7 +164,7 @@ export function AdminFormsTab({
       {editingId && (
         <form
           onSubmit={handleSave}
-          className="rounded-xl border border-[var(--accent)]/30 bg-[var(--bg-canvas)] p-5 sm:p-6 space-y-4"
+          className="rounded-xl border border-[var(--accent)]/30 bg-white p-5 sm:p-6 space-y-4"
         >
           <div className="flex items-center justify-between">
             <h3 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
@@ -196,7 +196,7 @@ export function AdminFormsTab({
                   setForm((p) => ({ ...p, label: e.target.value }))
                 }
                 placeholder="e.g. Retreat Registration"
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             <div>
@@ -219,7 +219,7 @@ export function AdminFormsTab({
                     heightPx: Number(e.target.value) || 720,
                   }))
                 }
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
           </div>
@@ -252,7 +252,7 @@ export function AdminFormsTab({
                 setForm((p) => ({ ...p, rawUrl: e.target.value }))
               }
               placeholder="https://docs.google.com/forms/d/e/.../viewform"
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
 
@@ -270,7 +270,7 @@ export function AdminFormsTab({
               onChange={(e) =>
                 setForm((p) => ({ ...p, description: e.target.value }))
               }
-              className="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-[var(--border-strong)] bg-white p-3 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
 
@@ -278,14 +278,14 @@ export function AdminFormsTab({
             <button
               type="button"
               onClick={() => setEditingId(null)}
-              className="min-h-[42px] rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)]"
+              className="min-h-[42px] rounded-lg border border-[var(--border-strong)] bg-white px-4 py-2 text-sm font-medium text-[var(--text-secondary)]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60"
             >
               {isSaving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -301,9 +301,9 @@ export function AdminFormsTab({
       {confirmDelete && (
         <div
           role="alertdialog"
-          className="rounded-xl border border-[#DC2626]/30 bg-red-50 p-4"
+          className="rounded-xl border border-[#DC2626]/30 bg-[#FEF2F2] p-4"
         >
-          <p className="text-sm font-semibold text-red-800">
+          <p className="text-sm font-semibold text-[#991B1B]">
             Remove form tab "{confirmDelete.label}"?
           </p>
           <div className="mt-3 flex items-center gap-2.5">
@@ -318,7 +318,7 @@ export function AdminFormsTab({
             <button
               type="button"
               onClick={() => setConfirmDelete(null)}
-              className="min-h-[38px] rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)]"
+              className="min-h-[38px] rounded-lg border border-[var(--border-strong)] bg-white px-4 py-1.5 text-xs font-medium text-[var(--text-primary)]"
             >
               Cancel
             </button>
@@ -326,7 +326,7 @@ export function AdminFormsTab({
         </div>
       )}
 
-      <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+      <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white">
         {archive.formTabs.length === 0 ? (
           <p className="p-6 text-sm text-[var(--text-secondary)]">
             No Google Form tabs configured yet.
@@ -357,7 +357,7 @@ export function AdminFormsTab({
                 <button
                   type="button"
                   onClick={() => openEdit(tab)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >
                   <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Edit</span>
@@ -366,7 +366,7 @@ export function AdminFormsTab({
                   type="button"
                   onClick={() => setConfirmDelete(tab)}
                   aria-label={`Delete form tab ${tab.label}`}
-                  className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-muted)] hover:border-[#DC2626]/40 hover:bg-red-50 hover:text-[#DC2626]"
+                  className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs text-[var(--text-muted)] hover:border-[#DC2626]/40 hover:bg-[#FEF2F2] hover:text-[#DC2626]"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>

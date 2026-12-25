@@ -287,8 +287,8 @@ Follow these 7 rules on every PR or AI-assisted change:
 - **Date:** 2026-12-25
 - **Context:** The robe-brown palette had replaced the white and jade one, which left the site with one warm colour and no accent. The new discourses page (ADR-024) had moved the series numbers into small print, shown sharing only on a teacher's page, and left the order menu without a sign of what it was.
 - **Decision:**
-  1. **White is the light theme, brown is the dark theme.** "Sương Trúc" (white, forest jade) and "Áo Y Nâu" (robe brown, celadon) live as tokens in `src/index.css`. In both, the cool colour marks actions and the warm one marks talk numbers. The switch is in the top bar; without a choice the site follows the device.
-  2. **Components use tokens only.** Text on `--accent` is `--on-accent`, never `text-white`. Amber, red and rose Tailwind shades are remapped under `.dark`.
+  1. **The white and jade version is the light theme; the robe-brown version that was live on 2026-12-25 is the dark theme, unchanged.** Both live as tokens in `src/index.css`. The brown one keeps its pale ground (`#f3f2ed`) and `#803c29` accent: the owner rejected a dark-brown page and a jade band. The switch is in the top bar; without a choice the site follows the device.
+  2. **Components use tokens only.** Both accents carry white text. Do not add `dark:` variants: neither theme has a dark ground.
   3. **Series numbers (`1.xxx`, `2.xxx`, `3.xxx`, `4.xxx` and later ones) lead the title of every talk in the list.** Never remove them or move them into small print.
   4. **Every talk row has a share button,** and the order menu says "Sắp xếp" with its icon.
 - **Consequences:** `src/components/DiscourseRow.test.ts` fails if the number, the order menu or a share button goes away.

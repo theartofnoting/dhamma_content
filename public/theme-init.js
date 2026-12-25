@@ -8,8 +8,7 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if (isDark) {
       document.documentElement.classList.add("dark");
-      document.documentElement.style.colorScheme = "dark";
-      if (meta) meta.setAttribute("content", "#271913");
+      if (meta) meta.setAttribute("content", "#f3f2ed");
     } else if (meta) {
       meta.setAttribute("content", "#ffffff");
     }

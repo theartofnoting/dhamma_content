@@ -86,7 +86,7 @@ export function AdminAuthCard({
         <span>Return to archive</span>
       </button>
 
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 shadow-xs sm:p-8">
+      <div className="rounded-xl border border-[var(--border-subtle)] bg-white p-6 shadow-xs sm:p-8">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)]/10 text-[var(--accent)]">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
@@ -99,7 +99,7 @@ export function AdminAuthCard({
         {errorMessage && (
           <div
             role="alert"
-            className="mt-5 flex items-start gap-2.5 rounded-lg border border-red-600/25 bg-red-50 px-4 py-3 text-sm text-red-800"
+            className="mt-5 flex items-start gap-2.5 rounded-lg border border-[#DC2626]/25 bg-[#FEF2F2] px-4 py-3 text-sm text-[#991B1B]"
           >
             <AlertCircle
               className="mt-0.5 h-4 w-4 shrink-0"
@@ -124,7 +124,7 @@ export function AdminAuthCard({
               value={pat}
               onChange={(e) => setPat(e.target.value)}
               placeholder="ghp_... / github_pat_..."
-              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+              className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
 
@@ -143,7 +143,7 @@ export function AdminAuthCard({
                 value={owner}
                 onChange={(e) => setOwner(e.target.value)}
                 placeholder="owner"
-                className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             <div>
@@ -160,7 +160,7 @@ export function AdminAuthCard({
                 value={repo}
                 onChange={(e) => setRepo(e.target.value)}
                 placeholder="repository"
-                className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             <div>
@@ -177,7 +177,7 @@ export function AdminAuthCard({
                 value={branch}
                 onChange={(e) => setBranch(e.target.value)}
                 placeholder="main"
-                className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
           </div>
@@ -185,7 +185,7 @@ export function AdminAuthCard({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
           >
             {isSubmitting && (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

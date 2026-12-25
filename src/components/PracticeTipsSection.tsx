@@ -214,7 +214,7 @@ export function PracticeTipsSection({
               onClick={() => setActiveSubTab("guides")}
               className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:flex-none sm:gap-2 sm:px-3.5 sm:text-xs ${
                 activeSubTab === "guides"
-                  ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                  ? "bg-[var(--accent)] text-white"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -226,7 +226,7 @@ export function PracticeTipsSection({
               <span
                 className={`font-mono text-[11px] tabular-nums ${
                   activeSubTab === "guides"
-                    ? "text-[var(--on-accent)]/80"
+                    ? "text-white/80"
                     : "text-[var(--text-muted)]"
                 }`}
               >
@@ -241,7 +241,7 @@ export function PracticeTipsSection({
               onClick={() => setActiveSubTab("visuals")}
               className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:flex-none sm:gap-2 sm:px-3.5 sm:text-xs ${
                 activeSubTab === "visuals"
-                  ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                  ? "bg-[var(--accent)] text-white"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -253,7 +253,7 @@ export function PracticeTipsSection({
               <span
                 className={`font-mono text-[11px] tabular-nums ${
                   activeSubTab === "visuals"
-                    ? "text-[var(--on-accent)]/80"
+                    ? "text-white/80"
                     : "text-[var(--text-muted)]"
                 }`}
               >
@@ -268,7 +268,7 @@ export function PracticeTipsSection({
               onClick={() => setActiveSubTab("pali")}
               className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap sm:flex-none sm:gap-2 sm:px-3.5 sm:text-xs ${
                 activeSubTab === "pali"
-                  ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                  ? "bg-[var(--accent)] text-white"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -280,7 +280,7 @@ export function PracticeTipsSection({
               <span
                 className={`font-mono text-[11px] tabular-nums ${
                   activeSubTab === "pali"
-                    ? "text-[var(--on-accent)]/80"
+                    ? "text-white/80"
                     : "text-[var(--text-muted)]"
                 }`}
               >
@@ -343,7 +343,7 @@ export function PracticeTipsSection({
                           onClick={() => setSelectedCategory(cat)}
                           className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                             selectedCategory === cat
-                              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                              ? "border-[var(--accent)] bg-[var(--accent)] text-white"
                               : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                           }`}
                         >
@@ -434,7 +434,7 @@ export function PracticeTipsSection({
                   onClick={() => setVisualKindFilter(kind)}
                   className={`min-h-[38px] rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     visualKindFilter === kind
-                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-white"
                       : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >

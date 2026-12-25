@@ -49,7 +49,7 @@ export function ShareButton({
       {iconOnly && feedback && (
         <span
           role="status"
-          className="absolute right-full top-1/2 mr-1 -translate-y-1/2 rounded-md bg-[var(--accent)] px-2 py-1 text-xs font-medium whitespace-nowrap text-[var(--on-accent)]"
+          className="absolute right-full top-1/2 mr-1 -translate-y-1/2 rounded-md bg-[var(--accent)] px-2 py-1 text-xs font-medium whitespace-nowrap text-white"
         >
           {text}
         </span>

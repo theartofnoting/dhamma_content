@@ -91,7 +91,7 @@ export function HeroSection({
               </div>
               <button
                 type="submit"
-                className="inline-flex min-h-[42px] w-full shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)] transition-colors duration-150 hover:bg-[var(--accent-hover)] whitespace-nowrap sm:min-h-[40px] sm:w-auto"
+                className="inline-flex min-h-[42px] w-full shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors duration-150 hover:bg-[var(--accent-hover)] whitespace-nowrap sm:min-h-[40px] sm:w-auto"
               >
                 {dict.heroBrowseDiscourses}
               </button>
@@ -104,7 +104,7 @@ export function HeroSection({
               onClick={onContinueListening}
               className="mx-auto mt-3 flex min-h-[52px] w-full max-w-[680px] items-center gap-3 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2 text-left transition-colors hover:border-[var(--accent)]"
             >
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white">
                 <Play
                   className="h-4 w-4 translate-x-[1px]"
                   aria-hidden="true"

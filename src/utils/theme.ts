@@ -1,5 +1,5 @@
 /**
- * Dual-theme ("Sương Trúc" Light / "Áo Y Nâu" Robe Brown Dark) manager.
+ * Switch between the two palettes: white and jade ("light"), and robe brown ("dark").
  * Zero-server, persisted cleanly in localStorage with prefers-color-scheme fallback.
  */
 
@@ -7,7 +7,7 @@ export type ThemeMode = "light" | "dark";
 
 export const THEME_STORAGE_KEY = "vipassana_theme_v1";
 export const LIGHT_THEME_COLOR = "#ffffff";
-export const DARK_THEME_COLOR = "#271913";
+export const DARK_THEME_COLOR = "#f3f2ed";
 
 export function normalizeThemeMode(raw: unknown): ThemeMode | null {
   if (raw === "dark" || raw === "light") return raw;
@@ -47,10 +47,8 @@ export function applyThemeToDocument(theme: ThemeMode): void {
   const root = document.documentElement;
   if (theme === "dark") {
     root.classList.add("dark");
-    root.style.colorScheme = "dark";
   } else {
     root.classList.remove("dark");
-    root.style.colorScheme = "light";
   }
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');

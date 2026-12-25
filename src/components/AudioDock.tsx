@@ -588,7 +588,7 @@ export function AudioDock({
       {audioError && (
         <div
           role="alert"
-          className="border-b border-amber-500/30 bg-amber-50/95 px-4 py-1.5 text-xs text-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
+          className="border-b border-amber-500/30 bg-amber-50/95 px-4 py-1.5 text-xs text-amber-900"
         >
           <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2 sm:px-4">
             <span className="inline-flex items-center gap-1.5 font-medium">
@@ -729,7 +729,7 @@ export function AudioDock({
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? dict.pauseAudio : dict.playAudio}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] sm:h-10 sm:w-10"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white transition-colors hover:bg-[var(--accent-hover)] sm:h-10 sm:w-10"
           >
             {isBuffering && isPlaying ? (
               <Loader2 className="h-4 w-4 animate-spin" />

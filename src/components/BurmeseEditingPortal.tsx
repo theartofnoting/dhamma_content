@@ -220,7 +220,7 @@ export function BurmeseEditingPortal({
 
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center p-4">
         {toast && (
-          <div className="pointer-events-auto flex max-w-md items-center gap-2 rounded-xl bg-[var(--text-primary)] py-1 pr-1 pl-4 text-sm text-[var(--bg-canvas)] shadow-[0_8px_24px_rgba(38,56,58,0.25)]">
+          <div className="pointer-events-auto flex max-w-md items-center gap-2 rounded-xl bg-[var(--text-primary)] py-1 pr-1 pl-4 text-sm text-white shadow-[0_8px_24px_rgba(38,56,58,0.25)]">
             <span className="py-2 leading-snug">{toast}</span>
             <button
               type="button"

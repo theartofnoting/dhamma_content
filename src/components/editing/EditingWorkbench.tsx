@@ -326,7 +326,7 @@ export function EditingWorkbench({
                   onClick={() => setFilter(f.id)}
                   className={`min-h-[40px] rounded-full px-3.5 text-xs font-medium transition-colors ${
                     filter === f.id
-                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                      ? "bg-[var(--accent)] text-white"
                       : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--accent)]"
                   }`}
                 >
@@ -445,7 +445,7 @@ export function EditingWorkbench({
             setComposer({ mode: "phrase", segmentIndex, start, wrongText });
           }}
           style={{ left: selection.x, top: selection.y }}
-          className="fixed z-40 inline-flex min-h-[44px] -translate-x-1/2 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-semibold whitespace-nowrap text-[var(--on-accent)] shadow-[0_8px_24px_rgba(19,78,64,0.28)] hover:bg-[var(--accent-hover)] disabled:bg-[var(--text-secondary)]"
+          className="fixed z-40 inline-flex min-h-[44px] -translate-x-1/2 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-semibold whitespace-nowrap text-white shadow-[0_8px_24px_rgba(19,78,64,0.28)] hover:bg-[var(--accent-hover)] disabled:bg-[var(--text-secondary)]"
         >
           {!selection.tooLong && <PencilLine className="h-4 w-4" aria-hidden="true" />}
           {selection.tooLong ? copy.selectionTooLong : copy.fixSelectionBtn}

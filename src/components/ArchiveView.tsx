@@ -401,7 +401,7 @@ export function ArchiveView({
             type="button"
             disabled={!playAllStart}
             onClick={() => playList(shownDiscourses)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold whitespace-nowrap text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <PlayAllIcon className="h-4 w-4" aria-hidden="true" />
             <span>

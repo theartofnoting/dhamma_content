@@ -42,7 +42,12 @@ test("toggleThemeMode switches cleanly between light and dark", () => {
 
 test("theme-color constants match the light and dark canvas", () => {
   assert.equal(LIGHT_THEME_COLOR, "#ffffff");
-  assert.equal(DARK_THEME_COLOR, "#271913");
+  assert.equal(DARK_THEME_COLOR, "#f3f2ed");
+  // The dark theme is the robe-brown version as it was live; its colours are not to be retouched.
+  const css = fs.readFileSync(new URL("../index.css", import.meta.url), "utf8");
+  const dark = css.slice(css.indexOf(".dark {"));
+  assert.match(dark, /--bg-canvas: #f3f2ed;/);
+  assert.match(dark, /--accent: #803c29;/);
 });
 
 test("public/theme-init.js stays synced with LIGHT_THEME_COLOR and DARK_THEME_COLOR", () => {

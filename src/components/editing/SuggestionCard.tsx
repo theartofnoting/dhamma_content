@@ -25,12 +25,12 @@ interface SuggestionCardProps {
 export const quietBtn =
   "inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] disabled:opacity-50";
 export const solidBtn =
-  "inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-45";
 
 export function ChangeText({ copy, wrong, right }: { copy: EditingPortalCopy; wrong: string; right: string }) {
   return (
     <p lang="my" className="text-[15px] leading-[1.95] break-words">
-      <del className="text-red-800 decoration-red-800/60">{wrong}</del>
+      <del className="text-[#991B1B] decoration-[#991B1B]/60">{wrong}</del>
       <span aria-hidden="true" className="mx-1.5 text-xs text-[var(--text-muted)]">→</span>
       {right ? (
         <ins className="font-medium text-[var(--accent)] no-underline">{right}</ins>

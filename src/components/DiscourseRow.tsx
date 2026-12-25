@@ -82,8 +82,8 @@ export function DiscourseRow({
         title={canPlay ? undefined : copy.noAudio}
         className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
           isActive
-            ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
-            : "bg-[var(--accent-soft)] text-[var(--accent)] enabled:hover:bg-[var(--accent)] enabled:hover:text-[var(--on-accent)]"
+            ? "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
+            : "bg-[var(--accent-soft)] text-[var(--accent)] enabled:hover:bg-[var(--accent)] enabled:hover:text-white"
         }`}
       >
         <PlayIcon className="h-4 w-4" aria-hidden="true" />
@@ -100,7 +100,7 @@ export function DiscourseRow({
           }`}
         >
           {seriesNumber && (
-            <span className="mr-1 font-mono text-[15px] font-semibold tabular-nums text-[var(--warm-gold)]">
+            <span className="mr-1 font-mono text-[15px] font-semibold tabular-nums text-[var(--talk-number)]">
               {seriesNumber}
             </span>
           )}
@@ -111,7 +111,7 @@ export function DiscourseRow({
         {excerpt ? (
           <span className="mt-1 block text-sm leading-relaxed text-[var(--text-secondary)]">
             {excerpt.before}
-            <mark className="rounded-sm bg-[var(--highlight)] px-0.5 text-inherit">
+            <mark className="rounded-sm bg-[#ecd9b4] px-0.5 text-inherit">
               {excerpt.match}
             </mark>
             {excerpt.after}
