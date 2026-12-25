@@ -252,10 +252,9 @@ export function buildEditingHierarchy(
   }
 
   nodes.sort((a, b) => {
-    // Keep Myay Zin Tradition easy to find at top if present, otherwise follow archive.json order
-    const aIsMyayZin = a.slug === "myay-zin-tradition" ? 0 : 1;
-    const bIsMyayZin = b.slug === "myay-zin-tradition" ? 0 : 1;
-    if (aIsMyayZin !== bIsMyayZin) return aIsMyayZin - bIsMyayZin;
+    // Lineages with untranslated Burmese drafts need editing most; then follow archive.json order.
+    const draftsFirst = Number(hasUntranslatedDraft(b)) - Number(hasUntranslatedDraft(a));
+    if (draftsFirst !== 0) return draftsFirst;
     const oa = lineageOrder.get(a.label.toLowerCase()) ?? 999;
     const ob = lineageOrder.get(b.label.toLowerCase()) ?? 999;
     if (oa !== ob) return oa - ob;
@@ -263,6 +262,15 @@ export function buildEditingHierarchy(
   });
 
   return nodes;
+}
+
+function hasUntranslatedDraft(lineage: EditingLineageNode): boolean {
+  return lineage.sayadaws.some((s) =>
+    s.discourses.some(
+      ({ record }) =>
+        record.textFiles.burm && !record.textFiles.eng && !record.textFiles.viet
+    )
+  );
 }
 
 const LEGACY_LINEAGE_ALIASES: Record<string, string> = {

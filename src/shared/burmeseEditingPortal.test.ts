@@ -154,6 +154,12 @@ test("buildEditingHierarchy and resolveEditingHierarchyRoute follow archive.json
           url: "/assets/discourses/text/AungThuKha/3.001_Sample_burm.txt",
           source: "local",
         },
+        viet: {
+          filename: "3.001_Sample_viet.txt",
+          path: "public/assets/discourses/text/AungThuKha/3.001_Sample_viet.txt",
+          url: "/assets/discourses/text/AungThuKha/3.001_Sample_viet.txt",
+          source: "local",
+        },
       },
       audioFiles: {},
     },
@@ -173,6 +179,12 @@ test("buildEditingHierarchy and resolveEditingHierarchyRoute follow archive.json
           filename: "4.001_Kilesa_Thone_Myo_burm.txt",
           path: "public/assets/discourses/text/Aung Thu Kha/4.001_Kilesa_Thone_Myo_burm.txt",
           url: "/assets/discourses/text/Aung%20Thu%20Kha/4.001_Kilesa_Thone_Myo_burm.txt",
+          source: "local",
+        },
+        viet: {
+          filename: "4.001_Kilesa_Thone_Myo_viet.txt",
+          path: "public/assets/discourses/text/Aung Thu Kha/4.001_Kilesa_Thone_Myo_viet.txt",
+          url: "/assets/discourses/text/Aung%20Thu%20Kha/4.001_Kilesa_Thone_Myo_viet.txt",
           source: "local",
         },
       },
@@ -207,7 +219,7 @@ test("buildEditingHierarchy and resolveEditingHierarchyRoute follow archive.json
     ]
   );
 
-  // Myay Zin Tradition stays pinned at top for active editing, skipping audio-only talks without Burmese text
+  // The lineage with an untranslated Burmese draft comes first, skipping audio-only talks without Burmese text
   // And folder-default "Aung Thu Kha" merges cleanly into archive.json "Aung Thu Kha Tradition" -> "Ven. Aung Thu Kha"
   assert.equal(hierarchy.length, 2);
   assert.equal(hierarchy[0].label, "Myay Zin Tradition");

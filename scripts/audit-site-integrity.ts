@@ -247,7 +247,6 @@ function checkTranscriptPurityAndAlignment(): {
   const discourseBurmFiles: string[] = [];
   const finalizedDiscourseBurmFiles: string[] = [];
   const practiceBurmFiles: string[] = [];
-  const pramoteRoot = path.join(ASSETS_DIR, "discourses", "text", "Thai Forest", "Luang Por Pramote");
 
   const archivePath = path.join(PUBLIC_DIR, "content", "archive.json");
   const archive = fs.existsSync(archivePath)
@@ -265,24 +264,6 @@ function checkTranscriptPurityAndAlignment(): {
   for (const [base, langs] of Array.from(groups.entries()).sort((a, b) =>
     a[0].localeCompare(b[0]),
   )) {
-    // Luang Por Pramote collection has published Vietnamese recordings and
-    // single-language prose transcripts, not three aligned translations.
-    const pramoteNumber = path.dirname(base) === pramoteRoot
-      ? path.basename(base).match(/^Luang-Por-Pramote_(\d{3})_.+$/)?.[1]
-      : undefined;
-    const pramoteAudio = pramoteNumber
-      ? archive?.discourseMeta?.[`Thai Forest::Luang Por Pramote::${pramoteNumber}`]?.externalAudioUrls
-      : undefined;
-    const vietnameseOnlyPramote = Boolean(
-      langs.viet &&
-      !langs.burm &&
-      !langs.eng &&
-      typeof pramoteAudio?.viet === "string" &&
-      pramoteAudio.viet.startsWith("https://archive.org/download/loi-day-su-ong-pramote-pamojjo-tieng-viet/") &&
-      !pramoteAudio.burm &&
-      !pramoteAudio.eng
-    );
-
     const relParts = path
       .relative(path.join(ASSETS_DIR, "discourses", "text"), base)
       .split(path.sep);
@@ -290,26 +271,31 @@ function checkTranscriptPurityAndAlignment(): {
       relParts.length === 3
         ? parseDatedTeacherAsset(relParts[0], relParts[1], relParts[2])
         : null;
-    const datedRecord = dated
+    // <Lineage>/<Teacher>/<Teacher>_<NNN>_<title>; the teacher's name must match its folder.
+    const numbered =
+      relParts.length === 3 &&
+      relParts[2].startsWith(`${relParts[1].replace(/ /g, "-")}_`)
+        ? /_(\d{3})_/.exec(relParts[2])
+        : null;
+    const record = dated
       ? archive?.discourseMeta?.[`${relParts[0]}::${dated.sayadaw}::${dated.number}`]
-      : undefined;
-    const declared = datedRecord?.transcriptLanguages;
+      : numbered
+        ? archive?.discourseMeta?.[`${relParts[0]}::${relParts[1]}::${numbered[1]}`]
+        : undefined;
+    // One language is enough only where archive.json says so.
+    const declared = record?.transcriptLanguages;
     const single = declared?.length === 1 ? declared[0] : undefined;
     const singleLanguageRecording = Boolean(
       single &&
         ["burm", "eng", "viet"].includes(single) &&
         langs[single] &&
         Object.keys(langs).length === 1 &&
-        datedRecord?.externalAudioUrls?.[single]?.startsWith("https://") &&
-        Object.keys(datedRecord?.externalAudioUrls ?? {}).length === 1
+        record?.externalAudioUrls?.[single]?.startsWith("https://") &&
+        Object.keys(record?.externalAudioUrls ?? {}).length === 1
     );
     const isUnproofreadBurmDraft = singleLanguageRecording && single === "burm";
     const requiredLangs: Array<"burm" | "eng" | "viet"> =
-      vietnameseOnlyPramote
-        ? ["viet"]
-        : singleLanguageRecording && single
-          ? [single]
-          : ["burm", "eng", "viet"];
+      singleLanguageRecording && single ? [single] : ["burm", "eng", "viet"];
     const missing = requiredLangs.filter((l) => !langs[l]);
     if (missing.length > 0) {
       recordError(

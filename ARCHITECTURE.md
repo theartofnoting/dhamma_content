@@ -257,7 +257,8 @@ Follow these 7 rules on every PR or AI-assisted change:
   5. The menu entry appears only while a book is published. A book with one chapter shows no chapter heading or button.
   6. **The source's table of contents is never shortened.** A listed talk without audio stays on the page, marked as having no audio, and is skipped while listening. Chapter numbers follow the source order, whatever is recorded. `label` (e.g. "Lời tựa") replaces "Chapter N" for a part the source does not number, and does not use up a number.
 - **Consequences:** Admin publishes keep `audioBooks` but there is no Admin form for it yet; edit `archive.json`. `npm run audit:site` (`src/shared/audioBookAudit.ts`) fails on bad or repeated ids, missing titles, empty chapters, unknown or repeated talks, an unknown teacher or a talk of another teacher, an audio URL used twice, a file whose `_burm|_eng|_viet` suffix contradicts its language, and Google Drive links (their player cannot go on to the next talk). A talk not recorded yet is allowed. First books: Ven. Thantitharra (series 2, 3 and 4 as chapters) and the 22 Luang Por Pramote recordings, undivided because the source gives no chapters.
-- **Open risks:** The Admin of `Meditation_app` writes to this repository and drops `audioBooks`; do NOT publish from it until it keeps that key. The Burmese interface text in `src/data/booksCopy.ts` is pending native review.
+- **Update (2026-12-25):** The first two books were discourses regrouped for listening, not books. They were removed from the books page; the talks stay under Discourses. `archive.json` now has no `audioBooks`; new books are folders (ADR-023).
+- **Open risks:** The Burmese interface text in `src/data/booksCopy.ts` is pending native review.
 
 ### ADR-023: Books Kept as Files, Found by Scanning
 - **Date:** 2026-12-25

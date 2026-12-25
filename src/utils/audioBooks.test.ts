@@ -124,11 +124,15 @@ describe("audio books", () => {
     const archive = JSON.parse(
       readFileSync("public/content/archive.json", "utf8")
     ) as ArchiveStoreData;
-    const result = validateAndSanitizeArchivePayload(archive);
-    assert.ok(archive.audioBooks?.length);
-    assert.deepEqual(result.archive?.audioBooks, archive.audioBooks);
-
-    archive.audioBooks![0].chapters[0].label = { vi: "Lời tựa" };
+    archive.audioBooks = [
+      {
+        id: "test-only",
+        title: { vi: "Sách thử" },
+        chapters: [
+          { id: "one", label: { vi: "Lời tựa" }, title: {}, recordIds: ["L::A::1"] },
+        ],
+      },
+    ];
     assert.deepEqual(
       validateAndSanitizeArchivePayload(archive).archive?.audioBooks,
       archive.audioBooks
