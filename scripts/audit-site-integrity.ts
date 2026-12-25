@@ -1,7 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { DiscourseMetadataOverride } from "../src/types/archive";
+import type {
+  AudioBook,
+  DiscourseMetadataOverride,
+  SayadawProfile,
+} from "../src/types/archive";
 import { findAudioBookProblems } from "../src/shared/audioBookAudit";
+import { scanFileBooksOnDisk } from "../src/server/fileBooks";
 import {
   buildCatalogFromEntries,
   mergeDiscourseWithMeta,
@@ -474,6 +479,13 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
   })) {
     recordError(problem);
   }
+  const { problems: fileBookProblems } = scanFileBooksOnDisk(PUBLIC_DIR, {
+    audioBooks: Array.isArray(archive.audioBooks)
+      ? (archive.audioBooks as AudioBook[]).filter(Boolean)
+      : [],
+    sayadaws: archive.sayadaws as SayadawProfile[] | undefined,
+  });
+  fileBookProblems.forEach(recordError);
 
   for (const file of discourseBurmFiles) {
     const baseName = path.basename(file);

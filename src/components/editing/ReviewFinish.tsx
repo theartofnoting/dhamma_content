@@ -45,7 +45,8 @@ export function ReviewFinish({ copy, item, rawText, segments, api, account, onTo
         import("../../services/firebaseClient"),
       ]);
       await submitBurmeseRevision({
-        collection: item.record.collection,
+        collection:
+          item.record.collection === "practice" ? "practice" : "discourses",
         itemId: item.record.id,
         urlSlug: item.record.urlSlug,
         itemTitle: item.label,

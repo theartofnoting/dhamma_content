@@ -131,12 +131,24 @@ export interface AudioBookChapter {
   recordIds: string[];
 }
 
+/** Who made a book and under what terms it is shared. */
+export interface BookAttribution {
+  author: string;
+  rights: LocalizedText;
+  translator?: string;
+  originalTitle?: string;
+  /** Edition or publisher the text was taken from. */
+  source?: string;
+}
+
 /** Talks grouped into chapters for continuous listening (`/books/<id>`). */
 export interface AudioBook {
   id: string;
   title: LocalizedText;
   description?: LocalizedText;
   sayadawId?: string;
+  /** Set for books kept as files (ADR-023). */
+  attribution?: BookAttribution;
   chapters: AudioBookChapter[];
 }
 

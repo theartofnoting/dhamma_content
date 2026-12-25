@@ -24,8 +24,11 @@ import {
   resolveCanonicalSiteBase,
   type StaticSeoRouteSpec,
 } from './src/shared/seoBuild';
-import { resolveAudioBooks } from './src/utils/audioBooks';
-import type { AudioBook } from './src/types/archive';
+import { resolveAudioBooks, type ResolvedBook } from './src/utils/audioBooks';
+import { BOOKS_COPY, chapterLabel, describeAttribution } from './src/data/booksCopy';
+import { splitBookText } from './src/shared/fileBooks';
+import { scanFileBooksOnDisk } from './src/server/fileBooks';
+import type { AudioBook, SayadawProfile } from './src/types/archive';
 import {
   buildBurmeseEditingPath,
   buildEditingHierarchy,
@@ -208,6 +211,14 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         }
       }
 
+      const fileBooks = scanFileBooksOnDisk(publicDir, {
+        audioBooks: archiveBooks,
+        sayadaws: archiveSayadaws as SayadawProfile[],
+      });
+      for (const problem of fileBooks.problems) {
+        console.warn(`Book left out: ${problem}`);
+      }
+
       const manifest =
         offloadedPaths.size > 0
           ? buildCatalogFromEntries(
@@ -219,7 +230,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
       // 1. Static zero-hardcode assets manifest for GitHub Pages
       fs.writeFileSync(
         path.join(distDir, 'assets-manifest.json'),
-        JSON.stringify(manifest, null, 2),
+        JSON.stringify({ ...manifest, books: fileBooks.books }, null, 2),
         'utf-8'
       );
 
@@ -391,7 +402,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         '<nav aria-label="Primary">',
         '  <a href="/">Trang chủ</a> | ',
         '  <a href="/discourses">Pháp thoại</a> | ',
-        ...(archiveBooks.length > 0
+        ...(archiveBooks.length + fileBooks.books.length > 0
           ? ['  <a href="/books">Sách nghe</a> | ']
           : []),
         '  <a href="/lineage">Dòng thiền</a> | ',
@@ -517,8 +528,11 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           },
         });
       const resolvedBooks = resolveAudioBooks(
-        archiveBooks,
-        materializedDiscourses,
+        [...archiveBooks, ...fileBooks.books.map((b) => b.book)],
+        [
+          ...materializedDiscourses,
+          ...fileBooks.books.flatMap((b) => b.records),
+        ],
         discourseMetaMap
       );
       const viText = (text?: { vi?: string; en?: string }) =>
@@ -527,7 +541,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         addBookRoute(
           '/books',
           'Sách nghe',
-          'Các bài pháp thoại gom theo sách và chương để nghe liền mạch.',
+          BOOKS_COPY.vi.subtitle,
           listHtml(
             resolvedBooks.map((b) => ({
               path: `/books/${b.id}`,
@@ -536,13 +550,22 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           )
         );
       }
+      const buildAttributionHtml = ({ attribution }: ResolvedBook): string =>
+        attribution
+          ? describeAttribution(BOOKS_COPY.vi, attribution, 'vi')
+              .map((line) => `<p>${escapeHtml(line)}</p>`)
+              .join('')
+          : '';
       const linkByPath = new Map(discourseLinks.map((l) => [l.path, l]));
       for (const book of resolvedBooks) {
         addBookRoute(
           `/books/${book.id}`,
           viText(book.title),
-          viText(book.description) || `Nghe trọn ${viText(book.title)}.`,
-          book.chapters
+          viText(book.description) ||
+            (book.attribution
+              ? `Đọc ${viText(book.title)} — ${book.attribution.author}.`
+              : `Nghe trọn ${viText(book.title)}.`),
+          buildAttributionHtml(book) + book.chapters
             .map(
               (c) =>
                 `<h2>${escapeHtml(
@@ -550,7 +573,9 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
                 )}</h2><ul>${c.talks
                   .map(({ title, record }) => {
                     const link =
-                      record && linkByPath.get(`/discourse/${record.urlSlug}`);
+                      record?.collection === 'books'
+                        ? { path: `/books/${record.urlSlug}`, title: record.slugTitle }
+                        : record && linkByPath.get(`/discourse/${record.urlSlug}`);
                     return link
                       ? `<li><a href="${escapeHtml(link.path)}">${escapeHtml(link.title)}</a></li>`
                       : `<li>${escapeHtml(viText(title))}</li>`;
@@ -559,6 +584,29 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             )
             .join('')
         );
+        // Every track of a file book has its own reading page.
+        for (const chapter of book.chapters) {
+          for (const record of chapter.records) {
+            if (record.collection !== 'books') continue;
+            const ref =
+              record.textFiles.viet ?? record.textFiles.eng ?? record.textFiles.burm;
+            const { title, body } = splitBookText(
+              readLocalTranscriptText(publicDir, ref?.path)
+            );
+            const paragraphs = body.split(/\r?\n/).filter((line) => line.trim());
+            addBookRoute(
+              `/books/${record.urlSlug}`,
+              `${title} — ${viText(book.title)}`,
+              paragraphs.join(' ').slice(0, 158).trim(),
+              `<p><a href="/books/${book.id}">${escapeHtml(viText(book.title))}</a> · ${escapeHtml(
+                chapterLabel(BOOKS_COPY.vi, chapter, 'vi')
+              )}</p>${buildAttributionHtml(book)}${paragraphs
+                .slice(0, 4)
+                .map((p) => `<p>${escapeHtml(p)}</p>`)
+                .join('')}`
+            );
+          }
+        }
       }
 
       const sectionRoutes: StaticSeoRouteSpec[] = [

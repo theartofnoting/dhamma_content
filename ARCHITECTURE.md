@@ -259,6 +259,17 @@ Follow these 7 rules on every PR or AI-assisted change:
 - **Consequences:** Admin publishes keep `audioBooks` but there is no Admin form for it yet; edit `archive.json`. `npm run audit:site` (`src/shared/audioBookAudit.ts`) fails on bad or repeated ids, missing titles, empty chapters, unknown or repeated talks, an unknown teacher or a talk of another teacher, an audio URL used twice, a file whose `_burm|_eng|_viet` suffix contradicts its language, and Google Drive links (their player cannot go on to the next talk). A talk not recorded yet is allowed. First books: Ven. Thantitharra (series 2, 3 and 4 as chapters) and the 22 Luang Por Pramote recordings, undivided because the source gives no chapters.
 - **Open risks:** The Admin of `Meditation_app` writes to this repository and drops `audioBooks`; do NOT publish from it until it keeps that key. The Burmese interface text in `src/data/booksCopy.ts` is pending native review.
 
+### ADR-023: Books Kept as Files, Found by Scanning
+- **Date:** 2026-12-25
+- **Context:** Books such as a translated volume start as text only and have dozens of tracks. Listing each track in `archive.json` by hand is slow and error-prone, and that file can be overwritten by an Admin.
+- **Decision:**
+  1. **A folder is a book:** `public/assets/books/<book>/`, with `book.json` (title, author, rights, chapter titles), an optional `audio.json`, and `chapters/<NN>-<chapter>/<NNN>-<track>_<lang>.txt|mp3|m4a`. Full rules for editors: `docs/FILE_BOOKS.md`.
+  2. **One scanner, `src/shared/fileBooks.ts`,** serves the build, the audit and the dev server. Order comes from the numbers in the names, titles of tracks from the first line of each text. `audit:site` fails on any problem; the build leaves out a book that has one.
+  3. **Ids use names, not numbers** (`books::<book>/<chapter>/<track>`), so inserting or renumbering a track keeps links and saved listening places. Renaming a slug does change them.
+  4. **Audio joins a track only through the exact same name** and language suffix, either committed or listed in `audio.json` under one base address. Nothing is matched by resemblance.
+  5. Text is shown exactly as written. Book tracks stay out of the talks list, search and teacher queues; playback keeps the ADR-022 scopes.
+- **Consequences:** New books need no code and no `archive.json` edit. Books listed in `archive.json` keep working unchanged. The published list is `assets-manifest.json` → `books`, so a new book appears after the next deploy.
+
 ---
 
 ## 4. Commit Message Convention (For Human & AI Agent Traceability)

@@ -1,13 +1,20 @@
 import { ArrowLeft, Pause, Play } from "lucide-react";
 import { useState } from "react";
-import { BOOKS_COPY, chapterLabel } from "../data/booksCopy";
+import {
+  BOOKS_COPY,
+  chapterLabel,
+  describeAttribution,
+} from "../data/booksCopy";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import type {
   DiscourseRecord,
   LanguageKey,
   LoadedTranscripts,
 } from "../data/lectures";
-import { formatDiscourseNumberLabel } from "../shared/catalog";
+import {
+  formatDiscourseNumberLabel,
+  type TextAssetRef,
+} from "../shared/catalog";
 import { pickLocalizedText, type SayadawProfile } from "../types/archive";
 import {
   buildBookQueue,
@@ -17,14 +24,15 @@ import {
 } from "../utils/audioBooks";
 import { getDiscourseDisplayTitle } from "./ArchiveView";
 import { localeToLangKey } from "./BilingualReader";
+import { BookTalkReader } from "./BookTalkReader";
 
 interface BooksSectionProps {
   dict: UiDictionary;
   locale: SiteLocale;
   books: ResolvedBook[];
   sayadaws: SayadawProfile[];
-  /** Book id from the address, or null for the list of books. */
-  activeBookId: string | null;
+  /** `<book>` or `<book>/<chapter>/<track>` from the address, or null for the list of books. */
+  activeBookPath: string | null;
   transcriptCache: Record<string, LoadedTranscripts>;
   activeAudioId: string | null;
   isAudioPlaying: boolean;
@@ -35,25 +43,45 @@ interface BooksSectionProps {
   onOpenDiscourse: (record: DiscourseRecord) => void;
   onPlayBook: (scope: BookScope, startRecordId?: string) => void;
   onTogglePlayback: () => void;
+  onLoadText: (ref: TextAssetRef) => Promise<string>;
 }
 
 export function BooksSection(props: BooksSectionProps) {
-  const { books, activeBookId, locale, sayadaws, onOpenBook } = props;
+  const { books, activeBookPath, locale, sayadaws, onOpenBook } = props;
   const copy = BOOKS_COPY[locale];
-  const book = books.find((b) => b.id === activeBookId);
+  const book = books.find((b) => b.id === activeBookPath?.split("/")[0]);
+  const record =
+    activeBookPath && activeBookPath !== book?.id
+      ? findBookRecord(book, activeBookPath)
+      : null;
 
-  if (activeBookId) {
+  if (activeBookPath) {
     return (
       <section className="mx-auto max-w-[960px] px-4 py-8 sm:px-8 sm:py-12">
         <button
           type="button"
-          onClick={() => onOpenBook(null)}
+          onClick={() => onOpenBook(record && book ? book.id : null)}
           className="inline-flex min-h-[40px] items-center gap-1.5 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>{copy.back}</span>
+          <span>
+            {record && book ? pickLocalizedText(book.title, locale) : copy.back}
+          </span>
         </button>
-        {book ? (
+        {book && record ? (
+          <BookTalkReader
+            key={record.id}
+            dict={props.dict}
+            locale={locale}
+            book={book}
+            record={record}
+            activeAudioId={props.activeAudioId}
+            isAudioPlaying={props.isAudioPlaying}
+            onLoadText={props.onLoadText}
+            onOpenRecord={props.onOpenDiscourse}
+            onPressPlay={(target, lang) => pressTalk(props, book, target, lang)}
+          />
+        ) : book && activeBookPath === book.id ? (
           <BookDetail key={book.id} {...props} book={book} />
         ) : (
           <p className="mt-8 text-sm text-[var(--text-secondary)]">
@@ -74,7 +102,7 @@ export function BooksSection(props: BooksSectionProps) {
       </p>
       <ul className="mt-8 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
         {books.map((item) => {
-          const teacher = sayadaws.find((s) => s.id === item.sayadawId)?.name;
+          const teacher = bookAuthor(item, sayadaws);
           return (
             <li key={item.id}>
               <button
@@ -96,6 +124,61 @@ export function BooksSection(props: BooksSectionProps) {
         })}
       </ul>
     </section>
+  );
+}
+
+function bookAuthor(
+  book: ResolvedBook,
+  sayadaws: SayadawProfile[]
+): string | undefined {
+  return (
+    sayadaws.find((s) => s.id === book.sayadawId)?.name ??
+    book.attribution?.author
+  );
+}
+
+/** The track of a file book at `<book>/<chapter>/<track>`. */
+export function findBookRecord(
+  book: ResolvedBook | undefined,
+  path: string
+): DiscourseRecord | null {
+  return (
+    book?.chapters
+      .flatMap((c) => c.records)
+      .find((r) => r.collection === "books" && r.urlSlug === path) ?? null
+  );
+}
+
+function pressTalk(
+  {
+    activeAudioId,
+    bookScope,
+    onPlayBook,
+    onTogglePlayback,
+  }: Pick<
+    BooksSectionProps,
+    "activeAudioId" | "bookScope" | "onPlayBook" | "onTogglePlayback"
+  >,
+  book: ResolvedBook,
+  record: DiscourseRecord,
+  lang: LanguageKey
+): void {
+  if (activeAudioId === `${record.id}:${lang}`) {
+    onTogglePlayback();
+    return;
+  }
+  const chapter = book.chapters.find((c) =>
+    c.records.some((r) => r.id === record.id)
+  );
+  if (!chapter) return;
+  // Inside "whole book" the listener keeps that choice when jumping to another talk.
+  const keepsWholeBook =
+    bookScope?.book.id === book.id &&
+    bookScope.chapterId === null &&
+    bookScope.lang === lang;
+  onPlayBook(
+    { book, chapterId: keepsWholeBook ? null : chapter.id, lang },
+    record.id
   );
 }
 
@@ -138,7 +221,7 @@ function BookDetail({
     eng: dict.langEng,
     burm: dict.langBurm,
   };
-  const teacher = sayadaws.find((s) => s.id === book.sayadawId)?.name;
+  const teacher = bookAuthor(book, sayadaws);
   const description = pickLocalizedText(book.description, locale);
   // A book that is not divided has nothing to offer beyond "play whole book".
   const hasChapters = book.chapters.length > 1;
@@ -175,22 +258,6 @@ function BookDetail({
         <Icon className="h-4 w-4" aria-hidden="true" />
         <span>{label}</span>
       </button>
-    );
-  };
-
-  const handlePressTalk = (chapterId: string, record: DiscourseRecord) => {
-    if (activeAudioId === `${record.id}:${lang}`) {
-      onTogglePlayback();
-      return;
-    }
-    // Inside "whole book" the listener keeps that choice when jumping to another talk.
-    const keepsWholeBook =
-      bookScope?.book.id === book.id &&
-      bookScope.chapterId === null &&
-      bookScope.lang === lang;
-    onPlayBook(
-      { book, chapterId: keepsWholeBook ? null : chapterId, lang },
-      record.id
     );
   };
 
@@ -236,9 +303,9 @@ function BookDetail({
           </div>
         )}
       </div>
-      {hasChapters && (
+      {(hasChapters || languages.length === 0) && (
         <p className="mt-3 text-[13px] text-[var(--text-muted)]">
-          {copy.stopsHint}
+          {languages.length === 0 ? copy.textOnly : copy.stopsHint}
         </p>
       )}
 
@@ -302,7 +369,15 @@ function BookDetail({
                     <button
                       type="button"
                       disabled={!hasAudio}
-                      onClick={() => record && handlePressTalk(chapter.id, record)}
+                      onClick={() =>
+                        record &&
+                        pressTalk(
+                          { activeAudioId, bookScope, onPlayBook, onTogglePlayback },
+                          book,
+                          record,
+                          lang
+                        )
+                      }
                       aria-label={`${isPlayingRow ? dict.pauseAudio : dict.playAudio}: ${primary}`}
                       title={hasAudio ? undefined : copy.noAudio}
                       className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--accent)] transition-colors hover:bg-[var(--accent-soft)] disabled:cursor-not-allowed disabled:text-[var(--text-muted)] disabled:opacity-40"
@@ -338,6 +413,14 @@ function BookDetail({
           </section>
         );
       })}
+
+      {book.attribution && (
+        <div className="mt-10 space-y-1 text-[13px] leading-relaxed text-[var(--text-muted)]">
+          {describeAttribution(copy, book.attribution, locale).map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+      )}
     </>
   );
 }

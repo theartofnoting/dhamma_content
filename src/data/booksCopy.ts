@@ -1,4 +1,4 @@
-import { pickLocalizedText } from "../types/archive";
+import { pickLocalizedText, type BookAttribution } from "../types/archive";
 import type { ResolvedChapter } from "../utils/audioBooks";
 import type { SiteLocale } from "./i18n";
 
@@ -22,6 +22,18 @@ interface BooksCopy {
   chapterEnded: (title: string) => string;
   bookEnded: (title: string) => string;
   playNextChapter: (title: string) => string;
+  textOnly: string;
+  listen: string;
+  readingLanguage: string;
+  textFailed: string;
+  previousTalk: string;
+  nextTalk: string;
+  trackSteps: string;
+  author: string;
+  translator: string;
+  originalTitle: string;
+  source: string;
+  rights: string;
 }
 
 export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
@@ -45,6 +57,18 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     chapterEnded: (title) => `Đã nghe hết ${title}`,
     bookEnded: (title) => `Đã nghe hết sách: ${title}`,
     playNextChapter: (title) => `Nghe tiếp ${title}`,
+    textOnly: "Sách hiện chỉ có bản đọc, chưa có âm thanh. Bấm vào tên bài để đọc.",
+    listen: "Nghe từ bài này",
+    readingLanguage: "Ngôn ngữ đọc",
+    textFailed: "Chưa tải được nội dung bài này.",
+    previousTalk: "Bài trước",
+    nextTalk: "Bài tiếp theo",
+    trackSteps: "Chuyển bài",
+    author: "Tác giả",
+    translator: "Người dịch",
+    originalTitle: "Nguyên tác",
+    source: "Nguồn",
+    rights: "Bản quyền",
   },
   en: {
     nav: "Books",
@@ -66,6 +90,18 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     chapterEnded: (title) => `Finished ${title}`,
     bookEnded: (title) => `Finished the book: ${title}`,
     playNextChapter: (title) => `Continue with ${title}`,
+    textOnly: "This book is text only for now, without audio. Press a title to read it.",
+    listen: "Listen from here",
+    readingLanguage: "Reading language",
+    textFailed: "This text could not be loaded.",
+    previousTalk: "Previous",
+    nextTalk: "Next",
+    trackSteps: "Previous and next",
+    author: "Author",
+    translator: "Translator",
+    originalTitle: "Original title",
+    source: "Source",
+    rights: "Rights",
   },
   // PENDING: native Burmese review of this whole block.
   my: {
@@ -88,6 +124,18 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     chapterEnded: (title) => `${title} ပြီးဆုံးပါပြီ`,
     bookEnded: (title) => `စာအုပ် ပြီးဆုံးပါပြီ — ${title}`,
     playNextChapter: (title) => `${title} ဆက်လက်နားဆင်ရန်`,
+    textOnly: "ဤစာအုပ်တွင် စာသားသာ ရှိပြီး အသံဖိုင် မရှိသေးပါ။ ဖတ်ရန် ခေါင်းစဉ်ကို နှိပ်ပါ။",
+    listen: "ဤနေရာမှ နားဆင်ရန်",
+    readingLanguage: "ဖတ်ရှုမည့် ဘာသာစကား",
+    textFailed: "ဤစာသားကို ဖွင့်၍ မရပါ။",
+    previousTalk: "ရှေ့တစ်ပုဒ်",
+    nextTalk: "နောက်တစ်ပုဒ်",
+    trackSteps: "အပုဒ်ပြောင်းရန်",
+    author: "ရေးသားသူ",
+    translator: "ဘာသာပြန်သူ",
+    originalTitle: "မူရင်းအမည်",
+    source: "ရင်းမြစ်",
+    rights: "မူပိုင်ခွင့်",
   },
 };
 
@@ -104,4 +152,20 @@ export function chapterLabel(
   return [heading, pickLocalizedText(chapter.title, locale)]
     .filter(Boolean)
     .join(" · ");
+}
+
+/** "Author: …", "Rights: …": one line for each fact the book states. */
+export function describeAttribution(
+  copy: BooksCopy,
+  attribution: BookAttribution,
+  locale: SiteLocale
+): string[] {
+  const { author, translator, originalTitle, source, rights } = attribution;
+  return [
+    [copy.author, author],
+    [copy.translator, translator],
+    [copy.originalTitle, originalTitle],
+    [copy.source, source],
+    [copy.rights, pickLocalizedText(rights, locale)],
+  ].flatMap(([label, value]) => (value ? [`${label}: ${value}`] : []));
 }

@@ -149,25 +149,30 @@ export function detectDefaultRepoTarget(): GitHubRepoTarget {
 }
 
 function normalizeCatalogUrls(catalog: CatalogResponse): CatalogResponse {
+  const normalizeRecord = (d: DiscourseRecord): DiscourseRecord => ({
+    ...d,
+    textFiles: Object.fromEntries(
+      Object.entries(d.textFiles).map(([lang, ref]) => [
+        lang,
+        ref ? { ...ref, url: resolvePublicUrl(ref.url) } : ref,
+      ])
+    ),
+    audioFiles: Object.fromEntries(
+      Object.entries(d.audioFiles).map(([lang, ref]) => [
+        lang,
+        ref ? { ...ref, url: resolvePublicUrl(ref.url) } : ref,
+      ])
+    ),
+  });
   return {
     ...catalog,
     teachers: catalog.teachers.map((teacher) => ({
       ...teacher,
-      discourses: teacher.discourses.map((d) => ({
-        ...d,
-        textFiles: Object.fromEntries(
-          Object.entries(d.textFiles).map(([lang, ref]) => [
-            lang,
-            ref ? { ...ref, url: resolvePublicUrl(ref.url) } : ref,
-          ])
-        ),
-        audioFiles: Object.fromEntries(
-          Object.entries(d.audioFiles).map(([lang, ref]) => [
-            lang,
-            ref ? { ...ref, url: resolvePublicUrl(ref.url) } : ref,
-          ])
-        ),
-      })),
+      discourses: teacher.discourses.map(normalizeRecord),
+    })),
+    books: (catalog.books ?? []).map((item) => ({
+      ...item,
+      records: item.records.map(normalizeRecord),
     })),
   };
 }
@@ -253,6 +258,7 @@ export async function fetchCatalog(
 
   // 2. Static GitHub Pages mode: load build-time manifest + conditional live GitHub tree merge
   const localEntries: RawAssetEntry[] = [];
+  let books: CatalogResponse["books"];
   try {
     const manifestRes = await fetch(resolvePublicUrl("/assets-manifest.json"), {
       cache: forceRefresh ? "no-store" : "default",
@@ -261,6 +267,7 @@ export async function fetchCatalog(
       const ct = manifestRes.headers.get("content-type") || "";
       if (ct.includes("application/json")) {
         const manifest = (await manifestRes.json()) as CatalogResponse;
+        books = manifest.books;
         for (const group of manifest.teachers) {
           for (const d of group.discourses) {
             for (const ref of Object.values(d.textFiles)) {
@@ -306,7 +313,7 @@ export async function fetchCatalog(
     [...localEntries, ...githubEntries],
     `${target.owner}/${target.repo}`
   );
-  return normalizeCatalogUrls(merged);
+  return normalizeCatalogUrls({ ...merged, books });
 }
 
 export async function fetchArchiveStore(
@@ -427,7 +434,8 @@ async function tryFetchPlainText(
   }
 }
 
-async function fetchSingleText(
+/** The text file as committed, or "" when it cannot be read. */
+export async function fetchSingleText(
   ref: TextAssetRef,
   repoTarget?: GitHubRepoTarget,
   authToken?: string,

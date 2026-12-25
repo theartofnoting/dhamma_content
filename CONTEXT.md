@@ -93,6 +93,7 @@ The maintainer has **zero budget for recurring AI API billing**. Every agent MUS
    - Chapters live in `archive.json` → `audioBooks`; `recordIds` must be existing `discourseMeta` keys, each at most once per book.
    - A chapter or book plays in ONE language and MUST stop at its end. Never invent chapter divisions the source does not have.
    - List every talk of the source, recorded or not; the page marks missing audio. Use `label` for a foreword instead of a number.
+   - New books are folders under `public/assets/books/` (ADR-023, rules in `docs/FILE_BOOKS.md`), never lists in `archive.json`. Do not hard-code a book anywhere.
    - Do NOT publish from the `Meditation_app` Admin until it keeps `audioBooks`: it currently deletes them.
 
 ---
