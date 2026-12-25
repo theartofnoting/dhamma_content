@@ -28,12 +28,13 @@ import {
   parseBurmeseEditingRoute,
   type BurmeseEditingRoute,
 } from "./shared/burmeseEditingPortal";
-import type {
-  AdminSession,
-  ArchiveStoreData,
-  GitHubRepoTarget,
-  PublicPageId,
-  PublicSectionId,
+import {
+  pickLocalizedText,
+  type AdminSession,
+  type ArchiveStoreData,
+  type GitHubRepoTarget,
+  type PublicPageId,
+  type PublicSectionId,
 } from "./types/archive";
 import { updatePageSeo } from "./utils/seo";
 import { useMeditatorLibrary } from "./hooks/useMeditatorLibrary";
@@ -67,6 +68,9 @@ import {
   REDISTRIBUTION_POLICY_COPY,
   RedistributionPolicySection,
 } from "./components/RedistributionPolicySection";
+import { BooksSection } from "./components/BooksSection";
+import { BOOKS_COPY, chapterLabel } from "./data/booksCopy";
+import { getNextChapter, resolveAudioBooks } from "./utils/audioBooks";
 import { Footer } from "./components/Footer";
 import { AudioDock } from "./components/AudioDock";
 import { BackToTopButton } from "./components/BackToTopButton";
@@ -89,6 +93,7 @@ const EMPTY_ARCHIVE: ArchiveStoreData = {
   practiceMeta: {},
   tips: [],
   visualGuides: [],
+  audioBooks: [],
   events: [],
   formTabs: [],
 };
@@ -172,6 +177,7 @@ export default function App() {
   const [activePracticeRef, setActivePracticeRef] = useState<string | null>(
     null
   );
+  const [activeBookId, setActiveBookId] = useState<string | null>(null);
   const [editingRoute, setEditingRoute] = useState<BurmeseEditingRoute>({
     lineage: null,
     sayadaw: null,
@@ -337,7 +343,9 @@ export default function App() {
     playlistIndex,
     playMode,
     isAudioPlaying,
-    setIsAudioPlaying,
+    bookScope,
+    isScopeEnded,
+    handlePlayingChange,
     toggleNonce,
     seekRequest,
     setSeekRequest,
@@ -346,6 +354,8 @@ export default function App() {
     handleTogglePlayback,
     handlePlayAudio,
     handlePlayPlaylistQueue,
+    handlePlayBook,
+    handleTrackEnded,
     handlePlayPlaylistStep,
   } = usePlaybackQueue({
     dict,
@@ -358,6 +368,20 @@ export default function App() {
     () => [...allDiscourses, ...allPracticeGuides],
     [allDiscourses, allPracticeGuides]
   );
+
+  const audioBooks = useMemo(
+    () =>
+      resolveAudioBooks(
+        archive.audioBooks,
+        allDiscourses,
+        archive.discourseMeta
+      ),
+    [allDiscourses, archive.audioBooks, archive.discourseMeta]
+  );
+  const activeBook =
+    activePage === "books"
+      ? audioBooks.find((b) => b.id === activeBookId)
+      : undefined;
 
   const favoriteIdSet = useMemo(
     () => new Set(Object.keys(meditatorLibrary.favorites)),
@@ -455,6 +479,7 @@ export default function App() {
 
       const validSections: PublicSectionId[] = [
         "discourses",
+        "books",
         "lineage",
         "tips",
         "favorites",
@@ -512,6 +537,13 @@ export default function App() {
           setViewMode("practice-reader");
           return;
         }
+      }
+      if (relPath === "books" || relPath.startsWith("books/")) {
+        setActiveTeacherSlug(null);
+        setActiveBookId(relPath.slice("books/".length) || null);
+        setActivePage("books");
+        setViewMode("public");
+        return;
       }
       if (relPath === "practice") {
         setActiveTeacherSlug(null);
@@ -838,6 +870,11 @@ export default function App() {
 
     const sectionTitleMap: Record<PublicSectionId, string> = {
       discourses: `${dict.navDiscourses} — ${dict.brand}`,
+      books: `${
+        activeBook
+          ? pickLocalizedText(activeBook.title, locale)
+          : BOOKS_COPY[locale].title
+      } — ${dict.brand}`,
       lineage: `${dict.navLineage} — ${dict.brand}`,
       tips: `${dict.navTips} — ${dict.brand}`,
       favorites: `${dict.navMyLibrary} — ${dict.brand}`,
@@ -871,7 +908,10 @@ export default function App() {
           ? `${dict.navDiscourses} — ${selectedSayadawFilter}${
               selectedLineageFilter !== "all" ? ` (${selectedLineageFilter})` : ""
             } · ${dict.brand}`
-          : dict.pageDescription;
+          : activePage === "books"
+            ? pickLocalizedText(activeBook?.description, locale) ||
+              BOOKS_COPY[locale].subtitle
+            : dict.pageDescription;
 
     updatePageSeo({
       locale,
@@ -890,6 +930,7 @@ export default function App() {
         activePage === "favorites",
     });
   }, [
+    activeBook,
     activePage,
     activeReaderRecord,
     dict.brand,
@@ -965,6 +1006,7 @@ export default function App() {
     setEventsSayadawIdFilter("all");
     setFormsLineageIdFilter("all");
     setFormsSayadawIdFilter("all");
+    setActiveBookId(null);
     if (section === "events" || section === "forms") {
       setActiveUtilityTab(section);
       setActivePage("utilities");
@@ -973,6 +1015,16 @@ export default function App() {
       setActivePage(section);
       window.history.pushState(null, "", resolvePublicUrl(`/${section}`));
     }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
+  const handleOpenBook = useCallback((bookId: string | null) => {
+    setActiveBookId(bookId);
+    window.history.pushState(
+      null,
+      "",
+      resolvePublicUrl(bookId ? `/books/${bookId}` : "/books")
+    );
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
@@ -1037,7 +1089,7 @@ export default function App() {
   const handleOpenDiscourse = useCallback((discourse: DiscourseRecord) => {
     if (viewMode === "public") {
       setListReturnUrl(
-        activePage === "discourses"
+        activePage === "discourses" || activePage === "books"
           ? `${window.location.pathname}${window.location.search}`
           : null
       );
@@ -1248,6 +1300,37 @@ export default function App() {
         ? dict.navEvents
         : undefined;
 
+  const booksCopy = BOOKS_COPY[locale];
+  const labelChapter = (chapterId: string | undefined) => {
+    const chapter = bookScope?.book.chapters.find((c) => c.id === chapterId);
+    return chapter ? chapterLabel(booksCopy, chapter, locale) : "";
+  };
+  const bookTitle = pickLocalizedText(bookScope?.book.title, locale);
+  // Follows the talk, so "whole book" shows which chapter is being heard.
+  const scopeLabel =
+    bookScope &&
+    (bookScope.book.chapters.length > 1
+      ? labelChapter(
+          bookScope.book.chapters.find((c) =>
+            c.records.some((r) => r.id === activeTrack?.discourseId)
+          )?.id
+        )
+      : bookTitle);
+  const nextChapter = bookScope && getNextChapter(bookScope);
+  const endNotice =
+    bookScope && isScopeEnded
+      ? {
+          text: bookScope.chapterId && bookScope.book.chapters.length > 1
+            ? booksCopy.chapterEnded(labelChapter(bookScope.chapterId))
+            : booksCopy.bookEnded(bookTitle),
+          ...(nextChapter && {
+            actionLabel: booksCopy.playNextChapter(labelChapter(nextChapter.id)),
+            onAction: () =>
+              handlePlayBook({ ...bookScope, chapterId: nextChapter.id }),
+          }),
+        }
+      : null;
+
   return (
     <div
       lang={locale}
@@ -1261,6 +1344,7 @@ export default function App() {
           activeSection={topBarActiveSection}
           favoritesCount={totalSavedLibraryCount}
           utilitiesLabel={utilitiesNavLabel}
+          booksLabel={audioBooks.length > 0 ? booksCopy.nav : undefined}
           adminSession={adminSession}
           hasPendingAdminChanges={hasPendingAdminChanges}
           onChangeLocale={handleChangeLocale}
@@ -1530,6 +1614,23 @@ export default function App() {
             pageSize={10}
             isStandalonePage
           />
+        ) : activePage === "books" ? (
+          <BooksSection
+            dict={dict}
+            locale={locale}
+            books={audioBooks}
+            sayadaws={archive.sayadaws}
+            activeBookId={activeBookId}
+            transcriptCache={transcriptCache}
+            activeAudioId={activeTrack?.id ?? null}
+            isAudioPlaying={isAudioPlaying}
+            bookScope={bookScope}
+            isScopeEnded={isScopeEnded}
+            onOpenBook={handleOpenBook}
+            onOpenDiscourse={handleOpenDiscourse}
+            onPlayBook={handlePlayBook}
+            onTogglePlayback={handleTogglePlayback}
+          />
         ) : activePage === "lineage" ? (
           <LineageSection
             dict={dict}
@@ -1695,7 +1796,7 @@ export default function App() {
         track={activeTrack}
         seekRequest={seekRequest}
         toggleNonce={toggleNonce}
-        onPlayingChange={setIsAudioPlaying}
+        onPlayingChange={handlePlayingChange}
         onClose={handleCloseDock}
         playlistPosition={
           playlistQueue.length > 1 && playlistIndex >= 0
@@ -1713,11 +1814,9 @@ export default function App() {
         onPrevTrack={() => handlePlayPlaylistStep(-1, playMode === "loop")}
         onNextTrack={() => handlePlayPlaylistStep(1, playMode === "loop")}
         onCyclePlayMode={handleCyclePlayMode}
-        onTrackEnded={() => {
-          if (playMode !== "stop") {
-            handlePlayPlaylistStep(1, playMode === "loop");
-          }
-        }}
+        onTrackEnded={handleTrackEnded}
+        scopeLabel={scopeLabel}
+        endNotice={endNotice}
         onOpenTrackDiscourse={() => {
           const target = allRecords.find(
             (r) => r.id === activeTrack?.discourseId

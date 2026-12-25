@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { DiscourseMetadataOverride } from "../src/types/archive";
+import { findAudioBookProblems } from "../src/shared/audioBookAudit";
 import {
   buildCatalogFromEntries,
   mergeDiscourseWithMeta,
@@ -455,17 +457,23 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
   }
   const archive = JSON.parse(fs.readFileSync(archivePath, "utf8")) as {
     lineages?: Array<{ coverImage?: string }>;
-    sayadaws?: Array<{ portraitImage?: string }>;
+    sayadaws?: Array<{ id: string; name: string; portraitImage?: string }>;
     visualGuides?: Array<{ panels?: Array<{ imageUrl?: string }> }>;
-    discourseMeta?: Record<
-      string,
-      { number?: string; externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }
-    >;
+    audioBooks?: unknown;
+    discourseMeta?: Record<string, DiscourseMetadataOverride>;
     practiceMeta?: Record<
       string,
       { number?: string; externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }
     >;
   };
+
+  for (const problem of findAudioBookProblems({
+    books: archive.audioBooks,
+    discourseMeta: archive.discourseMeta ?? {},
+    sayadaws: archive.sayadaws ?? [],
+  })) {
+    recordError(problem);
+  }
 
   for (const file of discourseBurmFiles) {
     const baseName = path.basename(file);

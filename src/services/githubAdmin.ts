@@ -269,6 +269,7 @@ export async function fetchArchiveStoreFromGitHub(params: {
     practiceMeta: parsed.practiceMeta ?? {},
     tips: Array.isArray(parsed.tips) ? parsed.tips : [],
     visualGuides: Array.isArray(parsed.visualGuides) ? parsed.visualGuides : [],
+    audioBooks: Array.isArray(parsed.audioBooks) ? parsed.audioBooks : [],
     events: Array.isArray(parsed.events) ? parsed.events : [],
     formTabs: Array.isArray(parsed.formTabs) ? parsed.formTabs : [],
   };

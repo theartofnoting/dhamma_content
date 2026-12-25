@@ -70,6 +70,10 @@ interface AudioDockProps {
   onCyclePlayMode: () => void;
   onTrackEnded?: () => void;
   onOpenTrackDiscourse?: () => void;
+  /** Chapter or book being heard, shown beside the track position. */
+  scopeLabel?: string | null;
+  /** Shown once a chapter or book has been heard to its end. */
+  endNotice?: { text: string; actionLabel?: string; onAction?: () => void } | null;
 }
 
 const POSITION_SAVE_INTERVAL_MS = 5000;
@@ -92,6 +96,8 @@ export function AudioDock({
   onCyclePlayMode,
   onTrackEnded,
   onOpenTrackDiscourse,
+  scopeLabel = null,
+  endNotice = null,
 }: AudioDockProps) {
   const retryLabel = dict.retry;
   const openExternalLabel = dict.audioOpenOnDrive;
@@ -616,6 +622,27 @@ export function AudioDock({
         </div>
       )}
 
+      {endNotice && (
+        <div
+          role="status"
+          className="border-b border-[var(--border-subtle)] bg-[var(--accent-soft)] px-4 py-1.5 text-xs text-[var(--text-primary)]"
+        >
+          <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-4 gap-y-1 sm:px-4">
+            <span className="font-medium">{endNotice.text}</span>
+            {endNotice.actionLabel && (
+              <button
+                type="button"
+                onClick={endNotice.onAction}
+                className="inline-flex min-h-[36px] items-center gap-1.5 font-semibold text-[var(--accent)] underline underline-offset-4 hover:opacity-80"
+              >
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{endNotice.actionLabel}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-2 sm:flex sm:justify-between sm:gap-4 sm:px-8 sm:py-2.5">
         {/* Track Info */}
         <div className="min-w-0 sm:max-w-[320px] sm:flex-1">
@@ -635,6 +662,7 @@ export function AudioDock({
           )}
           <p className="truncate text-[11px] text-[var(--text-muted)]">
             {track.languageLabel}
+            {scopeLabel && ` · ${scopeLabel}`}
             {playlistPosition && playlistPosition.total > 1 && (
               <span className="font-mono tabular-nums text-[var(--accent)]">
                 {" "}

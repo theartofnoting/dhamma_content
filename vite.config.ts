@@ -24,6 +24,8 @@ import {
   resolveCanonicalSiteBase,
   type StaticSeoRouteSpec,
 } from './src/shared/seoBuild';
+import { resolveAudioBooks } from './src/utils/audioBooks';
+import type { AudioBook } from './src/types/archive';
 import {
   buildBurmeseEditingPath,
   buildEditingHierarchy,
@@ -139,6 +141,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         name: string;
         bio?: { vi?: string; en?: string; my?: string };
       }> = [];
+      let archiveBooks: AudioBook[] = [];
       const archivePath = path.join(publicDir, 'content', 'archive.json');
       if (fs.existsSync(archivePath)) {
         try {
@@ -152,16 +155,19 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
               name: string;
               bio?: { vi?: string; en?: string; my?: string };
             }>;
+            audioBooks?: AudioBook[];
           };
           discourseMetaMap = parsed.discourseMeta ?? {};
           practiceMetaMap = parsed.practiceMeta ?? {};
           archiveLineages = parsed.lineages ?? [];
           archiveSayadaws = parsed.sayadaws ?? [];
+          archiveBooks = parsed.audioBooks ?? [];
         } catch {
           discourseMetaMap = {};
           practiceMetaMap = {};
           archiveLineages = [];
           archiveSayadaws = [];
+          archiveBooks = [];
         }
       }
 
@@ -385,6 +391,9 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         '<nav aria-label="Primary">',
         '  <a href="/">Trang chủ</a> | ',
         '  <a href="/discourses">Pháp thoại</a> | ',
+        ...(archiveBooks.length > 0
+          ? ['  <a href="/books">Sách nghe</a> | ']
+          : []),
         '  <a href="/lineage">Dòng thiền</a> | ',
         '  <a href="/tips">Sổ tay thực hành</a> | ',
         '  <a href="/favorites">Của tôi</a>',
@@ -479,6 +488,77 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             inLanguage: ['vi', 'en', 'my'],
           },
         });
+      }
+
+      // `/books` and `/books/<id>`: talks grouped into chapters (ADR-022)
+      const bookRoutes: StaticSeoRouteSpec[] = [];
+      const addBookRoute = (
+        routePath: string,
+        name: string,
+        description: string,
+        bodyHtml: string
+      ) =>
+        bookRoutes.push({
+          path: routePath,
+          title: `${name} — Vipassana Bhavana`,
+          description,
+          keywords: [...BASE_SEO_KEYWORDS, 'Sách nghe', name],
+          priority: '0.8',
+          changefreq: 'weekly',
+          robots: 'index, follow',
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>${escapeHtml(name)}</h1><p>${escapeHtml(description)}</p>${bodyHtml}</main>`,
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: `${name} — Vipassana Bhavana`,
+            description,
+            url: buildCanonicalUrl(siteBase, routePath),
+            inLanguage: ['vi', 'en', 'my'],
+          },
+        });
+      const resolvedBooks = resolveAudioBooks(
+        archiveBooks,
+        materializedDiscourses,
+        discourseMetaMap
+      );
+      const viText = (text?: { vi?: string; en?: string }) =>
+        text?.vi || text?.en || '';
+      if (resolvedBooks.length > 0) {
+        addBookRoute(
+          '/books',
+          'Sách nghe',
+          'Các bài pháp thoại gom theo sách và chương để nghe liền mạch.',
+          listHtml(
+            resolvedBooks.map((b) => ({
+              path: `/books/${b.id}`,
+              title: viText(b.title),
+            }))
+          )
+        );
+      }
+      const linkByPath = new Map(discourseLinks.map((l) => [l.path, l]));
+      for (const book of resolvedBooks) {
+        addBookRoute(
+          `/books/${book.id}`,
+          viText(book.title),
+          viText(book.description) || `Nghe trọn ${viText(book.title)}.`,
+          book.chapters
+            .map(
+              (c) =>
+                `<h2>${escapeHtml(
+                  [viText(c.label), viText(c.title)].filter(Boolean).join(' · ')
+                )}</h2><ul>${c.talks
+                  .map(({ title, record }) => {
+                    const link =
+                      record && linkByPath.get(`/discourse/${record.urlSlug}`);
+                    return link
+                      ? `<li><a href="${escapeHtml(link.path)}">${escapeHtml(link.title)}</a></li>`
+                      : `<li>${escapeHtml(viText(title))}</li>`;
+                  })
+                  .join('')}</ul>`
+            )
+            .join('')
+        );
       }
 
       const sectionRoutes: StaticSeoRouteSpec[] = [
@@ -731,7 +811,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         })(),
       ];
 
-      const allRoutes = [...sectionRoutes, ...teacherRoutes, ...itemRoutes];
+      const allRoutes = [...sectionRoutes, ...bookRoutes, ...teacherRoutes, ...itemRoutes];
       const today = new Date().toISOString().slice(0, 10);
 
       // 3. Emit real static HTTP-200 HTML pages for every route

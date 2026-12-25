@@ -120,6 +120,26 @@ export interface GoogleFormTab {
   heightPx: number;
 }
 
+/**
+ * One chapter of a listening book: an ordered list of discourse ids.
+ * `label` (e.g. "Lời tựa") replaces "Chapter N" for parts the source does not number.
+ */
+export interface AudioBookChapter {
+  id: string;
+  label?: LocalizedText;
+  title: LocalizedText;
+  recordIds: string[];
+}
+
+/** Talks grouped into chapters for continuous listening (`/books/<id>`). */
+export interface AudioBook {
+  id: string;
+  title: LocalizedText;
+  description?: LocalizedText;
+  sayadawId?: string;
+  chapters: AudioBookChapter[];
+}
+
 export interface ArchiveStoreData {
   version: number;
   updatedAt: string;
@@ -129,12 +149,14 @@ export interface ArchiveStoreData {
   practiceMeta?: Record<string, DiscourseMetadataOverride>;
   tips: PracticeTip[];
   visualGuides?: VisualGuide[];
+  audioBooks?: AudioBook[];
   events: ActivityEvent[];
   formTabs: GoogleFormTab[];
 }
 
 export type PublicSectionId =
   | "discourses"
+  | "books"
   | "lineage"
   | "tips"
   | "favorites"
