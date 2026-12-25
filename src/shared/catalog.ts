@@ -1,5 +1,7 @@
+import type { FileBook } from "./fileBooks";
+
 export type LanguageKey = "burm" | "eng" | "viet";
-export type ContentCollection = "discourses" | "practice";
+export type ContentCollection = "discourses" | "practice" | "books";
 
 export const UNKNOWN_SAYADAW_KEY = "Unknown";
 
@@ -20,7 +22,7 @@ export interface AudioAssetRef {
 
 export interface DiscourseRecord {
   id: string; // canonical key: "<lineage>::<sayadaw>::<numberOrSlug>" (prefixed with "practice::" for practice guides)
-  collection: ContentCollection; // "discourses" (assets/discourses/**) or "practice" (assets/practice/**)
+  collection: ContentCollection; // top folder under assets/; "books" records come from fileBooks.ts
   urlSlug: string; // clean short URL slug: "<lineage-slug>/<number-or-title-slug>", e.g. "aung-thu-kha/3-001"
   lineage: string;
   sayadaw: string; // teacher name or "Unknown"
@@ -48,6 +50,8 @@ export interface CatalogResponse {
   source: "local" | "github" | "merged";
   repo: string;
   teachers: TeacherCatalog[];
+  /** Books kept as files under assets/books/ (ADR-023). */
+  books?: FileBook[];
 }
 
 export interface RawAssetEntry {
@@ -580,10 +584,11 @@ export function buildCatalogFromEntries(
     const segments = afterAssets.split("/").filter(Boolean);
     if (segments.length < 2) continue;
 
-    // Ignore editorial images & uploaded static photo folders (e.g. aistudio)
+    // Ignore editorial images & uploaded static photo folders (e.g. aistudio).
+    // Books have their own naming rules and scanner (fileBooks.ts).
     const topFolder = segments[0];
     const topFolderLower = topFolder.toLowerCase();
-    if (topFolderLower === "images" || topFolderLower === "aistudio") continue;
+    if (["images", "aistudio", "books"].includes(topFolderLower)) continue;
 
     const filename = segments[segments.length - 1];
     if (

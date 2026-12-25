@@ -46,7 +46,7 @@ function parseHttpUrl(raw: string): URL | null {
 /** Same file, whatever the protocol or #fragment. */
 const urlKey = (url: URL): string => `${url.host}${url.pathname}${url.search}`;
 
-function isGoogleDriveUrl(raw: string, url: URL): boolean {
+export function isGoogleDriveUrl(raw: string, url: URL): boolean {
   return (
     /^(drive|docs)\.google\.com$|^drive\.usercontent\.google\.com$/i.test(url.hostname) ||
     extractGoogleDriveFileId(raw) !== null

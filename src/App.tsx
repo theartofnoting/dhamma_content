@@ -12,6 +12,7 @@ import {
   fetchArchiveStore,
   fetchCatalog,
   fetchDiscourseTranscripts,
+  fetchSingleText,
   resolvePublicUrl,
 } from "./services/catalogClient";
 import { resetGitHubAdminCaches } from "./services/githubAdmin";
@@ -20,6 +21,7 @@ import {
   findDiscourseByUrlParam,
   materializeDiscoursesWithMeta,
   resolveTeacherBySlug,
+  type TextAssetRef,
 } from "./shared/catalog";
 import {
   buildBurmeseEditingPath,
@@ -68,7 +70,7 @@ import {
   REDISTRIBUTION_POLICY_COPY,
   RedistributionPolicySection,
 } from "./components/RedistributionPolicySection";
-import { BooksSection } from "./components/BooksSection";
+import { BooksSection, findBookRecord } from "./components/BooksSection";
 import { BOOKS_COPY, chapterLabel } from "./data/booksCopy";
 import { getNextChapter, resolveAudioBooks } from "./utils/audioBooks";
 import { Footer } from "./components/Footer";
@@ -177,7 +179,7 @@ export default function App() {
   const [activePracticeRef, setActivePracticeRef] = useState<string | null>(
     null
   );
-  const [activeBookId, setActiveBookId] = useState<string | null>(null);
+  const [activeBookPath, setActiveBookPath] = useState<string | null>(null);
   const [editingRoute, setEditingRoute] = useState<BurmeseEditingRoute>({
     lineage: null,
     sayadaw: null,
@@ -369,19 +371,35 @@ export default function App() {
     [allDiscourses, allPracticeGuides]
   );
 
+  // Kept apart from `allRecords`, so book tracks never enter the talks list, its search or its queue.
+  const bookRecords = useMemo<DiscourseRecord[]>(
+    () => (catalog?.books ?? []).flatMap((b) => b.records),
+    [catalog]
+  );
+
   const audioBooks = useMemo(
     () =>
       resolveAudioBooks(
-        archive.audioBooks,
-        allDiscourses,
+        [
+          ...(archive.audioBooks ?? []),
+          ...(catalog?.books ?? []).map((b) => b.book),
+        ],
+        [...allDiscourses, ...bookRecords],
         archive.discourseMeta
       ),
-    [allDiscourses, archive.audioBooks, archive.discourseMeta]
+    [
+      allDiscourses,
+      archive.audioBooks,
+      archive.discourseMeta,
+      bookRecords,
+      catalog,
+    ]
   );
   const activeBook =
     activePage === "books"
-      ? audioBooks.find((b) => b.id === activeBookId)
+      ? audioBooks.find((b) => b.id === activeBookPath?.split("/")[0])
       : undefined;
+  const activeBookRecord = findBookRecord(activeBook, activeBookPath ?? "");
 
   const favoriteIdSet = useMemo(
     () => new Set(Object.keys(meditatorLibrary.favorites)),
@@ -540,7 +558,7 @@ export default function App() {
       }
       if (relPath === "books" || relPath.startsWith("books/")) {
         setActiveTeacherSlug(null);
-        setActiveBookId(relPath.slice("books/".length) || null);
+        setActiveBookPath(relPath.slice("books/".length) || null);
         setActivePage("books");
         setViewMode("public");
         return;
@@ -872,7 +890,14 @@ export default function App() {
       discourses: `${dict.navDiscourses} — ${dict.brand}`,
       books: `${
         activeBook
-          ? pickLocalizedText(activeBook.title, locale)
+          ? [
+              activeBookRecord &&
+                getDiscourseDisplayTitle(activeBookRecord, undefined, locale)
+                  .primary,
+              pickLocalizedText(activeBook.title, locale),
+            ]
+              .filter(Boolean)
+              .join(" — ")
           : BOOKS_COPY[locale].title
       } — ${dict.brand}`,
       lineage: `${dict.navLineage} — ${dict.brand}`,
@@ -931,6 +956,7 @@ export default function App() {
     });
   }, [
     activeBook,
+    activeBookRecord,
     activePage,
     activeReaderRecord,
     dict.brand,
@@ -1006,7 +1032,7 @@ export default function App() {
     setEventsSayadawIdFilter("all");
     setFormsLineageIdFilter("all");
     setFormsSayadawIdFilter("all");
-    setActiveBookId(null);
+    setActiveBookPath(null);
     if (section === "events" || section === "forms") {
       setActiveUtilityTab(section);
       setActivePage("utilities");
@@ -1018,12 +1044,14 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
-  const handleOpenBook = useCallback((bookId: string | null) => {
-    setActiveBookId(bookId);
+  const handleOpenBook = useCallback((bookPath: string | null) => {
+    setActiveBookPath(bookPath);
+    setActivePage("books");
+    setViewMode("public");
     window.history.pushState(
       null,
       "",
-      resolvePublicUrl(bookId ? `/books/${bookId}` : "/books")
+      resolvePublicUrl(bookPath ? `/books/${bookPath}` : "/books")
     );
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
@@ -1190,13 +1218,15 @@ export default function App() {
 
   const handleOpenSavedRecord = useCallback(
     (record: DiscourseRecord) => {
-      if (record.collection === "practice") {
+      if (record.collection === "books") {
+        handleOpenBook(record.urlSlug);
+      } else if (record.collection === "practice") {
         handleOpenPractice(record);
       } else {
         handleOpenDiscourse(record);
       }
     },
-    [handleOpenDiscourse, handleOpenPractice]
+    [handleOpenBook, handleOpenDiscourse, handleOpenPractice]
   );
 
   // DECISION (ADR-021): transcript times were taken from the Burmese recording, and the Vietnamese and
@@ -1218,11 +1248,47 @@ export default function App() {
     if (!last) return null;
     const splitAt = last.trackId.lastIndexOf(":");
     const lang = last.trackId.slice(splitAt + 1) as LanguageKey;
-    const record = allRecords.find((r) => r.id === last.trackId.slice(0, splitAt));
+    const record = [...allRecords, ...bookRecords].find(
+      (r) => r.id === last.trackId.slice(0, splitAt)
+    );
     return record?.audioFiles[lang]
       ? { record, lang, seconds: last.seconds, duration: last.duration }
       : null;
-  }, [activePage, activeTrack, allRecords]);
+  }, [activePage, activeTrack, allRecords, bookRecords]);
+
+  // A book track goes on within its own chapter, not through a teacher's talks.
+  const handleContinueListening = () => {
+    if (!continueItem) return;
+    const { record, lang } = continueItem;
+    const book =
+      record.collection === "books" &&
+      audioBooks.find((b) => b.id === record.urlSlug.split("/")[0]);
+    const chapter =
+      book &&
+      book.chapters.find((c) => c.records.some((r) => r.id === record.id));
+    if (book && chapter) {
+      handlePlayBook({ book, chapterId: chapter.id, lang }, record.id);
+    } else {
+      handlePlayAudio(record, lang);
+    }
+  };
+
+  const loadBookText = useCallback(
+    (ref: TextAssetRef) =>
+      fetchSingleText(
+        ref,
+        repoTarget,
+        adminSession.isAuthenticated && adminSession.authMode === "github"
+          ? adminSession.token
+          : undefined
+      ),
+    [
+      adminSession.authMode,
+      adminSession.isAuthenticated,
+      adminSession.token,
+      repoTarget,
+    ]
+  );
 
   const searchableRecords = useMemo(
     () => allDiscourses.filter((d) => Object.keys(d.textFiles).length > 0),
@@ -1576,10 +1642,7 @@ export default function App() {
                 duration: continueItem.duration,
               }
             }
-            onContinueListening={() => {
-              if (!continueItem) return;
-              handlePlayAudio(continueItem.record, continueItem.lang);
-            }}
+            onContinueListening={handleContinueListening}
             onNavigateSection={handleNavigateSection}
           />
         ) : activePage === "discourses" ? (
@@ -1620,14 +1683,15 @@ export default function App() {
             locale={locale}
             books={audioBooks}
             sayadaws={archive.sayadaws}
-            activeBookId={activeBookId}
+            activeBookPath={activeBookPath}
+            onLoadText={loadBookText}
             transcriptCache={transcriptCache}
             activeAudioId={activeTrack?.id ?? null}
             isAudioPlaying={isAudioPlaying}
             bookScope={bookScope}
             isScopeEnded={isScopeEnded}
             onOpenBook={handleOpenBook}
-            onOpenDiscourse={handleOpenDiscourse}
+            onOpenDiscourse={handleOpenSavedRecord}
             onPlayBook={handlePlayBook}
             onTogglePlayback={handleTogglePlayback}
           />
@@ -1818,7 +1882,7 @@ export default function App() {
         scopeLabel={scopeLabel}
         endNotice={endNotice}
         onOpenTrackDiscourse={() => {
-          const target = allRecords.find(
+          const target = [...allRecords, ...bookRecords].find(
             (r) => r.id === activeTrack?.discourseId
           );
           if (target) handleOpenSavedRecord(target);

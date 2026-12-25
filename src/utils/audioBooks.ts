@@ -1,6 +1,7 @@
 import type { DiscourseRecord, LanguageKey } from "../shared/catalog";
 import type {
   AudioBook,
+  BookAttribution,
   DiscourseMetadataOverride,
   LocalizedText,
 } from "../types/archive";
@@ -32,6 +33,7 @@ export interface ResolvedBook {
   title: LocalizedText;
   description?: LocalizedText;
   sayadawId?: string;
+  attribution?: BookAttribution;
   chapters: ResolvedChapter[];
 }
 
@@ -42,7 +44,7 @@ export interface BookScope {
   lang: LanguageKey;
 }
 
-const LANG_ORDER: LanguageKey[] = ["viet", "eng", "burm"];
+export const LANG_ORDER: LanguageKey[] = ["viet", "eng", "burm"];
 
 /**
  * Joins books with the loaded talks. DECISION (ADR-022): nothing listed in the source is dropped.
@@ -64,7 +66,7 @@ export function resolveAudioBooks(
           const meta = discourseMeta[id];
           const number =
             record?.number ?? meta?.number ?? id.split("::").at(-1) ?? "";
-          const title = meta?.title ?? {};
+          const title = meta?.title ?? record?.customTitle ?? {};
           return {
             id,
             number,

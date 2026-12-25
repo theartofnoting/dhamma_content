@@ -12,6 +12,8 @@ import {
   type CatalogResponse,
   type RawAssetEntry,
 } from "./src/shared/catalog.ts";
+import { scanFileBooksOnDisk } from "./src/server/fileBooks.ts";
+import type { ArchiveStoreData } from "./src/types/archive.ts";
 import { validateSafeAssetRelativePath } from "./src/shared/validation.ts";
 import {
   DEFAULT_GEMINI_VOICE,
@@ -216,10 +218,24 @@ async function getDiscoveredCatalog(
     forceRefresh
   );
 
-  return buildCatalogFromEntries(
-    [...localEntries, ...githubEntries],
-    `${DEFAULT_GITHUB_OWNER}/${DEFAULT_GITHUB_REPO}`
-  );
+  let archive: Partial<ArchiveStoreData> = {};
+  try {
+    archive = JSON.parse(
+      fs.readFileSync(path.resolve(PUBLIC_DIR, "content", "archive.json"), "utf8")
+    ) as Partial<ArchiveStoreData>;
+  } catch {
+    // Books only lose their cross-checks with archive.json.
+  }
+  const { books, problems } = scanFileBooksOnDisk(PUBLIC_DIR, archive);
+  for (const problem of problems) console.warn(`Book left out: ${problem}`);
+
+  return {
+    ...buildCatalogFromEntries(
+      [...localEntries, ...githubEntries],
+      `${DEFAULT_GITHUB_OWNER}/${DEFAULT_GITHUB_REPO}`
+    ),
+    books,
+  };
 }
 
 async function createServer() {
