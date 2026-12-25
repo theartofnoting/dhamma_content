@@ -273,7 +273,7 @@ Follow these 7 rules on every PR or AI-assisted change:
 
 ### ADR-024: Discourses Found by Need, with Listening That Goes On
 - **Date:** 2026-12-25
-- **Context:** The discourses page listed ten tall rows a page, each with up to four buttons. No talk had a usable topic, 39 talks are titled only by date, and listening stopped at the end of the current list.
+- **Context:** The discourses page listed ten tall rows a page, each with up to four buttons. No talk had a usable topic, many talks are titled only by date, and listening stopped at the end of the current list.
 - **Decision:**
   1. **Topics are data.** `discourseMeta[].topics` holds ids from `src/shared/topicIds.ts`, main topic first; `summary.vi` says in one sentence what the talk is about. Labels, in the visitor's own words ("Ngồi lâu bị đau"), are in `src/data/listeningTopics.ts`.
   2. **One play button per talk**, in the site language or the closest one, tagged when it differs. The language filter picks another. Teacher, lineage, language and order filters stay visible.
@@ -281,7 +281,7 @@ Follow these 7 rules on every PR or AI-assisted change:
   4. **Autoplay** queues the whole filtered list, not one page. The list turns its page with the talk. At the end of a list, listening goes on with other talks in the same language. Books still stop at the end of their scope (ADR-022). The saved "stop" and "repeat" modes still win.
   5. Talks heard to the end are remembered on the device only (`vb_heard_talks_v1`).
   6. `topic` joined the list address (`src/utils/listRoute.ts`). Practice guides keep their own list (`PracticeGuideList.tsx`).
-- **Consequences:** Topics and summaries were drafted by AI, offline, from the transcripts and need the maintainer's review; six talks with unclear transcripts have no summary, and one has no transcript, so its topics come from its title. Admin keeps both fields when it saves but has no form for them yet. A new talk without topics still shows in the full list, search and filters; the audit warns about it. English and Burmese summaries are not written.
+- **Consequences:** Topics and summaries were drafted by AI, offline, from the transcripts and need the maintainer's review; a few talks with unclear transcripts have no summary, and one has no transcript, so its topics come from its title. Admin keeps both fields when it saves but has no form for them yet. A new talk without topics still shows in the full list, search and filters; the audit warns about it. English and Burmese summaries are not written.
 
 ---
 

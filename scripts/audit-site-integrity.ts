@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import type {
   AudioBook,
@@ -10,6 +11,10 @@ import { findAudioBookProblems } from "../src/shared/audioBookAudit";
 import { scanFileBooksOnDisk } from "../src/server/fileBooks";
 import {
   buildCatalogFromEntries,
+  isDiscoursePublic,
+  isDiscourseMetaPublic,
+  expectedPublicAssetBlob,
+  isPublicDiscourseAsset,
   mergeDiscourseWithMeta,
   parseDatedTeacherAsset,
   type RawAssetEntry,
@@ -1055,8 +1060,50 @@ function checkStorageAndDist(assetsBytes: number, checkDist: boolean) {
   }
 }
 
+function checkPublicationGate(root: string) {
+  const archivePath = path.join(root, "content", "archive.json");
+  if (!fs.existsSync(archivePath)) {
+    recordError("Publication audit requires archive metadata");
+    return;
+  }
+  const archive = JSON.parse(fs.readFileSync(archivePath, "utf8"));
+  for (const map of [archive.discourseMeta ?? {}, archive.practiceMeta ?? {}]) {
+    for (const [id, meta] of Object.entries(map)) {
+      if (!isDiscourseMetaPublic(id, meta as DiscourseMetadataOverride)) {
+        recordError("Withheld metadata present in publishable archive: " + id);
+      }
+    }
+  }
+  const assets = path.join(root, "assets");
+  for (const file of walkFilesAndDirs(assets).files) {
+    const relative = "public/" + path.relative(root, file).split(path.sep).join("/");
+    if (!isPublicDiscourseAsset(relative)) {
+      recordError("Withheld raw asset present in publishable tree: " + relative);
+    }
+    const expectedBlob = expectedPublicAssetBlob(relative);
+    if (expectedBlob) {
+      const bytes = fs.readFileSync(file);
+      const actualBlob = createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex");
+      if (actualBlob !== expectedBlob) recordError("Reviewed release asset changed: " + relative);
+    }
+  }
+  const manifestPath = path.join(root, "assets-manifest.json");
+  if (fs.existsSync(manifestPath)) {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    for (const group of manifest.teachers ?? []) {
+      for (const record of group.discourses ?? []) {
+        if (!isDiscoursePublic(record.id, record.lineage)) {
+          recordError("Withheld record present in built catalog: " + record.id);
+        }
+      }
+    }
+  }
+}
+
 function main() {
   const checkDist = process.argv.includes("--check-dist");
+  checkPublicationGate(PUBLIC_DIR);
+  if (checkDist) checkPublicationGate(DIST_DIR);
   const assetsBytes = checkPathAndAssetHygiene();
   checkZeroGmailLeak();
   const { discourseBurmFiles, finalizedDiscourseBurmFiles, practiceBurmFiles } = checkTranscriptPurityAndAlignment();

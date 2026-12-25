@@ -1,4 +1,5 @@
 import type { ListeningTopicId } from "./topicIds";
+import publicationPolicy from "../data/discourse-publication.json";
 import type { FileBook } from "./fileBooks";
 
 export type LanguageKey = "burm" | "eng" | "viet";
@@ -148,6 +149,7 @@ export function findDiscourseByUrlParam(
   discourses: DiscourseRecord[],
   rawParam: string
 ): DiscourseRecord | null {
+  discourses = discourses.filter((record) => isDiscoursePublic(record.id, record.lineage));
   const trimmed = rawParam.trim().replace(/^\/+|\/+$/g, "");
   if (!trimmed) return null;
 
@@ -571,7 +573,7 @@ export function parseDatedTeacherAsset(
  * Supports legacy typed folders, moved typed folders under `discourses`, and
  * canonical Lineage+Sayadaw uploads.
  */
-export function buildCatalogFromEntries(
+function buildUnfilteredCatalogFromEntries(
   entries: RawAssetEntry[],
   repo: string
 ): CatalogResponse {
@@ -820,6 +822,100 @@ export function buildCatalogFromEntries(
   return { source, repo, teachers };
 }
 
+/** Explicit reviewed statuses are data, not filename/date exceptions. Existing
+ * records may be grandfathered, but that is NOT an assertion of audio review.
+ * Unknown or unrecognized statuses in a governed lineage are withheld. */
+export type PublicationStatus = "public_teaching" | "private_practice_report" | "needs_review" | "legacy_unreviewed";
+export interface DiscoursePublicationPolicy {
+  version: number;
+  governedLineages: readonly string[];
+  records: Readonly<Record<string, string>>;
+  approvedReleases?: Readonly<Record<string, {
+    assetBlobs: Readonly<Record<string, string>>;
+    externalAudioUrls: Partial<Record<LanguageKey, string>>;
+  }>>;
+}
+const POLICY: DiscoursePublicationPolicy = publicationPolicy;
+const lineageKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+function governedLineage(lineage: string, policy: DiscoursePublicationPolicy): boolean {
+  return policy.governedLineages.some((name) => lineageKey(name) === lineageKey(lineage));
+}
+export function isDiscoursePublic(
+  id: string,
+  lineage?: string,
+  policy: DiscoursePublicationPolicy = POLICY,
+): boolean {
+  const canonicalLineage = id.replace(/^practice::/, "").split("::")[0] ?? "";
+  if (governedLineage(lineage ?? "", policy) && !governedLineage(canonicalLineage, policy)) return false;
+  const status = Object.hasOwn(policy.records, id) ? policy.records[id] : undefined;
+  if (status === "public_teaching") return Boolean(policy.approvedReleases?.[id]);
+  if (status !== undefined) return status === "legacy_unreviewed";
+  return !governedLineage(canonicalLineage, policy) && !governedLineage(lineage ?? "", policy);
+}
+/** Protect raw static/API paths as well as parsed records. Invalid assets under
+ * a governed lineage are blocked, not merely omitted from the UI. */
+export function isPublicDiscourseAsset(
+  repoPath: string,
+  policy: DiscoursePublicationPolicy = POLICY,
+): boolean {
+  const clean = repoPath.replace(/^\/+/, "").replace(/^assets\//, "public/assets/");
+  if (!clean.startsWith("public/assets/")) return true;
+  const segments = clean.slice("public/assets/".length).split("/");
+  // Include legacy and canonical layouts; an unparseable file under a governed
+  // lineage must never become directly accessible via the static copy.
+  const governed = segments.slice(0, -1).some((part) => governedLineage(part, policy));
+  const records = buildUnfilteredCatalogFromEntries(
+    [{ path: clean, source: "local", url: "" }], "privacy/path-check",
+  ).teachers.flatMap((group) => group.discourses);
+  if (!governed && records.length === 0) return true;
+  if (records.length !== 1 || !isDiscoursePublic(records[0].id, records[0].lineage, policy)) return false;
+  const release = policy.approvedReleases?.[records[0].id];
+  if (policy.records[records[0].id] === "public_teaching") {
+    return Boolean(release && Object.hasOwn(release.assetBlobs, clean));
+  }
+  return true;
+}
+export function buildCatalogFromEntries(
+  entries: RawAssetEntry[], repo: string, policy: DiscoursePublicationPolicy = POLICY,
+): CatalogResponse {
+  const catalog = buildUnfilteredCatalogFromEntries(entries.filter((entry) =>
+    isPublicDiscourseAsset(entry.path, policy)), repo);
+  return {
+    ...catalog,
+    teachers: catalog.teachers.map((group) => ({
+      ...group,
+      discourses: group.discourses.filter((record) => isDiscoursePublic(record.id, record.lineage, policy)),
+    })).filter((group) => group.discourses.length > 0),
+  };
+}
+
+/** Remove all suppressed meta before exporting it, including audio-only entries. */
+export function isDiscourseMetaPublic(
+  id: string, meta: Pick<DiscourseMetaLike, "lineage" | "externalAudioUrls"> | undefined,
+  policy: DiscoursePublicationPolicy = POLICY,
+): boolean {
+  if (!isDiscoursePublic(id, meta?.lineage, policy)) return false;
+  if (policy.records[id] !== "public_teaching") return true;
+  const released = policy.approvedReleases?.[id]?.externalAudioUrls;
+  if (!meta || !released) return false;
+  const urls = meta.externalAudioUrls ?? {};
+  return Object.keys(urls).length === Object.keys(released).length &&
+    Object.entries(released).every(([lang, url]) => urls[lang as LanguageKey] === url);
+}
+export function publicDiscourseMeta<T extends Pick<DiscourseMetaLike, "lineage" | "externalAudioUrls">>(
+  meta: Record<string, T> | undefined,
+): Record<string, T> {
+  return Object.fromEntries(Object.entries(meta ?? {}).filter(([id, value]) =>
+    value && isDiscourseMetaPublic(id, value)));
+}
+export function expectedPublicAssetBlob(repoPath: string): string | undefined {
+  for (const [id, release] of Object.entries(POLICY.approvedReleases ?? {})) {
+    if (POLICY.records[id] === "public_teaching" && Object.hasOwn(release.assetBlobs, repoPath)) {
+      return release.assetBlobs[repoPath];
+    }
+  }
+}
+
 export interface DiscourseMetaLike {
   number?: string;
   slugTitle?: string;
@@ -953,12 +1049,13 @@ export function materializeDiscoursesWithMeta(
 
   for (const d of discovered) {
     seenIds.add(d.id);
+    if (!isDiscoursePublic(d.id, d.lineage) || !isDiscourseMetaPublic(d.id, metaMap?.[d.id])) continue;
     results.push(mergeDiscourseWithMeta(d, metaMap?.[d.id]));
   }
 
   if (metaMap) {
     for (const [id, meta] of Object.entries(metaMap)) {
-      if (!meta || seenIds.has(id)) continue;
+      if (!meta || seenIds.has(id) || !isDiscourseMetaPublic(id, meta)) continue;
       const isPracticeId = id.startsWith("practice::");
       if (collection === "practice" && !isPracticeId) continue;
       if (collection === "discourses" && isPracticeId) continue;
