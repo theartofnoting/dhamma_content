@@ -98,6 +98,7 @@ The maintainer has **zero budget for recurring AI API billing**. Every agent MUS
 12. **Discourses page (ADR-024):**
    - It serves two goals together: find a talk fast, and keep listening. Keep search, the teacher/lineage/language/order filters and "play all" in view at the top.
    - Every talk stays in the list and should have at least one topic id in `discourseMeta[].topics` (ids in `src/shared/topicIds.ts`, main topic first). `audit:site` warns when it is missing and fails on an unknown id. Set topics from the transcript, never from the title alone.
+   - Vietnamese and English texts, summaries and titles never carry claims that practice cures illness, or private matters of yogis. Leave the passage out and mark the place in square brackets, for example `[Lược phần nói về chữa bệnh]`. Never reword it into something the teacher did not say, and never change the Burmese source text for this.
    - Autoplay runs on across list pages, page changes and the end of a list, always in one language.
 
 ---

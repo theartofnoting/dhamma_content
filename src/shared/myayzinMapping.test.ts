@@ -58,7 +58,11 @@ test("Myay Zin original recording URLs, concise titles, and local drafts map 1-t
     assert.equal(id, `${lineage}::${expected.sayadaw}::${expected.number}`);
     assert.equal(record.number, expected.number);
     assert.equal(record.dateRaw, expected.dateRaw);
-    assert.deepEqual(record.transcriptLanguages, ["burm"]);
+    const languagesOnDisk = ["burm", "eng", "viet"].filter((lang) =>
+      fs.existsSync(path.join(textRoot, teacherFolder, `${stem}_${lang}.txt`))
+    );
+    assert.ok(languagesOnDisk.includes("burm"), id);
+    assert.deepEqual(record.transcriptLanguages, languagesOnDisk);
     assert.ok(record.title?.vi && record.title?.en && record.title?.my);
     assert.ok(!record.externalAudioUrls?.eng && !record.externalAudioUrls?.viet);
     assert.ok(!urls.has(input), `Duplicate recording URL ${input}`);

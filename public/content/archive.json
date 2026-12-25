@@ -2551,7 +2551,9 @@
         "burm": "https://archive.org/download/theartofnoting-myay-zin/22-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Pannadipa — 22/08/2026",
