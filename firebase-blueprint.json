@@ -61,10 +61,7 @@
       "properties": {
         "collection": {
           "type": "string",
-          "enum": [
-            "discourses",
-            "practice"
-          ],
+          "enum": ["discourses", "practice"],
           "description": "Source collection of the Burmese transcript."
         },
         "itemId": {
@@ -174,10 +171,7 @@
       "properties": {
         "collection": {
           "type": "string",
-          "enum": [
-            "discourses",
-            "practice"
-          ],
+          "enum": ["discourses", "practice"],
           "description": "Source collection of the Burmese transcript."
         },
         "itemId": {
@@ -247,11 +241,7 @@
         },
         "status": {
           "type": "string",
-          "enum": [
-            "pending",
-            "pr_created",
-            "rejected"
-          ],
+          "enum": ["pending", "pr_created", "rejected"],
           "description": "Review workflow status of this Burmese correction proposal."
         },
         "prUrl": {
@@ -305,97 +295,6 @@
         "createdAt",
         "updatedAt"
       ]
-    },
-    "BurmeseSuggestion": {
-      "title": "BurmeseSuggestion",
-      "description": "One proposed fix anchored to the source transcript (ADR-019). Contains no email address.",
-      "type": "object",
-      "properties": {
-        "segmentIndex": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "anchorTag": {
-          "type": "string"
-        },
-        "start": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "wrongText": {
-          "type": "string"
-        },
-        "rightText": {
-          "type": "string"
-        },
-        "contextBefore": {
-          "type": "string"
-        },
-        "contextAfter": {
-          "type": "string"
-        },
-        "comment": {
-          "type": "string"
-        },
-        "errorType": {
-          "type": "string"
-        },
-        "audioSeconds": {
-          "type": "number"
-        },
-        "authorUid": {
-          "type": "string"
-        },
-        "authorName": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "pending",
-            "accepted",
-            "rejected",
-            "withdrawn"
-          ]
-        },
-        "supporterUids": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "UIDs of yogis who agree. Cleared when the wording changes."
-        },
-        "resolvedById": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "segmentIndex",
-        "anchorTag",
-        "start",
-        "wrongText",
-        "rightText",
-        "contextBefore",
-        "contextAfter",
-        "comment",
-        "errorType",
-        "audioSeconds",
-        "authorUid",
-        "authorName",
-        "status",
-        "supporterUids",
-        "resolvedById",
-        "createdAt",
-        "updatedAt"
-      ]
     }
   },
   "firestore": {
@@ -410,13 +309,6 @@
     "/burmese_revisions/{revisionId}": {
       "schema": { "$ref": "#/entities/BurmeseRevision" },
       "description": "Optional queue of full-file Burmese transcript proposals for GitHub Pull Request archival."
-    },
-    "/burmese_editing_talks/{talkKey}": {
-      "description": "Activity marker per transcript: lastActivityAt and reviewedAt timestamps only."
-    },
-    "/burmese_editing_talks/{talkKey}/suggestions/{suggestionId}": {
-      "schema": { "$ref": "#/entities/BurmeseSuggestion" },
-      "description": "Yogi suggestions. Any verified account proposes; only the owner or an active proofreader decides."
     }
   }
 }

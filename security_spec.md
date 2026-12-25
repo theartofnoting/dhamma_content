@@ -23,10 +23,3 @@
 10. **Status shortcutting / shadow field**: Active proofreader creates a revision with `status: "pr_created"` or extra ghost field `isApproved: true`.
 11. **Patch content mutation**: Active proofreader attempts to rewrite `wrongText` or `rightText` on an existing `burmese_live_patches` document instead of toggling `active` and creating a fresh patch.
 12. **ID poisoning & fake timestamp**: Active proofreader uses document ID containing `/` or `..` or 200 chars, or passes a backdated client `createdAt` instead of `request.time`.
-
-## 3. Yogi Suggestions (`burmese_editing_talks/{talk}/suggestions`, ADR-019)
-1. **Open to propose, closed to decide**: any verified account may read, propose and agree; only the owner or an active proofreader may accept, reject or reopen.
-2. **Authors own their proposal while it is pending**: only the author edits or withdraws it, only while `pending`. Changing the wording must clear `supporterUids`.
-3. **One vote each**: agreement may only add or remove the caller's own UID, never on their own suggestion.
-4. **No PII**: no email field exists and display names containing `@` are refused.
-5. **Must be denied**: unauthenticated reads, creating with a status other than `pending`, writing under someone else's `authorUid`, a yogi accepting any suggestion, editing after a decision, setting `reviewedAt` as a non-reviewer, client-supplied timestamps.

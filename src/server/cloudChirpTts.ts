@@ -10,23 +10,28 @@ export const CHIRP_VOICES_ENDPOINT =
   "https://texttospeech.googleapis.com/v1/voices";
 
 /**
- * Default warm, expressive storytelling Chirp 3: HD voices.
- * - Charon: warm, grounded, calm narrator (matches the steady warmth of 1.005).
- * - Algieba: rich, smooth storytelling voice with gentle cadence.
+ * Default warm, calm Google Cloud WaveNet narrator voices:
+ * - Vietnamese: vi-VN-Wavenet-A (female, rate 0.90, pitch -2.5 semitones) + SSML IPA for Pāli R-words.
+ * - English: en-US-Wavenet-J (male, rate 0.92, pitch 0).
  */
 export const DEFAULT_CHIRP_VOICES: Record<ChirpTargetLang, string> = {
+  eng: "en-US-Wavenet-J",
+  viet: "vi-VN-Wavenet-A",
+};
+
+export const ALTERNATIVE_STORYTELLING_VOICES: Record<ChirpTargetLang, string> = {
   eng: "en-US-Chirp3-HD-Charon",
   viet: "vi-VN-Chirp3-HD-Charon",
 };
 
-export const ALTERNATIVE_STORYTELLING_VOICES: Record<ChirpTargetLang, string> = {
-  eng: "en-US-Chirp3-HD-Algieba",
-  viet: "vi-VN-Chirp3-HD-Algieba",
-};
-
 export const DEFAULT_SPEAKING_RATE: Record<ChirpTargetLang, number> = {
   eng: 0.92,
-  viet: 0.88,
+  viet: 0.9,
+};
+
+export const DEFAULT_PITCH: Record<ChirpTargetLang, number> = {
+  eng: 0,
+  viet: -2.5,
 };
 
 export const TARGET_SAMPLE_RATE = 24000;
@@ -1387,6 +1392,7 @@ export interface ChirpSynthesizeChunkOptions {
   lang: ChirpTargetLang;
   voiceName?: string;
   speakingRate?: number;
+  pitch?: number;
   pronunciations?: CustomPronunciationEntry[];
   ssml?: boolean;
   apiKey?: string;
@@ -1430,32 +1436,60 @@ export async function synthesizeChirpChunkWav(
       };
     }
 
+    const effectivePitch =
+      typeof opts.pitch === "number" && Number.isFinite(opts.pitch)
+        ? opts.pitch
+        : DEFAULT_PITCH[opts.lang];
+    const audioConfig: Record<string, unknown> = {
+      audioEncoding: "LINEAR16",
+      sampleRateHertz: TARGET_SAMPLE_RATE,
+      speakingRate,
+    };
+    if (effectivePitch !== 0 && isNeural2OrWavenetVoice(voiceName)) {
+      audioConfig.pitch = Math.max(-10, Math.min(10, effectivePitch));
+    }
+
     const body = {
       input,
       voice: {
         languageCode,
         name: voiceName,
       },
-      audioConfig: {
-        audioEncoding: "LINEAR16",
-        sampleRateHertz: TARGET_SAMPLE_RATE,
-        speakingRate,
-      },
+      audioConfig,
     };
 
-    return fetch(CHIRP_TTS_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(45000),
-    });
+    const MAX_FETCH_ATTEMPTS = 3;
+    let lastErr: unknown;
+    for (let attempt = 1; attempt <= MAX_FETCH_ATTEMPTS; attempt += 1) {
+      try {
+        const res = await fetch(CHIRP_TTS_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "x-goog-api-key": apiKey,
+          },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(45000),
+        });
+        if ((res.status === 429 || res.status >= 500) && attempt < MAX_FETCH_ATTEMPTS) {
+          await new Promise((r) => setTimeout(r, attempt * 2000));
+          continue;
+        }
+        return res;
+      } catch (err) {
+        lastErr = err;
+        if (attempt < MAX_FETCH_ATTEMPTS) {
+          await new Promise((r) => setTimeout(r, attempt * 2000));
+          continue;
+        }
+      }
+    }
+    throw lastErr instanceof Error ? lastErr : new Error("Cloud TTS request failed after retries.");
   };
 
   let usedCustomPronunciations =
     opts.lang === "eng" &&
+    !isNeural2OrWavenetVoice(voiceName) &&
     Boolean(opts.pronunciations && opts.pronunciations.length > 0);
   let customPronunciationWarning: string | undefined;
   let resp = await callApi(usedCustomPronunciations);
@@ -1679,6 +1713,7 @@ export interface GenerateChirpDiscourseOptions {
   lang: ChirpTargetLang;
   voiceName?: string;
   speakingRate?: number;
+  pitch?: number;
   maxParagraphs?: number;
   resumeDir?: string;
   allowOverwrite?: boolean;
@@ -1751,6 +1786,7 @@ export interface GenerateChirpDiscourseResult {
   lang: ChirpTargetLang;
   voiceName: string;
   speakingRate: number;
+  pitch?: number;
   chunkCount: number;
   charCount: number;
   pronunciationCount: number;
@@ -1791,6 +1827,14 @@ export async function generateChirpDiscourseMp3(
 
   const voiceName = opts.voiceName || DEFAULT_CHIRP_VOICES[opts.lang];
   const speakingRate = opts.speakingRate ?? DEFAULT_SPEAKING_RATE[opts.lang];
+  const rawPitch =
+    typeof opts.pitch === "number" && Number.isFinite(opts.pitch)
+      ? opts.pitch
+      : DEFAULT_PITCH[opts.lang];
+  const pitch =
+    rawPitch !== 0 && isNeural2OrWavenetVoice(voiceName)
+      ? Math.max(-10, Math.min(10, rawPitch))
+      : undefined;
   // Both vi-VN-Chirp3-HD-* (without <break>) and vi-VN-Neural2-* / Wavenet-*
   // support colon-free pure-ASCII SSML <phoneme alphabet="ipa"> for authentic Pāli `r`.
   const useVietPaliRSsml = opts.lang === "viet";
@@ -1891,6 +1935,7 @@ export async function generateChirpDiscourseMp3(
           lang: opts.lang,
           voiceName,
           speakingRate,
+          pitch,
           pronunciations,
           ssml: Boolean(renderedSsml),
           apiKey: opts.apiKey,
@@ -1963,6 +2008,7 @@ export async function generateChirpDiscourseMp3(
     lang: opts.lang,
     voiceName,
     speakingRate,
+    ...(pitch !== undefined ? { pitch } : {}),
     chunkCount: chunks.length,
     charCount: preparedText.length,
     pronunciationCount: totalPronunciations,

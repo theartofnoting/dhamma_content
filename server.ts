@@ -25,6 +25,7 @@ import {
 } from "./src/server/geminiTts.ts";
 import {
   DEFAULT_CHIRP_VOICES,
+  DEFAULT_PITCH,
   DEFAULT_SPEAKING_RATE,
   findExistingExternalAudioInArchiveJson,
   generateChirpDiscourseMp3,
@@ -571,73 +572,128 @@ async function createServer() {
     const SAFE_SAMPLE_FILENAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{1,120}\.mp3$/;
 
     const SAMPLE_DESCRIPTIONS: Record<string, { label: string; detail: string; order?: number }> = {
-      "voice_1010_charon_ssml_open_088.mp3": {
+      "wavenet_5001_vi_wavenet_A_088_p-25.mp3": {
         order: 1,
-        label: "Mẫu 1A (Bản chính · Phương án B nâng cấp) — Chirp3-HD-Charon 0.88 + SSML IPA toàn bộ từ chữ R · Mở đầu 1.010",
-        detail: "Chính là chất giọng ấm áp truyền cảm của Phương án B (vi-VN-Chirp3-HD-Charon, nhịp 0.88), giữ đủ 100% chú thích Pāli trong ngoặc đơn và tự động phát âm rõ chữ R thật cho mọi từ Pāli.",
+        label: "Mẫu 1A (Nữ trầm · WaveNet-A · tốc độ 0.88 · hạ trầm -2.5) — Bài 5.001",
+        detail: "Giọng nữ tiếng Việt hạ trầm -2.5 bán cung, nhịp 0.88 (vi-VN-Wavenet-A). Êm dịu, ấm áp, phát âm rõ chữ R Pāli và giữ nguyên 100% chú thích trong ngoặc đơn.",
+      },
+      "wavenet_5001_vi_wavenet_C_088_p-25.mp3": {
+        order: 2,
+        label: "Mẫu 1B (Nữ trầm · WaveNet-C · tốc độ 0.88 · hạ trầm -2.5) — Bài 5.001",
+        detail: "Giọng nữ tiếng Việt thứ hai hạ trầm -2.5 bán cung, nhịp 0.88 (vi-VN-Wavenet-C). Rõ chữ, khoan thai, dễ so sánh với WaveNet-A.",
+      },
+      "wavenet_5001_vi_wavenet_A_088_p0.mp3": {
+        order: 3,
+        label: "Mẫu 1C (Nữ nguyên cao độ · WaveNet-A · tốc độ 0.88 · pitch 0) — Bài 5.001",
+        detail: "Giọng nữ WaveNet-A ở tốc độ 0.88, giữ nguyên cao độ (pitch 0) để đối chiếu trực tiếp với bản hạ trầm -2.5 ở Mẫu 1A.",
+      },
+      "wavenet_5001_vi_wavenet_D_088_p-30.mp3": {
+        order: 4,
+        label: "Mẫu 1D (Nam trầm sâu · WaveNet-D · tốc độ 0.88 · hạ trầm -3.0) — Bài 5.001",
+        detail: "Giọng nam WaveNet-D hạ tốc độ xuống 0.88 và hạ trầm sâu hơn (-3.0 bán cung) — trầm ấm, đĩnh đạc, rõ chữ R Pāli.",
+      },
+      "wavenet_5001_en_wavenet_F_088_p-20.mp3": {
+        order: 5,
+        label: "Mẫu 2A (Tiếng Anh · Nữ trầm · WaveNet-F · 0.88 · hạ trầm -2.0) — Bài 5.001",
+        detail: "Giọng nữ tiếng Anh trầm ấm, khoan thai (en-US-Wavenet-F, nhịp 0.88, pitch -2.0).",
+      },
+      "wavenet_5001_en_wavenet_J_088_p-25.mp3": {
+        order: 6,
+        label: "Mẫu 2B (Tiếng Anh · Nam trầm sâu · WaveNet-J · 0.88 · hạ trầm -2.5) — Bài 5.001",
+        detail: "Giọng nam tiếng Anh hạ tốc độ 0.88 và trầm sâu hơn (en-US-Wavenet-J, pitch -2.5).",
+      },
+      "wavenet_5001_vi_wavenet_D_090.mp3": {
+        order: 7,
+        label: "Đối chiếu trước đó — Tiếng Việt · WaveNet-D · 0.90 (pitch 0) — Bài 5.001",
+        detail: "Bản WaveNet-D tốc độ 0.90, chưa hạ trầm.",
+      },
+      "wavenet_5001_vi_wavenet_B_090.mp3": {
+        order: 8,
+        label: "Đối chiếu trước đó — Tiếng Việt · WaveNet-B · 0.90 (pitch 0) — Bài 5.001",
+        detail: "Bản WaveNet-B tốc độ 0.90, chưa hạ trầm.",
+      },
+      "wavenet_5001_vi_charon_088.mp3": {
+        order: 9,
+        label: "Đối chiếu trước đó — Tiếng Việt · Chirp 3: HD Charon · 0.88 — Bài 5.001",
+        detail: "Giọng Chirp 3: HD Charon (nhịp 0.88) trên đúng đoạn bài 5.001.",
+      },
+      "wavenet_5001_en_wavenet_J_092.mp3": {
+        order: 10,
+        label: "Đối chiếu trước đó — Tiếng Anh · WaveNet-J · 0.92 (pitch 0) — Bài 5.001",
+        detail: "Bản WaveNet-J tốc độ 0.92, chưa hạ trầm.",
+      },
+      "wavenet_5001_en_wavenet_D_092.mp3": {
+        order: 11,
+        label: "Đối chiếu trước đó — Tiếng Anh · WaveNet-D · 0.92 (pitch 0) — Bài 5.001",
+        detail: "Bản WaveNet-D tốc độ 0.92, chưa hạ trầm.",
+      },
+      "voice_1010_charon_ssml_open_088.mp3": {
+        order: 11,
+        label: "Lưu trữ 1.010 — Chirp3-HD-Charon 0.88 + SSML IPA · Mở đầu 1.010",
+        detail: "Mẫu bài 1.010 dùng vi-VN-Chirp3-HD-Charon (nhịp 0.88) + SSML IPA cho từ Pāli chữ R.",
       },
       "voice_1010_charon_ssml_r_terms_088.mp3": {
-        order: 2,
-        label: "Mẫu 1B (Kiểm tra từ chữ R) — Chirp3-HD-Charon 0.88 + SSML IPA · arahato, rūpa, dvāra, ārammaṇa, dhammaraso, ratana...",
-        detail: "Kiểm tra dày đặc toàn bộ các từ Pāli có chữ R (arahato, Arahant, arahatta, nāma-rūpa, rūpa, saṃsāra, dvāra, ārammaṇa, Sabbarasaṃ dhammaraso, Buddha/Dhamma/Saṅgha-ratana) — đọc rõ chữ R, không bỏ sót từ nào.",
+        order: 12,
+        label: "Lưu trữ 1.010 — Chirp3-HD-Charon 0.88 + SSML IPA · Kiểm tra từ chữ R",
+        detail: "Kiểm tra dày đặc toàn bộ các từ Pāli có chữ R (arahato, Arahant, arahatta, nāma-rūpa, rūpa, saṃsāra, dvāra, ārammaṇa, Sabbarasaṃ dhammaraso, ratana).",
       },
       "voice_1010_neural2d_open_088.mp3": {
-        order: 3,
-        label: "Mẫu 1C (Đối chiếu Neural2-D) — Neural2-D 0.88 · Mở đầu bài 1.010",
+        order: 13,
+        label: "Lưu trữ 1.010 — Neural2-D 0.88 · Mở đầu bài 1.010",
         detail: "Giọng vi-VN-Neural2-D (nhịp 0.88) để đối chiếu với Chirp3-HD-Charon.",
       },
       "voice_1010_enceladus_085_lp.mp3": {
-        order: 4,
-        label: "Mẫu 2A (Đối chiếu Chirp) — Enceladus 0.85 · Mở đầu 1.010",
-        detail: "Giọng Chirp 3: HD Enceladus 0.85 để so sánh trực tiếp độ trong rõ với Neural2-D.",
+        order: 14,
+        label: "Lưu trữ 1.010 — Enceladus 0.85 · Mở đầu 1.010",
+        detail: "Giọng Chirp 3: HD Enceladus 0.85.",
       },
       "voice_1010_story_enceladus_085.mp3": {
-        order: 5,
-        label: "Mẫu 2B (Đối chiếu Chirp) — Enceladus 0.85 · Đoạn kể chuyện ngài Mālukyaputta",
+        order: 15,
+        label: "Lưu trữ 1.010 — Enceladus 0.85 · Đoạn kể chuyện ngài Mālukyaputta",
         detail: "Cùng giọng Chirp 3: HD Enceladus 0.85 ở đoạn kể chuyện.",
       },
       "voice_1010_algieba_085_lp.mp3": {
-        order: 6,
-        label: "Mẫu 3A (Đối chiếu Chirp) — Algieba 0.85 · Mở đầu 1.010",
-        detail: "Giọng Chirp 3: HD Algieba 0.85 để đối chiếu.",
+        order: 16,
+        label: "Lưu trữ 1.010 — Algieba 0.85 · Mở đầu 1.010",
+        detail: "Giọng Chirp 3: HD Algieba 0.85.",
       },
       "voice_1010_story_algieba_085.mp3": {
-        order: 7,
-        label: "Mẫu 3B (Đối chiếu Chirp) — Algieba 0.85 · Đoạn kể chuyện ngài Mālukyaputta",
+        order: 17,
+        label: "Lưu trữ 1.010 — Algieba 0.85 · Đoạn kể chuyện ngài Mālukyaputta",
         detail: "Cùng giọng Chirp 3: HD Algieba 0.85 ở đoạn kể chuyện.",
       },
       "voice_1010_charon_085_lp.mp3": {
-        order: 8,
-        label: "Mẫu 4A (Đối chiếu Chirp) — Charon 0.85 · Mở đầu 1.010 (chất giọng 1.009)",
-        detail: "Chất giọng bài 1.009 hạ nhịp từ 0.93 xuống 0.85 để đối chiếu.",
+        order: 18,
+        label: "Lưu trữ 1.010 — Charon 0.85 · Mở đầu 1.010 (chất giọng 1.009)",
+        detail: "Chất giọng bài 1.009 hạ nhịp từ 0.93 xuống 0.85.",
       },
       "voice_1010_story_charon_085.mp3": {
-        order: 9,
-        label: "Mẫu 4B (Đối chiếu Chirp) — Charon 0.85 · Đoạn kể chuyện ngài Mālukyaputta",
+        order: 19,
+        label: "Lưu trữ 1.010 — Charon 0.85 · Đoạn kể chuyện ngài Mālukyaputta",
         detail: "Cùng giọng Charon 0.85 ở đoạn kể chuyện.",
       },
       "compare_4.006_A_current_chirp.mp3": {
-        order: 10,
+        order: 20,
         label: "Lưu trữ 4.006 — Phương án A (Chirp Charon cũ)",
         detail: "Mẫu đối chiếu cũ của bài 4.006.",
       },
       "compare_4.006_B_chirp_ssml_ipa.mp3": {
-        order: 11,
+        order: 21,
         label: "Lưu trữ 4.006 — Phương án B (SSML IPA)",
         detail: "Mẫu đối chiếu cũ của bài 4.006.",
       },
       "compare_4.006_C_chirp_lang_en.mp3": {
-        order: 12,
+        order: 22,
         label: "Lưu trữ 4.006 — Phương án C (lang en-US)",
         detail: "Mẫu đối chiếu cũ của bài 4.006.",
       },
       "compare_4.006_D_neural2d_ipa.mp3": {
-        order: 13,
+        order: 23,
         label: "Lưu trữ 4.006 — Phương án D (Neural2-D)",
         detail: "Mẫu đối chiếu cũ của bài 4.006.",
       },
       "compare_4.006_E_chirp_spliced_charon.mp3": {
-        order: 14,
+        order: 24,
         label: "Lưu trữ 4.006 — Phương án E (Charon ghép rūpa)",
         detail: "Mẫu đối chiếu cũ của bài 4.006.",
       },
@@ -684,10 +740,10 @@ async function createServer() {
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.send(
-        `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Nghe thử giọng Neural2-D + Sửa toàn bộ chữ R Pāli (Bài 1.010)</title></head>` +
+        `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Nghe thử WaveNet 0.88 hạ trầm &amp; giọng nữ — Bài 5.001</title></head>` +
           `<body style="font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:32px auto;padding:0 20px;background:#f8f6f1;color:#2c2823;line-height:1.5;">` +
-          `<h1 style="font-size:22px;margin-bottom:6px;color:#142822;">Nghe thử giọng Neural2-D + Tự động sửa chữ R Pāli (Bài 1.010)</h1>` +
-          `<p style="color:#5c564e;margin-top:0;">3 mẫu đầu tiên (<strong>1A, 1B, 1C</strong>) dùng giọng <strong>vi-VN-Neural2-D</strong> (tốc độ <strong>0.88</strong>), <strong>giữ nguyên 100% chú thích Pāli trong ngoặc đơn</strong> và <strong>tự động sửa phát âm chữ R thật</strong> cho mọi từ Pāli có chữ R (<em>arahato, arahatta, Arahant, rūpa, nāma-rūpa, saṃsāra, dvāra, ārammaṇa, Sabbarasaṃ dhammaraso, ratana, asura...</em>).</p>` +
+          `<h1 style="font-size:22px;margin-bottom:6px;color:#142822;">Nghe thử Google WaveNet (0.88 · hạ trầm &amp; giọng nữ) — Bài 5.001</h1>` +
+          `<p style="color:#5c564e;margin-top:0;">6 mẫu mới nhất ở tốc độ <strong>0.88</strong> trên bài <strong>5.001</strong>: giọng nữ tiếng Việt <strong>1A (WaveNet-A hạ trầm -2.5)</strong>, <strong>1B (WaveNet-C hạ trầm -2.5)</strong>, <strong>1C (WaveNet-A nguyên cao độ)</strong>, giọng nam <strong>1D (WaveNet-D hạ trầm sâu -3.0)</strong>, cùng 2 giọng tiếng Anh hạ trầm <strong>2A (Nữ WaveNet-F)</strong> và <strong>2B (Nam WaveNet-J)</strong>.</p>` +
           (itemsHtml || `<p>Chưa có file mẫu nào trong training/tts_samples/.</p>`) +
           `<p style="margin-top:24px;font-size:13px;"><a href="/" style="color:#1e5b4c;">← Quay lại trang chính</a></p>` +
           `<script>(function(){` +
@@ -1075,7 +1131,8 @@ async function createServer() {
       }
 
       const voiceName =
-        typeof body.voiceName === "string" && /^[a-z]{2}-[A-Z]{2}-Chirp3-HD-[A-Za-z]+$/.test(body.voiceName.trim())
+        typeof body.voiceName === "string" &&
+        /^[a-z]{2}-[A-Z]{2}-(?:Chirp3-HD-[A-Za-z]+|Neural2-[A-Z]|Wavenet-[A-Z])$/.test(body.voiceName.trim())
           ? body.voiceName.trim()
           : DEFAULT_CHIRP_VOICES[lang];
       const speakingRate =
@@ -1125,6 +1182,7 @@ async function createServer() {
         lang?: unknown;
         voiceName?: unknown;
         speakingRate?: unknown;
+        pitch?: unknown;
       };
       const rawText = typeof body.text === "string" ? body.text.trim() : "";
       const sampleFilename =
@@ -1163,6 +1221,13 @@ async function createServer() {
         body.speakingRate <= 1.25
           ? body.speakingRate
           : DEFAULT_SPEAKING_RATE[lang];
+      const pitch =
+        typeof body.pitch === "number" &&
+        Number.isFinite(body.pitch) &&
+        body.pitch >= -8 &&
+        body.pitch <= 8
+          ? body.pitch
+          : DEFAULT_PITCH[lang];
       const isRawSsml = Boolean((body as { rawSsml?: unknown }).rawSsml) && rawText.startsWith("<speak>");
 
       const tmpTxtPath = path.resolve(
@@ -1177,6 +1242,7 @@ async function createServer() {
             lang,
             voiceName,
             speakingRate,
+            pitch,
             ssml: true,
           });
           const qa = encodeNormalizedMp3AndQa(synth.wavBuffer, outputMp3Path);
@@ -1185,6 +1251,7 @@ async function createServer() {
             previewUrl: `/api/tts/samples/${encodeURIComponent(sampleFilename)}`,
             voiceName,
             speakingRate,
+            ...(pitch !== undefined ? { pitch } : {}),
             qa,
           });
           return;
@@ -1196,6 +1263,7 @@ async function createServer() {
           lang,
           voiceName,
           speakingRate,
+          pitch,
           allowOverwrite: true,
         });
         res.json({
@@ -1226,6 +1294,7 @@ async function createServer() {
         lang?: unknown;
         voiceName?: unknown;
         speakingRate?: unknown;
+        pitch?: unknown;
         allowOverwrite?: unknown;
       };
       const rawInput = typeof body.inputPath === "string" ? body.inputPath.trim() : "";
@@ -1304,6 +1373,13 @@ async function createServer() {
         body.speakingRate <= 1.25
           ? body.speakingRate
           : DEFAULT_SPEAKING_RATE[lang];
+      const pitch =
+        typeof body.pitch === "number" &&
+        Number.isFinite(body.pitch) &&
+        body.pitch >= -8 &&
+        body.pitch <= 8
+          ? body.pitch
+          : DEFAULT_PITCH[lang];
       const resumeKey = path
         .basename(resolvedOutput, ".mp3")
         .replace(/[^a-zA-Z0-9._-]+/g, "_");
@@ -1319,6 +1395,7 @@ async function createServer() {
           lang,
           voiceName,
           speakingRate,
+          pitch,
           resumeDir,
           allowOverwrite,
         });

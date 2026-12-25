@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-23T08:49:05.072Z",
+  "updatedAt": "2026-12-25T12:49:54.242Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -2747,7 +2747,9 @@
         "thoat-kho"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.001_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.001_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.001_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.001_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::5.002": {
@@ -2769,7 +2771,9 @@
         "dong-luc"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.002_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.002_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.002_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.002_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::5.004": {
@@ -2790,7 +2794,9 @@
         "luan-hoi"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.004_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.004_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.004_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.004_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::5.006": {
@@ -2811,7 +2817,9 @@
         "dong-luc"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.006_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.006_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.006_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.006_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::5.007": {
@@ -2832,7 +2840,9 @@
         "vo-nga"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.007_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.007_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.007_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.007_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::5.008": {
@@ -2854,7 +2864,9 @@
         "luan-hoi"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.008_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.008_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.008_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.008_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::5.009": {
@@ -2875,7 +2887,9 @@
         "luan-hoi"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.009_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.009_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.009_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.009_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::5.010": {
@@ -2896,7 +2910,9 @@
         "phien-nao"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.010_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.010_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.010_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.010_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::5.012": {
@@ -2918,7 +2934,9 @@
         "thoat-kho"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.012_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.012_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.012_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.012_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::5.013": {
@@ -2939,7 +2957,9 @@
         "gioi-thi"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.013_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.013_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.013_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.013_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::5.015": {
@@ -2961,7 +2981,9 @@
         "gioi-thi"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.015_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.015_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.015_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.015_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::5.016": {
@@ -2982,7 +3004,9 @@
         "tam-dinh"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.016_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.016_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.016_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.016_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::5.017": {
@@ -3004,7 +3028,9 @@
         "dong-luc"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.017_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.017_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.017_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.017_Dhamma_Talk_eng.mp3"
       }
     },
     "Aung Thu Kha::Aung Thu Kha::5.018": {
@@ -3025,7 +3051,9 @@
         "thoat-kho"
       ],
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.018_Dhamma_Talk_burm.mp3"
+        "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/5.018_Dhamma_Talk_burm.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/5.018_Dhamma_Talk_viet.mp3",
+        "eng": "https://archive.org/download/vipassana-bhavana-discourses/5.018_Dhamma_Talk_eng.mp3"
       }
     }
   },
