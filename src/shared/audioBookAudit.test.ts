@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import type {
-  ArchiveStoreData,
   AudioBook,
   DiscourseMetadataOverride,
 } from "../types/archive.ts";
@@ -134,20 +132,5 @@ describe("listening book audit", () => {
       f.book.chapters[1].recordIds.push("L::B::1");
     });
     assert.deepEqual(problems, []);
-  });
-
-  it("passes the published books", () => {
-    const archive = JSON.parse(
-      readFileSync("public/content/archive.json", "utf8")
-    ) as ArchiveStoreData;
-    assert.ok(archive.audioBooks?.length);
-    assert.deepEqual(
-      findAudioBookProblems({
-        books: archive.audioBooks,
-        discourseMeta: archive.discourseMeta ?? {},
-        sayadaws: archive.sayadaws,
-      }),
-      []
-    );
   });
 });

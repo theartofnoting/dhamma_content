@@ -89,12 +89,12 @@ The maintainer has **zero budget for recurring AI API billing**. Every agent MUS
    - Transcript times come from the Burmese recording. NEVER seek a Vietnamese or English reading with them.
    - The favorites playlist holds hearted talks only; a private note alone must never add a talk to it.
    - Public pages must not offer forms without a valid link, or finished events as open. Use `src/utils/publicContent.ts`; Admin still shows everything.
-11. **Listening Books (ADR-022):**
-   - Chapters live in `archive.json` → `audioBooks`; `recordIds` must be existing `discourseMeta` keys, each at most once per book.
+11. **Books (ADR-022, ADR-023):**
+   - The books page is for real books only. Discourses stay under Discourses; never regroup them as a book.
    - A chapter or book plays in ONE language and MUST stop at its end. Never invent chapter divisions the source does not have.
    - List every talk of the source, recorded or not; the page marks missing audio. Use `label` for a foreword instead of a number.
    - New books are folders under `public/assets/books/` (ADR-023, rules in `docs/FILE_BOOKS.md`), never lists in `archive.json`. Do not hard-code a book anywhere.
-   - Do NOT publish from the `Meditation_app` Admin until it keeps `audioBooks`: it currently deletes them.
+   - No teacher, lineage, talk or book may be named in app code to give it special treatment. Put the fact in `archive.json` or in the files.
 
 ---
 
