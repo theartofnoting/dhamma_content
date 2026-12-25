@@ -11,6 +11,8 @@ interface TopBarProps {
   favoritesCount?: number;
   /** Omitted while there is no current activity or form to show. */
   utilitiesLabel?: string;
+  /** Omitted while no listening book is published. */
+  booksLabel?: string;
   adminSession: AdminSession;
   hasPendingAdminChanges: boolean;
   onChangeLocale: (locale: SiteLocale) => void;
@@ -33,6 +35,7 @@ export function TopBar({
   activeSection,
   favoritesCount = 0,
   utilitiesLabel,
+  booksLabel,
   adminSession,
   hasPendingAdminChanges,
   onChangeLocale,
@@ -43,6 +46,7 @@ export function TopBar({
 }: TopBarProps) {
   const navItems: { id: PublicSectionId; label: string; count?: number }[] = [
     { id: "discourses", label: dict.navDiscourses },
+    ...(booksLabel ? [{ id: "books" as const, label: booksLabel }] : []),
     { id: "lineage", label: dict.navLineage },
     { id: "tips", label: dict.navTips },
     {
@@ -130,7 +134,7 @@ export function TopBar({
           {/* Zone 2: Clear, high-contrast primary navigation (desktop) */}
           <nav
             aria-label="Primary"
-            className="hidden lg:flex h-full items-center gap-6 xl:gap-7"
+            className="hidden xl:flex h-full items-center gap-6 xl:gap-7"
           >
             {navItems.map((item) => {
               const isActive = isNavActive(item.id);
@@ -198,7 +202,7 @@ export function TopBar({
         {viewMode !== "admin" && (
           <nav
             aria-label="Section tabs"
-            className="border-t border-[var(--border-subtle)]/80 bg-[var(--bg-header)] lg:hidden"
+            className="border-t border-[var(--border-subtle)]/80 bg-[var(--bg-header)] xl:hidden"
           >
             <div className="mx-auto flex max-w-[1240px] items-center gap-1 overflow-x-auto px-3 sm:px-6 no-scrollbar">
               {navItems.map((item) => {

@@ -8,6 +8,7 @@ import type {
   LoadedTranscripts,
 } from "../data/lectures";
 import { buildGoogleDrivePreviewEmbedUrl } from "../shared/audioCors";
+import { buildBookQueue, type BookScope } from "../utils/audioBooks";
 import { buildAutoPlayQueue, getNextQueueIndex } from "../utils/audioQueue";
 import {
   loadPlayMode,
@@ -35,6 +36,9 @@ export function usePlaybackQueue({
   const [playlistQueue, setPlaylistQueue] = useState<PlaylistQueueItem[]>([]);
   const [playlistIndex, setPlaylistIndex] = useState<number>(-1);
   const [playMode, setPlayMode] = useState<PlayMode>(() => loadPlayMode());
+  const [bookScope, setBookScope] = useState<BookScope | null>(null);
+  const [bookPlayMode, setBookPlayMode] = useState<PlayMode>("next");
+  const [isScopeEnded, setIsScopeEnded] = useState(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [toggleNonce, setToggleNonce] = useState(0);
   const [seekRequest, setSeekRequest] = useState<{
@@ -88,13 +92,24 @@ export function usePlaybackQueue({
   );
 
   const handleCyclePlayMode = useCallback(() => {
+    if (bookScope) {
+      setBookPlayMode(nextPlayMode);
+      return;
+    }
     const next = nextPlayMode(playMode);
     savePlayMode(next);
     setPlayMode(next);
-  }, [playMode]);
+  }, [bookScope, playMode]);
+
+  const handlePlayingChange = useCallback((isPlaying: boolean) => {
+    setIsAudioPlaying(isPlaying);
+    if (isPlaying) setIsScopeEnded(false);
+  }, []);
 
   const handleCloseDock = useCallback(() => {
     setActiveTrack(null);
+    setBookScope(null);
+    setIsScopeEnded(false);
     setSeekRequest(null);
     setPlaylistQueue([]);
     setPlaylistIndex(-1);
@@ -149,6 +164,8 @@ export function usePlaybackQueue({
       });
 
       primeTransitionBell();
+      setBookScope(null);
+      setIsScopeEnded(false);
       setPlaylistQueue(queue);
       setPlaylistIndex(startIndex);
       setSeekRequest(null);
@@ -175,12 +192,48 @@ export function usePlaybackQueue({
         return;
       }
       primeTransitionBell();
+      setBookScope(null);
+      setIsScopeEnded(false);
       setPlaylistQueue(queue);
       setPlaylistIndex(safeIndex);
       setSeekRequest(null);
       setActiveTrack(nextTrack);
     },
     [activeTrack, buildAudioTrack, handleTogglePlayback]
+  );
+
+  /**
+   * DECISION (ADR-022): "play whole chapter / whole book" always runs on to the end of that scope and
+   * stops there, whatever end-of-talk mode is saved. The mode button still works meanwhile, but only
+   * for this scope, so the listener's saved choice is untouched.
+   */
+  const handlePlayBook = useCallback(
+    (scope: BookScope, startRecordId?: string) => {
+      const queue = buildBookQueue(scope);
+      const startIndex = startRecordId
+        ? queue.findIndex((item) => item.record.id === startRecordId)
+        : 0;
+      const target = queue[startIndex];
+      const nextTrack = target && buildAudioTrack(target.record, target.lang);
+      if (!nextTrack) return;
+      primeTransitionBell();
+      const isSameScope =
+        bookScope?.book.id === scope.book.id &&
+        bookScope.chapterId === scope.chapterId &&
+        bookScope.lang === scope.lang;
+      if (!isSameScope) setBookPlayMode("next");
+      setBookScope(scope);
+      setIsScopeEnded(false);
+      setPlaylistQueue(queue);
+      setPlaylistIndex(startIndex);
+      setSeekRequest(null);
+      if (nextTrack.id !== activeTrack?.id) {
+        setActiveTrack(nextTrack);
+      } else if (!isAudioPlaying) {
+        handleTogglePlayback();
+      }
+    },
+    [activeTrack, bookScope, buildAudioTrack, handleTogglePlayback, isAudioPlaying]
   );
 
   const handlePlayPlaylistStep = useCallback(
@@ -197,20 +250,41 @@ export function usePlaybackQueue({
       const nextTrack = buildAudioTrack(target.record, target.lang);
       if (!nextTrack) return;
       setPlaylistIndex(nextIdx);
+      setIsScopeEnded(false);
       setSeekRequest(null);
       setActiveTrack(nextTrack);
     },
     [buildAudioTrack, playlistIndex, playlistQueue]
   );
 
+  const effectivePlayMode = bookScope ? bookPlayMode : playMode;
+
+  const handleTrackEnded = useCallback(() => {
+    if (effectivePlayMode === "stop") return;
+    const isLoop = effectivePlayMode === "loop";
+    if (bookScope && !isLoop && playlistIndex >= playlistQueue.length - 1) {
+      setIsScopeEnded(true);
+      return;
+    }
+    handlePlayPlaylistStep(1, isLoop);
+  }, [
+    bookScope,
+    effectivePlayMode,
+    handlePlayPlaylistStep,
+    playlistIndex,
+    playlistQueue.length,
+  ]);
+
   return {
     activeTrack,
     setActiveTrack,
     playlistQueue,
     playlistIndex,
-    playMode,
+    playMode: effectivePlayMode,
+    bookScope,
+    isScopeEnded,
     isAudioPlaying,
-    setIsAudioPlaying,
+    handlePlayingChange,
     toggleNonce,
     seekRequest,
     setSeekRequest,
@@ -219,6 +293,8 @@ export function usePlaybackQueue({
     handleTogglePlayback,
     handlePlayAudio,
     handlePlayPlaylistQueue,
+    handlePlayBook,
     handlePlayPlaylistStep,
+    handleTrackEnded,
   };
 }

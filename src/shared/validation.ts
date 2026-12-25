@@ -1,5 +1,7 @@
 import type {
   ActivityEvent,
+  AudioBook,
+  AudioBookChapter,
   ArchiveStoreData,
   DiscourseMetadataOverride,
   GoogleFormTab,
@@ -188,6 +190,8 @@ function sanitizeImagePath(raw: unknown): string | undefined {
   if (isSafeHttpUrl(s)) return s;
   return undefined;
 }
+
+const BOOK_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function validateAndSanitizeArchivePayload(raw: unknown): {
   valid: boolean;
@@ -447,6 +451,44 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
     });
   }
 
+  // Ids become part of the address `/books/<id>`, so only slug characters are kept.
+  const audioBooks: AudioBook[] = [];
+  const rawBooks = Array.isArray(obj.audioBooks) ? obj.audioBooks : [];
+  if (rawBooks.length > 200) {
+    return { valid: false, error: "Too many listening books in archive payload." };
+  }
+  for (const item of rawBooks) {
+    if (!item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const id = clampString(rec.id, 120);
+    if (!BOOK_ID_PATTERN.test(id)) continue;
+    const chapters: AudioBookChapter[] = [];
+    for (const c of (Array.isArray(rec.chapters) ? rec.chapters : []).slice(0, 200)) {
+      if (!c || typeof c !== "object") continue;
+      const cRec = c as Record<string, unknown>;
+      const chapterId = clampString(cRec.id, 120);
+      if (!BOOK_ID_PATTERN.test(chapterId)) continue;
+      const recordIds = (Array.isArray(cRec.recordIds) ? cRec.recordIds : [])
+        .slice(0, 500)
+        .map((recordId) => clampString(recordId, 300))
+        .filter(Boolean);
+      chapters.push({
+        id: chapterId,
+        title: sanitizeLocalizedText(cRec.title, 300),
+        recordIds,
+      });
+    }
+    const sayadawId = clampString(rec.sayadawId, 120);
+    const description = sanitizeLocalizedText(rec.description, 2000);
+    audioBooks.push({
+      id,
+      title: sanitizeLocalizedText(rec.title, 300),
+      ...(Object.keys(description).length > 0 ? { description } : {}),
+      ...(sayadawId ? { sayadawId } : {}),
+      chapters,
+    });
+  }
+
   const events: ActivityEvent[] = [];
   for (const item of obj.events) {
     if (!item || typeof item !== "object") continue;
@@ -531,6 +573,7 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       practiceMeta,
       tips,
       visualGuides,
+      audioBooks,
       events,
       formTabs,
     },

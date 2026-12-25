@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { AudioBook } from "../src/types/archive";
 import {
   buildCatalogFromEntries,
   mergeDiscourseWithMeta,
@@ -437,6 +438,30 @@ function hasNonEmptyPrefixedAudio(dirPath: string, prefix: string): boolean {
   });
 }
 
+/** Listening books (ADR-022): the app silently skips unknown talks, so a typo must fail here. */
+function checkAudioBooks(books: AudioBook[], knownIds: Set<string>) {
+  const bookIds = new Set<string>();
+  for (const book of books) {
+    if (bookIds.has(book.id)) recordError(`Duplicate audioBooks id "${book.id}" in archive.json`);
+    bookIds.add(book.id);
+    const chapterIds = new Set<string>();
+    const talks = new Set<string>();
+    for (const chapter of book.chapters) {
+      if (chapterIds.has(chapter.id)) {
+        recordError(`Duplicate chapter id "${chapter.id}" in audioBooks "${book.id}"`);
+      }
+      chapterIds.add(chapter.id);
+      for (const id of chapter.recordIds) {
+        if (!knownIds.has(id)) {
+          recordError(`audioBooks "${book.id}" / "${chapter.id}" lists unknown talk "${id}"`);
+        }
+        if (talks.has(id)) recordError(`audioBooks "${book.id}" lists talk "${id}" twice`);
+        talks.add(id);
+      }
+    }
+  }
+}
+
 function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
   const audioRoot = path.join(ASSETS_DIR, "discourses", "audio", "Aung Thu Kha");
   const burmDir = path.join(audioRoot, "3_burmese");
@@ -457,6 +482,7 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
     lineages?: Array<{ coverImage?: string }>;
     sayadaws?: Array<{ portraitImage?: string }>;
     visualGuides?: Array<{ panels?: Array<{ imageUrl?: string }> }>;
+    audioBooks?: AudioBook[];
     discourseMeta?: Record<
       string,
       { number?: string; externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }
@@ -466,6 +492,8 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
       { number?: string; externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }
     >;
   };
+
+  checkAudioBooks(archive.audioBooks ?? [], new Set(Object.keys(archive.discourseMeta ?? {})));
 
   for (const file of discourseBurmFiles) {
     const baseName = path.basename(file);

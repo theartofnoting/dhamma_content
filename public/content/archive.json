@@ -2374,5 +2374,132 @@
       "embedUrl": "",
       "heightPx": 680
     }
+  ],
+  "audioBooks": [
+    {
+      "id": "phap-thoai-ven-thantitharra",
+      "sayadawId": "aung-thu-kha-thantitharra",
+      "title": {
+        "vi": "Tuyển tập Pháp thoại Ven. Thantitharra",
+        "en": "Collected Talks of Ven. Thantitharra"
+      },
+      "description": {
+        "vi": "Ba loạt pháp thoại 2.001–4.012, xếp theo số thứ tự bài giảng.",
+        "en": "Three series of talks, 2.001–4.012, in their numbered order."
+      },
+      "chapters": [
+        {
+          "id": "nayakatha",
+          "title": {
+            "vi": "Nayakathā",
+            "en": "Nayakathā",
+            "my": "နယကထာ"
+          },
+          "recordIds": [
+            "Aung Thu Kha::Aung Thu Kha::2.001",
+            "Aung Thu Kha::Aung Thu Kha::2.002",
+            "Aung Thu Kha::Aung Thu Kha::2.003",
+            "Aung Thu Kha::Aung Thu Kha::2.004",
+            "Aung Thu Kha::Aung Thu Kha::2.005",
+            "Aung Thu Kha::Aung Thu Kha::2.006",
+            "Aung Thu Kha::Aung Thu Kha::2.007",
+            "Aung Thu Kha::Aung Thu Kha::2.008",
+            "Aung Thu Kha::Aung Thu Kha::2.009",
+            "Aung Thu Kha::Aung Thu Kha::2.010",
+            "Aung Thu Kha::Aung Thu Kha::2.011",
+            "Aung Thu Kha::Aung Thu Kha::2.012"
+          ]
+        },
+        {
+          "id": "ovadakatha",
+          "title": {
+            "vi": "Ovādakathā",
+            "en": "Ovādakathā",
+            "my": "ဩဝါဒကထာ"
+          },
+          "recordIds": [
+            "Aung Thu Kha::Aung Thu Kha::001",
+            "Aung Thu Kha::Aung Thu Kha::002",
+            "Aung Thu Kha::Aung Thu Kha::003",
+            "Aung Thu Kha::Aung Thu Kha::004",
+            "Aung Thu Kha::Aung Thu Kha::005",
+            "Aung Thu Kha::Aung Thu Kha::006",
+            "Aung Thu Kha::Aung Thu Kha::007",
+            "Aung Thu Kha::Aung Thu Kha::008",
+            "Aung Thu Kha::Aung Thu Kha::009",
+            "Aung Thu Kha::Aung Thu Kha::010",
+            "Aung Thu Kha::Aung Thu Kha::011",
+            "Aung Thu Kha::Aung Thu Kha::012"
+          ]
+        },
+        {
+          "id": "dhammakatha",
+          "title": {
+            "vi": "Dhammakathā",
+            "en": "Dhammakathā",
+            "my": "ဓမ္မကထာ"
+          },
+          "recordIds": [
+            "Aung Thu Kha::Aung Thu Kha::4.001",
+            "Aung Thu Kha::Aung Thu Kha::4.002",
+            "Aung Thu Kha::Aung Thu Kha::4.003",
+            "Aung Thu Kha::Aung Thu Kha::4.004",
+            "Aung Thu Kha::Aung Thu Kha::4.005",
+            "Aung Thu Kha::Aung Thu Kha::4.006",
+            "Aung Thu Kha::Aung Thu Kha::4.007",
+            "Aung Thu Kha::Aung Thu Kha::4.008",
+            "Aung Thu Kha::Aung Thu Kha::4.009",
+            "Aung Thu Kha::Aung Thu Kha::4.010",
+            "Aung Thu Kha::Aung Thu Kha::4.011",
+            "Aung Thu Kha::Aung Thu Kha::4.012"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loi-day-su-ong-pramote",
+      "sayadawId": "luang-por-pramote",
+      "title": {
+        "vi": "Lời dạy Sư Ông Pramote Pamojjo",
+        "en": "Teachings of Luang Por Pramote Pamojjo (Vietnamese)"
+      },
+      "description": {
+        "vi": "22 bài tiếng Việt, theo thứ tự của bộ ghi âm gốc.",
+        "en": "22 Vietnamese recordings, in the order of the original collection."
+      },
+      "chapters": [
+        {
+          "id": "toan-bo",
+          "title": {
+            "vi": "Toàn bộ",
+            "en": "All talks"
+          },
+          "recordIds": [
+            "Thai Forest::Luang Por Pramote::001",
+            "Thai Forest::Luang Por Pramote::002",
+            "Thai Forest::Luang Por Pramote::003",
+            "Thai Forest::Luang Por Pramote::004",
+            "Thai Forest::Luang Por Pramote::005",
+            "Thai Forest::Luang Por Pramote::006",
+            "Thai Forest::Luang Por Pramote::007",
+            "Thai Forest::Luang Por Pramote::008",
+            "Thai Forest::Luang Por Pramote::009",
+            "Thai Forest::Luang Por Pramote::010",
+            "Thai Forest::Luang Por Pramote::011",
+            "Thai Forest::Luang Por Pramote::012",
+            "Thai Forest::Luang Por Pramote::013",
+            "Thai Forest::Luang Por Pramote::014",
+            "Thai Forest::Luang Por Pramote::015",
+            "Thai Forest::Luang Por Pramote::016",
+            "Thai Forest::Luang Por Pramote::017",
+            "Thai Forest::Luang Por Pramote::018",
+            "Thai Forest::Luang Por Pramote::019",
+            "Thai Forest::Luang Por Pramote::020",
+            "Thai Forest::Luang Por Pramote::021",
+            "Thai Forest::Luang Por Pramote::022"
+          ]
+        }
+      ]
+    }
   ]
 }

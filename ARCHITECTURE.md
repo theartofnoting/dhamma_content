@@ -246,6 +246,17 @@ Follow these 7 rules on every PR or AI-assisted change:
   7. Filters and sorting are hidden for lists of 8 items or fewer.
 - **Consequences:** `archive.json` and transcripts are unchanged. Player state moved to `src/hooks/usePlaybackQueue.ts` and favorites/notes to `src/hooks/useMeditatorLibrary.ts`. VI/EN texts far shorter than the original talk carry a "may be a condensed version" note computed from their length (`src/utils/condensedText.ts`), not from an editor's confirmation.
 
+### ADR-022: Listening Books — Talks Grouped into Chapters
+- **Date:** 2026-12-25
+- **Context:** Talks could only be played as one long list per teacher. Nothing grouped them into chapters, and playback did not know where a chapter ended.
+- **Decision:**
+  1. **Books are data.** `archive.json` → `audioBooks[]`: `{ id, title, description?, sayadawId?, chapters: [{ id, title, recordIds[] }] }`. `recordIds` are `discourseMeta` keys in listening order; ids use `a-z0-9-` because they form `/books/<id>`. Talks themselves are not changed or copied.
+  2. **A scope is one chapter or the whole book, in one language** (`src/utils/audioBooks.ts`). Talks without that language are skipped, never replaced by another language.
+  3. **Playback stops at the end of the scope**, whatever end-of-talk mode is saved. The player then says so and offers the next chapter. The mode button works during a book but does not change the saved choice.
+  4. Pressing a single talk on a book page plays from there to the end of its chapter.
+  5. The menu entry appears only while a book is published. A book with one chapter shows no chapter heading or button.
+- **Consequences:** Admin publishes keep `audioBooks` but there is no Admin form for it yet; edit `archive.json`. `npm run audit:site` fails on unknown or repeated talks and repeated ids. First books: Ven. Thantitharra (series 2, 3 and 4 as chapters) and the 22 Luang Por Pramote recordings, undivided because the source gives no chapters.
+
 ---
 
 ## 4. Commit Message Convention (For Human & AI Agent Traceability)

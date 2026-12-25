@@ -322,6 +322,7 @@ export async function fetchArchiveStore(
     practiceMeta: {},
     tips: [],
     visualGuides: [],
+    audioBooks: [],
     events: [],
     formTabs: [],
   };
@@ -370,6 +371,7 @@ export async function fetchArchiveStore(
           visualGuides: Array.isArray(data.visualGuides)
             ? data.visualGuides
             : [],
+          audioBooks: Array.isArray(data.audioBooks) ? data.audioBooks : [],
           events: Array.isArray(data.events) ? data.events : [],
           formTabs: Array.isArray(data.formTabs) ? data.formTabs : [],
         };
@@ -396,6 +398,7 @@ export async function fetchArchiveStore(
           visualGuides: Array.isArray(data.visualGuides)
             ? data.visualGuides
             : [],
+          audioBooks: Array.isArray(data.audioBooks) ? data.audioBooks : [],
           events: Array.isArray(data.events) ? data.events : [],
           formTabs: Array.isArray(data.formTabs) ? data.formTabs : [],
         };
