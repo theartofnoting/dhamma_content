@@ -1,3 +1,4 @@
+import { isListeningTopicId } from "./topicIds";
 import type {
   ActivityEvent,
   AudioBook,
@@ -340,6 +341,10 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       if (dateRaw) entry.dateRaw = dateRaw;
       if (Object.keys(title).length > 0) entry.title = title;
       if (keywords) entry.keywords = keywords;
+      if (Array.isArray(rec.topics)) {
+        const topics = [...new Set(rec.topics.filter(isListeningTopicId))];
+        if (topics.length > 0) entry.topics = topics;
+      }
       if (lineageId) entry.lineageId = lineageId;
       if (sayadawId) entry.sayadawId = sayadawId;
       if (lineage) entry.lineage = lineage;

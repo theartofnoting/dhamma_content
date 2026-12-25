@@ -3,7 +3,7 @@ import type {
   LanguageKey,
   LoadedTranscripts,
 } from "../data/lectures";
-import { createTextMatcher } from "./searchText";
+import { createTextMatcher, createWordsMatcher } from "./searchText";
 
 export type AvailabilityFilter = "all" | "viet" | "eng" | "burm" | "audio";
 
@@ -71,17 +71,12 @@ export function matchesDiscourseBaseFilters(
   }
 
   if (opts.selectedTopic !== "all") {
-    const tLower = opts.selectedTopic.toLowerCase();
-    const matchesTopic = d.keywords.some(
-      (k) => k.trim().toLowerCase() === tLower
-    );
-    if (!matchesTopic) return false;
+    if (!d.topics?.some((topic) => topic === opts.selectedTopic)) return false;
   }
 
   if (!opts.query.trim()) return true;
 
-  const matches = createTextMatcher(opts.query);
-  return [
+  const about = [
     d.number,
     d.lineage,
     d.sayadaw,
@@ -96,10 +91,18 @@ export function matchesDiscourseBaseFilters(
     tr?.titles.burm,
     tr?.titles.eng,
     tr?.titles.viet,
-    tr?.raw.burm,
-    tr?.raw.eng,
-    tr?.raw.viet,
-  ].some((text) => Boolean(text) && matches(text!));
+    ...Object.values(d.summary ?? {}),
+  ];
+  // The words may be spread over the title, teacher and summary; in a transcript they must stand together.
+  if (createWordsMatcher(opts.query)(about.filter(Boolean).join(" "))) {
+    return true;
+  }
+  const matches = createTextMatcher(opts.query);
+  return [
+    ...about,
+    tr?.raw.burm, tr?.raw.eng, tr?.raw.viet].some(
+    (text) => Boolean(text) && matches(text!)
+  );
 }
 
 export function computeAvailabilityCounts(

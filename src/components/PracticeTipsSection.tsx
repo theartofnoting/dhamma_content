@@ -33,9 +33,8 @@ import {
   type VisualGuide,
   type VisualGuideKind,
 } from "../types/archive";
-import type { DiscourseSortOption } from "../utils/archiveFilters";
-import { ArchiveView, type AvailabilityFilter } from "./ArchiveView";
 import { PaliStudyPanel } from "./PaliStudyPanel";
+import { PracticeGuideList } from "./PracticeGuideList";
 import {
   VisualGuideLightbox,
   VisualImage,
@@ -119,14 +118,8 @@ export function PracticeTipsSection({
   }, []);
 
   // Text & Audio Guides filters
-  const [query, setQuery] = useState("");
   const [selectedLineage, setSelectedLineage] = useState(initialLineageFilter);
   const [selectedSayadaw, setSelectedSayadaw] = useState(initialSayadawFilter);
-  const [selectedTopic, setSelectedTopic] = useState("all");
-  const [availabilityFilter, setAvailabilityFilter] =
-    useState<AvailabilityFilter>("all");
-  const [page, setPage] = useState(1);
-  const [sortBy, setSortBy] = useState<DiscourseSortOption>("recommended");
 
   // Visual Guides & Notes shared taxonomy filters (by ID)
   const [visualKindFilter, setVisualKindFilter] = useState<
@@ -144,7 +137,6 @@ export function PracticeTipsSection({
   useEffect(() => {
     setSelectedLineage(initialLineageFilter);
     setSelectedSayadaw(initialSayadawFilter);
-    setPage(1);
   }, [initialLineageFilter, initialSayadawFilter]);
 
   const visualSayadawOptions = useMemo(
@@ -302,38 +294,27 @@ export function PracticeTipsSection({
       {activeSubTab === "guides" ? (
         <>
           {/* Primary Trilingual Practice Guides Directory (assets/practice/**) */}
-          <ArchiveView
+          <PracticeGuideList
             dict={dict}
             locale={locale}
-            allDiscourses={practiceGuides}
+            guides={practiceGuides.filter(
+              (guide) =>
+                (selectedLineage === "all" || guide.lineage === selectedLineage) &&
+                (selectedSayadaw === "all" || guide.sayadaw === selectedSayadaw)
+            )}
             transcriptCache={transcriptCache}
             activeAudioId={activeAudioId}
             isAudioPlaying={isAudioPlaying}
-            query={query}
-            onChangeQuery={setQuery}
-            selectedLineage={selectedLineage}
-            onSelectLineage={setSelectedLineage}
-            selectedSayadaw={selectedSayadaw}
-            onSelectSayadaw={setSelectedSayadaw}
-            selectedTopic={selectedTopic}
-            onSelectTopic={setSelectedTopic}
-            availabilityFilter={availabilityFilter}
-            onChangeAvailabilityFilter={setAvailabilityFilter}
-            page={page}
-            onChangePage={setPage}
-            sortBy={sortBy}
-            onChangeSortBy={setSortBy}
-            onOpenDiscourse={onOpenPractice}
+            isFiltered={selectedLineage !== "all" || selectedSayadaw !== "all"}
+            onClearFilters={() => {
+              setSelectedLineage("all");
+              setSelectedSayadaw("all");
+            }}
+            onOpenGuide={onOpenPractice}
             onPlayAudio={onPlayAudio}
             favoriteIds={favoriteIds}
             noteIds={noteIds}
             onToggleFavorite={onToggleFavorite}
-            sectionId="practice-guides-section"
-            heading={dict.navTips}
-            unitLabel={dict.practiceGuidesUnit}
-            emptyCatalogLabel={dict.practiceEmptyCatalog}
-            pageSize={10}
-            isStandalonePage
           />
 
           {/* Secondary Quick Practice Notes (archive.tips preserved intact) */}

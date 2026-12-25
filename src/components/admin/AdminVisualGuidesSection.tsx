@@ -34,7 +34,7 @@ import {
   MAX_PDF_UPLOAD_BYTES,
   renderPdfFileToPanelFiles,
 } from "../../utils/pdfToPanels";
-import { getDiscourseDisplayTitle } from "../ArchiveView";
+import { getDiscourseDisplayTitle } from "../../utils/discourseTitle";
 import { VisualImage } from "../VisualGuideLightbox";
 import { TaxonomyPicker } from "./TaxonomyPicker";
 

@@ -142,7 +142,11 @@
         "vi": "Sáu Tâm Tánh (Carita) và Chánh Kiến",
         "en": "Six Temperaments (Carita) and Right View",
         "my": "စရိုက် ၆ ပါးနှင့် သမ္မာဒိဋ္ဌိ"
-      }
+      },
+      "topics": [
+        "doi-song",
+        "phien-nao"
+      ]
     },
     "Aung Thu Kha::Aung Thu Kha::003": {
       "number": "3.003",
@@ -158,6 +162,13 @@
         "vi": "Đoạn Trừ Tà Kiến (Diṭṭhi) và Ngã Mạn (Māna)",
         "en": "Eradicating Wrong View (Diṭṭhi) and Conceit (Māna)",
         "my": "ဒိဋ္ဌိနှင့် မာနကို ပယ်သတ်ခြင်း"
+      },
+      "topics": [
+        "phien-nao",
+        "vo-nga"
+      ],
+      "summary": {
+        "vi": "Cần dứt tà kiến trước hết, rồi đến ngã mạn, kể cả thói so sánh hơn kém và không chịu nghe khuyên."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::004": {
@@ -174,6 +185,14 @@
         "vi": "Hóa Giải Tâm Bất Hoan Hỷ (Ma-kyi-phyu-ta)",
         "en": "Overcoming Displeasure and Resentment (Ma-kyi-phyu-ta)",
         "my": "မကြည်ဖြူသည့်စိတ်ကို ပြုပြင်ပယ်ဖျောက်ခြင်း"
+      },
+      "topics": [
+        "phien-nao",
+        "doi-song",
+        "luan-hoi"
+      ],
+      "summary": {
+        "vi": "Nhận ra tâm bất hoan hỷ với người khác, sửa ngay nơi mình, và buông xả khi không thể hòa giải."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::002": {
@@ -190,6 +209,13 @@
         "vi": "Không Soi Lỗi Người, Chỉ Quán Xét Việc Mình",
         "en": "Look Not at Others' Faults, Examine Your Own",
         "my": "သူတစ်ပါးအပြစ် မကြည့်ဘဲ မိမိအမှုကိုသာ ဆင်ခြင်ခြင်း"
+      },
+      "topics": [
+        "doi-song",
+        "phien-nao"
+      ],
+      "summary": {
+        "vi": "Khi có bất đồng, đừng đổ lỗi cho người hay tự trách mình; hãy nhìn lại và sửa hành động của chính mình."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::006": {
@@ -206,6 +232,13 @@
         "vi": "Lời Huấn Thị (Ovāda) và Giáo Hóa Thần Diệu",
         "en": "The Value of Admonition (Ovāda) and Miracle of Instruction",
         "my": "ဩဝါဒ၏ တန်ဖိုးနှင့် အနုသာသနီပါဋိဟာရိယ"
+      },
+      "topics": [
+        "doi-song",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Giữ tâm khiêm hạ khi được thầy hay bạn lành chỉ lỗi: không tự vệ, không tranh cãi, và sửa ngay."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::007": {
@@ -222,6 +255,13 @@
         "vi": "Không Phóng Dật (Appamāda) và Như Lý Tác Ý",
         "en": "Heedfulness (Appamāda) and Wise Attention (Yoniso Manasikāra)",
         "my": "အပ္ပမာဒတရားနှင့် ယောနိသောမနသိကာရ"
+      },
+      "topics": [
+        "doi-song",
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Nhắc giữ chánh niệm nơi thân, lời nói và ý nghĩ, tránh bốn khẩu nghiệp xấu và giữ im lặng trong khóa thiền."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::009": {
@@ -238,6 +278,12 @@
         "vi": "Tám Phẩm Chất: Pháp Hỷ và Tinh Tấn",
         "en": "Eight Essential Qualities: Dhamma Joy and Diligent Effort",
         "my": "အရည်အချင်း ၈ ပါး − ဓမ္မပီတိနှင့် ဝီရိယ"
+      },
+      "topics": [
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Khuyến khích thiền sinh nuôi dưỡng pháp hỷ và nỗ lực kiên trì để việc tu tập không khô khan, máy móc."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::005": {
@@ -254,6 +300,13 @@
         "vi": "Tránh Lời Ly Gián (Pisunavācā) và Chánh Mạng Giới",
         "en": "Avoiding Divisive Speech (Pisunavācā) and Right Livelihood Precepts",
         "my": "ပိသုဏဝါစာ ရှောင်ကြဉ်ခြင်းနှင့် အာဇီဝဋ္ဌမကသီလ"
+      },
+      "topics": [
+        "doi-song",
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Giữ thân, khẩu, ý khi có mâu thuẫn, và cẩn trọng để lời nói không gây chia rẽ hay tổn thương."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::008": {
@@ -270,6 +323,13 @@
         "vi": "Tam Tác Ý Bố Thí và Định Lực (Samādhi)",
         "en": "Threefold Volition in Giving and Concentration (Samādhi)",
         "my": "ဒါနစေတနာသုံးတန်နှင့် သမာဓိတည်ကြည်မှု"
+      },
+      "topics": [
+        "gioi-thi",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Thân người hiếm có; bố thí cần hoan hỷ trước, trong và sau khi cho, và con người còn thiếu giới, định, trí tuệ."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::010": {
@@ -286,6 +346,14 @@
         "vi": "Tàm Quý, Buông Xả, Nhẫn Nại và An Tịnh",
         "en": "Moral Shame, Letting Go, Patience, and Inner Peace",
         "my": "ဟိရီဩတ္တပ္ပ၊ စွန့်လွှတ်ခြင်း၊ ခန္တီနှင့် သန္တိသုခ"
+      },
+      "topics": [
+        "dong-luc",
+        "phien-nao",
+        "tho-dau"
+      ],
+      "summary": {
+        "vi": "Những phẩm chất cần cho đường tu: dũng khí, tín tâm, chánh niệm, hổ thẹn và ghê sợ tội lỗi, buông xả, nhẫn nại."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::011": {
@@ -302,7 +370,12 @@
         "vi": "Tứ Phạm Trú và Quán Đều Tứ Niệm Xứ",
         "en": "Four Sublime Abodes and Balanced Four Foundations of Mindfulness",
         "my": "ဗြဟ္မစိုရ်တရားလေးပါးနှင့် သတိပဋ္ဌာန်လေးပါး မျှတစွာ ရှုမှတ်ခြင်း"
-      }
+      },
+      "topics": [
+        "dong-luc",
+        "vo-nga",
+        "doi-song"
+      ]
     },
     "Aung Thu Kha::Aung Thu Kha::012": {
       "number": "3.012",
@@ -318,6 +391,14 @@
         "vi": "Bốn Cạm Bẫy Hành Thiền và Quán Tam Tướng",
         "en": "Four Meditation Pitfalls and Contemplating the Three Characteristics",
         "my": "တရားအားထုတ်ရာ၌ ရှောင်ရန် ၄ ချက်နှင့် လက္ခဏာရေးသုံးပါး"
+      },
+      "topics": [
+        "chinh-sua",
+        "dong-luc",
+        "vo-nga"
+      ],
+      "summary": {
+        "vi": "Bốn cạm bẫy khi hành thiền: thiếu trí tuệ, phóng dật, thiếu định, thiếu tinh tấn; và nhắc giữ chánh niệm liên tục."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.001": {
@@ -337,6 +418,13 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.001_Dhamma_Talk_burm.mp3",
         "viet": "https://archive.org/download/1.001-dhamma-talk-viet-1/1.001_Dhamma_Talk_viet%20%281%29.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/1.001_Dhamma_Talk_eng.mp3"
+      },
+      "topics": [
+        "dong-luc",
+        "chinh-sua"
+      ],
+      "summary": {
+        "vi": "Trưởng lão kể chuyện vào rừng tu bất chấp hiểm nguy, và bài học khi quá ham muốn đắc Pháp."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.002": {
@@ -356,6 +444,13 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.002_Dhamma_Talk_burm.mp3",
         "viet": "https://archive.org/download/theartofnoting-aung-thu-kha-viet/1.002_Dhamma_Talk_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/1.002_Dhamma_Talk_eng.mp3"
+      },
+      "topics": [
+        "dong-luc",
+        "thoat-kho"
+      ],
+      "summary": {
+        "vi": "Một vị sư kể hành trình tu tập, tìm thầy, chịu khảo hạch, đền ơn thầy và hơn mười năm tinh tấn mới tiến bộ."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.003": {
@@ -375,6 +470,14 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.003_Dhamma_Talk_burm.mp3",
         "viet": "https://archive.org/download/aung-thu-kha-1-003-con-lat-dat-vi-en-tam-quy/1.003_VI_Tam_quy_lan_2_ghep_audio_Mien.mp3",
         "eng": "https://archive.org/download/aung-thu-kha-1-003-con-lat-dat-vi-en-tam-quy/1.003_EN_Tam_quy_lan_2_ghep_audio_Mien.mp3"
+      },
+      "topics": [
+        "bat-dau",
+        "tho-dau",
+        "thoat-kho"
+      ],
+      "summary": {
+        "vi": "Hướng dẫn ghi nhận theo Tứ Niệm Xứ khi ngồi, đi, ăn, nằm ngủ và cách ghi nhận cơn đau, phóng tâm."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.004": {
@@ -392,6 +495,12 @@
       "sayadaw": "Ven. Aung Thu Kha",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.004_Dhamma_Talk_burm.mp3"
+      },
+      "topics": [
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Nghi thức quy y Tam Bảo và thọ trì Bát Quan Trai Giới, có giải nghĩa từng giới."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.005": {
@@ -409,6 +518,12 @@
       "sayadaw": "Ven. Aung Thu Kha",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.005_Dhamma_Talk_burm.mp3"
+      },
+      "topics": [
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Nghi thức sám hối lỗi lầm qua thân, khẩu, ý và tha thứ cho những ai đã phạm lỗi với mình."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.006": {
@@ -426,6 +541,12 @@
       "sayadaw": "Ven. Aung Thu Kha",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.006_Dhamma_Talk_burm.mp3"
+      },
+      "topics": [
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Lời nguyện dâng ngũ uẩn lên Đức Phật, chư Tăng và hồi hướng phước báu đến tất cả chúng sinh."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.007": {
@@ -443,6 +564,12 @@
       "sayadaw": "Ven. Aung Thu Kha",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.007_Dhamma_Talk_burm.mp3"
+      },
+      "topics": [
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Lời hồi hướng công đức bố thí, trì giới, hành thiền đến cha mẹ, chư thiên và tất cả chúng sinh."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.008": {
@@ -460,6 +587,12 @@
       "sayadaw": "Ven. Aung Thu Kha",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.008_Dhamma_Talk_burm.mp3"
+      },
+      "topics": [
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Kệ đảnh lễ Đức Thế Tôn (Namo Tassa) kèm giải nghĩa từng chữ, nhắc ân đức Ứng Cúng và Chánh Đẳng Giác."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.009": {
@@ -479,6 +612,14 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.009_Dhamma_Talk_burm.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/1.009_Dhamma_Talk_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/1.009_Dhamma_Talk_eng.mp3"
+      },
+      "topics": [
+        "luan-hoi",
+        "gioi-thi",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Thọ tám giới, nghe nội quy thiền viện, rồi hiểu vì sao bố thí, trì giới, thiền chỉ vẫn còn trong luân hồi."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::1.010": {
@@ -498,6 +639,14 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.010_Dhamma_Talk_burm.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/1.010_Dhamma_Talk_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/1.010_Dhamma_Talk_eng.mp3"
+      },
+      "topics": [
+        "dong-luc",
+        "luan-hoi",
+        "thoat-kho"
+      ],
+      "summary": {
+        "vi": "Chuyện Mālukyaputta tìm hạnh phúc nơi sáu căn rồi đến với Phật; khuyên dùng tấm thân tạm này để tu tập."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.001": {
@@ -516,6 +665,14 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.001_Naya_Katha_18.9.2024_burm.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.001_Naya_Katha_18.9.2024_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.001_Naya_Katha_18.9.2024_eng.mp3"
+      },
+      "topics": [
+        "tho-dau",
+        "chinh-sua",
+        "vo-nga"
+      ],
+      "summary": {
+        "vi": "Khi đau, đừng xua, tìm hay né cảm thọ; hãy ghi nhận để thấy vô thường, khổ, vô ngã."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.002": {
@@ -534,6 +691,14 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.002_Naya_Katha_21.11.2024_burm.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.002_Naya_Katha_21.11.2024_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.002_Naya_Katha_21.11.2024_eng.mp3"
+      },
+      "topics": [
+        "chinh-sua",
+        "vo-nga",
+        "tam-dinh"
+      ],
+      "summary": {
+        "vi": "Khi thiền sinh chán nản, lười hay suy nghĩ nhiều: cứ ghi nhận chính tâm ấy, đừng đè nén, đừng kén chọn đề mục."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.003": {
@@ -552,6 +717,14 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.003_Naya_Katha_2.4.2025_burm.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.003_Naya_Katha_2.4.2025_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.003_Naya_Katha_2.4.2025_eng.mp3"
+      },
+      "topics": [
+        "tho-dau",
+        "chinh-sua",
+        "thoat-kho"
+      ],
+      "summary": {
+        "vi": "Cách quán cơn đau bằng năm chi đạo: biết, ghi nhận, tinh tấn, chánh niệm và định đều phải chân chánh."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.004": {
@@ -570,6 +743,14 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.004_Naya_Katha_18.7.2025_burm.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.004_Naya_Katha_18.7.2025_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.004_Naya_Katha_18.7.2025_eng.mp3"
+      },
+      "topics": [
+        "chinh-sua",
+        "tho-dau",
+        "tam-dinh"
+      ],
+      "summary": {
+        "vi": "Khi thấy không có gì để ghi nhận thì về đề mục chính; khi có quá nhiều thì chọn một đối tượng rõ nhất."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.005": {
@@ -588,6 +769,14 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.005_Naya_Katha_20.8.2025_burm.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.005_Naya_Katha_20.8.2025_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.005_Naya_Katha_20.8.2025_eng.mp3"
+      },
+      "topics": [
+        "chinh-sua",
+        "tho-dau",
+        "tam-dinh"
+      ],
+      "summary": {
+        "vi": "Vì sao ghi nhận đau mà pháp hành không tiến, và cách đặt tâm trọn vào cơn đau để thấy tam tướng."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.006": {
@@ -606,6 +795,14 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.006_Naya_Katha_21.9.2025_burm.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.006_Naya_Katha_21.9.2025_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.006_Naya_Katha_21.9.2025_eng.mp3"
+      },
+      "topics": [
+        "chinh-sua",
+        "vo-nga",
+        "thoat-kho"
+      ],
+      "summary": {
+        "vi": "Vì sao hành thiền nhiều năm không tiến bộ, và cách phân biệt nhàm chán chân chánh với chán nản vì chưa hiểu."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.007": {
@@ -624,6 +821,14 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.007_Naya_Katha_21.10.2025_burm.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.007_Naya_Katha_21.10.2025_eng.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.007_Naya_Katha_21.10.2025_viet.mp3"
+      },
+      "topics": [
+        "chinh-sua",
+        "tho-dau",
+        "vo-nga"
+      ],
+      "summary": {
+        "vi": "Không cắn răng chịu đau, không kén chọn đối tượng; cứ quan sát điều đang hiện nơi thân tâm và thấy vô thường."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.008": {
@@ -642,6 +847,13 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.008_Naya_Katha_20.12.2025_burm.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.008_Naya_Katha_20.12.2025_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.008_Naya_Katha_20.12.2025_eng.mp3"
+      },
+      "topics": [
+        "dong-luc",
+        "chinh-sua"
+      ],
+      "summary": {
+        "vi": "Tu lâu chưa tiến bộ thì đừng nản; hãy xét lại ước nguyện, tinh tấn, tâm chuyên chú và trí tuệ của mình."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.009": {
@@ -660,6 +872,14 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.009_Naya_Katha_5.4.2026_burm.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.009_Naya_Katha_5.4.2026_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.009_Naya_Katha_5.4.2026_eng.mp3"
+      },
+      "topics": [
+        "chinh-sua",
+        "tho-dau",
+        "tam-dinh"
+      ],
+      "summary": {
+        "vi": "Chỉnh cách ghi nhận: đặt tâm trọn vẹn nơi đề mục chính, và bám sát cơn đau kéo dài khi tâm phóng dật."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.010": {
@@ -678,6 +898,14 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.010_Naya_Katha_21.5.2026_burm.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.010_Naya_Katha_21.5.2026_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.010_Naya_Katha_21.5.2026_eng.mp3"
+      },
+      "topics": [
+        "doi-song",
+        "phien-nao",
+        "vo-nga"
+      ],
+      "summary": {
+        "vi": "Quán Tứ Niệm Xứ nơi người khác để giữ tâm an khi người thân đau khổ, khi bị chê bai hay được khen ngợi."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.011": {
@@ -696,6 +924,14 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.011_Naya_Katha_24.6.2026_burm.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.011_Naya_Katha_24.6.2026_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.011_Naya_Katha_24.6.2026_eng.mp3"
+      },
+      "topics": [
+        "doi-song",
+        "vo-nga",
+        "chinh-sua"
+      ],
+      "summary": {
+        "vi": "Quán Tứ Niệm Xứ cả nơi người và vật quanh mình, để giữ chánh niệm trong đời sống, kể cả khi bị mắng."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::2.012": {
@@ -714,6 +950,13 @@
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/2.012_Naya_Katha_29.9.2026_burm.mp3",
         "viet": "https://archive.org/download/vipassana-bhavana-discourses/2.012_Naya_Katha_29.9.2026_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/2.012_Naya_Katha_29.9.2026_eng.mp3"
+      },
+      "topics": [
+        "vo-nga",
+        "chinh-sua"
+      ],
+      "summary": {
+        "vi": "Quán năm uẩn không phải của tôi, không phải là tôi; kể cả tâm ghi nhận và pháp hành cũng đừng nhận là của mình."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.001": {
@@ -721,7 +964,7 @@
       "slugTitle": "Dhammakathā — Three Kinds of Defilements (Kilesa)",
       "dateRaw": "22.9.2024",
       "title": {
-        "vi": "Pháp Thoại: Ba Loại Phiền Não (Kilesa)",
+        "vi": "Ba Loại Phiền Não (Kilesa)",
         "en": "Dhammakathā: Three Kinds of Defilements (Kilesa)",
         "my": "ကိလေသာသုံးမျိုး တရားတော် (22.9.2024)"
       },
@@ -730,6 +973,13 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.001_Kilesa_Thone_Myo_22.9.2024_burm.mp3"
+      },
+      "topics": [
+        "phien-nao",
+        "thoat-kho"
+      ],
+      "summary": {
+        "vi": "Ba mức phiền não: vi phạm, bùng khởi trong tâm và ngủ ngầm; giới, định và Đạo Tuệ đối trị từng loại."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.002": {
@@ -737,7 +987,7 @@
       "slugTitle": "Dhammakathā — The Five Aggregates of Clinging (Upādānakkhandha)",
       "dateRaw": "17.11.2024",
       "title": {
-        "vi": "Pháp Thoại: Năm Thủ Uẩn (Upādānakkhandha)",
+        "vi": "Năm Thủ Uẩn (Upādānakkhandha)",
         "en": "Dhammakathā: The Five Aggregates of Clinging (Upādānakkhandha)",
         "my": "ဥပါဒါနက္ခန္ဓာ ငါးပါး တရားတော် (17.11.2024)"
       },
@@ -746,6 +996,13 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.002_Upadanakkhandha_17.11.2024_burm.mp3"
+      },
+      "topics": [
+        "vo-nga",
+        "chinh-sua"
+      ],
+      "summary": {
+        "vi": "Giải thích năm uẩn và bốn loại chấp thủ, kèm cảnh báo đừng lầm trạng thái mê mờ là thiền cao hay Niết-bàn."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.003": {
@@ -753,7 +1010,7 @@
       "slugTitle": "Dhammakathā — The Thirty-One Planes of Existence",
       "dateRaw": "19.2.2025",
       "title": {
-        "vi": "Pháp Thoại: Ba Mươi Mốt Cõi Hiện Hữu",
+        "vi": "Ba Mươi Mốt Cõi Hiện Hữu",
         "en": "Dhammakathā: The Thirty-One Planes of Existence",
         "my": "ဘုံသုံးဆယ့်တစ်ဘုံ တရားတော် (19.2.2025)"
       },
@@ -762,6 +1019,13 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.003_Bhava_31_19.2.2025_burm.mp3"
+      },
+      "topics": [
+        "luan-hoi",
+        "thoat-kho"
+      ],
+      "summary": {
+        "vi": "Mô tả ba mươi mốt cõi, tuổi thọ chúng sanh từng cõi, và con đường hành thiền thoát khỏi các cõi ấy."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.004": {
@@ -769,7 +1033,7 @@
       "slugTitle": "Dhammakathā — The Bhavaṅga Mind",
       "dateRaw": "19.7.2025",
       "title": {
-        "vi": "Pháp Thoại: Tâm Hữu Phần (Bhavaṅga-citta)",
+        "vi": "Tâm Hữu Phần (Bhavaṅga-citta)",
         "en": "Dhammakathā: The Bhavaṅga Mind",
         "my": "ဘဝင်စိတ် တရားတော် (19.7.2025)"
       },
@@ -778,14 +1042,17 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.004_Bhavanga_Citta_19.7.2025_burm.mp3"
-      }
+      },
+      "topics": [
+        "luan-hoi"
+      ]
     },
     "Aung Thu Kha::Aung Thu Kha::4.005": {
       "number": "4.005",
       "slugTitle": "Dhammakathā — The Two Roots of Saṃsāra: Avijjā and Taṇhā",
       "dateRaw": "19.8.2025",
       "title": {
-        "vi": "Pháp Thoại: Hai Gốc Rễ Của Luân Hồi — Vô Minh (Avijjā) và Tham Ái (Taṇhā)",
+        "vi": "Hai Gốc Rễ Của Luân Hồi — Vô Minh (Avijjā) và Tham Ái (Taṇhā)",
         "en": "Dhammakathā: The Two Roots of Saṃsāra — Avijjā and Taṇhā",
         "my": "အဝိဇ္ဇာနှင့် တဏှာ မူလနှစ်ဖြာ တရားတော် (19.8.2025)"
       },
@@ -794,6 +1061,14 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.005_Avijja_Tanha_19.8.2025_burm.mp3"
+      },
+      "topics": [
+        "luan-hoi",
+        "phien-nao",
+        "vo-nga"
+      ],
+      "summary": {
+        "vi": "Vô minh và tham ái là gốc của luân hồi; vì sao ghi nhận tâm tham mãi mà nó vẫn trở lại."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.006": {
@@ -801,7 +1076,7 @@
       "slugTitle": "Dhammakathā — The Three Rounds of Existence (Vaṭṭa)",
       "dateRaw": "20.9.2025",
       "title": {
-        "vi": "Pháp Thoại: Ba Vòng Luân Chuyển (Vaṭṭa)",
+        "vi": "Ba Vòng Luân Chuyển (Vaṭṭa)",
         "en": "Dhammakathā: The Three Rounds of Existence (Vaṭṭa)",
         "my": "ဝဋ်သုံးပါး တရားတော် (20.9.2025)"
       },
@@ -810,6 +1085,13 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.006_Vatta_Thone_Pa_20.9.2025_burm.mp3"
+      },
+      "topics": [
+        "luan-hoi",
+        "phien-nao"
+      ],
+      "summary": {
+        "vi": "Giảng Lý Duyên Khởi qua ba vòng phiền não, nghiệp và quả, cho thấy vì sao chúng sanh cứ luân chuyển mãi."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.007": {
@@ -817,7 +1099,7 @@
       "slugTitle": "Dhammakathā — Eight Root Causes of Wrong View (Diṭṭhi)",
       "dateRaw": "20.10.2025",
       "title": {
-        "vi": "Pháp Thoại: Tám Nguyên Nhân Sanh Khởi Tà Kiến (Diṭṭhi)",
+        "vi": "Tám Nguyên Nhân Sanh Khởi Tà Kiến (Diṭṭhi)",
         "en": "Dhammakathā: Eight Root Causes of Wrong View (Diṭṭhi)",
         "my": "ဒိဋ္ဌိဖြစ်ကြောင်း ရှစ်ပါး တရားတော် (20.10.2025)"
       },
@@ -826,6 +1108,13 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.007_Ditthi_8_20.10.2025_burm.mp3"
+      },
+      "topics": [
+        "vo-nga",
+        "thoat-kho"
+      ],
+      "summary": {
+        "vi": "Giải thích tám nguyên nhân sanh tà kiến và vì sao cần nghe pháp, hành thiền để từ bỏ quan điểm sai lầm."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.008": {
@@ -833,7 +1122,7 @@
       "slugTitle": "Dhammakathā — Observing Feeling (Vedanā) Without Self-Deception",
       "dateRaw": "18.1.2026",
       "title": {
-        "vi": "Pháp Thoại: Quán Thọ (Vedanā) Không Tự Lừa Dối",
+        "vi": "Quán Thọ (Vedanā) Không Tự Lừa Dối",
         "en": "Dhammakathā: Observing Feeling (Vedanā) Without Self-Deception",
         "my": "ဝေဒနာရှုမှတ်နည်းနှင့် စိတ်လှည့်စားမှု တရားတော် (18.1.2026)"
       },
@@ -842,6 +1131,13 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.008_Vedana_Anupassana_18.1.2026_burm.mp3"
+      },
+      "topics": [
+        "tho-dau",
+        "chinh-sua"
+      ],
+      "summary": {
+        "vi": "Khi ngồi bị đau, đừng tự dối mình hay tìm mẹo né tránh; chỉ ghi nhận bình dị cho đến khi cơn đau tự hết."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.009": {
@@ -849,7 +1145,7 @@
       "slugTitle": "Dhammakathā — Cause and Effect and the Path to Nibbāna",
       "dateRaw": "6.4.2026",
       "title": {
-        "vi": "Pháp Thoại: Nhân Quả và Con Đường Đạt Đến Niết-bàn",
+        "vi": "Nhân Quả và Con Đường Đạt Đến Niết-bàn",
         "en": "Dhammakathā: Cause and Effect and the Path to Nibbāna",
         "my": "အကြောင်းအကျိုးနှင့် နိဗ္ဗာန်ရောက်ကြောင်း တရားတော် (6.4.2026)"
       },
@@ -858,6 +1154,13 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.009_Kamma_Cause_Effect_6.4.2026_burm.mp3"
+      },
+      "topics": [
+        "luan-hoi",
+        "thoat-kho"
+      ],
+      "summary": {
+        "vi": "Mọi việc đều có nhân quả, đừng đổ hết cho nghiệp quá khứ; hành Tứ Niệm Xứ hôm nay là tạo nhân đến Niết-bàn."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.010": {
@@ -865,7 +1168,7 @@
       "slugTitle": "Dhammakathā — The Four Noble Truths and the Four Meanings of Suffering",
       "dateRaw": "19.5.2026",
       "title": {
-        "vi": "Pháp Thoại: Tứ Diệu Đế và Bốn Ý Nghĩa Của Khổ Đế",
+        "vi": "Tứ Diệu Đế và Bốn Ý Nghĩa Của Khổ Đế",
         "en": "Dhammakathā: The Four Noble Truths and the Four Meanings of Suffering",
         "my": "သစ္စာလေးပါး တရားတော် (19.5.2026)"
       },
@@ -874,6 +1177,13 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.010_Sacca_4_19.5.2026_burm.mp3"
+      },
+      "topics": [
+        "thoat-kho",
+        "vo-nga"
+      ],
+      "summary": {
+        "vi": "Tứ Diệu Đế và bốn ý nghĩa của Khổ Đế; thấy rõ khổ nơi thân tâm mới thật lòng muốn Niết-bàn."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.011": {
@@ -881,7 +1191,7 @@
       "slugTitle": "Dhammakathā — The Four Noble Truths (Part 2): Samudaya, Nirodha, and Magga",
       "dateRaw": "20.5.2026",
       "title": {
-        "vi": "Pháp Thoại: Tứ Diệu Đế (Phần 2) — Tập Đế, Diệt Đế và Đạo Đế",
+        "vi": "Tứ Diệu Đế (Phần 2) — Tập Đế, Diệt Đế và Đạo Đế",
         "en": "Dhammakathā: The Four Noble Truths (Part 2) — Samudaya, Nirodha, and Magga",
         "my": "သစ္စာလေးပါး တရားတော် (ဒုတိယပိုင်း) (20.5.2026)"
       },
@@ -890,6 +1200,14 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.011_Sacca_4_Part2_20.5.2026_burm.mp3"
+      },
+      "topics": [
+        "thoat-kho",
+        "tho-dau",
+        "vo-nga"
+      ],
+      "summary": {
+        "vi": "Ý nghĩa của Tập Đế, Diệt Đế, Đạo Đế, và cách thấy cảm thọ sinh diệt theo duyên chứ không do mình."
       }
     },
     "Aung Thu Kha::Aung Thu Kha::4.012": {
@@ -897,7 +1215,7 @@
       "slugTitle": "Dhammakathā — The Three Proliferating Defilements (Papañca)",
       "dateRaw": "24.8.2026",
       "title": {
-        "vi": "Pháp Thoại: Ba Pháp Hý Luận Kéo Dài Luân Hồi (Papañca)",
+        "vi": "Ba Pháp Hý Luận Kéo Dài Luân Hồi (Papañca)",
         "en": "Dhammakathā: The Three Proliferating Defilements (Papañca)",
         "my": "ပပဉ္စတရားသုံးပါး တရားတော် (24.8.2026)"
       },
@@ -906,6 +1224,14 @@
       "sayadaw": "Ven. Thantitharra",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/4.012_Papanca_Thone_Pa_24.8.2026_burm.mp3"
+      },
+      "topics": [
+        "phien-nao",
+        "luan-hoi",
+        "vo-nga"
+      ],
+      "summary": {
+        "vi": "Tham ái, ngã mạn và tà kiến kéo dài luân hồi ra sao; vì sao thiền sinh cần hạ ngã mạn trước hết."
       }
     },
     "Thai Forest::Luang Por Pramote::001": {
@@ -929,7 +1255,15 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "doi-song",
+        "bat-dau",
+        "vo-nga"
+      ],
+      "summary": {
+        "vi": "Tập nhận biết thân tâm ngay lúc ăn, đi làm, kẹt xe, chờ xe buýt; không ép tâm, không chỉ dựa vào giờ ngồi thiền."
+      }
     },
     "Thai Forest::Luang Por Pramote::002": {
       "number": "002",
@@ -951,7 +1285,15 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "luan-hoi",
+        "thoat-kho",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Muốn thoát luân hồi, trước hết phải thấy nó nguy hại và che giấu khổ đau, rồi thực hành từ lúc thức đến lúc ngủ."
+      }
     },
     "Thai Forest::Luang Por Pramote::003": {
       "number": "003",
@@ -973,7 +1315,15 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "thoat-kho",
+        "dong-luc",
+        "vo-nga"
+      ],
+      "summary": {
+        "vi": "Già, bệnh, chết đang chờ phía trước; hãy tu tập để thoát khổ ngay khi còn sống."
+      }
     },
     "Thai Forest::Luang Por Pramote::004": {
       "number": "004",
@@ -996,6 +1346,9 @@
       },
       "transcriptLanguages": [
         "viet"
+      ],
+      "topics": [
+        "bat-dau"
       ]
     },
     "Thai Forest::Luang Por Pramote::005": {
@@ -1019,7 +1372,14 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "bat-dau"
+      ],
+      "summary": {
+        "vi": "Chìm trong suy nghĩ là đang mơ khi thức; tập nhận biết thân và tâm mình để tỉnh thức."
+      }
     },
     "Thai Forest::Luang Por Pramote::006": {
       "number": "006",
@@ -1042,7 +1402,14 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "bat-dau"
+      ],
+      "summary": {
+        "vi": "Niệm liên tục một đề mục để kịp nhận biết khi tâm trôi theo dòng suy nghĩ."
+      }
     },
     "Thai Forest::Luang Por Pramote::007": {
       "number": "007",
@@ -1065,7 +1432,14 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Khuyên kiên nhẫn tập nhận ra lúc tâm lạc vào suy nghĩ, rồi dần thấy được vô thường, khổ, vô ngã."
+      }
     },
     "Thai Forest::Luang Por Pramote::008": {
       "number": "008",
@@ -1088,7 +1462,14 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "doi-song"
+      ],
+      "summary": {
+        "vi": "Người hay phóng dật, nghĩ nhiều nên quan sát sự thay đổi của tâm mình từ lúc thức dậy và suốt cả ngày."
+      }
     },
     "Thai Forest::Luang Por Pramote::009": {
       "number": "009",
@@ -1111,7 +1492,14 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "bat-dau",
+        "tam-dinh"
+      ],
+      "summary": {
+        "vi": "Chọn hơi thở, bụng phồng xẹp hoặc niệm Buddho làm chỗ nương, để kịp nhận biết khi tâm phóng đi."
+      }
     },
     "Thai Forest::Luang Por Pramote::010": {
       "number": "010",
@@ -1134,7 +1522,14 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "bat-dau",
+        "tam-dinh"
+      ],
+      "summary": {
+        "vi": "Chọn một đối tượng mình thích như hơi thở hay bụng phồng xẹp, rồi nhận biết mỗi khi tâm chạy đi nơi khác."
+      }
     },
     "Thai Forest::Luang Por Pramote::011": {
       "number": "011",
@@ -1157,7 +1552,14 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "bat-dau"
+      ],
+      "summary": {
+        "vi": "Chọn đề mục khiến tâm thư giãn để có định; phân biệt định tĩnh lặng và định vững vàng giúp sanh trí tuệ."
+      }
     },
     "Thai Forest::Luang Por Pramote::012": {
       "number": "012",
@@ -1180,7 +1582,14 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "chinh-sua",
+        "tam-dinh"
+      ],
+      "summary": {
+        "vi": "Cảnh báo thiền định thiếu chánh niệm: ngồi mê man, thấy ma, tâm tắt mất rồi lầm tưởng đó là Niết-bàn."
+      }
     },
     "Thai Forest::Luang Por Pramote::013": {
       "number": "013",
@@ -1203,7 +1612,14 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "chinh-sua",
+        "tam-dinh"
+      ],
+      "summary": {
+        "vi": "Phân biệt tà định với chánh định: ngồi mà mơ màng, căng thẳng hay thấy cảnh lạ là thiếu chánh niệm, cần điều chỉnh."
+      }
     },
     "Thai Forest::Luang Por Pramote::014": {
       "number": "014",
@@ -1226,7 +1642,15 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "chinh-sua",
+        "tam-dinh",
+        "thoat-kho"
+      ],
+      "summary": {
+        "vi": "Qua con đường tìm đạo của Đức Phật, phân biệt định có chánh niệm với định làm tâm u mê."
+      }
     },
     "Thai Forest::Luang Por Pramote::015": {
       "number": "015",
@@ -1249,7 +1673,15 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "chinh-sua",
+        "vo-nga"
+      ],
+      "summary": {
+        "vi": "Phân biệt chánh định với tà định, và định để nghỉ ngơi với định làm người quan sát để phát triển trí tuệ."
+      }
     },
     "Thai Forest::Luang Por Pramote::016": {
       "number": "016",
@@ -1271,7 +1703,15 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "vo-nga",
+        "bat-dau"
+      ],
+      "summary": {
+        "vi": "Hai cách làm phát sinh tâm biết: qua nhập định hoặc nhận ra tâm đi lạc, rồi dùng tâm biết phân tách ngũ uẩn."
+      }
     },
     "Thai Forest::Luang Por Pramote::017": {
       "number": "017",
@@ -1293,7 +1733,14 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "chinh-sua"
+      ],
+      "summary": {
+        "vi": "Kịp biết tâm chạy đi suy nghĩ là có định trong khoảnh khắc; đừng cố giữ tâm biết ấy lại."
+      }
     },
     "Thai Forest::Luang Por Pramote::018": {
       "number": "018",
@@ -1315,7 +1762,15 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "doi-song",
+        "bat-dau",
+        "tam-dinh"
+      ],
+      "summary": {
+        "vi": "Mỗi ngày nên dành giờ cố định để hành thiền, vì chỉ giữ chánh niệm trong sinh hoạt thì tâm chưa đủ sức."
+      }
     },
     "Thai Forest::Luang Por Pramote::019": {
       "number": "019",
@@ -1338,7 +1793,15 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "bat-dau",
+        "tam-dinh",
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Giữ ngũ giới và mỗi ngày dành giờ thực hành: khi tâm mệt thì nghỉ với hơi thở, khi đủ sức thì quan sát tâm."
+      }
     },
     "Thai Forest::Luang Por Pramote::020": {
       "number": "020",
@@ -1361,7 +1824,15 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "bat-dau",
+        "tam-dinh",
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Hai cách thực hành trong giờ ngồi thiền, thiền định và thiền tuệ, trên nền ngũ giới, rồi đem vào đời sống hằng ngày."
+      }
     },
     "Thai Forest::Luang Por Pramote::021": {
       "number": "021",
@@ -1384,7 +1855,15 @@
       },
       "transcriptLanguages": [
         "viet"
-      ]
+      ],
+      "topics": [
+        "doi-song",
+        "bat-dau",
+        "phien-nao"
+      ],
+      "summary": {
+        "vi": "Đem chánh niệm vào đời sống hằng ngày: khi thấy, nghe, tiếp xúc mà tâm sinh thích hay ghét thì nhận biết ngay."
+      }
     },
     "Thai Forest::Luang Por Pramote::022": {
       "number": "022",
@@ -1403,7 +1882,11 @@
       "sayadaw": "Luang Por Pramote",
       "externalAudioUrls": {
         "viet": "https://archive.org/download/loi-day-su-ong-pramote-pamojjo-tieng-viet/22.%20Bi%E1%BA%BFt%20k%E1%BB%8Bp%20th%E1%BB%9Di%20t%C3%A2m%20m%C3%ACnh%2C%20%C4%91%C3%B3%20ch%C3%ADnh%20l%C3%A0%20tu%20t%E1%BA%ADp%20-%20full.mp3"
-      }
+      },
+      "topics": [
+        "doi-song",
+        "bat-dau"
+      ]
     },
     "MyayZin::Others::20260813-others": {
       "number": "20260813-others",
@@ -1425,6 +1908,10 @@
       },
       "keywords": [
         "Myay Zin"
+      ],
+      "topics": [
+        "tam-dinh",
+        "gioi-thi"
       ]
     },
     "MyayZin::Others::20260825-others": {
@@ -1447,7 +1934,15 @@
       },
       "keywords": [
         "Myay Zin"
-      ]
+      ],
+      "topics": [
+        "thoat-kho",
+        "vo-nga",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Vipassanā là quán sát danh sắc trong hiện tại, hiểu vô thường, cắt đứt trói buộc và phiền não, hướng đến Niết-bàn."
+      }
     },
     "MyayZin::Others::20260929-others": {
       "number": "20260929-others",
@@ -1469,7 +1964,15 @@
       },
       "keywords": [
         "Myay Zin"
-      ]
+      ],
+      "topics": [
+        "dong-luc",
+        "luan-hoi",
+        "phien-nao"
+      ],
+      "summary": {
+        "vi": "Thầy chỉ đường, người hành phải tự nỗ lực đi; khổ có nhân là vô minh và ái, và ai cũng có ngã mạn."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260802-sayadaw-kelasa": {
       "number": "20260802-sayadaw-kelasa",
@@ -1493,7 +1996,14 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "gioi-thi",
+        "luan-hoi"
+      ],
+      "summary": {
+        "vi": "Khuyên đảnh lễ Đức Phật thành kính với năm điểm chạm đất, chịu cái khổ nhỏ để tránh khổ lớn trong bốn đường ác."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260803-sayadaw-kelasa": {
       "number": "20260803-sayadaw-kelasa",
@@ -1517,7 +2027,14 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "bat-dau"
+      ],
+      "summary": {
+        "vi": "Ví tâm như bò hoang: dùng chánh niệm buộc tâm vào hơi thở nơi cửa mũi, tâm phóng đi thì đưa về."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260811-sayadaw-kelasa": {
       "number": "20260811-sayadaw-kelasa",
@@ -1541,7 +2058,15 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "thoat-kho",
+        "phien-nao",
+        "luan-hoi"
+      ],
+      "summary": {
+        "vi": "Chuyện con chó rừng kẹt trong xác voi, ví với phàm phu mắc kẹt trong năm dục và lối ra nhờ thấy Bốn Thánh Đế."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260817-sayadaw-kelasa-01": {
       "number": "20260817-sayadaw-kelasa-01",
@@ -1565,7 +2090,13 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Lời dặn khi chiêm bái các thánh tích ở Ấn Độ: rải tâm từ và chia phước cho chư thiên giữ tháp tại từng nơi."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260817-sayadaw-kelasa-02": {
       "number": "20260817-sayadaw-kelasa-02",
@@ -1589,6 +2120,9 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
+      ],
+      "topics": [
+        "tam-dinh"
       ]
     },
     "MyayZin::Sayadaw Kelasa::20260817-sayadaw-kelasa-03": {
@@ -1613,7 +2147,15 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "gioi-thi",
+        "luan-hoi"
+      ],
+      "summary": {
+        "vi": "Sau khi có định tướng, thiền sinh hướng tâm chiêm bái tháp Cūḷāmaṇi ở cõi trời Đao Lợi; nói chuyện nhiều làm tâm tán loạn."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260818-sayadaw-kelasa": {
       "number": "20260818-sayadaw-kelasa",
@@ -1637,7 +2179,14 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "gioi-thi",
+        "luan-hoi"
+      ],
+      "summary": {
+        "vi": "Chuyện thiên tử Aṅkura bố thí rất lớn nhưng thiếu người nhận có giới, định, tuệ, nên phải lùi xa Đức Phật."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260821-sayadaw-kelasa": {
       "number": "20260821-sayadaw-kelasa",
@@ -1661,7 +2210,14 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "phien-nao",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Ba mức phiền não và ba phương thuốc giới, định, tuệ; dùng năm lực để thắng trận chiến bên trong."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260827-sayadaw-kelasa": {
       "number": "20260827-sayadaw-kelasa",
@@ -1685,7 +2241,15 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "tho-dau",
+        "vo-nga",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Khi ngồi thiền bị đau, hãy nhẫn nại ghi nhận: chỗ đau là sắc, tâm biết là danh; việc thiện nào cũng cần nhẫn nại."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260828-sayadaw-kelasa": {
       "number": "20260828-sayadaw-kelasa",
@@ -1709,7 +2273,14 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "luan-hoi",
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Giải thích năm nhân quá khứ (vô minh, ái, thủ, nghiệp, vật thực) tạo ra thân này, qua ví dụ cúng dường cầu giàu sang."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260829-sayadaw-kelasa": {
       "number": "20260829-sayadaw-kelasa",
@@ -1733,7 +2304,15 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "luan-hoi",
+        "thoat-kho",
+        "doi-song"
+      ],
+      "summary": {
+        "vi": "Vô minh, ái, thủ, nghiệp và vật thực đưa đến tái sinh; nhớ ơn cha mẹ; đủ giới, định, tuệ thì thoát khỏi luân hồi."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260830-sayadaw-kelasa": {
       "number": "20260830-sayadaw-kelasa",
@@ -1757,7 +2336,14 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "luan-hoi",
+        "phien-nao"
+      ],
+      "summary": {
+        "vi": "Vì sao luân hồi dài: ái sai khiến ta mà không bao giờ biết đủ, cần hành thiền để đánh đuổi."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260902-sayadaw-kelasa": {
       "number": "20260902-sayadaw-kelasa",
@@ -1781,7 +2367,13 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "vo-nga"
+      ],
+      "summary": {
+        "vi": "Quán danh sắc đổi thay theo bốn cách: theo nhóm, theo thời gian, theo tiến trình và theo từng khoảnh khắc sinh rồi diệt."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260903-sayadaw-kelasa": {
       "number": "20260903-sayadaw-kelasa",
@@ -1805,7 +2397,15 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "thoat-kho",
+        "tam-dinh",
+        "chinh-sua"
+      ],
+      "summary": {
+        "vi": "So sánh các định tướng của thiền định với tuệ minh sát, và nhắc đừng sợ khi hỷ, ánh sáng hay cảm giác lạ."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260910-sayadaw-kelasa": {
       "number": "20260910-sayadaw-kelasa",
@@ -1829,7 +2429,14 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "thoat-kho",
+        "tho-dau"
+      ],
+      "summary": {
+        "vi": "Ở tuệ giản trạch, thân có thể nặng, cứng, nóng như lửa: đừng sợ; đến tuệ xả hành, tâm quân bình."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260913-sayadaw-kelasa": {
       "number": "20260913-sayadaw-kelasa",
@@ -1853,7 +2460,14 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "phien-nao",
+        "doi-song"
+      ],
+      "summary": {
+        "vi": "Dạy rải tâm từ đến thí chủ, người khó chịu và mọi chúng sinh, để sân nhiều thành ít, sân ít thì hết."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260916-sayadaw-kelasa": {
       "number": "20260916-sayadaw-kelasa",
@@ -1877,7 +2491,13 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Đảnh lễ Phật, hướng về nơi Phật thành đạo và các bảo tháp, tạo thiện nghiệp qua thân, khẩu và ý."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260917-sayadaw-kelasa": {
       "number": "20260917-sayadaw-kelasa",
@@ -1901,7 +2521,14 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "vo-nga",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Kể kinh Gosiṅga về các bậc Thánh làm đẹp khu rừng, rồi chỉ cách thấy năm uẩn sinh khởi khi cảm nhận nóng."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260918-sayadaw-kelasa": {
       "number": "20260918-sayadaw-kelasa",
@@ -1925,7 +2552,15 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "vo-nga",
+        "tam-dinh",
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Giới, tín, niệm và tấn giúp có định; rồi xét năm uẩn như các bộ phận chiếc xe để thấy không có “tôi”."
+      }
     },
     "MyayZin::Sayadaw Kelasa::20260919-sayadaw-kelasa": {
       "number": "20260919-sayadaw-kelasa",
@@ -1949,7 +2584,14 @@
       "keywords": [
         "Myay Zin",
         "U Kelasa"
-      ]
+      ],
+      "topics": [
+        "phien-nao",
+        "doi-song"
+      ],
+      "summary": {
+        "vi": "Vui trong Pháp, tu tập, bỏ phiền não, sống viễn ly, không sân và lìa ái, mạn, kiến thì đời này an vui."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260807-sayadaw-u-panna-dipa": {
       "number": "20260807-sayadaw-u-panna-dipa",
@@ -1973,7 +2615,15 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "chinh-sua",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Giải thích nimitta, ánh sáng hiện khi tâm định: chưa có thì đừng mong, có rồi đừng mừng, cứ trở về hơi thở."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260808-sayadaw-u-panna-dipa": {
       "number": "20260808-sayadaw-u-panna-dipa",
@@ -1997,7 +2647,15 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "dong-luc",
+        "tam-dinh",
+        "bat-dau"
+      ],
+      "summary": {
+        "vi": "Thiền sinh cần mong muốn, dũng khí tinh tấn, tâm chú ý và trí tuệ; sau đó học cách niệm ân đức Phật Arahaṃ."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260809-sayadaw-u-panna-dipa": {
       "number": "20260809-sayadaw-u-panna-dipa",
@@ -2021,7 +2679,14 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "bat-dau",
+        "tam-dinh"
+      ],
+      "summary": {
+        "vi": "Trước khi ngồi: sám hối, dâng thân cho Phật và thầy, giữ thân yên; rồi cách niệm Phật và rải tâm từ."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260810-sayadaw-u-panna-dipa": {
       "number": "20260810-sayadaw-u-panna-dipa",
@@ -2045,7 +2710,15 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "bat-dau",
+        "chinh-sua"
+      ],
+      "summary": {
+        "vi": "Cách ghi nhận hơi thở vào ra, đếm từ một đến tám, nhận ra tâm phóng đi và dám bỏ những lần ghi không chắc."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260812-sayadaw-u-panna-dipa": {
       "number": "20260812-sayadaw-u-panna-dipa",
@@ -2069,7 +2742,14 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Hỏi thiền sinh thấy gì, rồi dạy hướng tâm nhẹ nhàng đến bảo tháp khi có định tướng, kèm rải tâm từ và hồi hướng."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260820-sayadaw-u-panna-dipa": {
       "number": "20260820-sayadaw-u-panna-dipa",
@@ -2093,7 +2773,15 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "doi-song",
+        "gioi-thi",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Đời người ngắn như khách ghé qua: sống tròn bổn phận, không phiền người khác, dùng trí tuệ và tinh tấn cải thiện nghiệp."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260822-sayadaw-u-panna-dipa": {
       "number": "20260822-sayadaw-u-panna-dipa",
@@ -2117,7 +2805,14 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Hướng dẫn thiền sinh đã có ấn tướng đưa ánh sáng xuyên qua thân, cắt thân từng lớp, và khuyên bớt ngủ, ngồi thêm."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260825-sayadaw-u-panna-dipa": {
       "number": "20260825-sayadaw-u-panna-dipa",
@@ -2141,7 +2836,14 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "vo-nga",
+        "thoat-kho"
+      ],
+      "summary": {
+        "vi": "Tên gọi và hình dáng che lấp danh sắc; thiền sinh quán sắc pháp luôn biến đổi, chỉ nhìn, không suy nghĩ."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260920-sayadaw-u-panna-dipa": {
       "number": "20260920-sayadaw-u-panna-dipa",
@@ -2165,7 +2867,15 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "dong-luc",
+        "vo-nga",
+        "luan-hoi"
+      ],
+      "summary": {
+        "vi": "Đọc tụng và suy ngẫm năm sứ giả: trẻ thơ, người già, người bệnh, người chết, người tù, để kịp làm việc thiện."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260921-sayadaw-u-panna-dipa": {
       "number": "20260921-sayadaw-u-panna-dipa",
@@ -2189,7 +2899,13 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Kính lễ Phật thêm oai lực, kính Pháp thêm trí tuệ, kính Tăng thêm tài sản, không đọa khổ cảnh."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260922-sayadaw-u-panna-dipa": {
       "number": "20260922-sayadaw-u-panna-dipa",
@@ -2213,7 +2929,15 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "thoat-kho",
+        "doi-song"
+      ],
+      "summary": {
+        "vi": "Con đường bảy thanh tịnh, vì sao cần tâm từ và nhẫn nại ở thiền viện, và đừng trông chờ hay chạy theo nimitta."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260923-sayadaw-u-panna-dipa": {
       "number": "20260923-sayadaw-u-panna-dipa",
@@ -2237,7 +2961,14 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "bat-dau",
+        "gioi-thi"
+      ],
+      "summary": {
+        "vi": "Giải nghĩa Namo Tassa, việc chọn đúng thầy, và các bước chuẩn bị: sám hối, dâng thân, rải tâm từ, giữ im lặng."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260924-sayadaw-u-panna-dipa": {
       "number": "20260924-sayadaw-u-panna-dipa",
@@ -2261,7 +2992,15 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "bat-dau",
+        "tam-dinh",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Dặn thiền sinh giữ im lặng, rải tâm từ trước khi ngồi, và dùng thiền bảo hộ như niệm Phật khi chán nản."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260927-sayadaw-u-panna-dipa": {
       "number": "20260927-sayadaw-u-panna-dipa",
@@ -2285,7 +3024,15 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "dong-luc",
+        "chinh-sua"
+      ],
+      "summary": {
+        "vi": "Bài tập hướng tâm đến tượng Phật và bảo tháp: chú ý vào tâm, không nhìn nimitta, chưa thấy thì vẫn kiên trì tập."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20260928-sayadaw-u-panna-dipa": {
       "number": "20260928-sayadaw-u-panna-dipa",
@@ -2309,7 +3056,14 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "tam-dinh",
+        "chinh-sua"
+      ],
+      "summary": {
+        "vi": "Giải thích định tướng ánh sáng sinh từ tâm yên lặng ra sao và cách làm nó sáng, dịu, gần, xa, lớn hay nhỏ."
+      }
     },
     "MyayZin::Sayadaw U Panna Dipa::20261223-sayadaw-u-panna-dipa": {
       "number": "20261223-sayadaw-u-panna-dipa",
@@ -2333,7 +3087,15 @@
       "keywords": [
         "Myay Zin",
         "Pannadipa"
-      ]
+      ],
+      "topics": [
+        "gioi-thi",
+        "tam-dinh",
+        "dong-luc"
+      ],
+      "summary": {
+        "vi": "Khi vận xấu, hãy giữ giới, niệm Phật, rải tâm từ, bố thí, hành Vipassanā; cuối bài dạy niệm hơi thở bước bốn."
+      }
     }
   },
   "practiceMeta": {

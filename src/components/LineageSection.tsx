@@ -46,7 +46,7 @@ import {
   type LineageArtworkKey,
 } from "../utils/lineageHelpers";
 import type { ShareOutcome } from "../utils/shareDiscourse";
-import { getDiscourseDisplayTitle } from "./ArchiveView";
+import { getDiscourseDisplayTitle } from "../utils/discourseTitle";
 import { AudioLangButton } from "./AudioLangButton";
 
 interface LineageSectionProps {

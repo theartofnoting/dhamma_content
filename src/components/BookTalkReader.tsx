@@ -6,7 +6,7 @@ import type { DiscourseRecord, LanguageKey } from "../data/lectures";
 import { splitBookText } from "../shared/fileBooks";
 import type { TextAssetRef } from "../shared/catalog";
 import { LANG_ORDER, type ResolvedBook } from "../utils/audioBooks";
-import { getDiscourseDisplayTitle } from "./ArchiveView";
+import { getDiscourseDisplayTitle } from "../utils/discourseTitle";
 import { localeToLangKey } from "./BilingualReader";
 
 interface BookTalkReaderProps {

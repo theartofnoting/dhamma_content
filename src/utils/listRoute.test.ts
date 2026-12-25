@@ -15,6 +15,7 @@ test("filters survive a round trip through the address", () => {
   const state = {
     query: "chánh niệm & định",
     lineage: "Myay Zin Tradition",
+    topic: "tho-dau",
     availability: "viet" as const,
     sort: "date-desc" as const,
     page: 3,
@@ -24,7 +25,7 @@ test("filters survive a round trip through the address", () => {
 
 test("invalid values fall back to defaults", () => {
   assert.deepEqual(
-    parseListSearch("?page=-2&sort=evil&lang=xx&lineage="),
+    parseListSearch("?page=-2&sort=evil&lang=xx&topic=zz&lineage="),
     DEFAULT_LIST_STATE
   );
 });

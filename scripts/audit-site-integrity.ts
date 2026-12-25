@@ -5,6 +5,7 @@ import type {
   DiscourseMetadataOverride,
   SayadawProfile,
 } from "../src/types/archive";
+import { isListeningTopicId } from "../src/shared/topicIds";
 import { findAudioBookProblems } from "../src/shared/audioBookAudit";
 import { scanFileBooksOnDisk } from "../src/server/fileBooks";
 import {
@@ -256,10 +257,21 @@ function checkTranscriptPurityAndAlignment(): {
           {
             externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>>;
             transcriptLanguages?: Array<"burm" | "eng" | "viet">;
+            topics?: unknown;
           }
         >;
       })
     : undefined;
+
+  // DECISION (ADR-024): a missing topic only warns, because the daily pipeline adds talks without one.
+  for (const [id, meta] of Object.entries(archive?.discourseMeta ?? {})) {
+    const topics: unknown[] = Array.isArray(meta.topics) ? meta.topics : [];
+    if (!topics.every(isListeningTopicId)) {
+      recordError(`discourseMeta "${id}" has a topic that is not in src/shared/topicIds.ts`);
+    } else if (topics.length === 0) {
+      recordWarning(`discourseMeta "${id}" has no topic, so it is missing from the topic lists`);
+    }
+  }
 
   for (const [base, langs] of Array.from(groups.entries()).sort((a, b) =>
     a[0].localeCompare(b[0]),

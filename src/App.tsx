@@ -45,7 +45,7 @@ import {
   shareDiscourseRecord,
   shareTeacherPlaylist,
 } from "./utils/shareDiscourse";
-import { buildListSearch, parseListSearch } from "./utils/listRoute";
+import { buildListSearch, DEFAULT_LIST_STATE, parseListSearch } from "./utils/listRoute";
 import { latestPlayback, loadPlaybackMemory } from "./utils/playbackMemory";
 import { getUsableForms, isPastEvent } from "./utils/publicContent";
 import type { DiscourseSortOption } from "./utils/archiveFilters";
@@ -54,9 +54,9 @@ import { TopBar } from "./components/TopBar";
 import { HomeOverview } from "./components/HomeOverview";
 import {
   ArchiveView,
-  getDiscourseDisplayTitle,
   type AvailabilityFilter,
 } from "./components/ArchiveView";
+import { getDiscourseDisplayTitle } from "./utils/discourseTitle";
 import {
   BilingualReader,
   localeToLangKey,
@@ -345,6 +345,7 @@ export default function App() {
     playlistIndex,
     playMode,
     isAudioPlaying,
+    heardIds,
     bookScope,
     isScopeEnded,
     handlePlayingChange,
@@ -465,7 +466,7 @@ export default function App() {
     setAvailabilityFilter(state.availability);
     setListSort(state.sort);
     setListPage(state.page);
-    setSelectedTopicFilter("all");
+    setSelectedTopicFilter(state.topic);
   }, []);
 
   const syncFromLocationRef = useRef<() => void>(() => {});
@@ -747,6 +748,7 @@ export default function App() {
       query: searchQuery,
       // On a teacher page the lineage follows from the teacher.
       lineage: activeTeacherSlug ? "all" : selectedLineageFilter,
+      topic: selectedTopicFilter,
       availability: availabilityFilter,
       sort: listSort,
       page: listPage,
@@ -766,6 +768,7 @@ export default function App() {
     listSort,
     searchQuery,
     selectedLineageFilter,
+    selectedTopicFilter,
     viewMode,
   ]);
 
@@ -1044,6 +1047,23 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
+  // Opening a topic is a step of its own, so Back returns to where the visitor chose it.
+  const handleOpenTopic = useCallback(
+    (topicId: string) => {
+      handleNavigateSection("discourses");
+      if (topicId === "all") return;
+      setSelectedTopicFilter(topicId);
+      window.history.replaceState(
+        null,
+        "",
+        resolvePublicUrl(
+          `/discourses${buildListSearch({ ...DEFAULT_LIST_STATE, topic: topicId })}`
+        )
+      );
+    },
+    [handleNavigateSection]
+  );
+
   const handleOpenBook = useCallback((bookPath: string | null) => {
     setActiveBookPath(bookPath);
     setActivePage("books");
@@ -1242,8 +1262,12 @@ export default function App() {
     [activeReaderRecord, activeTrack, handlePlayAudio]
   );
 
+  // On the discourse list the strip stays put once playback starts, so rows never jump under a finger.
+  const canOfferContinue =
+    viewMode === "public" &&
+    (activePage === "discourses" || (activePage === "home" && !activeTrack));
   const continueItem = useMemo(() => {
-    if (activeTrack || activePage !== "home") return null;
+    if (!canOfferContinue) return null;
     const last = latestPlayback(loadPlaybackMemory());
     if (!last) return null;
     const splitAt = last.trackId.lastIndexOf(":");
@@ -1254,7 +1278,17 @@ export default function App() {
     return record?.audioFiles[lang]
       ? { record, lang, seconds: last.seconds, duration: last.duration }
       : null;
-  }, [activePage, activeTrack, allRecords, bookRecords]);
+  }, [canOfferContinue, allRecords, bookRecords]);
+  const continueSummary = continueItem && {
+    trackId: `${continueItem.record.id}:${continueItem.lang}`,
+    title: getDiscourseDisplayTitle(
+      continueItem.record,
+      transcriptCache[continueItem.record.id],
+      locale
+    ).primary,
+    seconds: continueItem.seconds,
+    duration: continueItem.duration,
+  };
 
   // A book track goes on within its own chapter, not through a teacher's talks.
   const handleContinueListening = () => {
@@ -1631,17 +1665,7 @@ export default function App() {
               handleNavigateSection("discourses");
               setSearchQuery(searchQuery);
             }}
-            continueItem={
-              continueItem && {
-                title: getDiscourseDisplayTitle(
-                  continueItem.record,
-                  transcriptCache[continueItem.record.id],
-                  locale
-                ).primary,
-                seconds: continueItem.seconds,
-                duration: continueItem.duration,
-              }
-            }
+            continueItem={continueSummary}
             onContinueListening={handleContinueListening}
             onNavigateSection={handleNavigateSection}
           />
@@ -1660,7 +1684,7 @@ export default function App() {
             selectedSayadaw={selectedSayadawFilter}
             onSelectSayadaw={handleSelectSayadawFilter}
             selectedTopic={selectedTopicFilter}
-            onSelectTopic={setSelectedTopicFilter}
+            onOpenTopic={handleOpenTopic}
             availabilityFilter={availabilityFilter}
             onChangeAvailabilityFilter={setAvailabilityFilter}
             page={listPage}
@@ -1674,8 +1698,10 @@ export default function App() {
             noteIds={noteIdSet}
             onToggleFavorite={handleToggleFavorite}
             onShareTeacherPlaylist={handleShareTeacherPlaylist}
-            pageSize={10}
-            isStandalonePage
+            heardIds={heardIds}
+            onClearFilters={() => handleNavigateSection("discourses")}
+            continueItem={continueSummary}
+            onContinueListening={handleContinueListening}
           />
         ) : activePage === "books" ? (
           <BooksSection

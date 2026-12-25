@@ -45,7 +45,7 @@ import {
   parseKeywordsInput,
   utf8ToBase64,
 } from "../../utils/helpers";
-import { getDiscourseDisplayTitle } from "../ArchiveView";
+import { getDiscourseDisplayTitle } from "../../utils/discourseTitle";
 import { TaxonomyPicker } from "./TaxonomyPicker";
 
 interface AdminDiscoursesTabProps {

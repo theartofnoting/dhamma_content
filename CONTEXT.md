@@ -95,6 +95,10 @@ The maintainer has **zero budget for recurring AI API billing**. Every agent MUS
    - List every talk of the source, recorded or not; the page marks missing audio. Use `label` for a foreword instead of a number.
    - New books are folders under `public/assets/books/` (ADR-023, rules in `docs/FILE_BOOKS.md`), never lists in `archive.json`. Do not hard-code a book anywhere.
    - No teacher, lineage, talk or book may be named in app code to give it special treatment. Put the fact in `archive.json` or in the files.
+12. **Discourses page (ADR-024):**
+   - It serves two goals together: find a talk fast, and keep listening. Keep search, the teacher/lineage/language/order filters and "play all" in view at the top.
+   - Every talk stays in the list and should have at least one topic id in `discourseMeta[].topics` (ids in `src/shared/topicIds.ts`, main topic first). `audit:site` warns when it is missing and fails on an unknown id. Set topics from the transcript, never from the title alone.
+   - Autoplay runs on across list pages, page changes and the end of a list, always in one language.
 
 ---
 

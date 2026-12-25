@@ -111,6 +111,7 @@ describe("security validation helpers", () => {
           dateRaw: "1.1.2026",
           title: { en: "Introductory Talk" },
           keywords: ["mindfulness"],
+          topics: ["tho-dau", "no-such-topic", "tho-dau"],
         },
       },
       practiceMeta: {
@@ -132,6 +133,7 @@ describe("security validation helpers", () => {
     assert.equal(good.valid, true);
     assert.ok(good.archive);
     assert.equal(good.archive.discourseMeta["l1::s1::001"].number, "001");
+    assert.deepEqual(good.archive.discourseMeta["l1::s1::001"].topics, ["tho-dau"]);
     assert.equal(
       good.archive.discourseMeta["l1::s1::001"].title?.en,
       "Introductory Talk"

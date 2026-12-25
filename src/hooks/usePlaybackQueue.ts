@@ -11,8 +11,10 @@ import { buildGoogleDrivePreviewEmbedUrl } from "../shared/audioCors";
 import { buildBookQueue, type BookScope } from "../utils/audioBooks";
 import { buildAutoPlayQueue, getNextQueueIndex } from "../utils/audioQueue";
 import {
+  loadHeardIds,
   loadPlayMode,
   nextPlayMode,
+  saveHeardIds,
   savePlayMode,
   type PlayMode,
 } from "../utils/playbackMemory";
@@ -40,6 +42,11 @@ export function usePlaybackQueue({
   const [bookPlayMode, setBookPlayMode] = useState<PlayMode>("next");
   const [isScopeEnded, setIsScopeEnded] = useState(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [heardIds, setHeardIds] = useState<ReadonlySet<string>>(() =>
+    loadHeardIds()
+  );
+  // Set while a list of talks plays, as opposed to a book or the visitor's own playlist.
+  const [isTalkList, setIsTalkList] = useState(false);
   const [toggleNonce, setToggleNonce] = useState(0);
   const [seekRequest, setSeekRequest] = useState<{
     seconds: number;
@@ -166,6 +173,7 @@ export function usePlaybackQueue({
       primeTransitionBell();
       setBookScope(null);
       setIsScopeEnded(false);
+      setIsTalkList(discourse.collection !== "practice");
       setPlaylistQueue(queue);
       setPlaylistIndex(startIndex);
       setSeekRequest(null);
@@ -194,6 +202,7 @@ export function usePlaybackQueue({
       primeTransitionBell();
       setBookScope(null);
       setIsScopeEnded(false);
+      setIsTalkList(false);
       setPlaylistQueue(queue);
       setPlaylistIndex(safeIndex);
       setSeekRequest(null);
@@ -223,6 +232,7 @@ export function usePlaybackQueue({
         bookScope.lang === scope.lang;
       if (!isSameScope) setBookPlayMode("next");
       setBookScope(scope);
+      setIsTalkList(false);
       setIsScopeEnded(false);
       setPlaylistQueue(queue);
       setPlaylistIndex(startIndex);
@@ -259,16 +269,53 @@ export function usePlaybackQueue({
 
   const effectivePlayMode = bookScope ? bookPlayMode : playMode;
 
+  /**
+   * DECISION (ADR-024): when a topic, teacher or search list has been heard to its end, listening goes
+   * on with the other talks in the same language instead of stopping.
+   */
+  const continueBeyondList = useCallback((): boolean => {
+    const lang = playlistQueue[playlistIndex]?.lang;
+    if (!lang) return false;
+    const queued = new Set(playlistQueue.map((item) => item.record.id));
+    const more = allDiscourses
+      .filter((d) => d.audioFiles[lang] && !queued.has(d.id))
+      .map((record) => ({ record, lang }));
+    const nextTrack = more[0] && buildAudioTrack(more[0].record, lang);
+    if (!nextTrack) return false;
+    setPlaylistQueue([...playlistQueue, ...more]);
+    setPlaylistIndex(playlistQueue.length);
+    setSeekRequest(null);
+    setActiveTrack(nextTrack);
+    return true;
+  }, [allDiscourses, buildAudioTrack, playlistIndex, playlistQueue]);
+
   const handleTrackEnded = useCallback(() => {
+    if (activeTrack && !heardIds.has(activeTrack.discourseId)) {
+      const next = new Set(heardIds).add(activeTrack.discourseId);
+      saveHeardIds(next);
+      setHeardIds(next);
+    }
     if (effectivePlayMode === "stop") return;
     const isLoop = effectivePlayMode === "loop";
     if (bookScope && !isLoop && playlistIndex >= playlistQueue.length - 1) {
       setIsScopeEnded(true);
       return;
     }
+    if (
+      isTalkList &&
+      !isLoop &&
+      playlistIndex >= playlistQueue.length - 1 &&
+      continueBeyondList()
+    ) {
+      return;
+    }
     handlePlayPlaylistStep(1, isLoop);
   }, [
+    activeTrack,
     bookScope,
+    continueBeyondList,
+    heardIds,
+    isTalkList,
     effectivePlayMode,
     handlePlayPlaylistStep,
     playlistIndex,
@@ -284,6 +331,7 @@ export function usePlaybackQueue({
     bookScope,
     isScopeEnded,
     isAudioPlaying,
+    heardIds,
     handlePlayingChange,
     toggleNonce,
     seekRequest,
