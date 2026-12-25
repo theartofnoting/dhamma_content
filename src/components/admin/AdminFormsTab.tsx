@@ -154,7 +154,7 @@ export function AdminFormsTab({
         <button
           type="button"
           onClick={openNew}
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent-fill)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-fill-hover)]"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Add Form Tab</span>
@@ -285,7 +285,7 @@ export function AdminFormsTab({
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent-fill)] px-5 py-2 text-sm font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-fill-hover)] disabled:opacity-60"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
             >
               {isSaving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

@@ -281,7 +281,7 @@ export function EventsCalendarSection({
               <button
                 type="button"
                 onClick={() => onRegisterWithForm(ev.linkedFormTabId!)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent-fill)] px-3.5 py-1.5 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-fill-hover)] whitespace-nowrap"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
               >
                 <span>{dict.registerNow}</span>
               </button>
@@ -314,7 +314,7 @@ export function EventsCalendarSection({
                 onClick={() => setViewMode("list")}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   viewMode === "list"
-                    ? "bg-[var(--accent-fill)] font-semibold text-[var(--on-accent)]"
+                    ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -326,7 +326,7 @@ export function EventsCalendarSection({
                 onClick={() => setViewMode("calendar")}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   viewMode === "calendar"
-                    ? "bg-[var(--accent-fill)] font-semibold text-[var(--on-accent)]"
+                    ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -348,7 +348,7 @@ export function EventsCalendarSection({
                 onClick={() => setSelectedType(type)}
                 className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                   selectedType === type
-                    ? "border-[var(--accent-fill)] bg-[var(--accent-fill)] font-semibold text-[var(--on-accent)]"
+                    ? "border-[var(--accent)] bg-[var(--accent)] font-semibold text-[var(--on-accent)]"
                     : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -473,8 +473,8 @@ export function EventsCalendarSection({
                             }
                             className={`block w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] font-medium transition-colors ${
                               isSelected
-                                ? "bg-[var(--accent-fill)] font-semibold text-[var(--on-accent)]"
-                                : "bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent-fill)] hover:text-[var(--on-accent)]"
+                                ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]"
+                                : "bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
                             }`}
                           >
                             {ev.title}
@@ -535,7 +535,7 @@ export function EventsCalendarSection({
                           onClick={() =>
                             onRegisterWithForm(activeEv.linkedFormTabId!)
                           }
-                          className="inline-flex min-h-[36px] items-center rounded-lg bg-[var(--accent-fill)] px-3.5 py-1.5 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-fill-hover)] whitespace-nowrap"
+                          className="inline-flex min-h-[36px] items-center rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
                         >
                           {dict.registerNow}
                         </button>

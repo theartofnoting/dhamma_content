@@ -115,7 +115,7 @@ export function EditingPlayer({ copy, audioUrl, handleRef }: EditingPlayerProps)
             type="button"
             onClick={toggle}
             aria-label={isPlaying ? copy.audioPauseAria : copy.audioPlayAria}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-fill)] text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-fill-hover)]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
           >
             {isPlaying ? (
               <Pause className="h-5 w-5" aria-hidden="true" />

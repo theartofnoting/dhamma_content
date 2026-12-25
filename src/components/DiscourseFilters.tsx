@@ -1,4 +1,4 @@
-import { ArrowUpDown, ChevronDown } from "lucide-react";
+import { ArrowUpDown } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { DISCOURSES_COPY } from "../data/discoursesCopy";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
@@ -54,7 +54,7 @@ export function DiscourseFilters({
   );
 
   return (
-    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
       <FilterSelect
         label={dict.sayadawLabel}
         value={selectedSayadaw}
@@ -141,7 +141,7 @@ function FilterSelect({
     <div className="relative min-w-0">
       {Icon && (
         <Icon
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--accent)]"
+          className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--accent)]"
           aria-hidden="true"
         />
       )}
@@ -150,20 +150,16 @@ function FilterSelect({
         title={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`min-h-[44px] w-full min-w-0 appearance-none truncate rounded-lg border bg-[var(--field)] pr-8 text-sm transition-colors focus:border-[var(--accent)] focus:outline-none ${
-          Icon ? "pl-9" : "pl-3.5"
+        className={`min-h-[44px] w-full min-w-0 truncate rounded-lg border bg-[var(--bg-canvas)] pr-2.5 text-[13px] transition-colors focus:border-[var(--accent)] focus:outline-none ${
+          Icon ? "pl-8" : "pl-2.5"
         } ${
           isSet
             ? "border-[var(--accent)] font-medium text-[var(--accent)]"
-            : "border-[var(--band-line)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+            : "border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
         }`}
       >
         {children}
       </select>
-      <ChevronDown
-        className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
-        aria-hidden="true"
-      />
     </div>
   );
 }

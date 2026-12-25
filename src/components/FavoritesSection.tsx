@@ -495,7 +495,7 @@ export function FavoritesSection({
                 type="button"
                 disabled={playableQueue.length === 0}
                 onClick={handlePlayAll}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[var(--accent-fill)] px-4 py-2 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-fill-hover)] disabled:opacity-45 whitespace-nowrap"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-45 whitespace-nowrap"
               >
                 {isPlaylistLoaded && isAudioPlaying ? (
                   <Pause className="h-4 w-4" aria-hidden="true" />
@@ -565,7 +565,7 @@ export function FavoritesSection({
             <button
               type="button"
               onClick={onBrowseDiscourses}
-              className="mt-6 inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[var(--accent-fill)] px-5 py-2 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-fill-hover)]"
+              className="mt-6 inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />
               <span>{dict.favoritesBrowseCta}</span>

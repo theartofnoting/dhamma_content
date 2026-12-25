@@ -30,13 +30,7 @@
   --accent-hover: #134e40;
   --accent-soft: #e9f4f0;
   --accent-border: rgba(27, 100, 82, 0.28);
-  --accent-fill: #1b6452;
-  --accent-fill-hover: #134e40;
   --on-accent: #ffffff;
-  /* The cool band behind the search of a list page, and the fields on it */
-  --band: #e6f1ec;
-  --band-line: #cfe2da;
-  --field: #ffffff;
   --warm-gold: #8a6024;
   --highlight: #ecd9b4;
 
@@ -67,12 +61,7 @@
   --accent-hover: #abdccb;
   --accent-soft: #2b3d34;
   --accent-border: rgba(142, 205, 184, 0.34);
-  --accent-fill: #387d69;
-  --accent-fill-hover: #2e6b59;
-  --on-accent: #ffffff;
-  --band: #1b2e28;
-  --band-line: #2c463d;
-  --field: #14231e;
+  --on-accent: #10241d;
   --warm-gold: #e0ae7c;
   --highlight: #6b4a24;
 
@@ -117,15 +106,6 @@
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-  }
-
-  :focus-visible {
-    outline-color: var(--accent);
-  }
-
-  input,
-  textarea {
-    caret-color: var(--accent);
   }
 
   ::selection {

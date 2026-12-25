@@ -1544,7 +1544,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => void loadAllData(true)}
-              className="mt-5 rounded-lg bg-[var(--accent-fill)] px-4 py-2 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-fill-hover)]"
+              className="mt-5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
             >
               {dict.retry}
             </button>

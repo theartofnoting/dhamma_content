@@ -11,8 +11,6 @@ interface DiscoursesCopy {
   languages: Record<LanguageKey, string>;
   withAudio: (n: number, language: string) => string;
   found: (n: number) => string;
-  /** Short label of the play button of one talk. */
-  play: string;
   playAll: string;
   pauseAll: string;
   resumeAll: string;
@@ -38,7 +36,6 @@ export const DISCOURSES_COPY: Record<SiteLocale, DiscoursesCopy> = {
     languages: { viet: "tiếng Việt", eng: "tiếng Anh", burm: "tiếng Miến" },
     withAudio: (n, language) => `${n} bài có âm thanh ${language}`,
     found: (n) => `Tìm thấy ${n} bài`,
-    play: "Nghe",
     playAll: "Nghe tất cả",
     pauseAll: "Tạm dừng",
     resumeAll: "Nghe tiếp",
@@ -61,7 +58,6 @@ export const DISCOURSES_COPY: Record<SiteLocale, DiscoursesCopy> = {
     languages: { viet: "Vietnamese", eng: "English", burm: "Burmese" },
     withAudio: (n, language) => `${n} with ${language} audio`,
     found: (n) => `${n === 1 ? "1 talk" : `${n} talks`} found`,
-    play: "Listen",
     playAll: "Play all",
     pauseAll: "Pause",
     resumeAll: "Resume",
@@ -84,7 +80,6 @@ export const DISCOURSES_COPY: Record<SiteLocale, DiscoursesCopy> = {
     languages: { viet: "ဗီယက်နမ်", eng: "အင်္ဂလိပ်", burm: "မြန်မာ" },
     withAudio: (n, language) => `${language} အသံဖြင့် ${n} ပုဒ်`,
     found: (n) => `${n} ပုဒ် တွေ့ရှိသည်`,
-    play: "နာရန်",
     playAll: "အားလုံး နာကြားရန်",
     pauseAll: "ခေတ္တရပ်ရန်",
     resumeAll: "ဆက်နာရန်",
