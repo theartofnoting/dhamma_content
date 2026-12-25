@@ -1,3 +1,4 @@
+import type { ListeningTopicId } from "./topicIds";
 import publicationPolicy from "../data/discourse-publication.json";
 import type { FileBook } from "./fileBooks";
 
@@ -38,6 +39,10 @@ export interface DiscourseRecord {
   dateDisplayMy: string;
   series?: string;
   keywords: string[];
+  /** What the talk helps with, the main topic first. */
+  topics?: ListeningTopicId[];
+  /** One sentence on what the talk is about. */
+  summary?: { vi?: string; en?: string; my?: string };
   textFiles: Partial<Record<LanguageKey, TextAssetRef>>;
   audioFiles: Partial<Record<LanguageKey, AudioAssetRef>>;
 }
@@ -917,6 +922,8 @@ export interface DiscourseMetaLike {
   dateRaw?: string;
   title?: { vi?: string; en?: string; my?: string };
   keywords?: string[];
+  topics?: ListeningTopicId[];
+  summary?: { vi?: string; en?: string; my?: string };
   lineage?: string;
   sayadaw?: string;
   externalAudioUrls?: Partial<Record<LanguageKey, string>>;
@@ -1002,6 +1009,8 @@ export function mergeDiscourseWithMeta(
     dateDisplayViet: parsedDate.viet,
     dateDisplayMy: parsedDate.my,
     keywords: meta.keywords ?? discourse.keywords,
+    topics: meta.topics,
+    summary: meta.summary,
     audioFiles: mergedAudioFiles,
   };
 }
@@ -1119,6 +1128,8 @@ export function materializeDiscoursesWithMeta(
         dateDisplayViet: parsedDate.viet,
         dateDisplayMy: parsedDate.my,
         keywords: meta.keywords ?? [],
+        topics: meta.topics,
+        summary: meta.summary,
         textFiles: {},
         audioFiles,
       });

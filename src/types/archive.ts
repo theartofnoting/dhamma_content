@@ -1,3 +1,4 @@
+import type { ListeningTopicId } from "../shared/topicIds";
 import type { SiteLocale } from "../data/i18n";
 
 export type LocalizedText = Partial<Record<SiteLocale, string>> & { en?: string };
@@ -39,6 +40,8 @@ export interface DiscourseMetadataOverride {
   lineage?: string;
   sayadaw?: string;
   summary?: LocalizedText;
+  /** What the talk helps with, the main topic first (ids in src/shared/topicIds.ts). */
+  topics?: ListeningTopicId[];
   /** Optional direct HTTPS stream URLs (e.g. public Google Drive Burmese MP3s not committed to GitHub). */
   externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>>;
   /** Explicitly expected transcript languages for monolingual recording collections. */

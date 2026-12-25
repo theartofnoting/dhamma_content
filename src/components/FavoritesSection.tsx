@@ -24,7 +24,7 @@ import {
   resolveOrderedLibraryIds,
   type MeditatorLibraryState,
 } from "../utils/meditatorLibrary";
-import { getDiscourseDisplayTitle } from "./ArchiveView";
+import { getDiscourseDisplayTitle } from "../utils/discourseTitle";
 import { AudioLangButton } from "./AudioLangButton";
 import { localeToLangKey } from "./BilingualReader";
 import { LibraryBackup } from "./LibraryBackup";

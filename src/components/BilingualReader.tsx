@@ -41,7 +41,7 @@ import {
 import type { GitHubRepoTarget, VisualGuide } from "../types/archive";
 import type { ShareOutcome } from "../utils/shareDiscourse";
 import { isCondensedText } from "../utils/condensedText";
-import { getDiscourseDisplayTitle } from "./ArchiveView";
+import { getDiscourseDisplayTitle } from "../utils/discourseTitle";
 import { PaliHighlightedText, PaliTermQuickModal } from "./PaliHighlightedText";
 import { PaliStudyPanel, type PaliStudyTab } from "./PaliStudyPanel";
 import { REDISTRIBUTION_POLICY_COPY } from "./RedistributionPolicySection";

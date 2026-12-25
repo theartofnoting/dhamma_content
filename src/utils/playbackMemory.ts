@@ -9,6 +9,7 @@ export type PlaybackMemory = Record<string, PlaybackPosition>;
 
 const POSITIONS_KEY = "vb_playback_positions_v1";
 const SPEED_KEY = "vb_playback_speed";
+const HEARD_KEY = "vb_heard_talks_v1";
 const MODE_KEY = "vb_playback_mode";
 const LEGACY_AUTOPLAY_KEY = "vb_autoplay_enabled";
 const MAX_POSITIONS = 60;
@@ -116,6 +117,22 @@ export function rememberPlaybackPosition(
       withPlaybackPosition(loadPlaybackMemory(), trackId, seconds, duration)
     )
   );
+}
+
+/** Talks heard to the end on this device. */
+export function loadHeardIds(): Set<string> {
+  try {
+    const raw: unknown = JSON.parse(readStorage(HEARD_KEY) ?? "[]");
+    return new Set(
+      Array.isArray(raw) ? raw.filter((id) => typeof id === "string") : []
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+export function saveHeardIds(ids: ReadonlySet<string>): void {
+  writeStorage(HEARD_KEY, JSON.stringify([...ids]));
 }
 
 export function loadPlaybackSpeed(): number {

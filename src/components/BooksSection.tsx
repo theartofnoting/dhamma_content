@@ -22,7 +22,7 @@ import {
   type BookScope,
   type ResolvedBook,
 } from "../utils/audioBooks";
-import { getDiscourseDisplayTitle } from "./ArchiveView";
+import { getDiscourseDisplayTitle } from "../utils/discourseTitle";
 import { localeToLangKey } from "./BilingualReader";
 import { BookTalkReader } from "./BookTalkReader";
 
