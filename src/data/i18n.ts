@@ -210,8 +210,8 @@ export interface UiDictionary {
 
 export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
   vi: {
-    brand: "Vipassana Bhavana",
-    pageTitle: "Vipassana Bhavana — Pháp Thoại, Dòng Thiền & Sổ Tay Thực Hành",
+    brand: "Vipassanā Bhāvanā",
+    pageTitle: "Vipassanā Bhāvanā — Pháp Thoại, Dòng Thiền & Sổ Tay Thực Hành",
     pageDescription:
       "Đọc và nghe Pháp thoại Theravāda ba ngôn ngữ (Việt, Anh, Miến Điện), khám phá Dòng thiền, Sổ tay thực hành, Lịch các hoạt động và Biểu mẫu.",
     navDiscourses: "Pháp thoại",
@@ -441,8 +441,8 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     noFormsYet: "Hiện chưa có biểu mẫu nào đang mở.",
   },
   en: {
-    brand: "Vipassana Bhavana",
-    pageTitle: "Vipassana Bhavana — Discourses, Lineage & Practice Tips",
+    brand: "Vipassanā Bhāvanā",
+    pageTitle: "Vipassanā Bhāvanā — Discourses, Lineage & Practice Tips",
     pageDescription:
       "Read and listen to Theravāda Dhamma discourses in Vietnamese, English, and Burmese alongside practice tips, meditation lineages, and community activities.",
     navDiscourses: "Discourses",
@@ -672,8 +672,8 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     noFormsYet: "No forms are open right now.",
   },
   my: {
-    brand: "Vipassana Bhavana",
-    pageTitle: "Vipassana Bhavana — တရားတော်များ၊ တရားအစဉ်အလာနှင့် ရှုမှတ်နည်းများ",
+    brand: "Vipassanā Bhāvanā",
+    pageTitle: "Vipassanā Bhāvanā — တရားတော်များ၊ တရားအစဉ်အလာနှင့် ရှုမှတ်နည်းများ",
     pageDescription:
       "မြန်မာ၊ အင်္ဂလိပ်နှင့် ဗီယက်နမ် ဘာသာစကားသုံးမျိုးဖြင့် ထေရဝါဒ တရားတော်များ၊ ရှုမှတ်နည်းများနှင့် လှုပ်ရှားမှု အစီအစဉ်များ။",
     navDiscourses: "တရားတော်များ",

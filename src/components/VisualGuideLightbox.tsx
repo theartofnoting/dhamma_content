@@ -284,13 +284,13 @@ export function VisualGuideLightbox({
       role="dialog"
       aria-modal="true"
       aria-label={title || dict.visualSummaryLabel}
-      className="fixed inset-0 z-50 flex flex-col bg-[#14201C]/88 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex flex-col bg-[#1a100d]/88 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       {/* Top Calm Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#14201C]/95 px-4 py-3 text-white sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#1a100d]/95 px-4 py-3 text-white sm:px-6">
         <div className="min-w-0">
           <p className="text-[11px] font-medium text-white/65">
             {guide.kind === "comic"
@@ -410,7 +410,7 @@ export function VisualGuideLightbox({
             type="button"
             onClick={goPrev}
             aria-label={dict.paginationPrev}
-            className="fixed left-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#14201C]/80 text-white transition-colors hover:bg-[var(--accent)] sm:left-6"
+            className="fixed left-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1a100d]/80 text-white transition-colors hover:bg-[var(--accent)] sm:left-6"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -448,7 +448,7 @@ export function VisualGuideLightbox({
             type="button"
             onClick={goNext}
             aria-label={dict.paginationNext}
-            className="fixed right-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#14201C]/80 text-white transition-colors hover:bg-[var(--accent)] sm:right-6"
+            className="fixed right-3 top-1/2 z-10 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#1a100d]/80 text-white transition-colors hover:bg-[var(--accent)] sm:right-6"
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -457,7 +457,7 @@ export function VisualGuideLightbox({
 
       {/* Multi-panel dot / slide strip for comics */}
       {totalPanels > 1 && (
-        <div className="flex items-center justify-center gap-2 border-t border-white/10 bg-[#14201C]/95 px-4 py-3">
+        <div className="flex items-center justify-center gap-2 border-t border-white/10 bg-[#1a100d]/95 px-4 py-3">
           {panels.map((p, idx) => (
             <button
               key={p.id}

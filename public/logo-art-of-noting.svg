@@ -1,45 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" width="420" height="96" role="img" aria-label="Vipassana Bhavana — The Art of Noting">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" width="360" height="96" role="img" aria-label="The Art of Noting · Vipassanā Bhāvanā">
   <defs>
-    <radialGradient id="badgeGlow" cx="50%" cy="32%" r="68%">
-      <stop offset="0%" stop-color="#2b7e66" />
-      <stop offset="100%" stop-color="#174d3e" />
-    </radialGradient>
+    <linearGradient id="halo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa8a3" /><stop offset="0.5" stop-color="#4f716f" /><stop offset="1" stop-color="#8fa8a3" /></linearGradient>
+    <linearGradient id="petalL" x1="0" y1="0" x2="1" y2=".8"><stop offset="0" stop-color="#c07a5b" /><stop offset="1" stop-color="#5c2a1c" /></linearGradient>
+    <linearGradient id="petalR" x1="1" y1="0" x2="0" y2=".8"><stop offset="0" stop-color="#c07a5b" /><stop offset="1" stop-color="#5c2a1c" /></linearGradient>
+    <radialGradient id="head" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#c98a6c" /><stop offset="0.55" stop-color="#803c29" /><stop offset="1" stop-color="#4e2216" /></radialGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#c9b08c" stop-opacity="0.34" /><stop offset="1" stop-color="#c9b08c" stop-opacity="0" /></radialGradient>
   </defs>
-  <rect x="8" y="8" width="80" height="80" rx="20" fill="url(#badgeGlow)" />
-  <g transform="translate(12, 12) scale(1.125)">
-    <path
-      d="M44.6 15.0 A22 22 0 1 1 19.4 15.0"
-      fill="none"
-      stroke="#f7f3eb"
-      stroke-width="3.2"
-      stroke-linecap="round"
-    />
-    <circle cx="32" cy="33" r="16.5" fill="none" stroke="#f7f3eb" stroke-width="1.2" stroke-opacity="0.26" />
-    <circle cx="32" cy="12" r="3.4" fill="#d6ad69" />
-    <path d="M32 20.5 C36.8 27.0 36.8 35.6 32 42.0 C27.2 35.6 27.2 27.0 32 20.5 Z" fill="#fffdfa" />
-    <path d="M31.3 42.2 C24.6 40.1 19.7 35.0 18.0 28.8 C23.6 30.3 28.4 35.0 31.3 42.2 Z" fill="#e5f0eb" fill-opacity="0.78" />
-    <path d="M32.7 42.2 C39.4 40.1 44.3 35.0 46.0 28.8 C40.4 30.3 35.6 35.0 32.7 42.2 Z" fill="#e5f0eb" fill-opacity="0.78" />
-    <path d="M24.5 45.8 C28.8 47.6 35.2 47.6 39.5 45.8" fill="none" stroke="#d6ad69" stroke-width="2.2" stroke-linecap="round" />
+  <g transform="translate(4 4) scale(0.92)">
+    <circle cx="50" cy="44" r="36" fill="url(#glow)" />
+    <path d="M23.1 68.2L20.9 65.5L19 62.6L17.3 59.6L15.9 56.4L14.8 53.1L14.1 49.7L13.7 46.2L13.6 42.7L13.8 39.2L14.4 35.8L15.3 32.4L16.5 29.1L18.1 25.9L19.9 22.9L22.1 20.1L24.5 17.5L27.1 15.2L29.9 13.1L33 11.3L36.2 9.8L39.5 8.6L43 7.8L46.5 7.3L50 7.1L53.5 7.3L57 7.8L60.5 8.6L63.8 9.8L67 11.3L70.1 13.1L72.9 15.2L75.5 17.5L77.9 20.1L80.1 22.9L81.9 25.9L83.5 29.1L84.7 32.4L85.6 35.8L86.2 39.2L86.4 42.7L86.3 46.2L85.9 49.7L85.2 53.1L84.1 56.4L82.7 59.6L81 62.6L79.1 65.5L76.9 68.2L76.6 68L78.8 65.3L80.7 62.4L82.3 59.4L83.6 56.2L84.5 52.9L85.2 49.6L85.5 46.2L85.5 42.8L85.2 39.4L84.5 36L83.6 32.8L82.3 29.6L80.8 26.6L78.9 23.8L76.8 21.1L74.5 18.7L71.9 16.5L69.2 14.5L66.2 12.8L63.2 11.4L60 10.3L56.7 9.5L53.4 9.1L50 8.9L46.6 9.1L43.3 9.5L40 10.3L36.8 11.4L33.8 12.8L30.8 14.5L28.1 16.5L25.5 18.7L23.2 21.1L21.1 23.8L19.2 26.6L17.7 29.6L16.4 32.8L15.5 36L14.8 39.4L14.5 42.8L14.5 46.2L14.8 49.6L15.5 52.9L16.4 56.2L17.7 59.4L19.3 62.4L21.2 65.3L23.4 68Z" fill="url(#halo)" />
+    <g stroke="#f6e6d2" stroke-width="0.55" stroke-opacity="0.75">
+      <path d="M50 47C38 50 31.5 62 31 80C41 80 53 72 56.5 60C58 54 55 49 50 47Z" fill="url(#petalL)" fill-opacity="0.8" />
+      <path d="M50 47C62 50 68.5 62 69 80C59 80 47 72 43.5 60C42 54 45 49 50 47Z" fill="url(#petalR)" fill-opacity="0.8" />
+      <path d="M87.5 81C80 71.5 66 69.5 54 73.5C45 76.5 38 80.5 33 85C48 90.5 76 91 87.5 81Z" fill="url(#petalR)" fill-opacity="0.88" />
+      <path d="M12.5 81C20 71.5 34 69.5 46 73.5C55 76.5 62 80.5 67 85C52 90.5 24 91 12.5 81Z" fill="url(#petalL)" fill-opacity="0.88" />
+    </g>
+    <circle cx="50" cy="35" r="7.8" fill="url(#head)" />
   </g>
-  <text
-    x="104"
-    y="47"
-    fill="#1f2421"
-    font-family="Lora, 'Noto Serif', serif"
-    font-size="25"
-    font-weight="500"
-  >
-    Vipassana Bhavana
-  </text>
-  <text
-    x="106"
-    y="69"
-    fill="#b58438"
-    font-family="'Be Vietnam Pro', system-ui, sans-serif"
-    font-size="11.5"
-    font-weight="600"
-    letter-spacing="2.4"
-  >
-    THE ART OF NOTING
-  </text>
+  <text x="108" y="49" fill="#27302f" font-family="Lora, 'Noto Serif', serif" font-size="29" font-weight="500">The Art of Noting</text>
+  <text x="109" y="71" fill="#55605e" font-family="'Be Vietnam Pro', system-ui, sans-serif" font-size="14" font-weight="500">Vipassanā Bhāvanā</text>
 </svg>

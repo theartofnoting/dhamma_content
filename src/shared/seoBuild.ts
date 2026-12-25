@@ -274,7 +274,7 @@ export function buildDiscourseBreadcrumbJsonLd(
       {
         "@type": "ListItem",
         position: 1,
-        name: "Vipassana Bhavana",
+        name: "Vipassanā Bhāvanā",
         item: buildCanonicalUrl(siteBase, "/"),
       },
       {

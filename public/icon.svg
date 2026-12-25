@@ -1,64 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- The Art of Noting: seated meditator formed of translucent lotus petals within an open halo -->
   <defs>
-    <radialGradient id="sanctuaryGlow" cx="50%" cy="32%" r="68%">
-      <stop offset="0%" stop-color="#2b7e66" />
-      <stop offset="100%" stop-color="#174d3e" />
-    </radialGradient>
+    <radialGradient id="robe" cx=".35" cy=".12" r="1.02"><stop offset="0" stop-color="#94503a" /><stop offset="0.55" stop-color="#5f3125" /><stop offset="1" stop-color="#2b1712" /></radialGradient>
+    <linearGradient id="halo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcebe6" /><stop offset="0.5" stop-color="#93b5b0" /><stop offset="1" stop-color="#d2e4df" /></linearGradient>
+    <linearGradient id="petalL" x1="0" y1="0" x2="1" y2=".8"><stop offset="0" stop-color="#fbf0df" /><stop offset="1" stop-color="#ad7650" /></linearGradient>
+    <linearGradient id="petalR" x1="1" y1="0" x2="0" y2=".8"><stop offset="0" stop-color="#fbf0df" /><stop offset="1" stop-color="#ad7650" /></linearGradient>
+    <radialGradient id="head" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#fdf7ec" /><stop offset="0.55" stop-color="#efcfae" /><stop offset="1" stop-color="#c48c62" /></radialGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#e6b991" stop-opacity="0.42" /><stop offset="1" stop-color="#e6b991" stop-opacity="0" /></radialGradient>
   </defs>
-  <rect width="512" height="512" rx="116" fill="url(#sanctuaryGlow)" />
-  <rect
-    x="18"
-    y="18"
-    width="476"
-    height="476"
-    rx="102"
-    fill="none"
-    stroke="#f7f3eb"
-    stroke-opacity="0.14"
-    stroke-width="3"
-  />
-  <!-- Open Enso awareness circle (centered at 256, 266, r=150) -->
-  <path
-    d="M342.0 143.1 A150 150 0 1 1 170.0 143.1"
-    fill="none"
-    stroke="#f7f3eb"
-    stroke-width="20"
-    stroke-linecap="round"
-  />
-  <!-- Subtle inner stillness ring -->
-  <circle
-    cx="256"
-    cy="266"
-    r="112"
-    fill="none"
-    stroke="#f7f3eb"
-    stroke-width="7"
-    stroke-opacity="0.24"
-  />
-  <!-- Warm lotus-gold Noting Dot at crown -->
-  <circle cx="256" cy="118" r="24" fill="#d6ad69" />
-  <!-- Center rising lotus petal -->
-  <path
-    d="M256 178 C290 226 290 288 256 334 C222 288 222 226 256 178 Z"
-    fill="#fffdfa"
-  />
-  <!-- Left & right gentle petals -->
-  <path
-    d="M251 335 C203 319 167 283 154 238 C195 249 230 283 251 335 Z"
-    fill="#e5f0eb"
-    fill-opacity="0.78"
-  />
-  <path
-    d="M261 335 C309 319 345 283 358 238 C317 249 282 283 261 335 Z"
-    fill="#e5f0eb"
-    fill-opacity="0.78"
-  />
-  <!-- Warm gold grounding calyx -->
-  <path
-    d="M202 362 C234 375 278 375 310 362"
-    fill="none"
-    stroke="#d6ad69"
-    stroke-width="14"
-    stroke-linecap="round"
-  />
+  <rect width="512" height="512" rx="118" fill="url(#robe)" />
+  <g transform="translate(31 42.25) scale(4.5)">
+    <circle cx="50" cy="44" r="36" fill="url(#glow)" />
+    <path d="M23.1 68.2L20.9 65.5L18.9 62.7L17.2 59.6L15.8 56.4L14.7 53.1L14 49.7L13.5 46.2L13.4 42.7L13.6 39.2L14.2 35.7L15.1 32.3L16.3 29L17.8 25.8L19.7 22.8L21.8 19.9L24.2 17.3L26.8 14.9L29.7 12.8L32.8 10.9L36 9.4L39.4 8.2L42.9 7.3L46.4 6.8L50 6.6L53.6 6.8L57.1 7.3L60.6 8.2L64 9.4L67.2 10.9L70.3 12.8L73.2 14.9L75.8 17.3L78.2 19.9L80.3 22.8L82.2 25.8L83.7 29L84.9 32.3L85.8 35.7L86.4 39.2L86.6 42.7L86.5 46.2L86 49.7L85.3 53.1L84.2 56.4L82.8 59.6L81.1 62.7L79.1 65.5L76.9 68.2L76.6 68L78.8 65.3L80.7 62.4L82.2 59.4L83.5 56.2L84.4 52.9L85.1 49.6L85.4 46.2L85.3 42.8L85 39.4L84.3 36.1L83.3 32.8L82.1 29.7L80.5 26.8L78.6 23.9L76.5 21.3L74.2 18.9L71.7 16.8L68.9 14.8L66 13.2L63 11.8L59.8 10.7L56.6 10L53.3 9.5L50 9.4L46.7 9.5L43.4 10L40.2 10.7L37 11.8L34 13.2L31.1 14.8L28.3 16.8L25.8 18.9L23.5 21.3L21.4 23.9L19.5 26.8L17.9 29.7L16.7 32.8L15.7 36.1L15 39.4L14.7 42.8L14.6 46.2L14.9 49.6L15.6 52.9L16.5 56.2L17.8 59.4L19.3 62.4L21.2 65.3L23.4 68Z" fill="url(#halo)" />
+    <g stroke="#ffffff" stroke-width="0.9" stroke-opacity="0.85">
+      <path d="M50 47C38 50 31.5 62 31 80C41 80 53 72 56.5 60C58 54 55 49 50 47Z" fill="url(#petalL)" fill-opacity="0.84" />
+      <path d="M50 47C62 50 68.5 62 69 80C59 80 47 72 43.5 60C42 54 45 49 50 47Z" fill="url(#petalR)" fill-opacity="0.84" />
+      <path d="M87.5 81C80 71.5 66 69.5 54 73.5C45 76.5 38 80.5 33 85C48 90.5 76 91 87.5 81Z" fill="url(#petalR)" fill-opacity="0.9" />
+      <path d="M12.5 81C20 71.5 34 69.5 46 73.5C55 76.5 62 80.5 67 85C52 90.5 24 91 12.5 81Z" fill="url(#petalL)" fill-opacity="0.9" />
+    </g>
+    <circle cx="50" cy="35" r="8.2" fill="url(#head)" />
+  </g>
 </svg>
