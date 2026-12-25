@@ -71,8 +71,8 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     rights: "Bản quyền",
   },
   en: {
-    nav: "Books",
-    title: "Listening books",
+    nav: "Audio books",
+    title: "Audio books",
     subtitle: "Talks grouped into books and chapters for continuous listening.",
     back: "All books",
     notFound: "This book could not be found.",
@@ -105,8 +105,8 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
   },
   // PENDING: native Burmese review of this whole block.
   my: {
-    nav: "စာအုပ်များ",
-    title: "နားဆင်ရန် စာအုပ်များ",
+    nav: "အသံစာအုပ်များ",
+    title: "အသံစာအုပ်များ",
     subtitle: "တရားတော်များကို စာအုပ်နှင့် အခန်းအလိုက် ဆက်တိုက်နားဆင်နိုင်ပါသည်။",
     back: "စာအုပ်အားလုံး",
     notFound: "ဤစာအုပ်ကို ရှာမတွေ့ပါ။",

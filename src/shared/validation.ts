@@ -454,7 +454,7 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
   const audioBooks: AudioBook[] = [];
   const rawBooks = Array.isArray(obj.audioBooks) ? obj.audioBooks : [];
   if (rawBooks.length > 200) {
-    return { valid: false, error: "Too many listening books in archive payload." };
+    return { valid: false, error: "Too many audio books in archive payload." };
   }
   for (const item of rawBooks) {
     if (!item || typeof item !== "object") continue;
