@@ -275,7 +275,7 @@ export function RedistributionPolicySection({
             <button
               type="button"
               onClick={() => void handleCopyCitation()}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-fill)] px-3.5 py-1.5 text-xs font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-fill-hover)]"
             >
               {copied ? (
                 <>

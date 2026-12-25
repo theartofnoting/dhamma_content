@@ -148,7 +148,7 @@ export function FormsEmbedSection({
                   onClick={() => onSelectTab(tab.id)}
                   className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                      ? "border-[var(--accent-fill)] bg-[var(--accent-fill)] text-[var(--on-accent)]"
                       : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >

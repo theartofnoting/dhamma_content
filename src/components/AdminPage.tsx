@@ -321,7 +321,7 @@ export function AdminPage({
               onClick={() => setActiveTab(item.id)}
               className={`inline-flex min-h-[42px] items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
                 active
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                  ? "border-[var(--accent-fill)] bg-[var(--accent-fill)] text-[var(--on-accent)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -353,7 +353,7 @@ export function AdminPage({
                   onClick={() => setActiveTab(item.id)}
                   className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                     active
-                      ? "bg-[var(--accent)] font-semibold text-[var(--on-accent)]"
+                      ? "bg-[var(--accent-fill)] font-semibold text-[var(--on-accent)]"
                       : "font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
                   }`}
                 >

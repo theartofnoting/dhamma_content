@@ -83,7 +83,7 @@ export function TopBar({
     <>
       <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
         {adminSession.isAuthenticated && viewMode !== "admin" && (
-          <div className="bg-[var(--accent)] font-medium text-[var(--on-accent)]">
+          <div className="bg-[var(--accent-fill)] font-medium text-[var(--on-accent)]">
             <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-1.5 text-xs sm:px-8">
               <div className="flex min-w-0 items-center gap-2 truncate">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

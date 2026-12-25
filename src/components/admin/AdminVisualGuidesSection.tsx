@@ -531,7 +531,7 @@ export function AdminVisualGuidesSection({
         <button
           type="button"
           onClick={openNew}
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent-fill)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-fill-hover)]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Add Visual Guide</span>
@@ -746,7 +746,7 @@ export function AdminVisualGuidesSection({
               </div>
 
               <label
-                className={`inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap ${
+                className={`inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--accent-fill)] bg-[var(--accent-fill)] px-3.5 py-2 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-fill-hover)] whitespace-nowrap ${
                   pdfProgress || isSaving
                     ? "pointer-events-none opacity-60"
                     : "cursor-pointer"
@@ -1026,7 +1026,7 @@ export function AdminVisualGuidesSection({
             <button
               type="submit"
               disabled={isSaving || Boolean(pdfProgress)}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent-fill)] px-5 py-2 text-sm font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-fill-hover)] disabled:opacity-60"
             >
               {isSaving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

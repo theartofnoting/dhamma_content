@@ -288,9 +288,10 @@ Follow these 7 rules on every PR or AI-assisted change:
 - **Context:** The robe-brown palette had replaced the white and jade one, which left the site with one warm colour and no accent. The new discourses page (ADR-024) had moved the series numbers into small print, shown sharing only on a teacher's page, and left the order menu without a sign of what it was.
 - **Decision:**
   1. **White is the light theme, brown is the dark theme.** "Sương Trúc" (white, forest jade) and "Áo Y Nâu" (robe brown, celadon) live as tokens in `src/index.css`. In both, the cool colour marks actions and the warm one marks talk numbers. The switch is in the top bar; without a choice the site follows the device.
-  2. **Components use tokens only.** Text on `--accent` is `--on-accent`, never `text-white`. Amber, red and rose Tailwind shades are remapped under `.dark`.
+  2. **Components use tokens only.** Solid controls are `--accent-fill` with `--on-accent` text, never `text-white`; `--accent` is for text, icons and lines. Amber, red and rose Tailwind shades are remapped under `.dark`.
   3. **Series numbers (`1.xxx`, `2.xxx`, `3.xxx`, `4.xxx` and later ones) lead the title of every talk in the list.** Never remove them or move them into small print.
   4. **Every talk row has a share button,** and the order menu says "Sắp xếp" with its icon.
+  5. **One cool band leads the discourses page.** Title, search and filters sit on `--band`; the list below stays on the plain canvas. In a row the number has its own column in copper, the title is in the serif face, and the play button closes the row (on a phone the controls sit under the text). Do not add a second tinted area or put cards around rows.
 - **Consequences:** `src/components/DiscourseRow.test.ts` fails if the number, the order menu or a share button goes away.
 
 ---

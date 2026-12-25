@@ -455,7 +455,7 @@ export function PaliStudyPanel({
                 }}
                 className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                    ? "bg-[var(--accent-fill)] text-[var(--on-accent)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -713,7 +713,7 @@ export function PaliStudyPanel({
                       handleNextCard();
                     }
                   }}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-[var(--on-accent)] transition-opacity hover:opacity-95"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent-fill)] px-3.5 py-1.5 text-xs font-medium text-[var(--on-accent)] transition-opacity hover:opacity-95"
                 >
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{labels.markMastered}</span>
@@ -738,7 +738,7 @@ export function PaliStudyPanel({
                 <button
                   type="button"
                   onClick={resetQuiz}
-                  className="mt-6 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-5 py-2 text-xs font-medium text-[var(--on-accent)] transition-opacity hover:opacity-95"
+                  className="mt-6 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent-fill)] px-5 py-2 text-xs font-medium text-[var(--on-accent)] transition-opacity hover:opacity-95"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{labels.quizRetry}</span>
@@ -887,7 +887,7 @@ export function PaliStudyPanel({
                             setSelectedOptionId(null);
                           }
                         }}
-                        className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-1.5 text-xs font-medium text-[var(--on-accent)] transition-opacity hover:opacity-95 whitespace-nowrap"
+                        className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg bg-[var(--accent-fill)] px-4 py-1.5 text-xs font-medium text-[var(--on-accent)] transition-opacity hover:opacity-95 whitespace-nowrap"
                       >
                         <span>
                           {quizIndex + 1 >= quizQuestions.length
@@ -940,7 +940,7 @@ export function PaliStudyPanel({
                         aria-pressed={isMastered}
                         className={`inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
                           isMastered
-                            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
+                            ? "border-[var(--accent-fill)] bg-[var(--accent-fill)] text-[var(--on-accent)]"
                             : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-border)]"
                         }`}
                       >

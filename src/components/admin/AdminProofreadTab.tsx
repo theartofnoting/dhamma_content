@@ -528,7 +528,7 @@ export function AdminProofreadTab({
               type="button"
               disabled={isSigningIn}
               onClick={() => void handleOwnerGoogleSignIn()}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent-fill)] px-5 py-2.5 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-fill-hover)] disabled:opacity-60"
             >
               {isSigningIn ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -681,7 +681,7 @@ export function AdminProofreadTab({
                   onClick={() => setStatusFilter(tab.id)}
                   className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
                     active
-                      ? "bg-[var(--accent)] text-[var(--on-accent)]"
+                      ? "bg-[var(--accent-fill)] text-[var(--on-accent)]"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -749,7 +749,7 @@ export function AdminProofreadTab({
                   !hasGitHubToken
                 }
                 onClick={() => void handleCreateCombinedGitHubPr()}
-                className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+                className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--accent-fill)] px-4 py-2 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-fill-hover)] disabled:opacity-50"
               >
                 {isCreatingBatchPr ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -936,7 +936,7 @@ export function LineageSection({
                                         firstPlayable.lang
                                       )
                                 }
-                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
+                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[var(--accent-fill)] px-3.5 py-1.5 text-xs font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-fill-hover)] whitespace-nowrap"
                               >
                                 {isTeacherLoaded && isAudioPlaying ? (
                                   <Pause

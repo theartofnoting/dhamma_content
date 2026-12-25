@@ -297,7 +297,9 @@ export function ArchiveView({
     ? topic.label[locale]
     : isTeacherPage
       ? formatSayadawName(selectedSayadaw)
-      : copy.title;
+      : selectedLineage !== "all"
+        ? selectedLineage
+        : copy.title;
   const suggestedTopics = matchTopics(LISTENING_TOPICS, deferredQuery).filter(
     (t) => t.id !== topic?.id && countOfTopic(t) > 0
   );
@@ -312,242 +314,246 @@ export function ArchiveView({
   const PlayAllIcon = activeInList && isAudioPlaying ? Pause : Play;
 
   return (
-    <section
-      id="discourses-section"
-      className="mx-auto max-w-[960px] px-4 py-6 sm:px-8 sm:py-10"
-    >
-      {topic && (
-        <button
-          type="button"
-          onClick={() => onOpenTopic("all")}
-          className="mb-1 inline-flex min-h-[40px] items-center gap-1.5 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>{copy.allTopics}</span>
-        </button>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-[27px] font-medium leading-tight text-[var(--text-primary)] sm:text-4xl">
-          {heading}
-        </h1>
-        {isTeacherPage && onShareTeacherPlaylist && (
-          <ShareButton
-            dict={dict}
-            subject={heading}
-            onShare={() =>
-              onShareTeacherPlaylist(
-                selectedSayadaw,
-                selectedLineage !== "all" ? selectedLineage : undefined
-              )
-            }
-          />
-        )}
-      </div>
-
-      <div className="relative mt-4">
-        <Search
-          className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
-          aria-hidden="true"
-        />
-        <input
-          type="text"
-          role="searchbox"
-          enterKeyHint="search"
-          value={query}
-          onChange={(e) => changeQuery(e.target.value)}
-          placeholder={copy.searchPlaceholder}
-          aria-label={copy.searchPlaceholder}
-          className="h-[50px] w-full rounded-xl border border-[var(--border-strong)] bg-transparent pl-11 pr-12 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none"
-        />
-        {query && (
-          <button
-            type="button"
-            onClick={() => changeQuery("")}
-            aria-label={copy.clearSearch}
-            className="absolute right-0.5 top-0.5 inline-flex h-[46px] w-[46px] items-center justify-center text-[var(--text-muted)] hover:text-[var(--accent)]"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        )}
-      </div>
-
-      <DiscourseFilters
-        dict={dict}
-        locale={locale}
-        allDiscourses={allDiscourses}
-        selectedLineage={selectedLineage}
-        onSelectLineage={changeLineage}
-        selectedSayadaw={selectedSayadaw}
-        onSelectSayadaw={changeSayadaw}
-        chosenLang={chosenLang}
-        onChangeAvailabilityFilter={changeAvailability}
-        sortBy={sortBy}
-        onChangeSortBy={changeSortBy}
-      />
-
-      <TopicSuggestions
-        locale={locale}
-        copy={copy}
-        topics={suggestedTopics.slice(0, 2)}
-        countOf={countOfTopic}
-        isTopicPlaying={isTopicPlaying}
-        onPlayTopic={playTopic}
-        onOpenTopic={(t) => onOpenTopic(t.id)}
-      />
-
-      {allDiscourses.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button
-            type="button"
-            disabled={!playAllStart}
-            onClick={() => playList(shownDiscourses)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold whitespace-nowrap text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <PlayAllIcon className="h-4 w-4" aria-hidden="true" />
-            <span>
-              {!activeInList
-                ? copy.playAll
-                : isAudioPlaying
-                  ? copy.pauseAll
-                  : copy.resumeAll}
-            </span>
-          </button>
-          <p role="status" className="min-w-0 flex-1 text-[13px] text-[var(--text-muted)]">
-            <span className="block font-medium text-[var(--text-secondary)]">
-              {trimmedQuery
-                ? copy.found(shownDiscourses.length)
-                : copy.talks(shownDiscourses.length)}
-              {heardCount > 0 &&
-                ` · ${copy.heardCount(heardCount, shownDiscourses.length)}`}
-            </span>
-            <span className="block">
-              {isSearchIncomplete
-                ? `${dict.searchLoading} (${searchProgress.loaded}/${searchProgress.total})`
-                : copy.withAudio(audioCount, copy.languages[playLang])}
-            </span>
-          </p>
-          {!isHome && (
+    <section id="discourses-section" className="pb-8 sm:pb-12">
+      <div className="border-b border-[var(--band-line)] bg-[var(--band)]">
+        <div className="mx-auto max-w-[1040px] px-4 pb-5 pt-7 sm:px-8 sm:pb-8 sm:pt-12">
+          {topic && (
             <button
               type="button"
-              onClick={onClearFilters}
-              className="min-h-[44px] text-sm font-medium text-[var(--accent)] underline-offset-4 hover:underline"
+              onClick={() => onOpenTopic("all")}
+              className="mb-1 inline-flex min-h-[40px] items-center gap-1.5 text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--accent)]"
             >
-              {dict.clearFilters}
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>{copy.allTopics}</span>
             </button>
           )}
-        </div>
-      )}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="font-serif text-[30px] font-medium leading-[1.2] text-[var(--text-primary)] sm:text-[42px]">
+              {heading}
+            </h1>
+            {isTeacherPage && onShareTeacherPlaylist && (
+              <ShareButton
+                dict={dict}
+                subject={heading}
+                onShare={() =>
+                  onShareTeacherPlaylist(
+                    selectedSayadaw,
+                    selectedLineage !== "all" ? selectedLineage : undefined
+                  )
+                }
+              />
+            )}
+          </div>
 
-      {isHome && continueItem && (
-        <ContinueStrip
-          copy={copy}
-          item={continueItem}
-          isPlaying={isAudioPlaying && continueItem.trackId === activeAudioId}
-          onContinue={onContinueListening}
-        />
-      )}
+          <div className="relative mt-5 sm:mt-6">
+            <Search
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              role="searchbox"
+              enterKeyHint="search"
+              value={query}
+              onChange={(e) => changeQuery(e.target.value)}
+              placeholder={copy.searchPlaceholder}
+              aria-label={copy.searchPlaceholder}
+              className="h-[52px] w-full rounded-xl border border-[var(--band-line)] bg-[var(--field)] pl-11 pr-12 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => changeQuery("")}
+                aria-label={copy.clearSearch}
+                className="absolute right-0.5 top-0.5 inline-flex h-[46px] w-[46px] items-center justify-center text-[var(--text-muted)] hover:text-[var(--accent)]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
 
-      {isHome && (
-        <>
-          <TopicGrid
+          <DiscourseFilters
+            dict={dict}
             locale={locale}
-            copy={copy}
-            countOf={countOfTopic}
-            isTopicPlaying={isTopicPlaying}
-            onPlayTopic={playTopic}
-            onOpenTopic={(t) => onOpenTopic(t.id)}
+            allDiscourses={allDiscourses}
+            selectedLineage={selectedLineage}
+            onSelectLineage={changeLineage}
+            selectedSayadaw={selectedSayadaw}
+            onSelectSayadaw={changeSayadaw}
+            chosenLang={chosenLang}
+            onChangeAvailabilityFilter={changeAvailability}
+            sortBy={sortBy}
+            onChangeSortBy={changeSortBy}
           />
-          <h2 className="mt-10 font-serif text-[22px] font-medium text-[var(--text-primary)]">
-            {copy.allTalks}
-          </h2>
-        </>
-      )}
-
-      <div ref={listTopRef} className="mt-4 scroll-mt-28">
-        {allDiscourses.length === 0 ? (
-          <p className="py-16 text-center text-sm text-[var(--text-muted)]">
-            {dict.emptyCatalog}
-          </p>
-        ) : shownDiscourses.length === 0 ? (
-          <p className="py-12 text-center text-sm text-[var(--text-muted)]">
-            {dict.emptySearch}
-          </p>
-        ) : (
-          <ol className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
-            {pagination.items.map((discourse) => {
-              const tr = transcriptCache[discourse.id];
-              const title = getDiscourseDisplayTitle(discourse, tr, locale).primary;
-              const lang = pickRowLanguage(discourse, chosenLang, localeLang);
-              const isActive = Boolean(
-                activeAudioId?.startsWith(`${discourse.id}:`)
-              );
-              const activeLang = isActive
-                ? (activeAudioId!.slice(discourse.id.length + 1) as LanguageKey)
-                : null;
-              const date =
-                locale === "vi"
-                  ? discourse.dateDisplayViet
-                  : locale === "my"
-                    ? discourse.dateDisplayMy
-                    : discourse.dateDisplayEng;
-              return (
-                <DiscourseRow
-                  key={discourse.id}
-                  dict={dict}
-                  copy={copy}
-                  discourse={discourse}
-                  title={title}
-                  excerpt={
-                    trimmedQuery
-                      ? findExcerpt(tr, trimmedQuery, EXCERPT_LANGS[locale])
-                      : null
-                  }
-                  summary={discourse.summary?.[locale]}
-                  facts={[
-                    isTeacherPage ? "" : formatSayadawName(discourse.sayadaw),
-                    isDatedTeacherNumber(discourse.number) ? "" : date,
-                    lang && lang !== localeLang ? copy.languages[lang] : "",
-                  ].filter(Boolean)}
-                  canPlay={lang !== null}
-                  isActive={isActive}
-                  isPlaying={isAudioPlaying}
-                  isHeard={heardIds.has(discourse.id)}
-                  resumeAt={
-                    lang ? playbackMemory[`${discourse.id}:${lang}`] : undefined
-                  }
-                  hasNote={Boolean(noteIds?.has(discourse.id))}
-                  isFavorite={Boolean(favoriteIds?.has(discourse.id))}
-                  onPlay={() => {
-                    const playIn = activeLang ?? lang;
-                    if (playIn) onPlayAudio(discourse, playIn, shownDiscourses);
-                  }}
-                  onOpen={() => onOpenDiscourse(discourse)}
-                  onToggleFavorite={
-                    onToggleFavorite && (() => onToggleFavorite(discourse.id))
-                  }
-                  onShare={() => onShareDiscourse(discourse)}
-                />
-              );
-            })}
-          </ol>
-        )}
+        </div>
       </div>
 
-      <PaginationBar
-        dict={dict}
-        currentPage={pagination.currentPage}
-        totalPages={pagination.totalPages}
-        totalItems={pagination.totalItems}
-        startIndex={pagination.startIndex}
-        endIndex={pagination.endIndex}
-        unitLabel={dict.discoursesUnit}
-        onPageChange={(nextPage) => {
-          onChangePage(nextPage);
-          requestAnimationFrame(() =>
-            listTopRef.current?.scrollIntoView({ block: "start" })
-          );
-        }}
-      />
+      <div className="mx-auto max-w-[1040px] px-4 sm:px-8">
+
+        <TopicSuggestions
+          locale={locale}
+          copy={copy}
+          topics={suggestedTopics.slice(0, 2)}
+          countOf={countOfTopic}
+          isTopicPlaying={isTopicPlaying}
+          onPlayTopic={playTopic}
+          onOpenTopic={(t) => onOpenTopic(t.id)}
+        />
+
+        {allDiscourses.length > 0 && (
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <button
+              type="button"
+              disabled={!playAllStart}
+              onClick={() => playList(shownDiscourses)}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent-fill)] px-5 text-sm font-semibold whitespace-nowrap text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-fill-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <PlayAllIcon className="h-4 w-4 fill-current" aria-hidden="true" />
+              <span>
+                {!activeInList
+                  ? copy.playAll
+                  : isAudioPlaying
+                    ? copy.pauseAll
+                    : copy.resumeAll}
+              </span>
+            </button>
+            <p role="status" className="min-w-0 flex-1 text-[13px] text-[var(--text-muted)]">
+              <span className="block font-medium text-[var(--text-secondary)]">
+                {trimmedQuery
+                  ? copy.found(shownDiscourses.length)
+                  : copy.talks(shownDiscourses.length)}
+                {heardCount > 0 &&
+                  ` · ${copy.heardCount(heardCount, shownDiscourses.length)}`}
+              </span>
+              <span className="block">
+                {isSearchIncomplete
+                  ? `${dict.searchLoading} (${searchProgress.loaded}/${searchProgress.total})`
+                  : copy.withAudio(audioCount, copy.languages[playLang])}
+              </span>
+            </p>
+            {!isHome && (
+              <button
+                type="button"
+                onClick={onClearFilters}
+                className="min-h-[44px] text-sm font-medium text-[var(--accent)] underline-offset-4 hover:underline"
+              >
+                {dict.clearFilters}
+              </button>
+            )}
+          </div>
+        )}
+
+        {isHome && continueItem && (
+          <ContinueStrip
+            copy={copy}
+            item={continueItem}
+            isPlaying={isAudioPlaying && continueItem.trackId === activeAudioId}
+            onContinue={onContinueListening}
+          />
+        )}
+
+        {isHome && (
+          <>
+            <TopicGrid
+              locale={locale}
+              copy={copy}
+              countOf={countOfTopic}
+              isTopicPlaying={isTopicPlaying}
+              onPlayTopic={playTopic}
+              onOpenTopic={(t) => onOpenTopic(t.id)}
+            />
+            <h2 className="mt-12 font-serif text-[26px] font-medium text-[var(--text-primary)]">
+              {copy.allTalks}
+            </h2>
+          </>
+        )}
+
+        <div ref={listTopRef} className="mt-4 scroll-mt-28">
+          {allDiscourses.length === 0 ? (
+            <p className="py-16 text-center text-sm text-[var(--text-muted)]">
+              {dict.emptyCatalog}
+            </p>
+          ) : shownDiscourses.length === 0 ? (
+            <p className="py-12 text-center text-sm text-[var(--text-muted)]">
+              {dict.emptySearch}
+            </p>
+          ) : (
+            <ol className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
+              {pagination.items.map((discourse) => {
+                const tr = transcriptCache[discourse.id];
+                const title = getDiscourseDisplayTitle(discourse, tr, locale).primary;
+                const lang = pickRowLanguage(discourse, chosenLang, localeLang);
+                const isActive = Boolean(
+                  activeAudioId?.startsWith(`${discourse.id}:`)
+                );
+                const activeLang = isActive
+                  ? (activeAudioId!.slice(discourse.id.length + 1) as LanguageKey)
+                  : null;
+                const date =
+                  locale === "vi"
+                    ? discourse.dateDisplayViet
+                    : locale === "my"
+                      ? discourse.dateDisplayMy
+                      : discourse.dateDisplayEng;
+                return (
+                  <DiscourseRow
+                    key={discourse.id}
+                    dict={dict}
+                    copy={copy}
+                    discourse={discourse}
+                    title={title}
+                    excerpt={
+                      trimmedQuery
+                        ? findExcerpt(tr, trimmedQuery, EXCERPT_LANGS[locale])
+                        : null
+                    }
+                    summary={discourse.summary?.[locale]}
+                    facts={[
+                      isTeacherPage ? "" : formatSayadawName(discourse.sayadaw),
+                      isDatedTeacherNumber(discourse.number) ? "" : date,
+                      lang && lang !== localeLang ? copy.languages[lang] : "",
+                    ].filter(Boolean)}
+                    canPlay={lang !== null}
+                    isActive={isActive}
+                    isPlaying={isAudioPlaying}
+                    isHeard={heardIds.has(discourse.id)}
+                    resumeAt={
+                      lang ? playbackMemory[`${discourse.id}:${lang}`] : undefined
+                    }
+                    hasNote={Boolean(noteIds?.has(discourse.id))}
+                    isFavorite={Boolean(favoriteIds?.has(discourse.id))}
+                    onPlay={() => {
+                      const playIn = activeLang ?? lang;
+                      if (playIn) onPlayAudio(discourse, playIn, shownDiscourses);
+                    }}
+                    onOpen={() => onOpenDiscourse(discourse)}
+                    onToggleFavorite={
+                      onToggleFavorite && (() => onToggleFavorite(discourse.id))
+                    }
+                    onShare={() => onShareDiscourse(discourse)}
+                  />
+                );
+              })}
+            </ol>
+          )}
+        </div>
+
+        <PaginationBar
+          dict={dict}
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          startIndex={pagination.startIndex}
+          endIndex={pagination.endIndex}
+          unitLabel={dict.discoursesUnit}
+          onPageChange={(nextPage) => {
+            onChangePage(nextPage);
+            requestAnimationFrame(() =>
+              listTopRef.current?.scrollIntoView({ block: "start" })
+            );
+          }}
+        />
+      </div>
     </section>
   );
 }

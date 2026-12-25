@@ -26,27 +26,27 @@ export function TopicGrid({
   onOpenTopic,
 }: TopicActions) {
   return (
-    <div className="mt-8 grid gap-x-9 gap-y-7 md:grid-cols-3">
+    <div className="mt-10 grid gap-x-12 gap-y-9 md:grid-cols-3">
       {TOPIC_GROUPS.map((group) => (
         <section key={group.id}>
-          <h2 className="border-b border-[var(--border-strong)] pb-2 font-serif text-xl font-medium text-[var(--text-primary)]">
+          <h2 className="pb-1.5 font-serif text-[22px] font-medium text-[var(--text-primary)]">
             {group.label[locale]}
           </h2>
-          <ul className="divide-y divide-[var(--border-subtle)]">
+          <ul className="divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             {LISTENING_TOPICS.filter(
               (topic) => topic.group === group.id && countOf(topic) > 0
             ).map((topic) => {
               const isPlaying = isTopicPlaying(topic);
               const Icon = isPlaying ? Pause : Play;
               return (
-                <li key={topic.id} className="flex items-center gap-3 py-2.5">
+                <li key={topic.id} className="flex items-center gap-1 py-2">
                   <button
                     type="button"
                     onClick={() => onPlayTopic(topic)}
                     aria-label={`${isPlaying ? copy.pauseAll : copy.playTopic}: ${topic.label[locale]}`}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--on-accent)]"
+                    className="inline-flex h-11 w-11 -ml-3 shrink-0 items-center justify-center rounded-full text-[var(--accent)] transition-colors hover:bg-[var(--accent-soft)]"
                   >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <Icon className="h-4 w-4 fill-current" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
@@ -95,7 +95,7 @@ export function TopicSuggestions({
               type="button"
               onClick={() => onPlayTopic(t)}
               aria-label={`${isPlaying ? copy.pauseAll : copy.playTopic}: ${t.label[locale]}`}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-fill)] text-[var(--on-accent)] hover:bg-[var(--accent-fill-hover)]"
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
             </button>
