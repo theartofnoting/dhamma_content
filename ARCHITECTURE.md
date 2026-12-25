@@ -250,12 +250,14 @@ Follow these 7 rules on every PR or AI-assisted change:
 - **Date:** 2026-12-25
 - **Context:** Talks could only be played as one long list per teacher. Nothing grouped them into chapters, and playback did not know where a chapter ended.
 - **Decision:**
-  1. **Books are data.** `archive.json` → `audioBooks[]`: `{ id, title, description?, sayadawId?, chapters: [{ id, title, recordIds[] }] }`. `recordIds` are `discourseMeta` keys in listening order; ids use `a-z0-9-` because they form `/books/<id>`. Talks themselves are not changed or copied.
+  1. **Books are data.** `archive.json` → `audioBooks[]`: `{ id, title, description?, sayadawId?, chapters: [{ id, label?, title, recordIds[] }] }`. `recordIds` are `discourseMeta` keys in listening order; ids use `a-z0-9-` because they form `/books/<id>`. Talks themselves are not changed or copied.
   2. **A scope is one chapter or the whole book, in one language** (`src/utils/audioBooks.ts`). Talks without that language are skipped, never replaced by another language.
   3. **Playback stops at the end of the scope**, whatever end-of-talk mode is saved. The player then says so and offers the next chapter. The mode button works during a book but does not change the saved choice.
   4. Pressing a single talk on a book page plays from there to the end of its chapter.
   5. The menu entry appears only while a book is published. A book with one chapter shows no chapter heading or button.
-- **Consequences:** Admin publishes keep `audioBooks` but there is no Admin form for it yet; edit `archive.json`. `npm run audit:site` fails on unknown or repeated talks and repeated ids. First books: Ven. Thantitharra (series 2, 3 and 4 as chapters) and the 22 Luang Por Pramote recordings, undivided because the source gives no chapters.
+  6. **The source's table of contents is never shortened.** A listed talk without audio stays on the page, marked as having no audio, and is skipped while listening. Chapter numbers follow the source order, whatever is recorded. `label` (e.g. "Lời tựa") replaces "Chapter N" for a part the source does not number, and does not use up a number.
+- **Consequences:** Admin publishes keep `audioBooks` but there is no Admin form for it yet; edit `archive.json`. `npm run audit:site` (`src/shared/audioBookAudit.ts`) fails on bad or repeated ids, missing titles, empty chapters, unknown or repeated talks, an unknown teacher or a talk of another teacher, an audio URL used twice, a file whose `_burm|_eng|_viet` suffix contradicts its language, and Google Drive links (their player cannot go on to the next talk). A talk not recorded yet is allowed. First books: Ven. Thantitharra (series 2, 3 and 4 as chapters) and the 22 Luang Por Pramote recordings, undivided because the source gives no chapters.
+- **Open risks:** The Admin of `Meditation_app` writes to this repository and drops `audioBooks`; do NOT publish from it until it keeps that key. The Burmese interface text in `src/data/booksCopy.ts` is pending native review.
 
 ---
 

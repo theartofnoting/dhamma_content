@@ -12,6 +12,7 @@ import type {
   VisualGuide,
   VisualGuidePanel,
 } from "../types/archive";
+import { BOOK_ID_PATTERN } from "./audioBookAudit";
 
 const ALLOWED_ASSET_EXTENSIONS = new Set([
   ".txt",
@@ -190,8 +191,6 @@ function sanitizeImagePath(raw: unknown): string | undefined {
   if (isSafeHttpUrl(s)) return s;
   return undefined;
 }
-
-const BOOK_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function validateAndSanitizeArchivePayload(raw: unknown): {
   valid: boolean;
@@ -472,8 +471,10 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
         .slice(0, 500)
         .map((recordId) => clampString(recordId, 300))
         .filter(Boolean);
+      const label = sanitizeLocalizedText(cRec.label, 300);
       chapters.push({
         id: chapterId,
+        ...(Object.keys(label).length > 0 ? { label } : {}),
         title: sanitizeLocalizedText(cRec.title, 300),
         recordIds,
       });

@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import type { DiscourseRecord, LanguageKey } from "../shared/catalog.ts";
 import type { ArchiveStoreData } from "../types/archive.ts";
 import { validateAndSanitizeArchivePayload } from "../shared/validation.ts";
+import { BOOKS_COPY, chapterLabel } from "../data/booksCopy.ts";
 import {
   buildBookQueue,
   getBookLanguages,
@@ -51,16 +52,50 @@ const ids = (chapterId: string | null, lang: LanguageKey) =>
   buildBookQueue({ book, chapterId, lang }).map((q) => `${q.record.id}:${q.lang}`);
 
 describe("audio books", () => {
-  it("keeps the book's order and drops unknown talks and empty chapters", () => {
+  it("keeps every listed talk and chapter in order, with or without audio", () => {
     assert.deepEqual(
-      book.chapters.map((c) => [c.id, c.records.map((r) => r.id)]),
+      book.chapters.map((c) => [c.id, c.number, c.talks.map((t) => [t.id, !!t.record])]),
       [
-        ["one", ["a", "b"]],
-        ["burmese-only", ["c"]],
-        ["last", ["d", "e"]],
+        ["one", 1, [["a", true], ["missing", false], ["b", true]]],
+        ["empty", 2, [["missing", false]]],
+        ["burmese-only", 3, [["c", true]]],
+        ["last", 4, [["d", true], ["e", true]]],
       ]
     );
     assert.deepEqual(getBookLanguages(book), ["viet", "burm"]);
+    assert.deepEqual(ids("empty", "viet"), []);
+  });
+
+  it("keeps chapter 2 as chapter 2 when chapter 1 has no audio, and leaves a foreword unnumbered", () => {
+    // TEST ONLY data: not the contents of any real book.
+    const [fake] = resolveAudioBooks(
+      [
+        {
+          id: "test-only",
+          title: { vi: "TEST ONLY" },
+          chapters: [
+            { id: "intro", label: { vi: "Lời tựa" }, title: {}, recordIds: ["a"] },
+            { id: "c1", title: { vi: "Một" }, recordIds: ["L::T::7"] },
+            { id: "c2", title: { vi: "Hai" }, recordIds: ["b"] },
+          ],
+        },
+      ],
+      [talk("a", ["viet"]), talk("b", ["viet"])],
+      { "L::T::7": { number: "7", title: { vi: "Chưa thu" } } }
+    );
+    assert.deepEqual(
+      fake.chapters.map((c) => chapterLabel(BOOKS_COPY.vi, c, "vi")),
+      ["Lời tựa", "Chương 1 · Một", "Chương 2 · Hai"]
+    );
+    assert.deepEqual(fake.chapters[1].talks, [
+      { id: "L::T::7", number: "7", title: { vi: "Chưa thu" }, record: null },
+    ]);
+    const scope = { book: fake, chapterId: "intro", lang: "viet" as const };
+    assert.equal(getNextChapter(scope)?.id, "c2");
+    assert.deepEqual(
+      buildBookQueue({ ...scope, chapterId: null }).map((q) => q.record.id),
+      ["a", "b"]
+    );
   });
 
   it("queues one chapter only, so playback stops at its end", () => {
@@ -92,5 +127,11 @@ describe("audio books", () => {
     const result = validateAndSanitizeArchivePayload(archive);
     assert.ok(archive.audioBooks?.length);
     assert.deepEqual(result.archive?.audioBooks, archive.audioBooks);
+
+    archive.audioBooks![0].chapters[0].label = { vi: "Lời tựa" };
+    assert.deepEqual(
+      validateAndSanitizeArchivePayload(archive).archive?.audioBooks,
+      archive.audioBooks
+    );
   });
 });

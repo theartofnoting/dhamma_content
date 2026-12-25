@@ -1,3 +1,5 @@
+import { pickLocalizedText } from "../types/archive";
+import type { ResolvedChapter } from "../utils/audioBooks";
 import type { SiteLocale } from "./i18n";
 
 interface BooksCopy {
@@ -65,6 +67,7 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     bookEnded: (title) => `Finished the book: ${title}`,
     playNextChapter: (title) => `Continue with ${title}`,
   },
+  // PENDING: native Burmese review of this whole block.
   my: {
     nav: "စာအုပ်များ",
     title: "နားဆင်ရန် စာအုပ်များ",
@@ -88,11 +91,17 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
   },
 };
 
-/** "Chapter 2 · Title", or just the title when the book is not divided. */
+/** "Chapter 2 · Title". A chapter with its own label (e.g. a foreword) shows that, not a number. */
 export function chapterLabel(
   copy: BooksCopy,
-  index: number,
-  title: string
+  chapter: Pick<ResolvedChapter, "label" | "number" | "title">,
+  locale: SiteLocale
 ): string {
-  return title ? `${copy.chapter(index + 1)} · ${title}` : copy.chapter(index + 1);
+  const heading =
+    chapter.number === null
+      ? pickLocalizedText(chapter.label, locale)
+      : copy.chapter(chapter.number);
+  return [heading, pickLocalizedText(chapter.title, locale)]
+    .filter(Boolean)
+    .join(" · ");
 }

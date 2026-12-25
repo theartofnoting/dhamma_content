@@ -370,8 +370,13 @@ export default function App() {
   );
 
   const audioBooks = useMemo(
-    () => resolveAudioBooks(archive.audioBooks, allDiscourses),
-    [allDiscourses, archive.audioBooks]
+    () =>
+      resolveAudioBooks(
+        archive.audioBooks,
+        allDiscourses,
+        archive.discourseMeta
+      ),
+    [allDiscourses, archive.audioBooks, archive.discourseMeta]
   );
   const activeBook =
     activePage === "books"
@@ -1297,15 +1302,8 @@ export default function App() {
 
   const booksCopy = BOOKS_COPY[locale];
   const labelChapter = (chapterId: string | undefined) => {
-    const chapters = bookScope?.book.chapters ?? [];
-    const index = chapters.findIndex((c) => c.id === chapterId);
-    return index >= 0
-      ? chapterLabel(
-          booksCopy,
-          index,
-          pickLocalizedText(chapters[index].title, locale)
-        )
-      : "";
+    const chapter = bookScope?.book.chapters.find((c) => c.id === chapterId);
+    return chapter ? chapterLabel(booksCopy, chapter, locale) : "";
   };
   const bookTitle = pickLocalizedText(bookScope?.book.title, locale);
   // Follows the talk, so "whole book" shows which chapter is being heard.

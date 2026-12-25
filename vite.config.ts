@@ -516,7 +516,11 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             inLanguage: ['vi', 'en', 'my'],
           },
         });
-      const resolvedBooks = resolveAudioBooks(archiveBooks, materializedDiscourses);
+      const resolvedBooks = resolveAudioBooks(
+        archiveBooks,
+        materializedDiscourses,
+        discourseMetaMap
+      );
       const viText = (text?: { vi?: string; en?: string }) =>
         text?.vi || text?.en || '';
       if (resolvedBooks.length > 0) {
@@ -541,11 +545,17 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           book.chapters
             .map(
               (c) =>
-                `<h2>${escapeHtml(viText(c.title))}</h2>${listHtml(
-                  c.records.flatMap(
-                    (r) => linkByPath.get(`/discourse/${r.urlSlug}`) ?? []
-                  )
-                )}`
+                `<h2>${escapeHtml(
+                  [viText(c.label), viText(c.title)].filter(Boolean).join(' · ')
+                )}</h2><ul>${c.talks
+                  .map(({ title, record }) => {
+                    const link =
+                      record && linkByPath.get(`/discourse/${record.urlSlug}`);
+                    return link
+                      ? `<li><a href="${escapeHtml(link.path)}">${escapeHtml(link.title)}</a></li>`
+                      : `<li>${escapeHtml(viText(title))}</li>`;
+                  })
+                  .join('')}</ul>`
             )
             .join('')
         );

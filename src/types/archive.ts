@@ -120,9 +120,13 @@ export interface GoogleFormTab {
   heightPx: number;
 }
 
-/** One chapter of a listening book: an ordered list of discourse ids. */
+/**
+ * One chapter of a listening book: an ordered list of discourse ids.
+ * `label` (e.g. "Lời tựa") replaces "Chapter N" for parts the source does not number.
+ */
 export interface AudioBookChapter {
   id: string;
+  label?: LocalizedText;
   title: LocalizedText;
   recordIds: string[];
 }

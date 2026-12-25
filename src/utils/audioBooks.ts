@@ -1,10 +1,29 @@
 import type { DiscourseRecord, LanguageKey } from "../shared/catalog";
-import type { AudioBook, LocalizedText } from "../types/archive";
+import type {
+  AudioBook,
+  DiscourseMetadataOverride,
+  LocalizedText,
+} from "../types/archive";
 import type { AudioQueueItem } from "./audioQueue";
+
+/** One line of a chapter. `record` is null while the talk has no audio or text on the site. */
+export interface BookTalk {
+  id: string;
+  number: string;
+  title: LocalizedText;
+  record: DiscourseRecord | null;
+}
 
 export interface ResolvedChapter {
   id: string;
   title: LocalizedText;
+  /** Replaces "Chapter N", e.g. for a foreword. */
+  label?: LocalizedText;
+  /** Position among the numbered chapters of the source; null when `label` is used. */
+  number: number | null;
+  /** Every talk of the source, recorded or not. */
+  talks: BookTalk[];
+  /** The talks that exist on the site. */
   records: DiscourseRecord[];
 }
 
@@ -25,24 +44,47 @@ export interface BookScope {
 
 const LANG_ORDER: LanguageKey[] = ["viet", "eng", "burm"];
 
-/** Joins books with the loaded talks. Unknown talks, empty chapters and empty books are left out. */
+/**
+ * Joins books with the loaded talks. DECISION (ADR-022): nothing listed in the source is dropped.
+ * A talk without audio stays visible, and a chapter keeps its number whatever is recorded.
+ */
 export function resolveAudioBooks(
   books: AudioBook[] | undefined,
-  records: DiscourseRecord[]
+  records: DiscourseRecord[],
+  discourseMeta: Record<string, DiscourseMetadataOverride> = {}
 ): ResolvedBook[] {
   const byId = new Map(records.map((r) => [r.id, r]));
-  return (books ?? [])
-    .map((book) => ({
+  return (books ?? []).map((book) => {
+    let chapterCount = 0;
+    return {
       ...book,
-      chapters: book.chapters
-        .map((chapter) => ({
+      chapters: book.chapters.map((chapter) => {
+        const talks = chapter.recordIds.map((id): BookTalk => {
+          const record = byId.get(id) ?? null;
+          const meta = discourseMeta[id];
+          const number =
+            record?.number ?? meta?.number ?? id.split("::").at(-1) ?? "";
+          const title = meta?.title ?? {};
+          return {
+            id,
+            number,
+            title: Object.values(title).some(Boolean)
+              ? title
+              : { en: meta?.slugTitle || number },
+            record,
+          };
+        });
+        return {
           id: chapter.id,
           title: chapter.title,
-          records: chapter.recordIds.flatMap((id) => byId.get(id) ?? []),
-        }))
-        .filter((chapter) => chapter.records.length > 0),
-    }))
-    .filter((book) => book.chapters.length > 0);
+          label: chapter.label,
+          number: chapter.label ? null : ++chapterCount,
+          talks,
+          records: talks.flatMap((talk) => talk.record ?? []),
+        };
+      }),
+    };
+  });
 }
 
 /**

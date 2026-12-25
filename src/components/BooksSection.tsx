@@ -101,9 +101,10 @@ export function BooksSection(props: BooksSectionProps) {
 
 function describeSize(book: ResolvedBook, locale: SiteLocale): string {
   const copy = BOOKS_COPY[locale];
-  const talks = book.chapters.reduce((sum, c) => sum + c.records.length, 0);
+  const numbered = book.chapters.filter((c) => c.number !== null).length;
+  const talks = book.chapters.reduce((sum, c) => sum + c.talks.length, 0);
   return [
-    ...(book.chapters.length > 1 ? [copy.chapters(book.chapters.length)] : []),
+    ...(numbered > 1 ? [copy.chapters(numbered)] : []),
     copy.talks(talks),
   ].join(" · ");
 }
@@ -241,15 +242,23 @@ function BookDetail({
         </p>
       )}
 
-      {book.chapters.map((chapter, chapterIndex) => {
-        const title = chapterLabel(
-          copy,
-          chapterIndex,
-          pickLocalizedText(chapter.title, locale)
-        );
+      {book.chapters.map((chapter) => {
+        const title = chapterLabel(copy, chapter, locale);
+        const total = chapter.talks.length;
         const ready = chapter.records.filter((r) => r.audioFiles[lang]).length;
+        const availability =
+          ready === 0
+            ? copy.noAudio
+            : ready < total
+              ? copy.someAudio(ready, total)
+              : copy.talks(total);
         return (
           <section key={chapter.id} className="mt-10">
+            {!hasChapters && ready < total && (
+              <p className="text-[13px] text-[var(--text-muted)]">
+                {availability}
+              </p>
+            )}
             {hasChapters && (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -257,30 +266,34 @@ function BookDetail({
                     {title}
                   </h2>
                   <p className="mt-0.5 text-[13px] text-[var(--text-muted)]">
-                    {ready === 0
-                      ? copy.noAudio
-                      : ready < chapter.records.length
-                        ? copy.someAudio(ready, chapter.records.length)
-                        : copy.talks(chapter.records.length)}
+                    {availability}
                   </p>
                 </div>
                 {renderScopeButton(chapter.id, title)}
               </div>
             )}
             <ol className="mt-4 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
-              {chapter.records.map((record) => {
-                const { primary } = getDiscourseDisplayTitle(
-                  record,
-                  transcriptCache[record.id],
-                  locale
+              {chapter.talks.map(({ id, number, title: talkTitle, record }) => {
+                const primary = record
+                  ? getDiscourseDisplayTitle(
+                      record,
+                      transcriptCache[record.id],
+                      locale
+                    ).primary
+                  : pickLocalizedText(talkTitle, locale);
+                const hasAudio = Boolean(record?.audioFiles[lang]);
+                // The chapter line already says so when none of its talks can be heard.
+                const missingNote = !hasAudio && ready > 0 && (
+                  <span className="block text-xs font-normal text-[var(--text-muted)]">
+                    {copy.noAudio}
+                  </span>
                 );
-                const hasAudio = Boolean(record.audioFiles[lang]);
-                const isActive = activeAudioId === `${record.id}:${lang}`;
+                const isActive = activeAudioId === `${id}:${lang}`;
                 const isPlayingRow = isActive && isAudioPlaying;
                 const RowIcon = isPlayingRow ? Pause : Play;
                 return (
                   <li
-                    key={record.id}
+                    key={id}
                     aria-current={isActive ? "true" : undefined}
                     className={`flex items-center gap-3 py-2.5 ${
                       isActive ? "bg-[var(--accent-soft)]" : ""
@@ -289,7 +302,7 @@ function BookDetail({
                     <button
                       type="button"
                       disabled={!hasAudio}
-                      onClick={() => handlePressTalk(chapter.id, record)}
+                      onClick={() => record && handlePressTalk(chapter.id, record)}
                       aria-label={`${isPlayingRow ? dict.pauseAudio : dict.playAudio}: ${primary}`}
                       title={hasAudio ? undefined : copy.noAudio}
                       className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--accent)] transition-colors hover:bg-[var(--accent-soft)] disabled:cursor-not-allowed disabled:text-[var(--text-muted)] disabled:opacity-40"
@@ -297,19 +310,27 @@ function BookDetail({
                       <RowIcon className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <span className="w-12 shrink-0 font-mono text-xs tabular-nums text-[var(--text-muted)]">
-                      {formatDiscourseNumberLabel(record.number)}
+                      {formatDiscourseNumberLabel(number)}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onOpenDiscourse(record)}
-                      className={`min-h-[44px] min-w-0 flex-1 pr-2 text-left text-[15px] leading-snug transition-colors hover:text-[var(--accent)] ${
-                        isActive
-                          ? "font-semibold text-[var(--accent)]"
-                          : "text-[var(--text-primary)]"
-                      }`}
-                    >
-                      {primary}
-                    </button>
+                    {record ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenDiscourse(record)}
+                        className={`min-h-[44px] min-w-0 flex-1 pr-2 text-left text-[15px] leading-snug transition-colors hover:text-[var(--accent)] ${
+                          isActive
+                            ? "font-semibold text-[var(--accent)]"
+                            : "text-[var(--text-primary)]"
+                        }`}
+                      >
+                        {primary}
+                        {missingNote}
+                      </button>
+                    ) : (
+                      <div className="flex min-h-[44px] min-w-0 flex-1 flex-col justify-center pr-2 text-[15px] leading-snug text-[var(--text-secondary)]">
+                        {primary}
+                        {missingNote}
+                      </div>
+                    )}
                   </li>
                 );
               })}
