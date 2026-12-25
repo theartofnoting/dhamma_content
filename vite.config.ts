@@ -403,7 +403,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         '  <a href="/">Trang chủ</a> | ',
         '  <a href="/discourses">Pháp thoại</a> | ',
         ...(archiveBooks.length + fileBooks.books.length > 0
-          ? ['  <a href="/books">Sách nghe</a> | ']
+          ? ['  <a href="/books">Sách nói</a> | ']
           : []),
         '  <a href="/lineage">Dòng thiền</a> | ',
         '  <a href="/tips">Sổ tay thực hành</a> | ',
@@ -513,7 +513,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           path: routePath,
           title: `${name} — Vipassana Bhavana`,
           description,
-          keywords: [...BASE_SEO_KEYWORDS, 'Sách nghe', name],
+          keywords: [...BASE_SEO_KEYWORDS, 'Sách nói', name],
           priority: '0.8',
           changefreq: 'weekly',
           robots: 'index, follow',
@@ -540,7 +540,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
       if (resolvedBooks.length > 0) {
         addBookRoute(
           '/books',
-          'Sách nghe',
+          'Sách nói',
           BOOKS_COPY.vi.subtitle,
           listHtml(
             resolvedBooks.map((b) => ({

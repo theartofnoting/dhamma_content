@@ -38,8 +38,8 @@ interface BooksCopy {
 
 export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
   vi: {
-    nav: "Sách nghe",
-    title: "Sách nghe",
+    nav: "Sách nói",
+    title: "Sách nói",
     subtitle: "Các bài pháp thoại gom theo sách và chương để nghe liền mạch.",
     back: "Tất cả sách",
     notFound: "Không tìm thấy sách này.",
