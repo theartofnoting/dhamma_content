@@ -320,7 +320,7 @@ export function AudioDock({
         navigator.mediaSession.metadata = new MediaMetadata({
           title: track.label,
           artist: track.languageLabel,
-          album: "Vipassana Bhavana",
+          album: "Vipassanā Bhāvanā",
         });
       }
       const handlers: Array<

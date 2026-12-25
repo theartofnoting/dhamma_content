@@ -1518,7 +1518,7 @@ async function createServer() {
 
   const port = Number(process.env.PORT) || 3000;
   app.listen(port, "0.0.0.0", () => {
-    console.log(`Vipassana Bhavana Archive listening on http://0.0.0.0:${port}`);
+    console.log(`Vipassanā Bhāvanā Archive listening on http://0.0.0.0:${port}`);
   });
 }
 

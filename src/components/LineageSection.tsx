@@ -679,8 +679,8 @@ export function LineageSection({
                 <div
                   className={`relative h-[216px] w-full origin-center skew-y-[5deg] overflow-hidden rounded-[22px] bg-[var(--bg-surface)] transition-all duration-300 ease-out sm:h-[288px] ${
                     isSelected
-                      ? "-translate-y-2 ring-2 ring-[var(--accent)] ring-offset-4 ring-offset-[var(--bg-canvas)] shadow-[0_22px_38px_-18px_rgba(20,34,29,0.34)]"
-                      : "shadow-[0_12px_26px_-16px_rgba(20,34,29,0.22)] group-hover:-translate-y-1 group-hover:shadow-[0_18px_32px_-16px_rgba(20,34,29,0.28)]"
+                      ? "-translate-y-2 ring-2 ring-[var(--accent)] ring-offset-4 ring-offset-[var(--bg-canvas)] shadow-[0_22px_38px_-18px_rgba(38,56,58,0.34)]"
+                      : "shadow-[0_12px_26px_-16px_rgba(38,56,58,0.22)] group-hover:-translate-y-1 group-hover:shadow-[0_18px_32px_-16px_rgba(38,56,58,0.28)]"
                   }`}
                 >
                   <img
@@ -694,7 +694,7 @@ export function LineageSection({
                   {/* Deep editorial bottom scrim for WCAG AA contrast */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1d18]/92 via-[#0d1d18]/40 to-transparent"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a100d]/92 via-[#1a100d]/40 to-transparent"
                   />
 
                   {/* Upright Counter-Skewed Lineage Typography */}
@@ -858,7 +858,7 @@ export function LineageSection({
                     return (
                       <div
                         key={entry.sayadaw.id}
-                        className="group relative flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 transition-all duration-200 hover:border-[var(--accent)]/55 hover:shadow-[0_12px_28px_-18px_rgba(27,100,82,0.34)]"
+                        className="group relative flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4 transition-all duration-200 hover:border-[var(--accent)]/55 hover:shadow-[0_12px_28px_-18px_rgba(128,60,41,0.34)]"
                       >
                         <div className="flex items-start gap-3.5">
                           {avatarSlot}

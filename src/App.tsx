@@ -295,7 +295,7 @@ export default function App() {
         setLoadError(
           err instanceof Error
             ? err.message
-            : "Unable to load Vipassana Bhavana archive."
+            : "Unable to load Vipassanā Bhāvanā archive."
         );
         setIsLoadingInitial(false);
       }

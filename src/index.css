@@ -7,25 +7,37 @@
 }
 
 /* ==========================================================================
-   Sương Trúc (Bamboo Dew) — Refined Theravāda Daylight Sanctuary Palette
-   60% crisp pure white · 30% morning bamboo mist & hairline ink · 10% forest jade
+   "Hiên Nắng": the daylight palette shared with Meditation_app (DESIGN.md §0).
+   Near-white ground, robe brown (kasāya) for actions and links, mist slate halo
    ========================================================================== */
 
 :root {
-  --bg-canvas: #ffffff;
-  --bg-surface: #f4f8f6;
-  --bg-subtle: #e9f2ee;
-  --bg-header: rgba(255, 255, 255, 0.96);
-  --border-subtle: #dce8e2;
-  --border-strong: #bdd3c9;
-  --text-primary: #14221d;
-  --text-secondary: #485d55;
-  --text-muted: #6e847b;
-  --accent: #1b6452;
-  --accent-hover: #134e40;
-  --accent-soft: #e9f4f0;
-  --accent-border: rgba(27, 100, 82, 0.28);
-  --warm-gold: #d6ad69;
+  color-scheme: light;
+  --bg-canvas: #f3f2ed;
+  --bg-surface: #e9eae5;
+  --bg-subtle: #dfe2dc;
+  --bg-header: rgba(246, 245, 241, 0.96);
+  --border-subtle: #d8dad5;
+  --border-strong: #b9bfba;
+  --text-primary: #27302f;
+  --text-secondary: #4d5957;
+  --text-muted: #55605e;
+  --accent: #803c29;
+  --accent-hover: #652c1c;
+  --accent-soft: #eee2da;
+  --accent-border: rgba(128, 60, 41, 0.28);
+  --warm-gold: #7d5a2c;
+
+  /* Brand mark: seated meditator in translucent petals */
+  --mark-halo-edge: #8fa8a3;
+  --mark-halo-core: #4f716f;
+  --mark-petal-lit: #c07a5b;
+  --mark-petal-deep: #5c2a1c;
+  --mark-head-lit: #c98a6c;
+  --mark-head-mid: #803c29;
+  --mark-head-deep: #4e2216;
+  --mark-rim: #f6e6d2;
+  --mark-glow: #c9b08c;
 }
 
 @layer base {

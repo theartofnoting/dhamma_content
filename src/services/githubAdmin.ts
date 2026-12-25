@@ -492,7 +492,7 @@ export async function publishArchiveStoreToGitHub(params: {
     filePath: "public/content/archive.json",
     base64Content: jsonBase64,
     commitMessage:
-      params.commitMessage || "Update Vipassana Bhavana archive data",
+      params.commitMessage || "Update Vipassanā Bhāvanā archive data",
   });
 
   return {

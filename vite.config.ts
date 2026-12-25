@@ -35,7 +35,7 @@ import {
 } from './src/shared/burmeseEditingPortal';
 
 const BASE_SEO_KEYWORDS = [
-  'Vipassana Bhavana',
+  'Vipassanā Bhāvanā',
   'The Art of Noting',
   'Pháp thoại',
   'Thiền Minh Sát',
@@ -300,7 +300,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             vietSummary.excerpt ||
             engSummary.excerpt ||
             burmSummary.excerpt ||
-            `Đọc và nghe ${displayTitle} bằng tiếng Việt, tiếng Anh và tiếng Miến Điện tại Vipassana Bhavana.`;
+            `Đọc và nghe ${displayTitle} bằng tiếng Việt, tiếng Anh và tiếng Miến Điện tại Vipassanā Bhāvanā.`;
 
           const paragraphs =
             vietSummary.paragraphs.length > 0
@@ -330,11 +330,11 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             ).map((k) => (k === 'viet' ? 'vi' : k === 'burm' ? 'my' : 'en')),
             author: {
               '@type': 'Person',
-              name: merged.sayadaw === 'Unknown' ? 'Vipassana Bhavana' : merged.sayadaw,
+              name: merged.sayadaw === 'Unknown' ? 'Vipassanā Bhāvanā' : merged.sayadaw,
             },
             publisher: {
               '@type': 'Organization',
-              name: 'Vipassana Bhavana',
+              name: 'Vipassanā Bhāvanā',
               url: `${siteBase}/`,
             },
             mainEntityOfPage: canonicalUrl,
@@ -352,7 +352,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
 
           const prerenderHtml = [
             `<main style="max-width:860px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">`,
-            `<nav aria-label="Breadcrumb"><a href="/">Vipassana Bhavana</a> / <a href="${isPractice ? '/tips' : '/discourses'}">${isPractice ? 'Sổ tay thực hành' : 'Pháp thoại'}</a></nav>`,
+            `<nav aria-label="Breadcrumb"><a href="/">Vipassanā Bhāvanā</a> / <a href="${isPractice ? '/tips' : '/discourses'}">${isPractice ? 'Sổ tay thực hành' : 'Pháp thoại'}</a></nav>`,
             `<h1>${escapeHtml(displayTitle)}</h1>`,
             engSummary.title && engSummary.title !== displayTitle
               ? `<p><em>${escapeHtml(engSummary.title)}</em></p>`
@@ -366,7 +366,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
 
           itemRoutes.push({
             path: routePath,
-            title: `${displayTitle} — Vipassana Bhavana`,
+            title: `${displayTitle} — Vipassanā Bhāvanā`,
             description,
             keywords: [
               ...BASE_SEO_KEYWORDS,
@@ -470,7 +470,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           teacher.bio ||
           `Danh sách pháp thoại của ${teacher.name}${
             teacher.lineageName ? ` (${teacher.lineageName})` : ''
-          } tại Vipassana Bhavana.`;
+          } tại Vipassanā Bhāvanā.`;
         teacherLinks.push({
           path: routePath,
           title: teacher.lineageName
@@ -479,7 +479,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         });
         teacherRoutes.push({
           path: routePath,
-          title: `${teacher.name} — Pháp thoại — Vipassana Bhavana`,
+          title: `${teacher.name} — Pháp thoại — Vipassanā Bhāvanā`,
           description,
           keywords: [
             ...BASE_SEO_KEYWORDS,
@@ -493,7 +493,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
-            name: `${teacher.name} — Pháp thoại — Vipassana Bhavana`,
+            name: `${teacher.name} — Pháp thoại — Vipassanā Bhāvanā`,
             description,
             url: buildCanonicalUrl(siteBase, routePath),
             inLanguage: ['vi', 'en', 'my'],
@@ -511,7 +511,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
       ) =>
         bookRoutes.push({
           path: routePath,
-          title: `${name} — Vipassana Bhavana`,
+          title: `${name} — Vipassanā Bhāvanā`,
           description,
           keywords: [...BASE_SEO_KEYWORDS, BOOKS_COPY.vi.nav, name],
           priority: '0.8',
@@ -521,7 +521,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
-            name: `${name} — Vipassana Bhavana`,
+            name: `${name} — Vipassanā Bhāvanā`,
             description,
             url: buildCanonicalUrl(siteBase, routePath),
             inLanguage: ['vi', 'en', 'my'],
@@ -612,19 +612,19 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
       const sectionRoutes: StaticSeoRouteSpec[] = [
         {
           path: '/',
-          title: 'Vipassana Bhavana — Pháp Thoại & Trilingual Dhamma Archive',
+          title: 'Vipassanā Bhāvanā — Pháp Thoại & Trilingual Dhamma Archive',
           description:
             'Đọc và nghe Pháp thoại Theravāda ba ngôn ngữ (Việt, Anh, Miến Điện), sổ tay thực hành Vipassanā, dòng thiền, lịch các hoạt động và biểu mẫu.',
           keywords: BASE_SEO_KEYWORDS,
           priority: '1.0',
           changefreq: 'weekly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Vipassana Bhavana — Pháp Thoại &amp; Sổ Tay Thực Hành Minh Sát</h1><p>Thư viện Pháp thoại Theravāda ba ngôn ngữ Việt, Anh, Miến Điện kèm pháp âm, sổ tay thực hành thiền Minh Sát và lịch các hoạt động cộng đồng.</p><h2>Pháp thoại</h2>${listHtml(discourseLinks)}<h2>Sổ tay thực hành</h2>${listHtml(practiceLinks)}</main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Vipassanā Bhāvanā — Pháp Thoại &amp; Sổ Tay Thực Hành Minh Sát</h1><p>Thư viện Pháp thoại Theravāda ba ngôn ngữ Việt, Anh, Miến Điện kèm pháp âm, sổ tay thực hành thiền Minh Sát và lịch các hoạt động cộng đồng.</p><h2>Pháp thoại</h2>${listHtml(discourseLinks)}<h2>Sổ tay thực hành</h2>${listHtml(practiceLinks)}</main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'WebSite',
-            name: 'Vipassana Bhavana',
-            alternateName: ['The Art of Noting', 'Pháp Thoại Minh Sát'],
+            name: 'Vipassanā Bhāvanā',
+            alternateName: ['Vipassana Bhavana', 'The Art of Noting', 'Pháp Thoại Minh Sát'],
             url: `${siteBase}/`,
             description:
               'Theravāda Vipassanā trilingual Dhamma archive featuring Vietnamese, English, and Burmese discourses, audio recordings, practice tips, lineage profiles, and community activities.',
@@ -633,7 +633,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
         },
         {
           path: '/discourses',
-          title: 'Pháp thoại Theravāda 3 Ngôn Ngữ — Vipassana Bhavana',
+          title: 'Pháp thoại Theravāda 3 Ngôn Ngữ — Vipassanā Bhāvanā',
           description:
             'Danh sách Pháp thoại Minh Sát (Vipassanā) có văn bản đối chiếu tiếng Việt, tiếng Anh, tiếng Miến Điện kèm pháp âm theo từng mốc thời gian.',
           keywords: [...BASE_SEO_KEYWORDS, 'Ovada Katha', 'Aung Thu Kha'],
@@ -644,32 +644,32 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
-            name: 'Pháp thoại — Vipassana Bhavana',
+            name: 'Pháp thoại — Vipassanā Bhāvanā',
             url: buildCanonicalUrl(siteBase, '/discourses'),
             inLanguage: ['vi', 'en', 'my'],
           },
         },
         {
           path: '/lineage',
-          title: 'Dòng thiền & Chư vị Thiền sư — Vipassana Bhavana',
+          title: 'Dòng thiền & Chư vị Thiền sư — Vipassanā Bhāvanā',
           description:
             'Tìm hiểu truyền thừa Dòng thiền Theravāda Vipassanā, tiểu sử các vị Thiền sư và tài liệu học tập theo từng dòng thiền.',
           keywords: [...BASE_SEO_KEYWORDS, 'Lineage', 'Sayadaw'],
           priority: '0.8',
           changefreq: 'monthly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Dòng thiền &amp; Chư vị Thiền sư</h1><p>Truyền thừa giáo pháp và hồ sơ các dòng thiền Minh Sát tại Vipassana Bhavana.</p>${listHtml(teacherLinks)}</main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Dòng thiền &amp; Chư vị Thiền sư</h1><p>Truyền thừa giáo pháp và hồ sơ các dòng thiền Minh Sát tại Vipassanā Bhāvanā.</p>${listHtml(teacherLinks)}</main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
-            name: 'Dòng thiền — Vipassana Bhavana',
+            name: 'Dòng thiền — Vipassanā Bhāvanā',
             url: buildCanonicalUrl(siteBase, '/lineage'),
             inLanguage: ['vi', 'en', 'my'],
           },
         },
         {
           path: '/tips',
-          title: 'Sổ tay thực hành Thiền Minh Sát — Vipassana Bhavana',
+          title: 'Sổ tay thực hành Thiền Minh Sát — Vipassanā Bhāvanā',
           description:
             'Hướng dẫn thực hành thiền Minh Sát (Aloke Pay Tayar) 3 ngôn ngữ, ghi chú hành thiền hằng ngày, infographic và truyện ngắn minh họa.',
           keywords: [...BASE_SEO_KEYWORDS, 'Aloke Pay Tayar', 'Practice Guides'],
@@ -680,34 +680,34 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
-            name: 'Sổ tay thực hành — Vipassana Bhavana',
+            name: 'Sổ tay thực hành — Vipassanā Bhāvanā',
             url: buildCanonicalUrl(siteBase, '/tips'),
             inLanguage: ['vi', 'en', 'my'],
           },
         },
         {
           path: '/events',
-          title: 'Lịch các hoạt động & Khóa thiền — Vipassana Bhavana',
+          title: 'Lịch các hoạt động & Khóa thiền — Vipassanā Bhāvanā',
           description:
-            'Lịch các khóa thiền, buổi pháp thoại và hoạt động tu học cộng đồng Vipassana Bhavana.',
+            'Lịch các khóa thiền, buổi pháp thoại và hoạt động tu học cộng đồng Vipassanā Bhāvanā.',
           keywords: [...BASE_SEO_KEYWORDS, 'Khóa thiền', 'Retreat schedule'],
           priority: '0.7',
           changefreq: 'weekly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Lịch các hoạt động</h1><p>Theo dõi lịch khóa thiền và các buổi sinh hoạt cộng đồng tại Vipassana Bhavana.</p></main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Lịch các hoạt động</h1><p>Theo dõi lịch khóa thiền và các buổi sinh hoạt cộng đồng tại Vipassanā Bhāvanā.</p></main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
-            name: 'Lịch các hoạt động — Vipassana Bhavana',
+            name: 'Lịch các hoạt động — Vipassanā Bhāvanā',
             url: buildCanonicalUrl(siteBase, '/events'),
             inLanguage: ['vi', 'en', 'my'],
           },
         },
         {
           path: '/forms',
-          title: 'Biểu mẫu đăng ký & Liên hệ — Vipassana Bhavana',
+          title: 'Biểu mẫu đăng ký & Liên hệ — Vipassanā Bhāvanā',
           description:
-            'Biểu mẫu đăng ký tham dự khóa thiền, trình pháp và đóng góp tài liệu cộng đồng Vipassana Bhavana.',
+            'Biểu mẫu đăng ký tham dự khóa thiền, trình pháp và đóng góp tài liệu cộng đồng Vipassanā Bhāvanā.',
           keywords: [...BASE_SEO_KEYWORDS, 'Đăng ký khóa thiền'],
           priority: '0.6',
           changefreq: 'monthly',
@@ -716,32 +716,32 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'WebPage',
-            name: 'Biểu mẫu — Vipassana Bhavana',
+            name: 'Biểu mẫu — Vipassanā Bhāvanā',
             url: buildCanonicalUrl(siteBase, '/forms'),
             inLanguage: ['vi', 'en', 'my'],
           },
         },
         {
           path: '/utilities',
-          title: 'Tiện ích khác — Lịch hoạt động & Biểu mẫu — Vipassana Bhavana',
+          title: 'Tiện ích khác — Lịch hoạt động & Biểu mẫu — Vipassanā Bhāvanā',
           description:
-            'Theo dõi lịch các hoạt động, khóa thiền, giờ hành thiền nhóm và biểu mẫu đăng ký của cộng đồng Vipassana Bhavana.',
+            'Theo dõi lịch các hoạt động, khóa thiền, giờ hành thiền nhóm và biểu mẫu đăng ký của cộng đồng Vipassanā Bhāvanā.',
           keywords: [...BASE_SEO_KEYWORDS, 'Lịch hoạt động', 'Biểu mẫu'],
           priority: '0.7',
           changefreq: 'weekly',
           robots: 'index, follow',
-          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Tiện ích khác</h1><p>Lịch các hoạt động và biểu mẫu cộng đồng Vipassana Bhavana.</p></main>`,
+          prerenderHtml: `<main style="max-width:960px;margin:2rem auto;padding:0 1.25rem;font-family:system-ui,sans-serif;color:#14221d;background:#ffffff">${navLinksHtml}<h1>Tiện ích khác</h1><p>Lịch các hoạt động và biểu mẫu cộng đồng Vipassanā Bhāvanā.</p></main>`,
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'CollectionPage',
-            name: 'Tiện ích khác — Vipassana Bhavana',
+            name: 'Tiện ích khác — Vipassanā Bhāvanā',
             url: buildCanonicalUrl(siteBase, '/utilities'),
             inLanguage: ['vi', 'en', 'my'],
           },
         },
         {
           path: '/favorites',
-          title: 'Danh sách ưa thích (Playlist) & Ghi chú cá nhân — Vipassana Bhavana',
+          title: 'Danh sách ưa thích (Playlist) & Ghi chú cá nhân — Vipassanā Bhāvanā',
           description:
             'Playlist Pháp thoại ưa thích nghe liên tiếp và ghi chú hành thiền cá nhân lưu trực tiếp trên thiết bị của bạn.',
           keywords: [...BASE_SEO_KEYWORDS],
@@ -752,14 +752,14 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'WebPage',
-            name: 'Danh sách ưa thích — Vipassana Bhavana',
+            name: 'Danh sách ưa thích — Vipassanā Bhāvanā',
             url: buildCanonicalUrl(siteBase, '/favorites'),
             inLanguage: ['vi', 'en', 'my'],
           },
         },
         {
           path: '/playlist',
-          title: 'Danh sách ưa thích (Playlist) — Vipassana Bhavana',
+          title: 'Danh sách ưa thích (Playlist) — Vipassanā Bhāvanā',
           description:
             'Playlist Pháp thoại ưa thích nghe liên tiếp và ghi chú hành thiền cá nhân lưu trực tiếp trên thiết bị của bạn.',
           keywords: [...BASE_SEO_KEYWORDS],
@@ -770,14 +770,14 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'WebPage',
-            name: 'Danh sách ưa thích — Vipassana Bhavana',
+            name: 'Danh sách ưa thích — Vipassanā Bhāvanā',
             url: buildCanonicalUrl(siteBase, '/favorites'),
             inLanguage: ['vi', 'en', 'my'],
           },
         },
         {
           path: '/redistribution-policy',
-          title: 'Quy định chia sẻ Pháp bảo — Vipassana Bhavana',
+          title: 'Quy định chia sẻ Pháp bảo — Vipassanā Bhāvanā',
           description:
             'Quy định chia sẻ Pháp bảo (Redistribution Policy) tại theartofnoting.com trên tinh thần Pháp thí miễn phí.',
           keywords: [...BASE_SEO_KEYWORDS, 'Dhamma-dana', 'Redistribution Policy'],
@@ -788,16 +788,16 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'WebPage',
-            name: 'Quy định chia sẻ Pháp bảo — Vipassana Bhavana',
+            name: 'Quy định chia sẻ Pháp bảo — Vipassanā Bhāvanā',
             url: buildCanonicalUrl(siteBase, '/redistribution-policy'),
             inLanguage: ['vi', 'en', 'my'],
           },
         },
         {
           path: '/admin',
-          title: 'Quản trị — Vipassana Bhavana',
-          description: 'Trang quản trị nội dung Vipassana Bhavana.',
-          keywords: ['Vipassana Bhavana'],
+          title: 'Quản trị — Vipassanā Bhāvanā',
+          description: 'Trang quản trị nội dung Vipassanā Bhāvanā.',
+          keywords: ['Vipassanā Bhāvanā'],
           priority: '0.1',
           changefreq: 'monthly',
           robots: 'noindex, nofollow',
@@ -805,7 +805,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           jsonLd: {
             '@context': 'https://schema.org',
             '@type': 'WebPage',
-            name: 'Admin — Vipassana Bhavana',
+            name: 'Admin — Vipassanā Bhāvanā',
           },
         },
         ...(() => {
@@ -841,10 +841,10 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
           return ['/proof_read', ...aliases, ...paths].map(
             (editingPath): StaticSeoRouteSpec => ({
               path: editingPath,
-              title: 'Burmese Proofreading — Vipassana Bhavana',
+              title: 'Burmese Proofreading — Vipassanā Bhāvanā',
               description:
                 'Help check and correct Burmese Dhamma talk transcripts.',
-              keywords: ['Vipassana Bhavana'],
+              keywords: ['Vipassanā Bhāvanā'],
               priority: '0.1',
               changefreq: 'monthly',
               robots: 'noindex, nofollow',
@@ -852,7 +852,7 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
               jsonLd: {
                 '@context': 'https://schema.org',
                 '@type': 'WebPage',
-                name: 'Burmese Proofreading — Vipassana Bhavana',
+                name: 'Burmese Proofreading — Vipassanā Bhāvanā',
               },
             })
           );

@@ -89,7 +89,7 @@ test("renderStaticSeoHtml injects canonical, OG image, robots, JSON-LD, and craw
     siteBase: "https://theartofnoting.com",
     route: {
       path: "/practice/ang-thu-kha/001",
-      title: "001. Aloke Pay Tayar — Vipassana Bhavana",
+      title: "001. Aloke Pay Tayar — Vipassanā Bhāvanā",
       description: "Hướng dẫn thực hành thiền Minh Sát ba ngôn ngữ.",
       keywords: ["Vipassana", "Aloke Pay Tayar"],
       priority: "0.8",
@@ -100,7 +100,7 @@ test("renderStaticSeoHtml injects canonical, OG image, robots, JSON-LD, and craw
     },
   });
 
-  assert.ok(rendered.includes("<title>001. Aloke Pay Tayar — Vipassana Bhavana</title>"));
+  assert.ok(rendered.includes("<title>001. Aloke Pay Tayar — Vipassanā Bhāvanā</title>"));
   assert.ok(rendered.includes('<link rel="canonical" href="https://theartofnoting.com/practice/ang-thu-kha/001" />'));
   assert.ok(rendered.includes('<meta property="og:url" content="https://theartofnoting.com/practice/ang-thu-kha/001" />'));
   assert.ok(rendered.includes('<meta name="robots" content="index, follow" />'));

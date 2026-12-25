@@ -8,7 +8,7 @@ import {
 import type { ActivityEvent } from "../types/archive";
 
 const BASE_KEYWORDS = [
-  "Vipassana Bhavana",
+  "Vipassanā Bhāvanā",
   "Pháp thoại",
   "Thiền Minh Sát",
   "Theravada",
@@ -154,11 +154,11 @@ export function updatePageSeo(params: {
       author: {
         "@type": "Person",
         name:
-          discourse.sayadaw === "Unknown" ? "Vipassana Bhavana" : discourse.sayadaw,
+          discourse.sayadaw === "Unknown" ? "Vipassanā Bhāvanā" : discourse.sayadaw,
       },
       publisher: {
         "@type": "Organization",
-        name: "Vipassana Bhavana",
+        name: "Vipassanā Bhāvanā",
         url: `${origin}/`,
       },
       keywords: mergedKeywords,
