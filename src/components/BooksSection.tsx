@@ -251,7 +251,7 @@ function BookDetail({
         aria-label={`${label}: ${contextLabel}`}
         className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
           isPrimary || isCurrent
-            ? "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
+            ? "bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
             : "border border-[var(--accent-border)] text-[var(--accent)] hover:bg-[var(--accent-soft)]"
         }`}
       >

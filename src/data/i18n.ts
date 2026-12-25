@@ -170,6 +170,8 @@ export interface UiDictionary {
   favoritesTabAudio: string;
   playFilteredContinuous: string;
   openCurrentDiscourseHint: string;
+  themeToLight: string;
+  themeToDark: string;
   sortLabel: string;
   sortNumberAsc: string;
   sortNumberDesc: string;
@@ -403,6 +405,8 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     favoritesTabAudio: "Có pháp âm",
     playFilteredContinuous: "Phát liên tục",
     openCurrentDiscourseHint: "Mở bài pháp thoại đang phát",
+    themeToLight: "Chuyển sang nền trắng",
+    themeToDark: "Chuyển sang nền nâu",
     sortLabel: "Sắp xếp",
     sortNumberAsc: "Thứ tự bài (1 → 9)",
     sortNumberDesc: "Thứ tự bài (9 → 1)",
@@ -634,6 +638,8 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     favoritesTabAudio: "Audio ready",
     playFilteredContinuous: "Play all",
     openCurrentDiscourseHint: "Open currently playing discourse",
+    themeToLight: "Switch to the white theme",
+    themeToDark: "Switch to the brown theme",
     sortLabel: "Sort",
     sortNumberAsc: "Order (1 → 9)",
     sortNumberDesc: "Order (9 → 1)",
@@ -865,6 +871,8 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     favoritesTabAudio: "အသံဖိုင်ရှိသော",
     playFilteredContinuous: "ဆက်တိုက်နားဆင်ရန်",
     openCurrentDiscourseHint: "ဖွင့်နေသော တရားတော်ကို ဖွင့်ကြည့်ရန်",
+    themeToLight: "အလင်းပုံစံသို့ ပြောင်းရန်",
+    themeToDark: "အမှောင်ပုံစံသို့ ပြောင်းရန်",
     sortLabel: "စီရန်",
     sortNumberAsc: "အစဉ်လိုက် (၁ → ၉)",
     sortNumberDesc: "အစဉ်လိုက် (၉ → ၁)",

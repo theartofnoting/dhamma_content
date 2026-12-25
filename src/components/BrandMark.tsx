@@ -140,7 +140,7 @@ export function BrandLockup({
     >
       <ArtOfNotingEmblem className="h-10 w-10 shrink-0 sm:h-12 sm:w-12" />
       <span className="flex min-w-0 flex-col">
-        <span className="font-serif text-base font-medium min-[360px]:text-xl leading-none tracking-[-0.01em] text-[var(--text-primary)] transition-colors group-hover/brand:text-[var(--accent)] sm:text-2xl whitespace-nowrap">
+        <span className="font-serif text-base font-medium min-[380px]:text-xl leading-none tracking-[-0.01em] text-[var(--text-primary)] transition-colors group-hover/brand:text-[var(--accent)] sm:text-2xl whitespace-nowrap">
           The Art of Noting
         </span>
         <span className="mt-1 font-sans text-xs font-medium leading-none text-[var(--text-muted)] sm:mt-1.5 whitespace-nowrap">

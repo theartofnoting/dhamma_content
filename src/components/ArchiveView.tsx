@@ -37,7 +37,7 @@ import { ContinueStrip, type ContinueItem } from "./ContinueStrip";
 import { DiscourseFilters } from "./DiscourseFilters";
 import { DiscourseRow } from "./DiscourseRow";
 import { PaginationBar } from "./PaginationBar";
-import { ShareTeacherButton } from "./ShareTeacherButton";
+import { ShareButton } from "./ShareButton";
 import { TopicGrid, TopicSuggestions } from "./TopicGrid";
 
 export type { AvailabilityFilter };
@@ -78,6 +78,7 @@ interface ArchiveViewProps {
   favoriteIds?: ReadonlySet<string>;
   noteIds?: ReadonlySet<string>;
   onToggleFavorite?: (recordId: string) => void;
+  onShareDiscourse: (discourse: DiscourseRecord) => Promise<ShareOutcome>;
   onShareTeacherPlaylist?: (
     sayadawName: string,
     lineageName?: string
@@ -127,6 +128,7 @@ export function ArchiveView({
   favoriteIds,
   noteIds,
   onToggleFavorite,
+  onShareDiscourse,
   onShareTeacherPlaylist,
 }: ArchiveViewProps) {
   const copy = DISCOURSES_COPY[locale];
@@ -329,8 +331,9 @@ export function ArchiveView({
           {heading}
         </h1>
         {isTeacherPage && onShareTeacherPlaylist && (
-          <ShareTeacherButton
+          <ShareButton
             dict={dict}
+            subject={heading}
             onShare={() =>
               onShareTeacherPlaylist(
                 selectedSayadaw,
@@ -398,7 +401,7 @@ export function ArchiveView({
             type="button"
             disabled={!playAllStart}
             onClick={() => playList(shownDiscourses)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold whitespace-nowrap text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <PlayAllIcon className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -522,6 +525,7 @@ export function ArchiveView({
                   onToggleFavorite={
                     onToggleFavorite && (() => onToggleFavorite(discourse.id))
                   }
+                  onShare={() => onShareDiscourse(discourse)}
                 />
               );
             })}

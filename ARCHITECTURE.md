@@ -283,6 +283,16 @@ Follow these 7 rules on every PR or AI-assisted change:
   6. `topic` joined the list address (`src/utils/listRoute.ts`). Practice guides keep their own list (`PracticeGuideList.tsx`).
 - **Consequences:** Topics and summaries were drafted by AI, offline, from the transcripts and need the maintainer's review; a few talks with unclear transcripts have no summary, and one has no transcript, so its topics come from its title. Admin keeps both fields when it saves but has no form for them yet. A new talk without topics still shows in the full list, search and filters; the audit warns about it. English and Burmese summaries are not written.
 
+### ADR-025: Two Themes, and Talk Numbers, Order and Sharing Always in View
+- **Date:** 2026-12-25
+- **Context:** The robe-brown palette had replaced the white and jade one, which left the site with one warm colour and no accent. The new discourses page (ADR-024) had moved the series numbers into small print, shown sharing only on a teacher's page, and left the order menu without a sign of what it was.
+- **Decision:**
+  1. **White is the light theme, brown is the dark theme.** "Sương Trúc" (white, forest jade) and "Áo Y Nâu" (robe brown, celadon) live as tokens in `src/index.css`. In both, the cool colour marks actions and the warm one marks talk numbers. The switch is in the top bar; without a choice the site follows the device.
+  2. **Components use tokens only.** Text on `--accent` is `--on-accent`, never `text-white`. Amber, red and rose Tailwind shades are remapped under `.dark`.
+  3. **Series numbers (`1.xxx`, `2.xxx`, `3.xxx`, `4.xxx` and later ones) lead the title of every talk in the list.** Never remove them or move them into small print.
+  4. **Every talk row has a share button,** and the order menu says "Sắp xếp" with its icon.
+- **Consequences:** `src/components/DiscourseRow.test.ts` fails if the number, the order menu or a share button goes away.
+
 ---
 
 ## 4. Commit Message Convention (For Human & AI Agent Traceability)

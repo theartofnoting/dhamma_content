@@ -66,7 +66,7 @@ export function PaginationBar({
               onClick={() => onPageChange(token)}
               className={`inline-flex h-10 min-w-[40px] items-center justify-center rounded-lg border px-2.5 text-xs font-medium tabular-nums transition-colors ${
                 token === currentPage
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               }`}
             >

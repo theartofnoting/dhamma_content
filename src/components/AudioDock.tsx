@@ -729,7 +729,7 @@ export function AudioDock({
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? dict.pauseAudio : dict.playAudio}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white transition-colors hover:bg-[var(--accent-hover)] sm:h-10 sm:w-10"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] sm:h-10 sm:w-10"
           >
             {isBuffering && isPlaying ? (
               <Loader2 className="h-4 w-4 animate-spin" />

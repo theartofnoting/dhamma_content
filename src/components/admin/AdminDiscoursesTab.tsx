@@ -943,7 +943,7 @@ export function AdminDiscoursesTab({
                     onClick={() => setActiveTranscriptTab(tab.id)}
                     className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                       activeTranscriptTab === tab.id
-                        ? "bg-[var(--accent)] text-white"
+                        ? "bg-[var(--accent)] text-[var(--on-accent)]"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
@@ -1089,7 +1089,7 @@ export function AdminDiscoursesTab({
           <button
             type="submit"
             disabled={isSaving}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
           >
             {isSaving ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -1121,7 +1121,7 @@ export function AdminDiscoursesTab({
         <button
           type="button"
           onClick={startCreate}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>New {singularLabel}</span>
@@ -1181,11 +1181,11 @@ export function AdminDiscoursesTab({
         <div
           role="alertdialog"
           aria-labelledby="delete-disc-title"
-          className="rounded-xl border border-[#DC2626]/30 bg-[#FEF2F2] p-4 sm:p-5"
+          className="rounded-xl border border-[#DC2626]/30 bg-red-50 p-4 sm:p-5"
         >
           <p
             id="delete-disc-title"
-            className="text-sm font-semibold text-[#991B1B]"
+            className="text-sm font-semibold text-red-800"
           >
             Delete{" "}
             {
@@ -1216,7 +1216,7 @@ export function AdminDiscoursesTab({
               type="button"
               disabled={isDeleting}
               onClick={() => setConfirmDeleteDiscourse(null)}
-              className="min-h-[40px] rounded-lg border border-[var(--border-strong)] bg-white px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface)]"
+              className="min-h-[40px] rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface)]"
             >
               Cancel
             </button>
@@ -1311,7 +1311,7 @@ export function AdminDiscoursesTab({
                     type="button"
                     onClick={() => setConfirmDeleteDiscourse(discourse)}
                     aria-label={`Delete ${primary}`}
-                    className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] transition-colors hover:border-[#DC2626]/40 hover:bg-[#FEF2F2] hover:text-[#DC2626]"
+                    className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] transition-colors hover:border-[#DC2626]/40 hover:bg-red-50 hover:text-[#DC2626]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

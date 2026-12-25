@@ -47,6 +47,12 @@ import {
 } from "./utils/shareDiscourse";
 import { buildListSearch, DEFAULT_LIST_STATE, parseListSearch } from "./utils/listRoute";
 import { latestPlayback, loadPlaybackMemory } from "./utils/playbackMemory";
+import {
+  applyThemeToDocument,
+  loadInitialTheme,
+  saveThemeMode,
+  toggleThemeMode,
+} from "./utils/theme";
 import { getUsableForms, isPastEvent } from "./utils/publicContent";
 import type { DiscourseSortOption } from "./utils/archiveFilters";
 import { NoteUndoToast } from "./components/NoteUndoToast";
@@ -126,6 +132,14 @@ function loadInitialLocale(): SiteLocale {
 
 export default function App() {
   const [locale, setLocale] = useState<SiteLocale>(() => loadInitialLocale());
+  const [theme, setTheme] = useState(loadInitialTheme);
+  useEffect(() => applyThemeToDocument(theme), [theme]);
+  // Saved only on a press: until then the site follows the light/dark setting of the device.
+  const handleToggleTheme = () => {
+    const next = toggleThemeMode(theme);
+    setTheme(next);
+    saveThemeMode(next);
+  };
   const dict = UI_DICTIONARY[locale];
 
   const [repoTarget, setRepoTarget] = useState<GitHubRepoTarget>(() =>
@@ -1447,6 +1461,8 @@ export default function App() {
           booksLabel={audioBooks.length > 0 ? booksCopy.nav : undefined}
           adminSession={adminSession}
           hasPendingAdminChanges={hasPendingAdminChanges}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
           onChangeLocale={handleChangeLocale}
           onGoHome={handleGoHome}
           onNavigateSection={handleNavigateSection}
@@ -1528,7 +1544,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => void loadAllData(true)}
-              className="mt-5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+              className="mt-5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)]"
             >
               {dict.retry}
             </button>
@@ -1697,6 +1713,7 @@ export default function App() {
             favoriteIds={favoriteIdSet}
             noteIds={noteIdSet}
             onToggleFavorite={handleToggleFavorite}
+            onShareDiscourse={handleShareRecord}
             onShareTeacherPlaylist={handleShareTeacherPlaylist}
             heardIds={heardIds}
             onClearFilters={() => handleNavigateSection("discourses")}

@@ -1,6 +1,7 @@
-import { ShieldCheck } from "lucide-react";
+import { Moon, ShieldCheck, Sun } from "lucide-react";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import type { AdminSession, PublicSectionId } from "../types/archive";
+import type { ThemeMode } from "../utils/theme";
 import { BrandLockup } from "./BrandMark";
 
 interface TopBarProps {
@@ -15,6 +16,8 @@ interface TopBarProps {
   booksLabel?: string;
   adminSession: AdminSession;
   hasPendingAdminChanges: boolean;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   onChangeLocale: (locale: SiteLocale) => void;
   onGoHome: () => void;
   onNavigateSection: (section: PublicSectionId) => void;
@@ -38,6 +41,8 @@ export function TopBar({
   booksLabel,
   adminSession,
   hasPendingAdminChanges,
+  theme,
+  onToggleTheme,
   onChangeLocale,
   onGoHome,
   onNavigateSection,
@@ -59,6 +64,9 @@ export function TopBar({
       : []),
   ];
 
+  const ThemeIcon = theme === "dark" ? Sun : Moon;
+  const themeLabel = theme === "dark" ? dict.themeToLight : dict.themeToDark;
+
   const isNavActive = (itemId: PublicSectionId) => {
     if (viewMode === "admin") return false;
     if (itemId === "utilities") {
@@ -75,7 +83,7 @@ export function TopBar({
     <>
       <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
         {adminSession.isAuthenticated && viewMode !== "admin" && (
-          <div className="bg-[var(--accent)] font-medium text-white">
+          <div className="bg-[var(--accent)] font-medium text-[var(--on-accent)]">
             <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-1.5 text-xs sm:px-8">
               <div className="flex min-w-0 items-center gap-2 truncate">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -116,7 +124,7 @@ export function TopBar({
           </div>
         )}
 
-        <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-8 lg:h-16">
+        <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-2 px-4 sm:gap-8 sm:px-8 lg:h-16">
           {/* Zone 1: Brand emblem & wordmark -> returns to Home overview */}
           <button
             type="button"
@@ -167,8 +175,17 @@ export function TopBar({
             })}
           </nav>
 
-          {/* Zone 3: Language Switcher */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Zone 3: Light/dark switch & language switcher */}
+          <div className="flex items-center gap-1.5 shrink-0 sm:gap-2">
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={themeLabel}
+              title={themeLabel}
+              className="inline-flex h-10 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] sm:w-10 transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
+            >
+              <ThemeIcon className="h-[18px] w-[18px]" aria-hidden="true" />
+            </button>
             <div
               role="group"
               aria-label="Website language"
@@ -183,7 +200,7 @@ export function TopBar({
                     aria-pressed={isActive}
                     onClick={() => onChangeLocale(item.id)}
                     title={item.native}
-                    className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    className={`rounded-md px-2 py-1.5 text-xs sm:px-2.5 font-medium transition-colors whitespace-nowrap ${
                       isActive
                         ? "bg-[var(--bg-canvas)] text-[var(--accent)] shadow-xs"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"

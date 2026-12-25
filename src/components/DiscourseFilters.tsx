@@ -1,3 +1,4 @@
+import { ArrowUpDown } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { DISCOURSES_COPY } from "../data/discoursesCopy";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
@@ -93,11 +94,12 @@ export function DiscourseFilters({
       </FilterSelect>
       <FilterSelect
         label={dict.sortLabel}
+        icon={ArrowUpDown}
         value={sortBy}
         isSet={sortBy !== "recommended"}
         onChange={(value) => onChangeSortBy(value as DiscourseSortOption)}
       >
-        <option value="recommended">{copy.sortDefault}</option>
+        <option value="recommended">{dict.sortLabel}: {copy.sortDefault}</option>
         <option value="date-desc">{dict.sortDateDesc}</option>
         <option value="date-asc">{dict.sortDateAsc}</option>
         <option value="number-asc">{dict.sortNumberAsc}</option>
@@ -125,27 +127,39 @@ function FilterSelect({
   value,
   isSet,
   onChange,
+  icon: Icon,
   children,
 }: {
   label: string;
   value: string;
   isSet: boolean;
   onChange: (value: string) => void;
+  icon?: typeof ArrowUpDown;
   children: ReactNode;
 }) {
   return (
-    <select
-      aria-label={label}
-      title={label}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className={`min-h-[44px] w-full min-w-0 truncate rounded-lg border bg-[var(--bg-canvas)] px-2.5 text-[13px] transition-colors focus:border-[var(--accent)] focus:outline-none ${
-        isSet
-          ? "border-[var(--accent)] font-medium text-[var(--accent)]"
-          : "border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-      }`}
-    >
-      {children}
-    </select>
+    <div className="relative min-w-0">
+      {Icon && (
+        <Icon
+          className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--accent)]"
+          aria-hidden="true"
+        />
+      )}
+      <select
+        aria-label={label}
+        title={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`min-h-[44px] w-full min-w-0 truncate rounded-lg border bg-[var(--bg-canvas)] pr-2.5 text-[13px] transition-colors focus:border-[var(--accent)] focus:outline-none ${
+          Icon ? "pl-8" : "pl-2.5"
+        } ${
+          isSet
+            ? "border-[var(--accent)] font-medium text-[var(--accent)]"
+            : "border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+        }`}
+      >
+        {children}
+      </select>
+    </div>
   );
 }

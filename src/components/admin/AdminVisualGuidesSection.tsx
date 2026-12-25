@@ -531,7 +531,7 @@ export function AdminVisualGuidesSection({
         <button
           type="button"
           onClick={openNew}
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Add Visual Guide</span>
@@ -541,7 +541,7 @@ export function AdminVisualGuidesSection({
       {editingId && (
         <form
           onSubmit={handleSave}
-          className="space-y-5 rounded-xl border border-[var(--accent)]/30 bg-white p-5 sm:p-6"
+          className="space-y-5 rounded-xl border border-[var(--accent)]/30 bg-[var(--bg-canvas)] p-5 sm:p-6"
         >
           <div className="flex items-center justify-between">
             <h3 className="font-serif text-xl font-semibold text-[var(--text-primary)]">
@@ -576,7 +576,7 @@ export function AdminVisualGuidesSection({
                     kind: e.target.value as VisualGuideKind,
                   }))
                 }
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               >
                 <option value="infographic">Infographic (Single / Poster)</option>
                 <option value="comic">Short Comic (Swipeable Panels)</option>
@@ -607,7 +607,7 @@ export function AdminVisualGuidesSection({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, linkedRecordId: e.target.value }))
                 }
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               >
                 <option value="">Standalone in Visual Gallery</option>
                 {allPracticeGuides.length > 0 && (
@@ -662,7 +662,7 @@ export function AdminVisualGuidesSection({
                   setForm((p) => ({ ...p, titleVi: e.target.value }))
                 }
                 placeholder="VD: Tóm tắt Thực hành Minh Sát"
-                className="mt-1.5 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
               <input
                 type="text"
@@ -671,7 +671,7 @@ export function AdminVisualGuidesSection({
                   setForm((p) => ({ ...p, summaryVi: e.target.value }))
                 }
                 placeholder="Mô tả ngắn (tùy chọn)"
-                className="mt-2 min-h-[38px] w-full rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-2 min-h-[38px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
 
@@ -690,7 +690,7 @@ export function AdminVisualGuidesSection({
                   setForm((p) => ({ ...p, titleEn: e.target.value }))
                 }
                 placeholder="e.g. Practical Vipassana Guide"
-                className="mt-1.5 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
               <input
                 type="text"
@@ -699,7 +699,7 @@ export function AdminVisualGuidesSection({
                   setForm((p) => ({ ...p, summaryEn: e.target.value }))
                 }
                 placeholder="Short summary (optional)"
-                className="mt-2 min-h-[38px] w-full rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-2 min-h-[38px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
 
@@ -717,7 +717,7 @@ export function AdminVisualGuidesSection({
                 onChange={(e) =>
                   setForm((p) => ({ ...p, titleMy: e.target.value }))
                 }
-                className="mt-1.5 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 min-h-[42px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
               <input
                 type="text"
@@ -726,7 +726,7 @@ export function AdminVisualGuidesSection({
                   setForm((p) => ({ ...p, summaryMy: e.target.value }))
                 }
                 placeholder="အကျဉ်းချုပ် (ရွေးချယ်နိုင်)"
-                className="mt-2 min-h-[38px] w-full rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="mt-2 min-h-[38px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
           </div>
@@ -746,7 +746,7 @@ export function AdminVisualGuidesSection({
               </div>
 
               <label
-                className={`inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap ${
+                className={`inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] whitespace-nowrap ${
                   pdfProgress || isSaving
                     ? "pointer-events-none opacity-60"
                     : "cursor-pointer"
@@ -774,7 +774,7 @@ export function AdminVisualGuidesSection({
 
             {pdfProgress && (
               <div className="space-y-1.5">
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-canvas)]">
                   <div
                     className="h-full rounded-full bg-[var(--accent)] transition-all duration-200"
                     style={{
@@ -792,7 +792,7 @@ export function AdminVisualGuidesSection({
             )}
 
             {pendingPdfFile && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-xs">
                 <label className="inline-flex items-center gap-2 text-[var(--text-primary)] select-none">
                   <input
                     type="checkbox"
@@ -837,7 +837,7 @@ export function AdminVisualGuidesSection({
                   setForm((p) => ({ ...p, pdfUrl: e.target.value }))
                 }
                 placeholder="/assets/practice/visuals/...pdf or https://..."
-                className="min-h-[36px] min-w-[220px] flex-1 rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                className="min-h-[36px] min-w-[220px] flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
           </div>
@@ -851,7 +851,7 @@ export function AdminVisualGuidesSection({
               <button
                 type="button"
                 onClick={addPanel}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-white px-3 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Add Panel</span>
@@ -867,7 +867,7 @@ export function AdminVisualGuidesSection({
                     key={panel.id}
                     className="flex flex-col gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 p-4 sm:flex-row sm:items-start"
                   >
-                    <div className="h-24 w-20 shrink-0 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-white flex items-center justify-center">
+                    <div className="h-24 w-20 shrink-0 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] flex items-center justify-center">
                       {rawPreview ? (
                         <VisualImage
                           rawUrl={rawPreview}
@@ -894,7 +894,7 @@ export function AdminVisualGuidesSection({
                             disabled={idx === 0}
                             onClick={() => movePanel(idx, -1)}
                             aria-label="Move panel up"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-white text-[var(--text-secondary)] disabled:opacity-35"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] disabled:opacity-35"
                           >
                             <ArrowUp className="h-3.5 w-3.5" />
                           </button>
@@ -903,7 +903,7 @@ export function AdminVisualGuidesSection({
                             disabled={idx === form.panels.length - 1}
                             onClick={() => movePanel(idx, 1)}
                             aria-label="Move panel down"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-white text-[var(--text-secondary)] disabled:opacity-35"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] disabled:opacity-35"
                           >
                             <ArrowDown className="h-3.5 w-3.5" />
                           </button>
@@ -912,7 +912,7 @@ export function AdminVisualGuidesSection({
                               type="button"
                               onClick={() => removePanel(panel.id)}
                               aria-label="Remove panel"
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-white text-[var(--text-muted)] hover:text-[#DC2626]"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[#DC2626]"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -949,7 +949,7 @@ export function AdminVisualGuidesSection({
                             }))
                           }
                           placeholder="or paste /assets/practice/visuals/... or https://..."
-                          className="min-h-[38px] min-w-[220px] flex-1 rounded-lg border border-[var(--border-strong)] bg-white px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                          className="min-h-[38px] min-w-[220px] flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                         />
                       </div>
 
@@ -968,7 +968,7 @@ export function AdminVisualGuidesSection({
                             }))
                           }
                           placeholder="Chú thích khung (VI, tùy chọn)"
-                          className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-white px-2.5 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                          className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                         />
                         <input
                           type="text"
@@ -984,7 +984,7 @@ export function AdminVisualGuidesSection({
                             }))
                           }
                           placeholder="Panel caption (EN, optional)"
-                          className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-white px-2.5 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                          className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                         />
                         <input
                           type="text"
@@ -1000,7 +1000,7 @@ export function AdminVisualGuidesSection({
                             }))
                           }
                           placeholder="ပုံစာ (MY, optional)"
-                          className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-white px-2.5 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+                          className="min-h-[36px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1019,14 +1019,14 @@ export function AdminVisualGuidesSection({
             <button
               type="button"
               onClick={closeForm}
-              className="min-h-[42px] rounded-lg border border-[var(--border-strong)] bg-white px-4 py-2 text-sm font-medium text-[var(--text-secondary)]"
+              className="min-h-[42px] rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving || Boolean(pdfProgress)}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-60"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-[var(--on-accent)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
             >
               {isSaving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -1042,9 +1042,9 @@ export function AdminVisualGuidesSection({
       {confirmDelete && (
         <div
           role="alertdialog"
-          className="rounded-xl border border-[#DC2626]/30 bg-[#FEF2F2] p-4"
+          className="rounded-xl border border-[#DC2626]/30 bg-red-50 p-4"
         >
-          <p className="text-sm font-semibold text-[#991B1B]">
+          <p className="text-sm font-semibold text-red-800">
             Remove visual guide &quot;
             {confirmDelete.title.vi ||
               confirmDelete.title.en ||
@@ -1064,7 +1064,7 @@ export function AdminVisualGuidesSection({
             <button
               type="button"
               onClick={() => setConfirmDelete(null)}
-              className="min-h-[38px] rounded-lg border border-[var(--border-strong)] bg-white px-4 py-1.5 text-xs font-medium text-[var(--text-primary)]"
+              className="min-h-[38px] rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)]"
             >
               Cancel
             </button>
@@ -1072,7 +1072,7 @@ export function AdminVisualGuidesSection({
         </div>
       )}
 
-      <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white">
+      <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
         {visualGuides.length === 0 ? (
           <p className="p-6 text-sm text-[var(--text-secondary)]">
             No infographics or short comics added yet. Click &quot;Add Visual
@@ -1127,7 +1127,7 @@ export function AdminVisualGuidesSection({
                   <button
                     type="button"
                     onClick={() => openEdit(guide)}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
                     <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Edit</span>
@@ -1136,7 +1136,7 @@ export function AdminVisualGuidesSection({
                     type="button"
                     onClick={() => setConfirmDelete(guide)}
                     aria-label="Delete visual guide"
-                    className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs text-[var(--text-muted)] hover:border-[#DC2626]/40 hover:bg-[#FEF2F2] hover:text-[#DC2626]"
+                    className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs text-[var(--text-muted)] hover:border-[#DC2626]/40 hover:bg-red-50 hover:text-[#DC2626]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

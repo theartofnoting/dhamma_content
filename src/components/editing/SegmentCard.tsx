@@ -77,7 +77,7 @@ export const SegmentCard = memo(function SegmentCard({
         lang="my"
         data-segment={segment.index}
         hidden={hideText}
-        className="cursor-text text-[17.5px] leading-[2.1] break-words text-[var(--text-primary)] selection:bg-[var(--accent)] selection:text-white"
+        className="cursor-text text-[17.5px] leading-[2.1] break-words text-[var(--text-primary)] selection:bg-[var(--accent)] selection:text-[var(--on-accent)]"
       >
         {buildRuns(segment.text, located).map((run) => {
           if (run.kind === "plain") {
@@ -127,7 +127,7 @@ export const SegmentCard = memo(function SegmentCard({
                 data-start={run.start}
                 className={
                   single
-                    ? "text-[#991B1B] line-through decoration-[#991B1B]/60"
+                    ? "text-red-800 line-through decoration-red-800/60"
                     : "underline decoration-amber-700 decoration-dotted decoration-2 underline-offset-[7px]"
                 }
               >

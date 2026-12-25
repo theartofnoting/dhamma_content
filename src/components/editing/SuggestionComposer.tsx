@@ -184,8 +184,8 @@ export function SuggestionComposer({
         </button>
       </div>
       {target.mode !== "paragraph" && (
-        <p lang="my" className="mb-2 text-[15px] leading-[1.95] break-words text-[#991B1B]">
-          <del className="decoration-[#991B1B]/60">
+        <p lang="my" className="mb-2 text-[15px] leading-[1.95] break-words text-red-800">
+          <del className="decoration-red-800/60">
             {target.mode === "phrase" ? target.wrongText : target.suggestion.wrongText}
           </del>
         </p>

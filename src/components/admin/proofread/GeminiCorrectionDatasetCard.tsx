@@ -104,7 +104,7 @@ export function GeminiCorrectionDatasetCard({
             type="button"
             disabled={allCorrectionEntries.length === 0}
             onClick={() => void handleCopyGeminiPrompt()}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50"
           >
             {copiedGeminiPrompt ? (
               <>
@@ -205,7 +205,7 @@ export function GeminiCorrectionDatasetCard({
                   >
                     <td
                       lang="my"
-                      className="px-3.5 py-2.5 leading-[1.8] text-[#991B1B]"
+                      className="px-3.5 py-2.5 leading-[1.8] text-red-800"
                     >
                       {pattern.misheard}
                     </td>

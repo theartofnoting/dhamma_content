@@ -113,7 +113,7 @@ export function BookTalkReader({
           type="button"
           disabled={!hasAudio}
           onClick={() => onPressPlay(record, lang)}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <PlayIcon className="h-4 w-4" aria-hidden="true" />
           <span>{isPlayingHere ? copy.pause : copy.listen}</span>

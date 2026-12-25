@@ -205,7 +205,7 @@ export function PaliTermQuickModal({
             onClick={() => onToggleMastered(term.id)}
             className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
               isMastered
-                ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]"
                 : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]"
             }`}
           >
@@ -225,7 +225,7 @@ export function PaliTermQuickModal({
             <button
               type="button"
               onClick={() => onOpenStudy("quiz")}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-95 whitespace-nowrap"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--on-accent)] transition-opacity hover:opacity-95 whitespace-nowrap"
             >
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{labels.studyQuiz}</span>

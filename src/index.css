@@ -6,27 +6,33 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+/* Dark mode follows the switch in the top bar, not only the device setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ==========================================================================
-   "Hiên Nắng": the daylight palette shared with Meditation_app (DESIGN.md §0).
-   Near-white ground, robe brown (kasāya) for actions and links, mist slate halo
+   Two themes (ADR-025). Each one balances cool and warm:
+   - Light, "Sương Trúc": white ground, forest jade for actions, gold for talk numbers
+   - Dark, "Áo Y Nâu": robe brown ground, celadon for actions, copper for talk numbers
    ========================================================================== */
 
 :root {
   color-scheme: light;
-  --bg-canvas: #f3f2ed;
-  --bg-surface: #e9eae5;
-  --bg-subtle: #dfe2dc;
-  --bg-header: rgba(246, 245, 241, 0.96);
-  --border-subtle: #d8dad5;
-  --border-strong: #b9bfba;
-  --text-primary: #27302f;
-  --text-secondary: #4d5957;
-  --text-muted: #55605e;
-  --accent: #803c29;
-  --accent-hover: #652c1c;
-  --accent-soft: #eee2da;
-  --accent-border: rgba(128, 60, 41, 0.28);
-  --warm-gold: #7d5a2c;
+  --bg-canvas: #ffffff;
+  --bg-surface: #f4f8f6;
+  --bg-subtle: #e9f2ee;
+  --bg-header: rgba(255, 255, 255, 0.96);
+  --border-subtle: #dce8e2;
+  --border-strong: #bdd3c9;
+  --text-primary: #14221d;
+  --text-secondary: #485d55;
+  --text-muted: #5c7168;
+  --accent: #1b6452;
+  --accent-hover: #134e40;
+  --accent-soft: #e9f4f0;
+  --accent-border: rgba(27, 100, 82, 0.28);
+  --on-accent: #ffffff;
+  --warm-gold: #8a6024;
+  --highlight: #ecd9b4;
 
   /* Brand mark: seated meditator in translucent petals */
   --mark-halo-edge: #8fa8a3;
@@ -38,6 +44,53 @@
   --mark-head-deep: #4e2216;
   --mark-rim: #f6e6d2;
   --mark-glow: #c9b08c;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #271913;
+  --bg-surface: #33221a;
+  --bg-subtle: #402c22;
+  --bg-header: rgba(33, 20, 15, 0.96);
+  --border-subtle: #4a362c;
+  --border-strong: #6f5546;
+  --text-primary: #f5ebdf;
+  --text-secondary: #dcc7b8;
+  --text-muted: #bfa799;
+  --accent: #8ecdb8;
+  --accent-hover: #abdccb;
+  --accent-soft: #2b3d34;
+  --accent-border: rgba(142, 205, 184, 0.34);
+  --on-accent: #10241d;
+  --warm-gold: #e0ae7c;
+  --highlight: #6b4a24;
+
+  --mark-halo-edge: #c5dad5;
+  --mark-halo-core: #83a8a4;
+  --mark-petal-lit: #f3e2cb;
+  --mark-petal-deep: #9c6a45;
+  --mark-head-lit: #fbf3e6;
+  --mark-head-mid: #e5c09c;
+  --mark-head-deep: #b98055;
+  --mark-rim: #ffffff;
+  --mark-glow: #e0b48f;
+
+  /* Status colours used through Tailwind classes: dark tints, light text */
+  --color-amber-50: #3a2a14;
+  --color-amber-200: #6a4d1f;
+  --color-amber-700: #e2b566;
+  --color-amber-800: #ecc582;
+  --color-amber-900: #f1d29b;
+  --color-amber-950: #f6e2bd;
+  --color-red-50: #42201c;
+  --color-red-300: #a4574d;
+  --color-red-600: #f09a8e;
+  --color-red-700: #f3a79c;
+  --color-red-800: #f6b7ae;
+  --color-rose-50: #42222a;
+  --color-rose-200: #87505c;
+  --color-rose-500: #ee8f9f;
+  --color-rose-600: #f3a3b0;
 }
 
 @layer base {
