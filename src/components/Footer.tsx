@@ -25,9 +25,9 @@ export function Footer({
   const policyLabel = REDISTRIBUTION_POLICY_COPY[locale].navLabel;
 
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] pb-24 pt-12">
+    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] pb-24 pt-16">
       <div className="mx-auto max-w-[1240px] space-y-6 px-4 sm:px-8">
-        <div>
+        <div className="flex justify-center pb-5">
           <button
             type="button"
             onClick={onGoHome}
@@ -41,7 +41,7 @@ export function Footer({
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-6 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--text-secondary)]">
+        <div className="flex flex-wrap items-center justify-center gap-x-6 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--text-secondary)]">
           {onOpenRedistributionPolicy && (
             <button
               type="button"
