@@ -18,7 +18,7 @@ function anchors(node: ReactNode): ReactElement<any>[] {
   return el.type==="a" ? [el] : anchors(el.props.children);
 }
 
-test("header shows the name on one line and footer the full official lockup in all three locales, with no slogan",()=>{
+test("header shows the name on one line and footer the full brand on one line in all three locales, with no slogan",()=>{
   for(const locale of ["vi","en","my"] as const) {
     const dict=UI_DICTIONARY[locale];
     const top=renderToStaticMarkup(createElement(BrandLockup,{locale,brandTitle:dict.brand,variant:"topbar"}));
@@ -27,7 +27,7 @@ test("header shows the name on one line and footer the full official lockup in a
     assert.doesNotMatch(top,/Vipassanā Bhāvanā/);
     const html=renderToStaticMarkup(createElement(Footer,{locale,dict,onGoHome:()=>{}}));
     assert.match(html,/<svg[^>]+aria-hidden="true"/);
-    assert.match(html,/flex flex-col items-center text-center/);
+    assert.match(html,/data-testid="brand-lockup"/);
     assert.ok(html.indexOf("The Art of Noting")<html.indexOf("Vipassanā Bhāvanā"));
     assert.equal((html.match(/The Art of Noting/g)||[]).length,1);
     assert.equal((html.match(/Vipassanā Bhāvanā/g)||[]).length,1);

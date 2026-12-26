@@ -1873,6 +1873,7 @@ export default function App() {
         !loadError && (
           <Footer
             dict={dict}
+            hasAudioDock={Boolean(activeTrack)}
             locale={locale}
             onGoHome={handleGoHome}
             onOpenEvents={

@@ -76,41 +76,32 @@ export function ArtOfNotingEmblem({
 interface BrandLockupProps {
   brandTitle: string;
   locale: SiteLocale;
-  variant?: "topbar" | "footer" | "compact";
+  variant?: "topbar" | "footer";
 }
 
 export function BrandLockup({
   brandTitle,
   variant = "topbar",
 }: BrandLockupProps) {
-  if (variant === "compact") {
-    return (
-      <span className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)]">
-        <ArtOfNotingEmblem className="h-5 w-5 shrink-0" />
-        <span className="font-serif font-medium text-[var(--text-secondary)]">
-          The Art of Noting
-        </span>
-        <span aria-hidden="true">·</span>
-        <span className="font-sans text-xs text-[var(--text-muted)]">
-          {brandTitle}
-        </span>
-      </span>
-    );
-  }
-
-  // Footer: the full brand, centred on its own axis.
+  // Footer: a quiet signature on one line, so it never competes with content.
   if (variant === "footer") {
     return (
       <span
         data-testid="brand-lockup"
-        className="flex flex-col items-center text-center"
+        className="flex items-center gap-2 whitespace-nowrap text-[var(--text-muted)]"
       >
-        <ArtOfNotingEmblem className="h-16 w-16 shrink-0" />
-        <span className="mt-3.5 font-serif text-[26px] font-medium leading-none text-[var(--text-primary)] transition-colors group-hover/brand:text-[var(--accent)] whitespace-nowrap">
-          The Art of Noting
-        </span>
-        <span className="mt-2.5 font-sans text-sm leading-none text-[var(--text-muted)] whitespace-nowrap">
-          {brandTitle}
+        <ArtOfNotingEmblem className="-ml-0.5 h-7 w-7 shrink-0" />
+        <span className="flex items-baseline gap-1.5 leading-none">
+          <span className="font-serif text-[15px] font-medium max-[380px]:text-sm text-[var(--text-primary)] transition-colors group-hover/brand:text-[var(--accent)]">
+            The Art of Noting
+          </span>
+          {/* No room beside the back-to-top button on the narrowest phones. */}
+          <span aria-hidden="true" className="max-[359px]:hidden">
+            ·
+          </span>
+          <span className="font-sans text-xs max-[380px]:text-[11px] max-[359px]:hidden">
+            {brandTitle}
+          </span>
         </span>
       </span>
     );
@@ -122,10 +113,10 @@ export function BrandLockup({
   return (
     <span
       data-testid="brand-lockup"
-      className="flex items-center gap-2 text-left min-[380px]:gap-[9px] sm:gap-3"
+      className="flex items-center gap-2 text-left max-[359px]:gap-1.5 min-[380px]:gap-[9px] sm:gap-3"
     >
-      <ArtOfNotingEmblem className="-ml-[3px] h-[38px] w-[38px] shrink-0 sm:-ml-1 sm:h-11 sm:w-11" />
-      <span className="font-serif text-base font-medium leading-none text-[var(--text-primary)] transition-colors group-hover/brand:text-[var(--accent)] min-[380px]:text-[19px] sm:text-[23px] whitespace-nowrap">
+      <ArtOfNotingEmblem className="-ml-[3px] h-[38px] w-[38px] shrink-0 max-[359px]:h-8 max-[359px]:w-8 sm:-ml-1 sm:h-11 sm:w-11" />
+      <span className="font-serif text-base font-medium leading-none text-[var(--text-primary)] transition-colors group-hover/brand:text-[var(--accent)] max-[359px]:text-sm max-[359px]:leading-none min-[380px]:text-[19px] sm:text-[23px] whitespace-nowrap">
         The Art of Noting
       </span>
     </span>
