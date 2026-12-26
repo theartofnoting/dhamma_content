@@ -1,4 +1,5 @@
 import { isListeningTopicId } from "../shared/topicIds";
+import { buildTeacherUrlSlug } from "../shared/catalog";
 import type { AvailabilityFilter, DiscourseSortOption } from "./archiveFilters";
 
 export interface DiscourseListState {
@@ -55,4 +56,12 @@ export function buildListSearch(state: DiscourseListState): string {
   if (state.page > 1) params.set("page", String(state.page));
   const search = params.toString();
   return search ? `?${search}` : "";
+}
+
+/** Canonical, shareable reader-to-catalog destination. A lineage is encoded as
+ * a normal list filter; teacher pages resolve their lineage from the catalog. */
+export function buildDiscourseCatalogPath(lineage: string, sayadaw?: string): string {
+  const name = sayadaw?.trim();
+  if (name && name !== "all") return `/teacher/${buildTeacherUrlSlug(name)}`;
+  return `/discourses${buildListSearch({...DEFAULT_LIST_STATE,lineage:lineage.trim() || "all"})}`;
 }

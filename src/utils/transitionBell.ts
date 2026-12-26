@@ -81,10 +81,14 @@ interface ActiveBellVoice {
   master: GainNode;
   oscillators: OscillatorNode[];
   cleanupTimer: number | null;
+  owner?: symbol;
+  startedAt: number;
+  peakGain: number;
 }
 
 let sharedAudioContext: AudioContext | null = null;
 let activeVoice: ActiveBellVoice | null = null;
+let pendingVoice: { owner?: symbol; blendSeconds?: number } | null = null;
 
 function getAudioContextConstructor(): (typeof AudioContext) | null {
   if (typeof window === "undefined") return null;
@@ -124,12 +128,22 @@ export function primeTransitionBell(): void {
  * into the start of the Dhamma talk, or fast fade on pause/mute/close).
  */
 export function fadeOutTransitionBell(
-  fadeSeconds: number = MEDITATION_BELL_CONFIG.blendOutSeconds
+  fadeSeconds: number = MEDITATION_BELL_CONFIG.blendOutSeconds,
+  owner?: symbol
 ): void {
+  // A cleanup cancels async resume work as well as a currently sounding bell.
+  // A natural blend requested before resume preserves the attack.
+  if (pendingVoice && (owner === undefined || pendingVoice.owner === owner)) {
+    if (fadeSeconds === MEDITATION_BELL_CONFIG.blendOutSeconds) {
+      pendingVoice.blendSeconds = fadeSeconds;
+    } else {
+      pendingVoice = null;
+    }
+  }
   const voice = activeVoice;
-  if (!voice) return;
-  activeVoice = null;
-
+  if (!voice || (owner !== undefined && voice.owner !== owner)) return;
+  // Retain ownership until the tail really stops, so a pause or unmount can
+  // shorten a fade already in progress without touching another player's bell.
   if (voice.cleanupTimer !== null && typeof window !== "undefined") {
     window.clearTimeout(voice.cleanupTimer);
   }
@@ -137,12 +151,17 @@ export function fadeOutTransitionBell(
   try {
     const now = voice.ctx.currentTime;
     const duration = Math.max(0.06, fadeSeconds);
-    voice.master.gain.cancelScheduledValues(now);
-    const current = Math.max(0.0001, voice.master.gain.value);
-    voice.master.gain.setValueAtTime(current, now);
-    voice.master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    const naturalBlend = fadeSeconds === MEDITATION_BELL_CONFIG.blendOutSeconds;
+    const fadeStart = naturalBlend ? Math.max(now, voice.startedAt + MEDITATION_BELL_CONFIG.attackSeconds) : now;
+    const current = Math.max(0.0001, fadeStart > now ? voice.peakGain : voice.master.gain.value);
+    voice.master.gain.cancelScheduledValues(fadeStart);
+    voice.master.gain.setValueAtTime(current, fadeStart);
+    voice.master.gain.exponentialRampToValueAtTime(0.0001, fadeStart + duration);
 
-    const stopAt = now + duration + 0.06;
+    const stopAt = fadeStart + duration + 0.06;
+    voice.cleanupTimer = typeof window !== "undefined" ? window.setTimeout(() => {
+      if (activeVoice === voice) activeVoice = null;
+    }, (stopAt - now + 0.1) * 1000) : null;
     for (const osc of voice.oscillators) {
       try {
         osc.stop(stopAt);
@@ -159,15 +178,20 @@ export function fadeOutTransitionBell(
  * Plays a single warm, extended bronze meditation singing bowl (~5.4s natural sustain).
  * Returns true if the chime was scheduled, false if audio is unavailable/muted.
  */
-export function playTransitionBell(options?: { muted?: boolean }): boolean {
-  if (options?.muted) return false;
+export function playTransitionBell(options?: { muted?: boolean; volume?: number; owner?: symbol }): boolean {
+  const volume = Math.max(0, Math.min(1, options?.volume ?? 1));
+  if (options?.muted || !Number.isFinite(volume) || volume === 0) return false;
   const ctx = getOrCreateAudioContext();
   if (!ctx) return false;
 
   // Gently clear any prior overlapping chime
   fadeOutTransitionBell(0.22);
+  const pending: NonNullable<typeof pendingVoice> = {owner: options?.owner};
+  pendingVoice = pending;
 
   const scheduleChime = () => {
+    if (pendingVoice !== pending) return;
+    pendingVoice = null;
     try {
       const now = ctx.currentTime;
       const {
@@ -194,15 +218,20 @@ export function playTransitionBell(options?: { muted?: boolean }): boolean {
 
       const master = ctx.createGain();
       master.gain.setValueAtTime(0.0001, now);
-      master.gain.linearRampToValueAtTime(masterGain, now + attackSeconds);
-      master.gain.exponentialRampToValueAtTime(
-        sustainMidGain,
-        now + sustainMidSeconds
-      );
-      master.gain.exponentialRampToValueAtTime(
-        0.0001,
-        now + totalDurationSeconds
-      );
+      const peakGain = Math.max(0.0001, masterGain * volume);
+      master.gain.linearRampToValueAtTime(peakGain, now + attackSeconds);
+      if (pending.blendSeconds !== undefined) {
+        master.gain.exponentialRampToValueAtTime(0.0001, now + attackSeconds + pending.blendSeconds);
+      } else {
+        master.gain.exponentialRampToValueAtTime(
+          Math.max(0.0001, sustainMidGain * volume),
+          now + sustainMidSeconds
+        );
+        master.gain.exponentialRampToValueAtTime(
+          0.0001,
+          now + totalDurationSeconds
+        );
+      }
 
       filter.connect(master);
       master.connect(ctx.destination);
@@ -245,7 +274,7 @@ export function playTransitionBell(options?: { muted?: boolean }): boolean {
             }, (totalDurationSeconds + 0.25) * 1000)
           : null;
 
-      activeVoice = { ctx, master, oscillators, cleanupTimer };
+      activeVoice = { ctx, master, oscillators, cleanupTimer, owner: pending.owner, startedAt: now, peakGain };
     } catch {
       // ignore synthesis errors on restricted devices
     }
@@ -255,7 +284,7 @@ export function playTransitionBell(options?: { muted?: boolean }): boolean {
     void ctx
       .resume()
       .then(() => scheduleChime())
-      .catch(() => {});
+      .catch(() => { if (pendingVoice === pending) pendingVoice = null; });
   } else {
     scheduleChime();
   }

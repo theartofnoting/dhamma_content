@@ -46,6 +46,8 @@ import { PaliHighlightedText, PaliTermQuickModal } from "./PaliHighlightedText";
 import { PaliStudyPanel, type PaliStudyTab } from "./PaliStudyPanel";
 import { REDISTRIBUTION_POLICY_COPY } from "./RedistributionPolicySection";
 import { VisualGuideLightbox, VisualSummaryStrip } from "./VisualGuideLightbox";
+import { OriginalRecordingPlayer } from "./OriginalRecordingPlayer";
+import { ReaderCatalogLinks } from "./ReaderCatalogLinks";
 
 export type ReadingMode = "single" | "parallel";
 type ReadingTextScale = "compact" | "comfort" | "large";
@@ -65,6 +67,7 @@ interface BilingualReaderProps {
   onSelectParallelMode: () => void;
   onToggleParallelColumn: (lang: LanguageKey) => void;
   onBackToIndex: () => void;
+  onBrowseCatalog?: (lineage: string, sayadaw: string) => void;
   onSelectDiscourse: (discourse: DiscourseRecord) => void;
   onPlayAudio: (discourse: DiscourseRecord, lang: LanguageKey) => void;
   onSeekAudio: (seconds: number) => void;
@@ -119,6 +122,7 @@ export function BilingualReader({
   onSelectParallelMode,
   onToggleParallelColumn,
   onBackToIndex,
+  onBrowseCatalog,
   onSelectDiscourse,
   onPlayAudio,
   onSeekAudio,
@@ -486,15 +490,8 @@ export function BilingualReader({
   const renderTitleBlock = () => (
     <>
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[var(--text-muted)]">
-        <span className="font-medium text-[var(--text-secondary)]">
-          {displaySayadaw}
-        </span>
-        {discourse.lineage && discourse.lineage !== discourse.sayadaw && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>{discourse.lineage}</span>
-          </>
-        )}
+        <ReaderCatalogLinks lineage={discourse.lineage} sayadaw={discourse.sayadaw}
+          displaySayadaw={displaySayadaw} onBrowse={onBrowseCatalog} />
         {discourse.number && !isDatedTeacherNumber(discourse.number) && (
           <>
             <span aria-hidden="true">·</span>
@@ -538,8 +535,9 @@ export function BilingualReader({
             {dict.originalRecording} ({discourse.originalRecording.languages.map(langLabel).join(" – ")})
           </h2>
           <p className="text-xs text-[var(--text-muted)]">{dict.originalRecordingNote}</p>
-          <audio className="w-full" controls preload="none" src={discourse.originalRecording.url}
-            aria-label={dict.originalRecording} />
+          <OriginalRecordingPlayer key={discourse.id + discourse.originalRecording.url}
+            url={discourse.originalRecording.url} label={dict.originalRecording}
+            dockPlaying={isAudioPlaying} />
           <a className="text-xs underline" href={discourse.originalRecording.url} target="_blank" rel="noopener noreferrer">
             {dict.originalRecordingOpen}
           </a>

@@ -45,7 +45,7 @@ import {
   shareDiscourseRecord,
   shareTeacherPlaylist,
 } from "./utils/shareDiscourse";
-import { buildListSearch, DEFAULT_LIST_STATE, parseListSearch } from "./utils/listRoute";
+import { buildDiscourseCatalogPath, buildListSearch, DEFAULT_LIST_STATE, parseListSearch } from "./utils/listRoute";
 import { latestPlayback, loadPlaybackMemory } from "./utils/playbackMemory";
 import {
   applyThemeToDocument,
@@ -1108,12 +1108,12 @@ export default function App() {
         setActiveTeacherSlug(slug);
         setSelectedLineageFilter(cleanLineage || "all");
         setSelectedSayadawFilter(cleanSayadaw);
-        window.history.pushState(null, "", resolvePublicUrl(`/teacher/${slug}`));
+        window.history.pushState(null, "", resolvePublicUrl(buildDiscourseCatalogPath(cleanLineage,cleanSayadaw)));
       } else {
         setActiveTeacherSlug(null);
         setSelectedLineageFilter(cleanLineage || "all");
         setSelectedSayadawFilter("all");
-        window.history.pushState(null, "", resolvePublicUrl("/discourses"));
+        window.history.pushState(null, "", resolvePublicUrl(buildDiscourseCatalogPath(cleanLineage)));
       }
       window.scrollTo({ top: 0, behavior: "auto" });
     },
@@ -1599,6 +1599,7 @@ export default function App() {
               });
             }}
             onBackToIndex={handleBackToList}
+            onBrowseCatalog={handleOpenTeacherPlaylist}
             backLabel={listReturnUrl ? dict.backToList : undefined}
             onSelectDiscourse={handleOpenDiscourse}
             onPlayAudio={handlePlayAudio}
