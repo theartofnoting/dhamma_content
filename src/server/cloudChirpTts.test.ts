@@ -285,3 +285,18 @@ test("evaluateChirpChunkDuration flags hallucination babbling loops and truncate
   assert.equal(shortCheck.isAnomalous, true);
   assert.equal(shortCheck.reason, "too_short_truncated");
 });
+
+test("prepareVietnameseSsmlForNeural2 and prepareEnglishTextForChirp strip Myay Zin paragraph, speaker, and editorial tags", () => {
+  const viSample =
+    "[P001] [Speaker 1] [Bản lược dịch] Đặt tâm nơi ấn tướng (nimitta). [Lược một chuyện riêng] [Đoạn không rõ]\n[P002] [Speaker 1 / Speaker 2 - mixed] Dạ được thưa Ngài. [Tụng kinh và hồi hướng công đức] Sādhu.";
+  const viPrep = prepareVietnameseSsmlForNeural2(viSample);
+  assert.ok(!/\[P001\]|\[Speaker|Bản lược dịch|Lược một|không rõ|Tụng kinh/i.test(viPrep.plainText), viPrep.plainText);
+  assert.ok(viPrep.plainText.includes("Đặt tâm nơi ấn tướng"), viPrep.plainText);
+
+  const enSample =
+    "[P001] [Speaker 1] [Abridged translation] Pass the sign (nimitta) through. [Personal aside omitted] [Passage unclear]\n[P002] [Speaker 2] [Chanting and sharing of merit] Sādhu.";
+  const enPrep = prepareEnglishTextForChirp(enSample);
+  assert.ok(!/\[P001\]|\[Speaker|Abridged translation|omitted|unclear|Chanting/i.test(enPrep.text), enPrep.text);
+  assert.ok(enPrep.text.includes("Pass the sign (nimitta) through."), enPrep.text);
+});
+

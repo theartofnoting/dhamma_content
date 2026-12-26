@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-25T12:49:54.242Z",
+  "updatedAt": "2026-12-26T06:39:11.571Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -1896,10 +1896,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Others",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/13-08-2026%20Others.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/13-08-2026%20Others.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/13_08_26_Others_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/13_08_26_Others_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Myay Zin (Others) — 13/08/2026",
@@ -1922,10 +1926,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Others",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/25-08-2026%20Others.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/25-08-2026%20Others.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/25_08_26_Others_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/25_08_26_Others_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Myay Zin (Others) — 25/08/2026",
@@ -1952,10 +1960,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Others",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/29-09-2026%20Others.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/29-09-2026%20Others.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/29_09_26_Others_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/29_09_26_Others_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Myay Zin (Others) — 29/09/2026",
@@ -1983,10 +1995,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/2026-08-02_Sayadaw_Kelasa_Dhamma_Talk.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/2026-08-02_Sayadaw_Kelasa_Dhamma_Talk.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/02_08_26_Sayadaw_Kelasa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/02_08_26_Sayadaw_Kelasa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 02/08/2026",
@@ -2014,10 +2030,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/11-08-2026%20Sayadaw%20Kelasa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/11-08-2026%20Sayadaw%20Kelasa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/11_08_26_Sayadaw_Kelasa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/11_08_26_Sayadaw_Kelasa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 11/08/2026",
@@ -2046,10 +2066,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/17-08-2026%20Sayadaw%20Kelasa%2001.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/17-08-2026%20Sayadaw%20Kelasa%2001.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/17_08_26_Sayadaw_Kelasa_01_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/17_08_26_Sayadaw_Kelasa_01_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 17/08/2026 (01)",
@@ -2076,10 +2100,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/17-08-2026%20Sayadaw%20Kelasa%2003.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/17-08-2026%20Sayadaw%20Kelasa%2003.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/17_08_26_Sayadaw_Kelasa_03_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/17_08_26_Sayadaw_Kelasa_03_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 17/08/2026 (03)",
@@ -2108,10 +2136,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/18-08-2026%20Sayadaw%20Kelasa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/18-08-2026%20Sayadaw%20Kelasa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/18_08_26_Sayadaw_Kelasa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/18_08_26_Sayadaw_Kelasa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 18/08/2026",
@@ -2139,10 +2171,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/21-08-2026%20Sayadaw%20Kelasa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/21-08-2026%20Sayadaw%20Kelasa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/21_08_26_Sayadaw_Kelasa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/21_08_26_Sayadaw_Kelasa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 21/08/2026",
@@ -2170,10 +2206,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/27-08-2026%20Sayadaw%20Kelasa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/27-08-2026%20Sayadaw%20Kelasa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/27_08_26_Sayadaw_Kelasa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/27_08_26_Sayadaw_Kelasa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 27/08/2026",
@@ -2202,10 +2242,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/28-08-2026%20Sayadaw%20Kelasa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/28-08-2026%20Sayadaw%20Kelasa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/28_08_26_Sayadaw_Kelasa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/28_08_26_Sayadaw_Kelasa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 28/08/2026",
@@ -2233,10 +2277,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/29-08-2026%20Sayadaw%20Kelasa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/29-08-2026%20Sayadaw%20Kelasa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/29_08_26_Sayadaw_Kelasa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/29_08_26_Sayadaw_Kelasa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 29/08/2026",
@@ -2265,10 +2313,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/02-09-2026%20Sayadaw%20Kelasa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/02-09-2026%20Sayadaw%20Kelasa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/02_09_26_Sayadaw_Kelasa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/02_09_26_Sayadaw_Kelasa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 02/09/2026",
@@ -2295,10 +2347,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/03-09-2026%20Sayadaw%20Kelasa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/03-09-2026%20Sayadaw%20Kelasa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/03_09_26_Sayadaw_Kelasa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/03_09_26_Sayadaw_Kelasa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 03/09/2026",
@@ -2327,10 +2383,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/13-09-2026%20Sayadaw%20Kelasa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/13-09-2026%20Sayadaw%20Kelasa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/13_09_26_Sayadaw_Kelasa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/13_09_26_Sayadaw_Kelasa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 13/09/2026",
@@ -2358,10 +2418,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/18-09-2026%20Sayadaw%20Kelasa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/18-09-2026%20Sayadaw%20Kelasa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/18_09_26_Sayadaw_Kelasa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/18_09_26_Sayadaw_Kelasa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 18/09/2026",
@@ -2390,10 +2454,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/19-09-2026%20Sayadaw%20Kelasa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/19-09-2026%20Sayadaw%20Kelasa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/19_09_26_Sayadaw_Kelasa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/19_09_26_Sayadaw_Kelasa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Kelasa — 19/09/2026",
@@ -2421,10 +2489,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Pannadipa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/08-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/08-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/08_08_26_Sayadaw_U_Panna_Dipa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/08_08_26_Sayadaw_U_Panna_Dipa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Pannadipa — 08/08/2026",
@@ -2453,10 +2525,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Pannadipa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/2026-08-09_Sayadaw_U_Panna_Dipa_Dhamma_Talk.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/2026-08-09_Sayadaw_U_Panna_Dipa_Dhamma_Talk.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/09_08_26_Sayadaw_U_Panna_Dipa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/09_08_26_Sayadaw_U_Panna_Dipa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Pannadipa — 09/08/2026",
@@ -2484,10 +2560,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Pannadipa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/10-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/10-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/10_08_26_Sayadaw_U_Panna_Dipa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/10_08_26_Sayadaw_U_Panna_Dipa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Pannadipa — 10/08/2026",
@@ -2516,10 +2596,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Pannadipa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/20-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/20-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/20_08_26_Sayadaw_U_Panna_Dipa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/20_08_26_Sayadaw_U_Panna_Dipa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Pannadipa — 20/08/2026",
@@ -2548,7 +2632,9 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Pannadipa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/22-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/22-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/22_08_26_Sayadaw_U_Panna_Dipa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/22_08_26_Sayadaw_U_Panna_Dipa_eng.mp3"
       },
       "transcriptLanguages": [
         "burm",
@@ -2581,10 +2667,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Pannadipa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/25-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/25-08-2026%20Sayadaw%20U%20Panna%20Dipa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/25_08_26_Sayadaw_U_Panna_Dipa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/25_08_26_Sayadaw_U_Panna_Dipa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Pannadipa — 25/08/2026",
@@ -2612,10 +2702,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Pannadipa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/20-09-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/20-09-2026%20Sayadaw%20U%20Panna%20Dipa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/20_09_26_Sayadaw_U_Panna_Dipa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/20_09_26_Sayadaw_U_Panna_Dipa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Pannadipa — 20/09/2026",
@@ -2644,10 +2738,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Pannadipa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/21-09-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/21-09-2026%20Sayadaw%20U%20Panna%20Dipa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/21_09_26_Sayadaw_U_Panna_Dipa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/21_09_26_Sayadaw_U_Panna_Dipa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Pannadipa — 21/09/2026",
@@ -2674,10 +2772,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Pannadipa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/23-09-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/23-09-2026%20Sayadaw%20U%20Panna%20Dipa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/23_09_26_Sayadaw_U_Panna_Dipa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/23_09_26_Sayadaw_U_Panna_Dipa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Pannadipa — 23/09/2026",
@@ -2705,10 +2807,14 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Pannadipa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/23-12-2026%20Sayadaw%20U%20Panna%20Dipa.m4a"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/23-12-2026%20Sayadaw%20U%20Panna%20Dipa.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/23_12_26_Sayadaw_U_Panna_Dipa_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/23_12_26_Sayadaw_U_Panna_Dipa_eng.mp3"
       },
       "transcriptLanguages": [
-        "burm"
+        "burm",
+        "eng",
+        "viet"
       ],
       "title": {
         "vi": "Sayadaw U Pannadipa — 23/12/2026",

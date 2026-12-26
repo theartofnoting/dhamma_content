@@ -867,8 +867,8 @@ function stripDraftAndSpeakerTags(raw: string): string {
     // Strip Myay Zin paragraph & speaker tags: [P001], [Speaker 1], [Speaker 1 / Speaker 2 - mixed], [uncertain]
     .replace(/\[P\d{3,}\]\s*/gi, "")
     .replace(/\[(?:Speaker[^\]]*|uncertain)\]\s*/gi, "")
-    // Strip editorial bracket annotations like [Bản lược dịch], [Lược ...], [Abridged translation], [... left out...]
-    .replace(/\[(?:Bản lược dịch|Lược[^\]]*|Tụng kinh[^\]]*|Abridged translation|Chanting[^\]]*|[^\]]*left out[^\]]*)\]\s*/gi, "");
+    // Strip editorial bracket annotations like [Bản lược dịch], [Lược ...], [Abridged translation], [... left out...], [... omitted...]
+    .replace(/\[(?:Bản lược dịch|Lược[^\]]*|Tụng kinh[^\]]*|Abridged translation|Chanting[^\]]*|[^\]]*(?:left out|omitted|unclear|không rõ|bỏ qua|redacted)[^\]]*)\]\s*/gi, "");
 }
 
 export function prepareVietnameseTextForChirp(

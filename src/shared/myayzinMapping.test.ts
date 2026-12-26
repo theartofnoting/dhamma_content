@@ -64,7 +64,18 @@ test("Myay Zin original recording URLs, concise titles, and local drafts map 1-t
     assert.ok(languagesOnDisk.includes("burm"), id);
     assert.deepEqual(record.transcriptLanguages, languagesOnDisk);
     assert.ok(record.title?.vi && record.title?.en && record.title?.my);
-    assert.ok(!record.externalAudioUrls?.eng && !record.externalAudioUrls?.viet);
+    for (const lang of ["eng", "viet"] as const) {
+      const dubUrl = record.externalAudioUrls?.[lang];
+      assert.ok(dubUrl, `Missing externalAudioUrls.${lang} on ${id}`);
+      const parsedDub = new URL(dubUrl);
+      assert.equal(parsedDub.origin, "https://archive.org");
+      assert.ok(
+        parsedDub.pathname.startsWith("/download/theartofnoting-myay-zin/"),
+        `Unexpected archive item for ${lang} on ${id}: ${dubUrl}`
+      );
+      assert.ok(!urls.has(dubUrl), `Duplicate audio URL ${dubUrl}`);
+      urls.add(dubUrl);
+    }
     assert.ok(!urls.has(input), `Duplicate recording URL ${input}`);
     urls.add(input);
   }

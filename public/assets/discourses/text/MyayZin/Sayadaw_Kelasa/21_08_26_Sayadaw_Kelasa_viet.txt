@@ -1,0 +1,400 @@
+[P001] [Speaker 1] [Bản lược dịch] Tóm tắt lại thì hôm qua chúng ta giảng đến phần nào rồi?
+[P002] [Speaker 1] Nối tiếp bài trước là gì? Hãy chú ý ghi nhớ cho rõ.
+[P003] [Speaker 1] Hôm qua nói về những người phải chịu khổ trong vòng sinh tử luân hồi, vì sao mà khổ?
+[P004] [Speaker 1] Vì ái dục (taṇhā). Hôm nay, tại khóa thiền bảy ngày này, nhằm sách tấn chư vị hành giả đang tinh tấn tu tập và đáp đền ân đức thí chủ hộ trì tứ vật dụng gồm vật thực, y phục, chỗ ở và thuốc men, pháp thoại hôm nay mang tên Chiến thắng trận chiến phiền não. Bài pháp tên gì?
+[P005] [Speaker 1] Chiến thắng trận chiến phiền não. Trước khi khai giảng bài pháp này, chúng ta cùng đảnh lễ Tam Bảo và bậc thầy tổ, rải tâm từ đến khắp chúng sinh và phát nguyện cho Chánh pháp lan tỏa khắp thế gian. Mọi người cùng đọc theo.
+[P006] [Speaker 1] Con xin đảnh lễ Tam Bảo,
+[P007] [Speaker 2] kính cẩn đảnh lễ Tam Bảo.
+[P008] [Speaker 1] Tất cả chúng sinh,
+[P009] [Speaker 2] tất cả chúng sinh,
+[P010] [Speaker 2] hữu tình khắp chốn,
+[P011] [Speaker 1] nguyện đều khỏe mạnh an vui.
+[P012] [Speaker 2] Nguyện đều khỏe mạnh an vui.
+[P013] [Speaker 1] Khắp mọi loài sinh linh,
+[P014] [Speaker 2] khắp mọi loài sinh linh,
+[P015] [Speaker 1] gặp được Chánh pháp,
+[P016] [Speaker 2] gặp được Chánh pháp,
+[P017] [Speaker 1] nguyện được mát mẻ an lành.
+[P018] [Speaker 2] Nguyện được mát mẻ an lành.
+[P019] [Speaker 1] Hết thảy mọi cảnh giới, nguyện đều thanh lương tĩnh lặng.
+[P020] [Speaker 2] Nguyện đều thanh lương tĩnh lặng.
+[P021] [Speaker 1] Đức tính bậc thiện nhân,
+[P022] [Speaker 2] đức tính bậc thiện nhân,
+[P023] [Speaker 1] giáo pháp cao quý,
+[P024] [Speaker 2] giáo pháp cao quý,
+[P025] [Speaker 1] nguyện lan tỏa khắp thế gian trường tồn.
+[P026] [Speaker 2] Nguyện lan tỏa khắp thế gian trường tồn.
+[P027] [Speaker 1] Đồng niệm Sādhu.
+[P028] [Speaker 2] Sādhu, Sādhu, Sādhu.
+[P029] [Speaker 1] Bài pháp hôm nay tên là gì?
+[P030] [Speaker 1] Chiến thắng trận chiến phiền não. Phiền não (kilesa) nghĩa là gì? Là những pháp có đặc tính thiêu đốt, làm tâm ô nhiễm nóng bức, nên gọi là kilesa. Vì sao gọi là kilesa?
+[P031] [Speaker 2] Vì thiêu đốt làm nóng bức tâm, nên gọi là kilesa.
+[P032] [Speaker 1] Đúng rồi, vì thiêu đốt tâm nên gọi là phiền não. Trong bộ Vi Diệu Pháp toát yếu (Abhidhammattha Saṅgaha), chương Tập yếu nêu tóm tắt có mười loại phiền não. Tóm tắt có bao nhiêu loại?
+[P033] [Speaker 2] Mười loại, bạch thầy.
+[P034] [Speaker 1] Hồi còn học kinh điển Vi Diệu Pháp, để dễ nhớ các danh mục dài, chư tăng thường đặt thành những câu kệ ngắn dễ thuộc. Quý vị hãy đọc theo câu kệ ghi nhớ mười phiền não: Tham, sân,
+[P035] [Speaker 2] tham, sân,
+[P036] [Speaker 1] si, ngã mạn,
+[P037] [Speaker 2] si, ngã mạn,
+[P038] [Speaker 1] tà kiến, hoài nghi,
+[P039] [Speaker 2] tà kiến, hoài nghi,
+[P040] [Speaker 1] hôn trầm, trạo cử,
+[P041] [Speaker 2] vô tàm,
+[P042] [Speaker 1] vô quý, đủ mười loại.
+[P043] [Speaker 2] Đủ mười loại.
+[P044] [Speaker 1] Tham, sân,
+[P045] [Speaker 2] tham, sân,
+[P046] [Speaker 1] si, ngã mạn,
+[P047] [Speaker 2] si, ngã mạn,
+[P048] [Speaker 1] tà kiến, hoài nghi,
+[P049] [Speaker 2] tà kiến, hoài nghi,
+[P050] [Speaker 1] hôn trầm, trạo cử,
+[P051] [Speaker 1] vô tàm, vô quý, đủ mười loại,
+[P052] [Speaker 2] vô tàm, vô quý, đủ mười loại,
+[P053] [Speaker 1] gộp chung lại,
+[P054] [Speaker 2] gộp chung lại,
+[P055] [Speaker 1] gọi là mười phiền não.
+[P056] [Speaker 1 / Speaker 2 - mixed] Gọi là mười phiền não. Tham, sân,
+[P057] [Speaker 2] tham, sân,
+[P058] [Speaker 1] si, ngã mạn,
+[P059] [Speaker 2] si, ngã mạn,
+[P060] [Speaker 1] tà kiến, hoài nghi,
+[P061] [Speaker 2] tà kiến, hoài nghi,
+[P062] [Speaker 1] hôn trầm, trạo cử,
+[P063] [Speaker 2] hôn trầm, trạo cử,
+[P064] [Speaker 1] vô tàm,
+[P065] [Speaker 2] vô tàm,
+[P066] [Speaker 1] vô quý, đủ mười loại,
+[P067] [Speaker 2] vô quý, đủ mười loại,
+[P068] [Speaker 1] gộp chung lại,
+[P069] [Speaker 2] gộp chung lại,
+[P070] [Speaker 1] đó là mười phiền não. Trong khi hành thiền, đừng ghi nhận với lòng tham (lobha) mong cầu ấn tướng (nimitta); khi ấn tướng chưa hiện thì đừng nổi sân (dosa); băn khoăn không biết ấn tướng có hiện ra không là hoài nghi (vicikicchā); mê mờ không hay biết là si (moha); tự cao ngạo mạn là mạn (māna); chấp sai là tà kiến (diṭṭhi); uể oải là hôn trầm (thīna), phóng tâm là trạo cử (uddhacca); không hổ thẹn và không ghê sợ tội lỗi khi làm điều ác là vô tàm (ahirika) và vô quý (anottappa). Tóm tắt có mấy loại phiền não?
+[P071] [Speaker 2] Mười loại, bạch thầy.
+[P072] [Speaker 1] Xét theo tầng mức, lại có ba tầng phiền não. Có mấy tầng?
+[P073] [Speaker 2] Ba tầng, bạch thầy.
+[P074] [Speaker 1] Đọc theo câu kệ sau: Vi phạm thô tháo, sôi sục trong tâm,
+[P075] [Speaker 1] vi phạm thô tháo, sôi sục trong tâm,
+[P076] [Speaker 1] ngủ ngầm chẳng dứt,
+[P077] [Speaker 2] ngủ ngầm chẳng dứt, ba tầng phiền não.
+[P078] [Speaker 1] Ba tầng phiền não.
+[P079] [Speaker 1] Vi phạm thô tháo, sôi sục trong tâm,
+[P080] [Speaker 2] vi phạm thô tháo, sôi sục trong tâm,
+[P081] [Speaker 1] ngủ ngầm chẳng dứt,
+[P082] [Speaker 1] ngủ ngầm chẳng dứt,
+[P083] [Speaker 1] ba tầng phiền não.
+[P084] [Speaker 2] Ba tầng phiền não.
+[P085] [Speaker 1] Vi phạm thô tháo, sôi sục,
+[P086] [Speaker 2] vi phạm thô tháo, sôi sục,
+[P087] [Speaker 1] ngủ ngầm chẳng dứt,
+[P088] [Speaker 1] ngủ ngầm chẳng dứt,
+[P089] [Speaker 1] ba tầng phiền não.
+[P090] [Speaker 2] Ba tầng phiền não.
+[P091] [Speaker 1] Đọc lại trọn câu.
+[P092] [Speaker 1] Vi phạm thô tháo, sôi sục trong tâm, ngủ ngầm chẳng dứt, đó là ba tầng phiền não. Tầng vi phạm thô tháo ra thân khẩu gọi là vi phạm phiền não (vītikkama-kilesa). Gọi là gì?
+[P093] [Speaker 2] Vītikkama-kilesa.
+[P094] [Speaker 1] Vītikkama-kilesa là phiền não bộc phát vi phạm giới luật. Còn phiền não khởi dậy sôi sục trong tâm gọi là triền phược phiền não (pariyuṭṭhāna-kilesa). Gọi là gì?
+[P095] [Speaker 1] Pariyuṭṭhāna-kilesa.
+[P096] [Speaker 1] Pariyuṭṭhāna-kilesa là khi mắt tiếp xúc với cảnh sắc vừa ý, lòng tham ái liền khởi lên trong tâm. Phiền não gì khởi lên?
+[P097] [Speaker 2] Tham ái khởi lên.
+[P098] [Speaker 1] Tham ái hay dục ái (rāga) đều là một. Khi người đàn ông nhìn dáng vẻ xinh đẹp của người phụ nữ và khởi lòng muốn chiếm hữu, đó là nhãn căn tiếp xúc sắc trần sinh ra nhãn thức, rồi từ sự kết hợp ấy mà đứa con dục ái khởi sinh sôi sục trong lòng. Đó gọi là pariyuṭṭhāna-kilesa. Gọi là gì?
+[P099] [Speaker 1] Pariyuṭṭhāna-kilesa. Còn tầng thứ ba, phiền não ngủ ngầm triền miên sâu kín trong dòng tâm thức, gọi là tùy miên phiền não (anusaya-kilesa). Gọi là gì?
+[P100] [Speaker 2] Anusaya-kilesa.
+[P101] [Speaker 1] Phiền não có mấy tầng?
+[P102] [Speaker 2] Ba tầng, bạch thầy.
+[P103] [Speaker 1] Không kìm được nóng giận mà ra tay đánh nhau, đó là vītikkama-kilesa, phiền não vi phạm thô tháo. Phiền não có mấy tầng?
+[P104] [Speaker 2] Ba tầng, bạch thầy.
+[P105] [Speaker 1] Để trị ba tầng bệnh phiền não này, có ba liều thuốc. Hãy đọc theo: Giới,
+[P106] [Speaker 1] Giới,
+[P107] [Speaker 2] Định, Tuệ,
+[P108] [Speaker 1] ba liều thuốc chữa lành.
+[P109] [Speaker 2] Ba liều thuốc chữa lành.
+[P110] [Speaker 1] Giới, Định,
+[P111] [Speaker 2] Giới, Định,
+[P112] [Speaker 2] Tuệ,
+[P113] [Speaker 2] Tuệ,
+[P114] [Speaker 1] ba liều thuốc chữa lành.
+[P115] [Speaker 2] Ba liều thuốc chữa lành.
+[P116] [Speaker 1] Giới,
+[P117] [Speaker 2] Giới,
+[P118] [Speaker 2] Định, Tuệ,
+[P119] [Speaker 2] Tuệ,
+[P120] [Speaker 1] ba liều thuốc chữa lành.
+[P121] [Speaker 2] Ba liều thuốc chữa lành.
+[P122] [Speaker 1] Đọc lại hai lần.
+[P123] [Speaker 1 / Speaker 2 - mixed] Giới, Định, Tuệ là ba liều thuốc chữa lành. Giới, Định, Tuệ là ba liều thuốc chữa lành.
+[P124] [Speaker 1] Để trị bệnh phiền não vi phạm thô tháo (vītikkama-kilesa), phải uống thuốc Giới (sīla). Uống thuốc gì?
+[P125] [Speaker 2] Thuốc Giới.
+[P126] [Speaker 1] Trị bệnh nào?
+[P127] [Speaker 2] Phiền não vi phạm thô tháo.
+[P128] [Speaker 1] Trị phiền não vi phạm thô tháo thì uống thuốc gì?
+[P129] [Speaker 2] Thuốc Giới.
+[P130] [Speaker 1] Ví như hành giả đang ngồi thiền thì bị muỗi đốt. Bị con gì đốt?
+[P131] [Speaker 2] Bị muỗi đốt, bạch thầy.
+[P132] [Speaker 1] Định giơ tay đập chết nó, nhưng sực nhớ mình đã thọ giới không sát sinh; giữa thiền đường mà ngồi đập muỗi thì thật không xứng đáng chút nào. Có xứng đáng không?
+[P133] [Speaker 2] Không xứng đáng, bạch thầy.
+[P134] [Speaker 1] Vì vậy, để trị phiền não vi phạm thô tháo (vītikkama), phải uống thuốc gì?
+[P135] [Speaker 2] Uống thuốc Giới.
+[P136] [Speaker 1] Uống thuốc Giới để ngăn thân khẩu vi phạm. Còn khi phiền não bùng cháy trong tâm, như nghe một âm thanh rồi lửa dục ái bốc lên. Lửa gì bốc lên?
+[P137] [Speaker 2] Lửa dục ái bốc lên.
+[P138] [Speaker 1] Nghe tiếng hát vọng lại từ bên ngoài, hoặc nhìn thấy dáng vẻ khêu gợi khiến tâm dục ái bùng cháy. Ngọn lửa phiền não sôi sục trong tâm ấy phải uống thuốc gì mới dập tắt được?
+[P139] [Speaker 2] Thuốc Định (samādhi).
+[P140] [Speaker 2] Phải uống thuốc Định mới êm dịu. Thuốc gì?
+[P141] [Speaker 2] Thuốc Định, bạch thầy.
+[P142] [Speaker 1] Vừa đọc xong còn gì: Giới, Định, Tuệ là ba liều thuốc chữa lành. Là gì?
+[P143] [Speaker 1] Ba liều thuốc chữa lành.
+[P144] [Speaker 1] Vậy với bệnh phiền não sôi sục (pariyuṭṭhāna-kilesa), phải uống thuốc Định. Uống thuốc gì?
+[P145] [Speaker 2] Uống thuốc Định.
+[P146] [Speaker 1] Khi thấy, nghe hay ngửi mà lửa phiền não sắp bùng lên, đừng để nó thiêu đốt; hãy lập tức dùng nước mưa niệm hơi thở (ānāpāna), hay chú tâm ghi nhận phồng xẹp để tâm lắng dịu, không chạy theo đối tượng sắc dục ấy nữa. Dùng thuốc Định và thuốc Minh sát để giữ tâm an tĩnh. Làm gì để tâm an tĩnh?
+[P147] [Speaker 1 / Speaker 2 - mixed] Ghi nhận liên tục, bạch thầy. Thuốc Định trị phiền não sôi sục; còn tầng phiền não ngủ ngầm triền miên (anusaya-kilesa) phải uống thuốc Trí tuệ (paññā). Uống thuốc gì?
+[P148] [Speaker 2] Thuốc Trí tuệ.
+[P149] [Speaker 1] Uống thuốc Trí tuệ thấy rõ bản chất danh sắc để nhổ tận gốc tùy miên phiền não. Hãy đọc tiếp câu kệ: Đúng bệnh đúng thuốc,
+[P150] [Speaker 1] đúng bệnh đúng thuốc,
+[P151] [Speaker 1] dùng cho khớp nhau,
+[P152] [Speaker 2] dùng cho khớp nhau,
+[P153] [Speaker 1] chữa lành không khó.
+[P154] [Speaker 2] Chữa lành không khó.
+[P155] [Speaker 1] Đúng bệnh đúng thuốc,
+[P156] [Speaker 2] đúng bệnh đúng thuốc,
+[P157] [Speaker 1] dùng cho khớp nhau,
+[P158] [Speaker 2] dùng cho khớp nhau,
+[P159] [Speaker 1] chữa lành không khó.
+[P160] [Speaker 2] Chữa lành không khó.
+[P161] [Speaker 1] Đúng bệnh đúng thuốc,
+[P162] [Speaker 2] đúng bệnh đúng thuốc,
+[P163] [Speaker 1] dùng cho khớp nhau,
+[P164] [Speaker 2] dùng cho khớp nhau, chữa lành không khó.
+[P165] [Speaker 1] Chữa lành không khó.
+[P166] [Speaker 1] Đúng bệnh đúng thuốc,
+[P167] [Speaker 2] đúng bệnh đúng thuốc,
+[P168] [Speaker 1] dùng cho khớp nhau,
+[P169] [Speaker 1] dùng cho khớp nhau,
+[P170] [Speaker 1] chữa lành không khó.
+[P171] [Speaker 2] Chữa lành không khó.
+[P172] [Speaker 1] Đọc liền câu.
+[P173] [Speaker 1] Đúng bệnh đúng thuốc thì chữa lành không khó. Phải sao mới khỏi bệnh?
+[P174] [Speaker 1] Phải đúng bệnh đúng thuốc mới khỏi.
+[P175] [Speaker 2] Nếu thuốc không hợp bệnh thì có khỏi được không?
+[P176] [Speaker 2] Không khỏi được, bạch thầy.
+[P177] [Speaker 1] Không khỏi đâu. Có vị hành giả đi hành thiền rồi bị bệnh, uống đủ thuốc Tây y lẫn Đông y suốt mười lăm ngày mà chẳng thuyên giảm. Chẳng sao?
+[P178] [Speaker 2] Bệnh chẳng khỏi, bạch thầy.
+[P179] [Speaker 1] Vị ấy gọi điện bạch thầy rằng đã uống đủ thuốc Tây thuốc Nam mà không hết, xin hỏi phải làm sao. Thầy bảo nếu muốn khỏi thì quay lại chùa. Thầy bảo sao?
+[P180] [Speaker 2] Quay lại chùa.
+[P181] [Speaker 1] Khi trở về chùa, thầy chỉ cho uống đúng thứ thuốc thích hợp thì khỏi ngay. Cũng vậy, đúng bệnh đúng thuốc mới lành; giống như tiệm vàng chỉ mua lại đúng vàng do tiệm mình bán ra có hóa đơn, chứ vàng từ nơi khác họ không nhận. Thầy cũng chỉ hướng dẫn cụ thể cho những hành giả đang thật sự hành trì theo đúng pháp môn ở đây, còn ai chưa từng hành thiền gì cả thì thầy cũng nói thẳng là không thể bàn suông. Tiệm vàng có mua lại vàng không phải của tiệm mình không?
+[P182] [Speaker 2] Không mua, bạch thầy.
+[P183] [Speaker 1] Họ chỉ mua lại vàng có hóa đơn của chính tiệm mình. Có hóa đơn thì họ làm gì?
+[P184] [Speaker 2] Họ mua lại, bạch thầy.
+[P185] [Speaker 1] Nói vậy để thấy cần đúng pháp và đúng người hướng dẫn. Nay hãy nghe bài kệ về tinh thần chiến đấu với phiền não: Thân mạng này ta chẳng luyến tiếc, dầu khi ngồi thiền hay đi kinh hành mà có tan rã cũng mặc lòng. Chết giữa chiến trường thiền định khi đang tinh tấn ghi nhận chánh niệm, được chư thiên và bậc trí tán thán, còn cao quý hơn gấp bội so với kẻ hèn nhát sợ hãi bỏ cuộc quay về chạy theo dục lạc tầm thường.
+[P186] [Speaker 2] Sādhu, Sādhu, Sādhu.
+[P187] [Speaker 1] Khoảng mười lăm năm trước, khi thầy dạy thiền ở Myitkyina đúng lúc ngoài kia đang nổ ra giao tranh, xe quân sự chạy đầy phố, thỉnh thoảng đạn pháo còn bay vút qua trên mái chùa, rơi trúng là bỏ mạng ngay. Thầy vẫn dạy thiền ngay giữa chiến trận. Giữa đâu?
+[P188] [Speaker 1 / Speaker 2 - mixed] Giữa chiến trận, bạch thầy. Nhìn trận chiến bên ngoài, thầy chợt nghĩ trận chiến phiền não ngay bên trong thân tâm mình còn đáng đánh hơn nữa, nên mới thuyết giảng bài kệ vừa rồi. Tấm thân cao hơn một sải tay này, thuở bé cha mẹ bế ẵm, tắm rửa, nuôi nấng; lớn lên tự ta chăm chút, ăn uống, bồi bổ suốt bao năm. Nếu ghi thành sổ sách tất cả công sức chăm nuôi thân này thì có kể xiết được không?
+[P189] [Speaker 2] Không kể xiết được, bạch thầy.
+[P190] [Speaker 1] Không bao giờ kể xiết. Vậy mà dù chăm chút đến đâu, mái tóc đen nhánh thuở trẻ rồi cũng bạc phơ, lưng thẳng hóa còng, tai lãng, mắt mờ. Như chuyện vui về hai ông bà lão rụng hết răng, ông hỏi hôm nay có phải ngày bát quan trai để đi chùa không, mà phát âm không rõ làm bà nghe nhầm sang chuyện thương yêu thuở trẻ. Đến tuổi già rụng răng thì phát âm có còn rõ nữa không?
+[P191] [Speaker 2] Ông hỏi câu chi đó?
+[P192] [Speaker 1] Bà ngạc nhiên bảo con cháu đề huề rồi mà còn hỏi chuyện yêu đương, ông mới giải thích là ông hỏi hôm nay có phải ngày trai giới để cùng đi chùa giữ giới hay không. Già rồi rụng hết răng thì lời nói không còn phân minh nữa. Có còn rõ nữa không?
+[P193] [Speaker 2] Không còn rõ nữa, bạch thầy.
+[P194] [Speaker 1] Hãy đọc theo bài kệ về tuổi già: Hỡi các cháu nhỏ,
+[P195] [Speaker 1] hỡi các cháu nhỏ,
+[P196] [Speaker 1] hãy nhìn cho kỹ,
+[P197] [Speaker 1] hãy nhìn cho kỹ, thân này,
+[P198] [Speaker 1] thân này,
+[P199] [Speaker 1] đã hóa ông già bà lão,
+[P200] [Speaker 2] đã hóa ông già bà lão,
+[P201] [Speaker 1] răng rụng gãy cả,
+[P202] [Speaker 1] răng rụng gãy cả,
+[P203] [Speaker 1] đổi khác hình hài,
+[P204] [Speaker 2] đổi khác hình hài,
+[P205] [Speaker 1] lưng còng xuống mãi,
+[P206] [Speaker 1] lưng còng xuống mãi,
+[P207] [Speaker 1] tai điếc mắt mờ.
+[P208] [Speaker 2] Tai điếc mắt mờ.
+[P209] [Speaker 1] Nhìn các cụ già lưng còng mắt mờ, hãy tự nhắc mình rồi một ngày ta cũng sẽ mắt mờ, lưng còng, tai điếc, đi lại khó khăn như thế. Vậy giữa người biết tranh thủ hành thiền trước khi già yếu và người chẳng chịu hành thiền, bên nào nhiều hơn?
+[P210] [Speaker 2] Người không hành thiền nhiều hơn.
+[P211] [Speaker 1] Người không hành thiền đông hơn rất nhiều. Trong thời buổi thiên tai, động đất, tai ương nối tiếp, có ai muốn rơi vào cảnh tai nạn khốn khổ không?
+[P212] [Speaker 2] Không ai muốn, bạch thầy.
+[P213] [Speaker 1] Chẳng ai muốn gặp tai họa. Giữa thời đại tham sân si tràn lan như hiện nay, muốn mình không bị cuốn vào vòng tai họa ấy thì phải làm gì?
+[P214] [Speaker 2] Để không bị cuốn vào tai họa, bạch thầy.
+[P215] [Speaker 1] Muốn hay không muốn cũng phải ráng ngồi thiền tu tập. Phải làm gì?
+[P216] [Speaker 2] Phải ngồi thiền, bạch thầy.
+[P217] [Speaker 1] Chỉ người có thiện nghiệp vững mạnh mới giữ được bình an và trí tuệ, còn người nặng bất thiện nghiệp dễ bị cuốn trôi trong tai ương. Bị làm sao?
+[P218] [Speaker 2] Bị cuốn trôi trong tai ương, bạch thầy.
+[P219] [Speaker 1] Khi già yếu, chính đôi tay đôi chân của mình cũng không còn nghe lời mình nữa. Đến tuổi già, thân thể có còn nghe lời ta không?
+[P220] [Speaker 2] Không còn nghe lời, bạch thầy.
+[P221] [Speaker 1] Múc một thìa canh đưa lên miệng mà tay run lẩy bẩy đổ hết ra ngoài; muốn bước chân đặt chỗ này lại bước trượt sang chỗ kia. Đôi tay đôi chân già nua chẳng chịu tuân theo ý mình. Hãy đọc theo câu kệ: Chính tay chân mình,
+[P222] [Speaker 2] chính tay chân mình,
+[P223] [Speaker 1] lời mình bảo nó,
+[P224] [Speaker 2] lời mình bảo nó,
+[P225] [Speaker 1] chẳng còn nghe theo.
+[P226] [Speaker 2] Chẳng còn nghe theo.
+[P227] [Speaker 1] Sức lực suy kiệt,
+[P228] [Speaker 2] sức lực suy kiệt,
+[P229] [Speaker 1] việc tu thiền định,
+[P230] [Speaker 1] việc tu thiền định biết làm sao đây.
+[P231] [Speaker 1] Biết làm sao đây.
+[P232] [Speaker 1] Chính tay chân mình,
+[P233] [Speaker 2] chính tay chân mình,
+[P234] [Speaker 2] lời mình bảo nó,
+[P235] [Speaker 2] lời mình bảo nó,
+[P236] [Speaker 1] chẳng còn nghe theo.
+[P237] [Speaker 2] Chẳng còn nghe theo.
+[P238] [Speaker 1] Sức lực suy kiệt,
+[P239] [Speaker 2] sức lực suy kiệt,
+[P240] [Speaker 1] việc tu tinh tấn,
+[P241] [Speaker 2] việc tu tinh tấn,
+[P242] [Speaker 1] biết làm sao đây.
+[P243] [Speaker 2] Biết làm sao đây.
+[P244] [Speaker 1] Già rồi thì mệt mỏi, mờ mắt, hay quên, vướng đủ chứng bệnh tuổi già. Chứng bệnh gì?
+[P245] [Speaker 1] Chứng bệnh mờ, mệt và hay quên.
+[P246] [Speaker 1] Bởi thế, khi đang ngồi thiền hay đi kinh hành, dầu thân này có hủy hoại cũng cứ vững tâm ghi nhận. Đọc tiếp câu kệ:
+[P247] [Speaker 1] Khi đi kinh hành,
+[P248] [Speaker 1] ta giữ chánh niệm.
+[P249] [Speaker 1] Ta giữ chánh niệm. Khi ngồi hành thiền,
+[P250] [Speaker 2] khi ngồi hành thiền,
+[P251] [Speaker 1] ta giữ chánh niệm.
+[P252] [Speaker 2] Ta giữ chánh niệm.
+[P253] [Speaker 1] Đang niệm mà chết,
+[P254] [Speaker 2] đang niệm mà chết,
+[P255] [Speaker 2] thật là cao quý.
+[P256] [Speaker 2] Thật là cao quý.
+[P257] [Speaker 1] Đang quán mà chết,
+[P258] [Speaker 2] đang quán mà chết,
+[P259] [Speaker 2] thật là cao quý.
+[P260] [Speaker 2] Thật là cao quý.
+[P261] [Speaker 1] Chết trong bám chấp,
+[P262] [Speaker 2] chết trong bám chấp,
+[P263] [Speaker 1] chẳng chút cao quý.
+[P264] [Speaker 2] Chẳng chút cao quý.
+[P265] [Speaker 1] Thầy kể một chuyện cũ lúc thầy ngồi thiền dưới gốc xoài bên ngoài phòng ăn để khách thí chủ dùng bữa cho tự nhiên. Khi thầy định nằm nghỉ một lát, ngay gần đó có một con rắn lớn. Con gì?
+[P266] [Speaker 2] Con rắn, bạch thầy.
+[P267] [Speaker 1] Một con rắn lớn bò gần đó. Người nhát gan hẳn đã bỏ chạy, nhưng thầy quyết tâm giữ chánh niệm, có bị cắn chết hay không cũng cứ an trú trong chánh niệm mà nghỉ ngơi. Chừng một giờ sau thức dậy, vị đệ tử đến bạch rằng lúc thầy nằm niệm dưới gốc xoài, vị ấy thấy có chư thiên đứng che chở quanh thầy, còn con rắn đã bỏ đi mất không hề làm hại. Con rắn có cắn không?
+[P268] [Speaker 2] Không hề cắn, bạch thầy.
+[P269] [Speaker 1] Đúng vậy, đang niệm mà chết thật là cao quý, đang quán mà chết thật là cao quý, còn chết trong bám chấp chẳng chút cao quý nào. Hãy đọc lại một lần nữa:
+[P270] [Speaker 1] Khi đi kinh hành,
+[P271] [Speaker 1] ta giữ chánh niệm.
+[P272] [Speaker 1] Ta giữ chánh niệm. Khi ngồi hành thiền,
+[P273] [Speaker 2] khi ngồi hành thiền,
+[P274] [Speaker 1] ta giữ chánh niệm.
+[P275] [Speaker 2] Ta giữ chánh niệm.
+[P276] [Speaker 1] Đang niệm mà chết,
+[P277] [Speaker 2] đang niệm mà chết,
+[P278] [Speaker 2] thật là cao quý.
+[P279] [Speaker 2] Thật là cao quý.
+[P280] [Speaker 1] Đang quán mà chết,
+[P281] [Speaker 2] đang quán mà chết,
+[P282] [Speaker 2] thật là cao quý.
+[P283] [Speaker 2] Thật là cao quý.
+[P284] [Speaker 1] Chết trong bám chấp,
+[P285] [Speaker 2] chết trong bám chấp,
+[P286] [Speaker 1] chẳng chút cao quý.
+[P287] [Speaker 2] Chẳng chút cao quý.
+[P288] [Speaker 1] Nhìn khắp cõi đời này, số người được sinh làm người nhiều hay loài súc sinh nhiều?
+[P289] [Speaker 2] Loài súc sinh nhiều hơn, bạch thầy.
+[P290] [Speaker 1] Loài súc sinh đông vô kể. Đức Phật dạy người được sinh vào cõi lành chỉ ít ỏi như hạt bụi trên đầu móng tay, còn chúng sinh đọa vào ác thú nhiều như đất đại địa. Cứ nhìn đàn kiến, bầy cá dưới sông hồ thì rõ, số loài súc sinh ít hay nhiều?
+[P291] [Speaker 2] Rất nhiều, bạch thầy.
+[P292] [Speaker 1] Rất nhiều. Vậy sống thọ mà không có chánh niệm với sống có chánh niệm hành thiền, đằng nào tốt hơn?
+[P293] [Speaker 2] Sống có chánh niệm hành thiền tốt hơn.
+[P294] [Speaker 1] Sống có chánh niệm tốt hơn nhiều. Hãy đọc theo câu kệ: Chẳng chút chánh niệm,
+[P295] [Speaker 1] chẳng chút chánh niệm,
+[P296] [Speaker 1] sống đời vô ích,
+[P297] [Speaker 2] sống đời vô ích,
+[P298] [Speaker 1] kiếp sống như thế,
+[P299] [Speaker 2] kiếp sống như thế,
+[P300] [Speaker 1] đáng chê đáng trách,
+[P301] [Speaker 1] thật đáng hổ thẹn.
+[P302] [Speaker 2] Thật đáng hổ thẹn.
+[P303] [Speaker 1] Người sống thiếu chánh niệm tuy còn thở mà như đã chết, thật đáng tiếc. Ngược lại, người sống có chánh niệm mới thật sự đang sống. Hãy đọc tiếp: Luôn giữ chánh niệm,
+[P304] [Speaker 1] luôn giữ chánh niệm,
+[P305] [Speaker 1] người sống tỉnh thức,
+[P306] [Speaker 2] người sống tỉnh thức,
+[P307] [Speaker 1] chính là sống đẹp,
+[P308] [Speaker 2] chính là sống đẹp, người thật đang sống,
+[P309] [Speaker 1] người thật đang sống.
+[P310] [Speaker 1] Kiếp làm người này,
+[P311] [Speaker 1] kiếp làm người này,
+[P312] [Speaker 1] thật trọn ý nghĩa,
+[P313] [Speaker 2] thật trọn ý nghĩa.
+[P314] [Speaker 1] Chính vì người ấy,
+[P315] [Speaker 2] chính vì người ấy,
+[P316] [Speaker 1] Đức Phật xuất thế.
+[P317] [Speaker 2] Đức Phật xuất thế.
+[P318] [Speaker 1] Chính vì ta đó,
+[P319] [Speaker 2] chính vì ta đó,
+[P320] [Speaker 1] Đức Phật xuất thế.
+[P321] [Speaker 1] Đức Phật xuất thế.
+[P322] [Speaker 1] Người tu tập chánh niệm mới sống một đời thật đáng sống, và Đức Phật ra đời chính là vì những người như thế. Hơn nữa, ngay cả các loài thú dữ cũng cảm nhận được tâm từ (mettā) của hành giả. Chúng cảm nhận được gì?
+[P323] [Speaker 2] Tâm từ, bạch thầy.
+[P324] [Speaker 1] Thuở thầy nhập hạ hành thiền chuyên sâu suốt ba tháng tại rừng Myay Zin, không đi đâu, không thuyết giảng, chỉ chuyên tâm tọa thiền. Một hôm trên đường đi gặp một con rắn độc nằm chắn lối, thầy đứng yên rải tâm từ và nhủ thầm để nó đi trước rồi mình mới đi; con rắn cũng nằm im dường như đợi vị tăng đi qua trước. Thầy rải tâm từ xong chậm rãi bước ngang qua, nó chẳng hề động đậy. Dù loài vật nọc độc đến đâu, hễ ta rải tâm từ chân thật thì chúng đều cảm biết được. Chúng có biết không?
+[P325] [Speaker 2] Chúng đều cảm biết, bạch thầy.
+[P326] [Speaker 1] Bởi vậy, bậc dũng sĩ bước vào chiến trường Chỉ và Quán, giữ vững chánh niệm chiến đấu với phiền não cho đến hơi thở cuối cùng thì ngay cả chư thiên cũng kính phục. Thời cận đại ở quê hương chúng ta cũng có vị đại trưởng lão tu hạnh đầu-đà ở trong rừng, ăn chay trường, có oai đức tu tập rất lớn như các bậc tổ sư Myay Zin. Khi biết sắp đến lúc viên tịch, ngài dặn chư tăng và Phật tử đừng ai đến thăm hay cúng dường nữa, hãy để ngài đóng cửa phòng chuyên tâm hành thiền trong bảy ngày. Đến ngày thứ năm, chư tăng lo lắng mở cửa vào xem thì thấy ngài đã an nhiên viên tịch ngay trong tư thế tọa thiền. Ngài đã làm gì?
+[P327] [Speaker 2] An nhiên viên tịch trong khi hành thiền, bạch thầy.
+[P328] [Speaker 1] Ngài đã dùng vũ khí Giới, Định, Tuệ đánh tan quân giặc phiền não; khi trà-tỳ, xá-lợi của ngài tỏa ánh vàng rực rỡ. Thật hiếm có những bậc chân tu trầm lặng, chẳng phô trương mà âm thầm viên tịch ngay trong chánh niệm như thế. Ngài viên tịch khi đang làm gì?
+[P329] [Speaker 2] Khi đang hành thiền ghi nhận, bạch thầy.
+[P330] [Speaker 1] Ngài đã hoàn toàn giải thoát. Cũng giống như một quốc gia có giặc nổi loạn ngoài biên thùy làm dân chúng và lãnh đạo bất an, nhà lãnh đạo phải trang bị vũ khí tối tân, lương thực đầy đủ gửi quân ra dẹp loạn; khi giặc tan thì đất nước thanh bình. Trong tâm chúng ta cũng có một nghìn năm trăm thứ giặc phiền não; ta phải dùng vũ khí Thiền Chỉ (samatha) và Thiền Quán (vipassanā), điều động năm đạo quân Ngũ Lực (bala) ra đánh dẹp. Có mấy đạo quân Ngũ Lực?
+[P331] [Speaker 2] Năm lực, bạch thầy.
+[P332] [Speaker 1] Thứ nhất là Tín lực (saddhā-bala), niềm tin vững chắc rằng hễ tinh tấn hành thiền sẽ thấy pháp, chứng pháp. Lực gì?
+[P333] [Speaker 2] Tín lực.
+[P334] [Speaker 1] Tín lực là tin chắc vào Chánh pháp. Thứ hai là Niệm lực (sati-bala), tỉnh giác trong từng khoảnh khắc ghi nhận. Thứ ba là Tấn lực (vīriya-bala), nỗ lực tinh tấn không lùi bước. Thứ tư là Định lực (samādhi-bala), tâm an trú vững vàng nơi hơi thở hay ấn tướng. Thứ năm là Tuệ lực (paññā-bala), trí tuệ thấy rõ sinh diệt của danh sắc. Triệu tập đủ năm đạo quân Ngũ Lực cùng vũ khí Chỉ và Quán để đánh tan giặc phiền não trong lòng, thì thân được khinh an (kāyapassaddhi) và tâm được khinh an (cittapassaddhi). Trận chiến bên ngoài là một chuyện, còn trận chiến ngay trong thân tâm mình, mỗi người có nên chiến đấu không?
+[P335] [Speaker 2] Rất nên chiến đấu, bạch thầy.
+[P336] [Speaker 1] Trong thân tâm mỗi chúng sinh có giặc phiền não không?
+[P337] [Speaker 2] Có, bạch thầy.
+[P338] [Speaker 1] Phải dùng vũ khí nào để đánh giặc phiền não?
+[P339] [Speaker 1] Vũ khí Thiền Chỉ và Thiền Quán. Vũ khí nào?
+[P340] [Speaker 1] Nãy giờ thầy nhắc đi nhắc lại mà cứ nghe trước quên sau; thầy nói thẳng kẻo quý vị không chú ý. Muốn thắng trận chiến này thì dùng vũ khí gì?
+[P341] [Speaker 2] Vũ khí Thiền Chỉ và Thiền Quán.
+[P342] [Speaker 1] Và điều động bao nhiêu đạo quân tiếp viện?
+[P343] [Speaker 2] Năm đạo quân Ngũ Lực, bạch thầy.
+[P344] [Speaker 1] Mấy lực?
+[P345] [Speaker 2] Năm lực, bạch thầy.
+[P346] [Speaker 1] Tín lực, Niệm lực, Tấn lực, Định lực và Tuệ lực. Mấy lực?
+[P347] [Speaker 2] Năm lực, bạch thầy.
+[P348] [Speaker 1] Hôm nay thầy đã giảng tóm yếu về mười phiền não trong Vi Diệu Pháp, ba tầng phiền não, Ngũ Lực, cùng pháp Chỉ và Quán. Dùng vũ khí Chỉ, Quán và Ngũ Lực đánh tan giặc phiền não thì thân tâm đều thanh tịnh an lạc. Giữa trận chiến ngoài đời và trận chiến trong thân tâm mình, trận nào ta phải lo chiến đấu?
+[P349] [Speaker 2] Trận chiến ngay trong thân tâm mình.
+[P350] [Speaker 1] Phải chiến đấu trận chiến ngay trong thân tâm mình. Bởi vậy bài pháp hôm nay tên gì?
+[P351] [Speaker 2] Chiến thắng trận chiến phiền não.
+[P352] [Speaker 1] Bài pháp tên gì?
+[P353] [Speaker 2] Chiến thắng trận chiến phiền não.
+[P354] [Speaker 1] Chiến thắng trận chiến phiền não, tức chiến thắng tham, sân, si trong lòng. Hãy đọc theo ba bài kệ phát nguyện sau: Trong thân tâm con,
+[P355] [Speaker 1] trong thân tâm con,
+[P356] [Speaker 1] lòng tham chen vào,
+[P357] [Speaker 2] lòng tham chen vào,
+[P358] [Speaker 1] tham vừa khởi lên,
+[P359] [Speaker 2] tham vừa khởi lên,
+[P360] [Speaker 1] quyết tâm chiến thắng,
+[P361] [Speaker 2] quyết tâm chiến thắng. Bậc sạch lòng tham,
+[P362] [Speaker 2] bậc sạch lòng tham,
+[P363] [Speaker 1] Đức Thế Tôn kia,
+[P364] [Speaker 1] Đức Thế Tôn kia,
+[P365] [Speaker 1] con xin đảnh lễ.
+[P366] [Speaker 2] Con xin đảnh lễ.
+[P367] [Speaker 1] Trong thân tâm con,
+[P368] [Speaker 2] trong thân tâm con,
+[P369] [Speaker 1] sân hận chen vào,
+[P370] [Speaker 2] sân hận chen vào,
+[P371] [Speaker 1] sân vừa khởi lên,
+[P372] [Speaker 2] sân vừa khởi lên,
+[P373] [Speaker 1] quyết tâm chiến thắng,
+[P374] [Speaker 2] quyết tâm chiến thắng.
+[P375] [Speaker 1] Bậc sạch sân hận,
+[P376] [Speaker 2] bậc sạch sân hận, Đức Thế Tôn kia,
+[P377] [Speaker 1] Đức Thế Tôn kia,
+[P378] [Speaker 1] con xin đảnh lễ.
+[P379] [Speaker 2] Con xin đảnh lễ.
+[P380] [Speaker 1] Ngày nay chiến tranh, giết chóc xảy ra khắp nơi trong nước lẫn ngoài nước; thấy cảnh chém giết thì đừng nuôi tâm sân hận, hãy niệm ân đức Đức Phật và hành thiền chuyển hóa tâm mình. Đọc tiếp bài kệ thứ ba: Trong thân tâm con,
+[P381] [Speaker 2] trong thân tâm con,
+[P382] [Speaker 1] si mê chen vào,
+[P383] [Speaker 2] si mê chen vào,
+[P384] [Speaker 1] si vừa khởi lên,
+[P385] [Speaker 2] si vừa khởi lên,
+[P386] [Speaker 1] quyết tâm chiến thắng,
+[P387] [Speaker 2] quyết tâm chiến thắng.
+[P388] [Speaker 1] Bậc sạch si mê,
+[P389] [Speaker 2] bậc sạch si mê,
+[P390] [Speaker 1] Đức Thế Tôn kia,
+[P391] [Speaker 2] Đức Thế Tôn kia,
+[P392] [Speaker 1] con xin đảnh lễ.
+[P393] [Speaker 2] Con xin đảnh lễ.
+[P394] [Speaker 1] Vậy bài pháp hôm nay tên gì?
+[P395] [Speaker 1] Khi xưa lập thiền viện giữa vùng chiến sự, thầy đã tạo điều kiện hài hòa cho mọi phía đều có thể nương tựa tu học, và ngay giữa tiếng súng thầy giảng bài pháp này để nhắc mọi người đừng quên trận chiến quan trọng nhất ngay trong chính thân tâm mình. Vậy bài pháp hôm nay tên gì?
+[P396] [Speaker 2] Chiến thắng trận chiến phiền não.
+[P397] [Speaker 1] Nguyện cho tất cả quý vị hành giả thiện tín sau khi lắng nghe pháp thoại Chiến thắng trận chiến phiền não này, đều có thể tinh tấn thực hành trọn vẹn bố thí, trì giới, thiền định, nương cỗ xe Bát Chánh Đạo, sớm thoát khỏi mọi khổ đau sinh tử luân hồi và chứng nhập Niết-bàn bất tử tối thượng.
+[P398] [Speaker 2] Sādhu, Sādhu, Sādhu.
+[P399] [Speaker uncertain] [Lược một đoạn không rõ]
+[P400] [Speaker 1 / Speaker 2 - mixed] [Tụng kinh cúng dường Tam Bảo và hồi hướng phước báu] Nguyện đem công đức này cúng dường Phật, Pháp, Tăng; nguyện làm duyên lành chứng ngộ Niết-bàn. Xin chia đều phước báu đến tất cả chúng sinh. Sādhu, Sādhu, Sādhu!
