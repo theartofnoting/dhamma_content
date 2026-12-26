@@ -14,9 +14,9 @@
     "my": "ဓမ္မဒါနအဖြစ် အခမဲ့ဖတ်ရှုနိုင်ပါသည်။"
   },
   "description": {
-    "vi": "Đang phát hành lần lượt: 10/37 phần theo thứ tự bản in. Bản Miến trích từ sách, đối chiếu hình ảnh; Tên riêng chưa xác minh cách viết Latin được ghi rõ là chuyển tự tạm thời; nguyên văn giữ trong bản Miến.",
-    "en": "Serial publication: 10 of 37 sections from the source edition. Burmese text checked against page images; uncertain romanizations are labelled provisional; original names are retained in the Burmese edition.",
-    "my": "စာအုပ်မှ အခန်း ၃၇ ခန်းအနက် ၁၀ ခန်းကို ထုတ်ဝေထားပါသည်။"
+    "vi": "Đang phát hành lần lượt: 11/37 phần theo thứ tự bản in. Bản Miến trích từ sách, đối chiếu hình ảnh; Tên riêng chưa xác minh cách viết Latin được ghi rõ là chuyển tự tạm thời; nguyên văn giữ trong bản Miến.",
+    "en": "Serial publication: 11 of 37 sections from the source edition. Burmese text checked against page images; uncertain romanizations are labelled provisional; original names are retained in the Burmese edition.",
+    "my": "စာအုပ်မှ အခန်း ၃၇ ခန်းအနက် ၁၁ ခန်းကို ထုတ်ဝေထားပါသည်။"
   },
   "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
   "chapters": {
@@ -88,6 +88,13 @@
         "vi": "Người có thể chiêm bái Đức Phật bằng ánh sáng nimitta",
         "en": "Those Who Can Pay Homage with the Light Nimitta",
         "my": "အလင်းနိမိတ်ဖြင့် ဘုရားဖူးလို့ ရသောသူ"
+      }
+    },
+    "ten-nimitta-exercises": {
+      "title": {
+        "vi": "Mười phép điều khiển ánh sáng nimitta",
+        "en": "Ten mental exercises with the light nimitta",
+        "my": "အလင်းနိမိတ်ဖြင့် ပြုလုပ်နိုင်သော စေ ၁၀ ချက်"
       }
     }
   }
