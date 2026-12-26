@@ -12,6 +12,8 @@ import { findAudioBookProblems } from "../src/shared/audioBookAudit";
 import { scanFileBooksOnDisk } from "../src/server/fileBooks";
 import {
   buildCatalogFromEntries,
+  findIndexedTextOnlyAudioProblems,
+  isIndexedTextOnlyReadingPublic,
   isDiscoursePublic,
   isDiscourseMetaPublic,
   expectedPublicAssetBlob,
@@ -941,7 +943,7 @@ function computeOffloadedDuplicateBytes(): number {
   const archivePath = path.join(PUBLIC_DIR, "content", "archive.json");
   if (!fs.existsSync(archivePath)) return 0;
   const archive = JSON.parse(fs.readFileSync(archivePath, "utf8")) as {
-    discourseMeta?: Record<string, { externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }>;
+    discourseMeta?: Record<string, DiscourseMetadataOverride>;
     practiceMeta?: Record<string, { externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>> }>;
   };
   const { files } = walkFilesAndDirs(ASSETS_DIR);
@@ -963,7 +965,8 @@ function computeOffloadedDuplicateBytes(): number {
       const meta = archive.discourseMeta?.[d.id];
       const talk = meta ? mergeDiscourseWithMeta(d, meta) : d;
       if (!meta) recordError(`Talk "${d.id}" has text but no archive.json discourseMeta (title/teacher lost)`);
-      if (!talk.audioFiles.burm) recordError(`Talk "${d.id}" has Burmese text but no Burmese audio in the catalog`);
+      if (!talk.audioFiles.burm && !(meta && isIndexedTextOnlyReadingPublic(d.id, meta)))
+        recordError(`Talk "${d.id}" has Burmese text but no Burmese audio in the catalog`);
     }
   }
   const OFFLOAD_THRESHOLD_BYTES = 18 * MB;
@@ -1087,6 +1090,15 @@ function checkPublicationGate(root: string) {
       const actualBlob = createHash("sha1").update("blob " + bytes.length + "\0").update(bytes).digest("hex");
       if (actualBlob !== expectedBlob) recordError("Reviewed release asset changed: " + relative);
     }
+  }
+  // Match actual audio paths through the same catalog scanner, not filename heuristics.
+  if (Object.values(archive.discourseMeta ?? {}).some(meta =>
+      (meta as DiscourseMetadataOverride).readingCoverage === "indexed-review-text-only")) {
+    const entries: RawAssetEntry[] = walkFilesAndDirs(assets).files.map(file => ({
+      path: "public/" + path.relative(root, file).split(path.sep).join("/"), source: "local", url: ""
+    }));
+    const records = buildCatalogFromEntries(entries, "local/publication-audit").teachers.flatMap(t=>t.discourses);
+    findIndexedTextOnlyAudioProblems(records, archive.discourseMeta).forEach(recordError);
   }
   const manifestPath = path.join(root, "assets-manifest.json");
   if (fs.existsSync(manifestPath)) {

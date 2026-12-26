@@ -1,7 +1,7 @@
 export const TRANSCRIPT_LANGUAGES = ["burm", "eng", "viet"] as const;
 export type TranscriptLanguage = typeof TRANSCRIPT_LANGUAGES[number];
 
-export type ReadingCoverage = "indexed-review";
+export type ReadingCoverage = "indexed-review" | "indexed-review-text-only";
 
 export interface OriginalRecording {
   url: string;
@@ -45,11 +45,24 @@ export function independentTranscriptLanguages(raw: unknown, minimum: 1 | 2 = 2)
   return [...raw];
 }
 
-/** Indexed single-language reading must explicitly identify the incomplete coverage
- * and have a valid original multilingual recording covering that reading language. */
+/** Explicit text-only indexed reading never authorizes a recording URL. */
+export function isIndexedTextOnlyReading(record: TranscriptAuditMetadata): boolean {
+  const external = record.externalAudioUrls;
+  return record.readingCoverage === "indexed-review-text-only" &&
+    record.transcriptAlignment === "independent" &&
+    independentTranscriptLanguages(record.transcriptLanguages, 1)?.length === 1 &&
+    record.originalRecording === undefined &&
+    (external === undefined || (typeof external === "object" && external !== null &&
+      !Array.isArray(external) && Object.keys(external).length === 0));
+}
+
+/** Indexed single-language reading must explicitly identify incomplete coverage.
+ * Recorded and text-only review are distinct publication contracts. */
 export function declaredIndependentTranscriptLanguages(record: TranscriptAuditMetadata): TranscriptLanguage[] | null {
   if (record.transcriptAlignment !== "independent") return null;
   if (record.readingCoverage === undefined) return independentTranscriptLanguages(record.transcriptLanguages);
+  if (record.readingCoverage === "indexed-review-text-only")
+    return isIndexedTextOnlyReading(record) ? independentTranscriptLanguages(record.transcriptLanguages, 1) : null;
   if (record.readingCoverage !== "indexed-review") return null;
   const recording = parseOriginalRecording(record.originalRecording, record.transcriptAlignment, record.transcriptLanguages, record.readingCoverage);
   if (!recording || Object.values(record.externalAudioUrls ?? {}).includes(recording.url)) return null;
@@ -69,7 +82,7 @@ export function resolveTranscriptAuditPolicy(
   if (record && (record.transcriptAlignment !== undefined || record.readingCoverage !== undefined)) {
     const declared = declaredIndependentTranscriptLanguages(record);
     if (!declared) {
-      problems.push("Invalid independent transcript declaration: use two or three distinct supported languages, or an indexed-review single language with valid original recording");
+      problems.push("Invalid independent transcript declaration: use two or three distinct supported languages, or an explicit indexed single language (with a valid original recording or text-only without any audio)");
     } else {
       const missing = declared.filter((lang) => !present.includes(lang));
       const extra = present.filter((lang) => !declared.includes(lang));

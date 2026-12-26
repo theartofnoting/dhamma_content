@@ -47,6 +47,7 @@ export interface UiDictionary {
   originalRecordingNote: string;
   originalRecordingOpen: string;
   indexedReadingNotice: string;
+  indexedReadingTextOnlyNotice: string;
   audioSectionLabel: string;
   readingSectionLabel: string;
   fallbackLangNotice: string;
@@ -265,6 +266,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     originalRecordingNote: "Âm thanh gốc nhiều ngôn ngữ, chưa tách riêng hoặc đồng bộ với phần chữ.",
     originalRecordingOpen: "Mở bản ghi gốc",
     indexedReadingNotice: "Bản chữ đã rà từ nguồn lập chỉ mục, có thể chưa đầy đủ; bản chữ ngôn ngữ còn lại chưa có.",
+    indexedReadingTextOnlyNotice: "Bản chữ đã rà từ nguồn lập chỉ mục, có thể chưa đầy đủ; bản chữ các ngôn ngữ còn lại và bản nghe chưa được phát hành.",
     audioSectionLabel: "Nghe pháp âm",
     readingSectionLabel: "Ngôn ngữ văn bản",
     fallbackLangNotice:
@@ -502,6 +504,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     originalRecordingNote: "Original multilingual audio, not separated by language or synchronized with the transcript.",
     originalRecordingOpen: "Open original recording",
     indexedReadingNotice: "Reading text reviewed against the indexed source; it may be incomplete. Text in the other language(s) is not yet available.",
+    indexedReadingTextOnlyNotice: "Reading text reviewed against the indexed source; it may be incomplete. Other language texts and audio have not been published.",
     audioSectionLabel: "Listen by language",
     readingSectionLabel: "Transcript language",
     fallbackLangNotice:
@@ -739,6 +742,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     originalRecordingNote: "ဘာသာစကားအလိုက် မခွဲရသေးသော၊ စာသားနှင့် မချိန်ညှိရသေးသော မူရင်းအသံဖိုင်။",
     originalRecordingOpen: "မူရင်းအသံဖိုင် ဖွင့်ရန်",
     indexedReadingNotice: "အညွှန်းပါ မူရင်းမှ စစ်ဆေးထားသော စာသားဖြစ်ပြီး မပြည့်စုံနိုင်သေးပါ။ အခြားဘာသာစကားဖြင့် စာသား မရရှိသေးပါ။",
+    indexedReadingTextOnlyNotice: "အညွှန်းပါ မူရင်းမှ စစ်ဆေးထားသော စာသားဖြစ်ပြီး မပြည့်စုံနိုင်သေးပါ။ အခြားဘာသာစကားဖြင့် စာသားနှင့် အသံဖိုင်ကို မထုတ်ပြန်ရသေးပါ။",
     audioSectionLabel: "ဘာသာစကားအလိုက် နားဆင်ရန်",
     readingSectionLabel: "ဖတ်ရှုမည့် ဘာသာစကား",
     fallbackLangNotice:

@@ -165,3 +165,67 @@ test("indexed reading scanner refuses missing and extra text languages and never
   for (const invalid of [[],["viet","eng"],["eng"],["burm"]]) assert.deepEqual(materialize(invalid),[]);
   assert.deepEqual(materializeDiscoursesWithMeta([],{[id]:{...meta,externalAudioUrls:{viet:"https://example.org/vi.m4a"}}}),[]);
 });
+
+test("explicit indexed text-only coverage accepts exactly one declared reading without any audio metadata", async () => {
+  const {isDiscourseMetaPublic, isIndexedTextOnlyReadingPublic, publicDiscourseMeta} = await import("./catalog.ts");
+  const id="Example::Teacher::20261111-teacher-01";
+  const meta={transcriptAlignment:"independent" as const,transcriptLanguages:["viet"] as ("viet")[],readingCoverage:"indexed-review-text-only" as const};
+  const base={lineages:[],sayadaws:[],tips:[],events:[],formTabs:[]};
+  const payload=(value:unknown,key=id)=>validateAndSanitizeArchivePayload({...base,discourseMeta:{[key]:value}});
+  const validated=payload(meta);
+  assert.equal(validated.valid,true,validated.error);
+  assert.deepEqual(validated.archive?.discourseMeta[id],meta);
+  assert.equal(isIndexedTextOnlyReadingPublic(id,meta),true);
+  assert.equal(isDiscourseMetaPublic(id,meta),true);
+  assert.deepEqual(publicDiscourseMeta({[id]:meta}),{[id]:meta});
+  assert.deepEqual(resolveTranscriptAuditPolicy(meta,["viet"]),{required:["viet"],alignAcrossLanguages:false,singleLanguageRecording:false,problems:[]});
+  assert.match(resolveTranscriptAuditPolicy(meta,["viet","eng"]).problems.join(" "),/undeclared.*eng/);
+  assert.match(resolveTranscriptAuditPolicy(meta,[]).problems.join(" "),/missing declared.*viet/);
+  for(const lang of ["eng","burm"] as const)assert.deepEqual(resolveTranscriptAuditPolicy({...meta,transcriptLanguages:[lang]},[lang]).problems,[]);
+  const originalRecording={url:"https://example.org/raw-private.m4a",languages:["eng","viet"] as ("eng"|"viet")[]};
+  for(const invalid of [
+    {...meta,transcriptLanguages:["eng","viet"]},
+    {...meta,transcriptLanguages:["viet","viet"]},
+    {...meta,transcriptLanguages:[]},
+    {...meta,transcriptAlignment:undefined},
+    {...meta,readingCoverage:undefined},
+    {...meta,readingCoverage:"indexed-review"},
+    {...meta,originalRecording},
+    {...meta,originalRecording:null},
+    {...meta,externalAudioUrls:{viet:originalRecording.url}},
+    {...meta,externalAudioUrls:{viet:"bad"}},
+    {...meta,externalAudioUrls:{unknown:originalRecording.url}},
+    {...meta,externalAudioUrls:null},
+  ]) {
+    assert.equal(payload(invalid).valid,false,JSON.stringify(invalid));
+    assert.ok(resolveTranscriptAuditPolicy(invalid as any,["viet"]).problems.length>0);
+  }
+  assert.equal(payload(meta,"MyayZin::Teacher::001").valid,false);
+  assert.equal(payload(meta,"practice::Example::Teacher::001").valid,false);
+  assert.equal(payload({...meta,lineage:"MyayZin"}).valid,false);
+  const policy={version:1,governedLineages:["Protected"],records:{"Protected::Teacher::001":"legacy_unreviewed","Example::Teacher::002":"public_teaching","Example::Teacher::003":"needs_review"},approvedReleases:{"Example::Teacher::002":{assetBlobs:{},externalAudioUrls:{}}}};
+  for(const key of ["Protected::Teacher::001","Protected::Teacher::002","Example::Teacher::002","Example::Teacher::003"])
+    assert.equal(isDiscourseMetaPublic(key,meta,policy),false);
+});
+
+test("indexed text-only catalog fails closed on wrong languages, absent text, and local or external audio",async()=>{
+  const {findIndexedTextOnlyAudioProblems} = await import("./catalog.ts");
+  const id="Example::Teacher::20261111-teacher-01";
+  const prefix="public/assets/discourses/text/Example/Teacher/11_11_26_Teacher_01";
+  const meta={transcriptAlignment:"independent" as const,transcriptLanguages:["viet"] as ("viet")[],readingCoverage:"indexed-review-text-only" as const};
+  const discover=(paths:string[])=>buildCatalogFromEntries(paths.map(path=>({path,source:"local" as const,url:"/"+path})),"example/repo").teachers.flatMap(t=>t.discourses);
+  const valid=discover([prefix+"_viet.txt"]);
+  const [record]=materializeDiscoursesWithMeta(valid,{[id]:meta});
+  assert.equal(record.id,id);assert.equal(record.readingCoverage,"indexed-review-text-only");
+  assert.deepEqual(Object.keys(record.textFiles),["viet"]);
+  assert.equal(record.originalRecording,undefined);assert.deepEqual(record.audioFiles,{});
+  assert.deepEqual(findIndexedTextOnlyAudioProblems(valid,{[id]:meta}),[]);
+  for(const paths of [[],[prefix+"_eng.txt"],[prefix+"_eng.txt",prefix+"_viet.txt"]])
+    assert.deepEqual(materializeDiscoursesWithMeta(discover(paths),{[id]:meta}),[]);
+  const localAudio=prefix.replace("/text/","/audio/")+"_viet.mp3";
+  const invalid=discover([prefix+"_viet.txt",localAudio]);
+  assert.ok(invalid.some(record=>Boolean(record.audioFiles.viet)),JSON.stringify(invalid));
+  assert.equal(findIndexedTextOnlyAudioProblems(invalid,{[id]:meta}).length,1);
+  assert.deepEqual(materializeDiscoursesWithMeta(invalid,{[id]:meta}),[]);
+  assert.deepEqual(materializeDiscoursesWithMeta(valid,{[id]:{...meta,externalAudioUrls:{viet:"https://example.org/private.m4a"}}}),[]);
+});

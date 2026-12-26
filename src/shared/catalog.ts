@@ -1,7 +1,7 @@
 import type { ListeningTopicId } from "./topicIds";
 import publicationPolicy from "../data/discourse-publication.json";
 import type { FileBook } from "./fileBooks";
-import { declaredIndependentTranscriptLanguages, parseOriginalRecording, type OriginalRecording, type ReadingCoverage } from "./transcriptPolicy";
+import { declaredIndependentTranscriptLanguages, isIndexedTextOnlyReading, parseOriginalRecording, type OriginalRecording, type ReadingCoverage } from "./transcriptPolicy";
 
 export type LanguageKey = "burm" | "eng" | "viet";
 export type ContentCollection = "discourses" | "practice" | "books";
@@ -907,12 +907,36 @@ export function isOriginalRecordingPublic(
     !Object.values(meta.externalAudioUrls ?? {}).includes(meta.originalRecording?.url ?? "");
 }
 
+/** Text-only review is for ungoverned discourse records only; governed releases
+ * must continue using their separate exact-asset approval contract. */
+export function isIndexedTextOnlyReadingPublic(
+  id: string, meta: PublicDiscourseMeta, policy: DiscoursePublicationPolicy = POLICY,
+): boolean {
+  return !id.startsWith("practice::") &&
+    !Object.hasOwn(policy.records, id) &&
+    !governedLineage(id.split("::")[0], policy) &&
+    !governedLineage(meta.lineage ?? "", policy) &&
+    isDiscoursePublic(id, meta.lineage, policy) &&
+    isIndexedTextOnlyReading(meta);
+}
+
+/** A text-only disclosure must not accidentally ship any same-record audio asset. */
+export function findIndexedTextOnlyAudioProblems(
+  discourses: DiscourseRecord[], metaMap: Record<string, DiscourseMetaLike> | undefined,
+): string[] {
+  return discourses.filter(d=>metaMap?.[d.id]?.readingCoverage === "indexed-review-text-only" &&
+    Object.values(d.audioFiles).some(Boolean))
+    .map(d=>`Indexed text-only record "${d.id}" must not have local audio assets.`);
+}
+
 /** Remove all suppressed meta before exporting it, including audio-only entries. */
 export function isDiscourseMetaPublic(
   id: string, meta: PublicDiscourseMeta | undefined,
   policy: DiscoursePublicationPolicy = POLICY,
 ): boolean {
   if (!isDiscoursePublic(id, meta?.lineage, policy)) return false;
+  if (meta?.readingCoverage === "indexed-review-text-only")
+    return isIndexedTextOnlyReadingPublic(id, meta, policy);
   if (meta && (meta.originalRecording !== undefined || meta.readingCoverage !== undefined) && !isOriginalRecordingPublic(id, meta, policy)) return false;
   if (policy.records[id] !== "public_teaching") return true;
   const released = policy.approvedReleases?.[id]?.externalAudioUrls;
@@ -1042,7 +1066,10 @@ export function mergeDiscourseWithMeta(
     summary: meta.summary,
     transcriptAlignment: meta.transcriptAlignment ?? discourse.transcriptAlignment,
     originalRecording,
-    readingCoverage: originalRecording ? meta.readingCoverage : undefined,
+    readingCoverage: originalRecording ? meta.readingCoverage :
+      discourse.collection === "discourses" && !governedLineage(discourse.lineage, POLICY) &&
+      isIndexedTextOnlyReadingPublic(discourse.id, meta) && !Object.values(mergedAudioFiles).some(Boolean)
+        ? "indexed-review-text-only" : undefined,
     audioFiles: mergedAudioFiles,
   };
 }
@@ -1087,7 +1114,7 @@ export function materializeDiscoursesWithMeta(
     if (meta?.readingCoverage !== undefined) {
       const declared = declaredIndependentTranscriptLanguages(meta);
       const present = Object.keys(merged.textFiles);
-      if (!merged.originalRecording || !declared || declared.length !== present.length ||
+      if (merged.readingCoverage !== meta.readingCoverage || !declared || declared.length !== present.length ||
           !declared.every(lang => present.includes(lang))) continue;
     }
     results.push(merged);

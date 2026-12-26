@@ -5,6 +5,8 @@ import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 import {
   buildCatalogFromEntries,
+  findIndexedTextOnlyAudioProblems,
+  isDiscourseMetaPublic,
   buildTeacherUrlSlug,
   encodeAssetPath,
   isDatedTeacherNumber,
@@ -171,6 +173,10 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             }>;
             audioBooks?: AudioBook[];
           };
+          for (const [id, meta] of Object.entries(parsed.discourseMeta ?? {})) {
+            if (meta?.readingCoverage === "indexed-review-text-only" && !isDiscourseMetaPublic(id, meta))
+              throw new Error("Invalid indexed text-only reading: " + id);
+          }
           discourseMetaMap = publicDiscourseMeta(parsed.discourseMeta);
           practiceMetaMap = publicDiscourseMeta(parsed.practiceMeta);
           fs.writeFileSync(path.join(distDir, 'content', 'archive.json'),
@@ -186,6 +192,8 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
       // Prune redundant >= 18 MB audio copies from dist/ when already hosted via HTTPS externalAudioUrls (e.g. Archive.org)
       const ARCHIVE_OFFLOAD_THRESHOLD_BYTES = 18 * 1024 * 1024;
       const initialManifest = buildCatalogFromEntries(entries, `${owner}/${repo}`);
+      const textOnlyProblems = findIndexedTextOnlyAudioProblems(initialManifest.teachers.flatMap(t=>t.discourses), discourseMetaMap);
+      if (textOnlyProblems.length) throw new Error(textOnlyProblems.join("\n"));
       const offloadedPaths = new Set<string>();
       for (const group of initialManifest.teachers) {
         for (const d of group.discourses) {

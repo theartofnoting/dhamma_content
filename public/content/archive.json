@@ -129,6 +129,33 @@
     }
   ],
   "discourseMeta": {
+      "Mogok::Sayadaw Parami::20261115-sayadaw-parami-01": {
+        "number": "20261115-sayadaw-parami-01",
+        "slugTitle": "Mười ba đối tượng quán tâm",
+        "dateRaw": "15.11.2026",
+        "lineageId": "mogok-tradition",
+        "sayadawId": "ven-parami",
+        "lineage": "Mogok Tradition",
+        "sayadaw": "Ven. Parami",
+        "title": {
+          "vi": "Mười ba đối tượng quán tâm",
+          "en": "Thirteen Objects of Contemplation of Mind"
+        },
+        "summary": {
+          "vi": "Năm tâm khách bên ngoài, sáu tâm bên trong, hai tâm chủ và cách quán sự sanh diệt của tâm.",
+          "en": "Five external visiting minds, six internal minds, two host minds, and contemplating arising and passing of consciousness."
+        },
+        "transcriptLanguages": [
+          "viet"
+        ],
+        "transcriptAlignment": "independent",
+        "readingCoverage": "indexed-review-text-only",
+        "topics": [
+          "vo-nga",
+          "chinh-sua",
+          "thoat-kho"
+        ]
+      },
       "Mogok::Sayadaw Parami::20261116-sayadaw-parami-01": {
         "number": "20261116-sayadaw-parami-01",
         "slugTitle": "Loại trừ thân kiến và khép lại bốn cửa đọa xứ",

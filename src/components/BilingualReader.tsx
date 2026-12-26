@@ -529,6 +529,11 @@ export function BilingualReader({
           {dict.indexedReadingNotice}
         </p>
       )}
+      {discourse.readingCoverage === "indexed-review-text-only" && (
+        <p role="note" className="mt-3 rounded-lg border border-[var(--border-color)] p-3 text-sm text-[var(--text-secondary)]">
+          {dict.indexedReadingTextOnlyNotice}
+        </p>
+      )}
       {discourse.originalRecording && (
         <section className="mt-4 space-y-2 rounded-xl border border-[var(--border-color)] p-3">
           <h2 className="text-sm font-semibold text-[var(--text-primary)]">

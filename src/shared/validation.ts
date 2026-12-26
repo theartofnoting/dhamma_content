@@ -1,6 +1,6 @@
 import { isListeningTopicId } from "./topicIds";
 import { declaredIndependentTranscriptLanguages, parseOriginalRecording } from "./transcriptPolicy";
-import { isOriginalRecordingPublic } from "./catalog";
+import { isIndexedTextOnlyReadingPublic, isOriginalRecordingPublic } from "./catalog";
 import type {
   ActivityEvent,
   AudioBook,
@@ -331,12 +331,16 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
 
       const entry: DiscourseMetadataOverride = {};
       if (rec.transcriptAlignment !== undefined || rec.readingCoverage !== undefined) {
-        const langs = declaredIndependentTranscriptLanguages({...rec, externalAudioUrls});
+        // Do not quietly discard unsafe or unknown audio keys for an explicit text-only record.
+        const langs = declaredIndependentTranscriptLanguages(rec.readingCoverage === "indexed-review-text-only"
+          ? {...rec, externalAudioUrls: rec.externalAudioUrls as typeof externalAudioUrls}
+          : {...rec, externalAudioUrls});
         if (!langs || label !== "discourse") {
           return { valid: false, error: `Invalid independent transcript declaration for "${key}".` };
         }
         entry.transcriptAlignment = "independent";
-        if (rec.readingCoverage === "indexed-review") entry.readingCoverage = rec.readingCoverage;
+        if (rec.readingCoverage === "indexed-review" || rec.readingCoverage === "indexed-review-text-only")
+          entry.readingCoverage = rec.readingCoverage;
         entry.transcriptLanguages = langs;
       } else if (Array.isArray(rec.transcriptLanguages)) {
         const langs = rec.transcriptLanguages.filter(
@@ -371,6 +375,9 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
           return { valid: false, error: `Invalid original recording for "${key}".` };
         }
         entry.originalRecording = recording;
+      }
+      if (entry.readingCoverage === "indexed-review-text-only" && !isIndexedTextOnlyReadingPublic(key, entry)) {
+        return {valid: false, error: `Invalid indexed text-only reading for "${key}".`};
       }
       out[key] = entry;
     }
