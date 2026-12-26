@@ -104,6 +104,7 @@ Mọi agent làm dịch thuật hoặc TTS **phải tuân thủ đồng thời 3
 ### 5.2. Vệ sinh văn bản (`*_burm.txt`, `*_eng.txt`, `*_viet.txt`)
 - Tối đa 1 dòng `Title` ở đầu file; không để meta-note của AI, không để mã neo `[P01]`, không để dấu sao Markdown `*...*`.
 - Số dòng / mốc thời gian căn chỉnh 1-1 giữa 3 bản `burm` / `eng` / `viet`.
+- Ngoại lệ có khai báo dữ liệu: khi recording có các lời nói nguyên gốc độc lập (ví dụ tiếng của giảng sư và tiếng thông dịch), đặt `transcriptAlignment: "independent"` và `transcriptLanguages` đúng 2–3 ngôn ngữ thực sự có TXT trong `archive.json`. Mỗi bản giữ nguyên thứ tự nội dung, không ép khớp dòng hoặc thêm lời dịch/âm thanh giả; giao diện đọc từng ngôn ngữ riêng. Chỉ gắn audio theo ngôn ngữ khi bản audio tương ứng thực sự đã được xác minh.
 - Không để lọt ký tự tiếng Miến trong file `_eng.txt` hoặc `_viet.txt`.
 
 ### 5.3. Chuẩn phát âm Pāli & Flashcard

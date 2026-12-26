@@ -128,6 +128,29 @@
     }
   ],
   "discourseMeta": {
+    "Mogok::Sayadaw Parami::20261111-sayadaw-parami-01": {
+      "number": "20261111-sayadaw-parami-01",
+      "slugTitle": "Khai mạc khoá thiền và hướng dẫn hành thiền",
+      "dateRaw": "11.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Khai mạc khóa thiền và hướng dẫn hành thiền",
+        "en": "Opening Ceremony and Meditation Instructions"
+      },
+      "transcriptLanguages": [
+        "eng",
+        "viet"
+      ],
+      "transcriptAlignment": "independent",
+      "topics": [
+        "bat-dau",
+        "tho-dau",
+        "tam-dinh"
+      ]
+    },
     "Aung Thu Kha::Aung Thu Kha::001": {
       "number": "3.001",
       "slugTitle": "Ovādakathā",

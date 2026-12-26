@@ -49,7 +49,7 @@ export function timestampToSeconds(ts: string): number {
  * Parses a UTF-8 transcript file (with or without [mm:ss] Speaker N prefixes)
  * into a clean title and ordered timestamped segments while preserving Pali diacritics.
  */
-export function parseTranscript(rawText: string): ParsedTranscript {
+export function parseTranscript(rawText: string, independent = false): ParsedTranscript {
   const normalized = rawText.replace(/\r\n/g, "\n").trim();
   if (!normalized) return { headerTitle: null, segments: [] };
 
@@ -108,7 +108,7 @@ export function parseTranscript(rawText: string): ParsedTranscript {
       continue;
     }
 
-    if (!headerTitle && segments.length === 0) {
+    if (!headerTitle && segments.length === 0 && (!independent || /^Title\s*(?:\([^)]+\))?\s*:/i.test(line))) {
       headerTitle = line
         .replace(/^#+\s*/, "")
         .replace(/^Title\s*(?:\([^)]+\))?\s*:\s*/i, "")
@@ -140,11 +140,13 @@ export function parseTranscript(rawText: string): ParsedTranscript {
  * falling back cleanly to paragraph index alignment when timestamps are absent.
  */
 export function buildLoadedTranscripts(
-  raw: Partial<Record<LanguageKey, string>>
+  raw: Partial<Record<LanguageKey, string>>,
+  alignment?: "independent",
 ): LoadedTranscripts {
-  const burmParsed = parseTranscript(raw.burm ?? "");
-  const engParsed = parseTranscript(raw.eng ?? "");
-  const vietParsed = parseTranscript(raw.viet ?? "");
+  const independent = alignment === "independent";
+  const burmParsed = parseTranscript(raw.burm ?? "", independent);
+  const engParsed = parseTranscript(raw.eng ?? "", independent);
+  const vietParsed = parseTranscript(raw.viet ?? "", independent);
 
   const titles: Partial<Record<LanguageKey, string>> = {};
   if (burmParsed.headerTitle) titles.burm = burmParsed.headerTitle;
@@ -155,6 +157,19 @@ export function buildLoadedTranscripts(
   if (burmParsed.segments[0]?.text) previews.burm = burmParsed.segments[0].text;
   if (engParsed.segments[0]?.text) previews.eng = engParsed.segments[0].text;
   if (vietParsed.segments[0]?.text) previews.viet = vietParsed.segments[0].text;
+
+  if (independent) {
+    const parsed = { burm: burmParsed, eng: engParsed, viet: vietParsed };
+    const rows = (["burm", "eng", "viet"] as const).flatMap((lang) =>
+      parsed[lang].segments.map((seg, idx): AlignedRow => ({
+        key: `${lang}-${idx}`, timestamp: seg.timestamp, seconds: seg.seconds,
+        burm: lang === "burm" ? seg : null,
+        eng: lang === "eng" ? seg : null,
+        viet: lang === "viet" ? seg : null,
+      })),
+    );
+    return { raw, titles, previews, rows };
+  }
 
   const hasTimestamps =
     burmParsed.segments.some((s) => s.timestamp) ||

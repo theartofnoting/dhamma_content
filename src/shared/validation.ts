@@ -1,4 +1,5 @@
 import { isListeningTopicId } from "./topicIds";
+import { independentTranscriptLanguages } from "./transcriptPolicy";
 import type {
   ActivityEvent,
   AudioBook,
@@ -327,7 +328,15 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       }
 
       const entry: DiscourseMetadataOverride = {};
-      if (Array.isArray(rec.transcriptLanguages)) {
+      if (rec.transcriptAlignment !== undefined) {
+        const langs = rec.transcriptAlignment === "independent"
+          ? independentTranscriptLanguages(rec.transcriptLanguages) : null;
+        if (!langs || label !== "discourse") {
+          return { valid: false, error: `Invalid independent transcript declaration for "${key}".` };
+        }
+        entry.transcriptAlignment = "independent";
+        entry.transcriptLanguages = langs;
+      } else if (Array.isArray(rec.transcriptLanguages)) {
         const langs = rec.transcriptLanguages.filter(
           (lang): lang is "burm" | "eng" | "viet" =>
             lang === "burm" || lang === "eng" || lang === "viet"

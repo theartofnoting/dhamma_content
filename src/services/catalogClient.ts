@@ -545,5 +545,5 @@ export async function fetchDiscourseTranscripts(
     }
   }
 
-  return buildLoadedTranscripts(raw);
+  return buildLoadedTranscripts(raw, discourse.transcriptAlignment);
 }

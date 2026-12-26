@@ -43,6 +43,7 @@ export interface DiscourseRecord {
   topics?: ListeningTopicId[];
   /** One sentence on what the talk is about. */
   summary?: { vi?: string; en?: string; my?: string };
+  transcriptAlignment?: "independent";
   textFiles: Partial<Record<LanguageKey, TextAssetRef>>;
   audioFiles: Partial<Record<LanguageKey, AudioAssetRef>>;
 }
@@ -928,6 +929,7 @@ export interface DiscourseMetaLike {
   sayadaw?: string;
   externalAudioUrls?: Partial<Record<LanguageKey, string>>;
   transcriptLanguages?: LanguageKey[];
+  transcriptAlignment?: "independent";
 }
 
 /**
@@ -1011,6 +1013,7 @@ export function mergeDiscourseWithMeta(
     keywords: meta.keywords ?? discourse.keywords,
     topics: meta.topics,
     summary: meta.summary,
+    transcriptAlignment: meta.transcriptAlignment ?? discourse.transcriptAlignment,
     audioFiles: mergedAudioFiles,
   };
 }

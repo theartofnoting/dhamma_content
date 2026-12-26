@@ -112,7 +112,7 @@ export function BilingualReader({
   transcriptCache,
   transcripts,
   isLoadingTranscript,
-  readingMode,
+  readingMode: requestedReadingMode,
   selectedSingleLang,
   parallelLangs,
   onSelectSingleLanguage,
@@ -138,6 +138,9 @@ export function BilingualReader({
   onOpenBurmeseProofread,
   onOpenRedistributionPolicy,
 }: BilingualReaderProps) {
+  // Separate original-language streams are not sentence-aligned translations.
+  const independent = discourse.transcriptAlignment === "independent";
+  const readingMode = independent ? "single" : requestedReadingMode;
   const [textScale, setTextScale] = useState<ReadingTextScale>(() =>
     loadTextScale()
   );
@@ -708,7 +711,7 @@ export function BilingualReader({
                           </button>
                         );
                       })}
-                      {availableTextLangs.length >= 2 && (
+                      {!independent && availableTextLangs.length >= 2 && (
                         <button
                           type="button"
                           role="tab"
@@ -1016,7 +1019,7 @@ export function BilingualReader({
                       );
                     })}
 
-                    {availableTextLangs.length >= 2 && (
+                    {!independent && availableTextLangs.length >= 2 && (
                       <button
                         type="button"
                         role="tab"

@@ -44,8 +44,10 @@ export interface DiscourseMetadataOverride {
   topics?: ListeningTopicId[];
   /** Optional direct HTTPS stream URLs (e.g. public Google Drive Burmese MP3s not committed to GitHub). */
   externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>>;
-  /** Explicitly expected transcript languages for monolingual recording collections. */
+  /** Explicitly expected transcript languages for mono- or independent-language recordings. */
   transcriptLanguages?: Array<"burm" | "eng" | "viet">;
+  /** Actual spoken streams, not synchronized translations. No row/timestamp pairing. */
+  transcriptAlignment?: "independent";
 }
 
 export type TipCategory =

@@ -7,6 +7,7 @@ import type {
   SayadawProfile,
 } from "../src/types/archive";
 import { isListeningTopicId } from "../src/shared/topicIds";
+import { resolveTranscriptAuditPolicy, type TranscriptLanguage } from "../src/shared/transcriptPolicy";
 import { findAudioBookProblems } from "../src/shared/audioBookAudit";
 import { scanFileBooksOnDisk } from "../src/server/fileBooks";
 import {
@@ -262,6 +263,7 @@ function checkTranscriptPurityAndAlignment(): {
           {
             externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>>;
             transcriptLanguages?: Array<"burm" | "eng" | "viet">;
+            transcriptAlignment?: unknown;
             topics?: unknown;
           }
         >;
@@ -278,6 +280,7 @@ function checkTranscriptPurityAndAlignment(): {
     }
   }
 
+  const independentGroups = new Map<string, number>();
   for (const [base, langs] of Array.from(groups.entries()).sort((a, b) =>
     a[0].localeCompare(b[0]),
   )) {
@@ -294,31 +297,22 @@ function checkTranscriptPurityAndAlignment(): {
       relParts[2].startsWith(`${relParts[1].replace(/ /g, "-")}_`)
         ? /_(\d{3})_/.exec(relParts[2])
         : null;
-    const record = dated
-      ? archive?.discourseMeta?.[`${relParts[0]}::${dated.sayadaw}::${dated.number}`]
+    const recordId = dated
+      ? `${relParts[0]}::${dated.sayadaw}::${dated.number}`
       : numbered
-        ? archive?.discourseMeta?.[`${relParts[0]}::${relParts[1]}::${numbered[1]}`]
+        ? `${relParts[0]}::${relParts[1]}::${numbered[1]}`
         : undefined;
-    // One language is enough only where archive.json says so.
-    const declared = record?.transcriptLanguages;
-    const single = declared?.length === 1 ? declared[0] : undefined;
-    const singleLanguageRecording = Boolean(
-      single &&
-        ["burm", "eng", "viet"].includes(single) &&
-        langs[single] &&
-        Object.keys(langs).length === 1 &&
-        record?.externalAudioUrls?.[single]?.startsWith("https://") &&
-        Object.keys(record?.externalAudioUrls ?? {}).length === 1
-    );
-    const isUnproofreadBurmDraft = singleLanguageRecording && single === "burm";
-    const requiredLangs: Array<"burm" | "eng" | "viet"> =
-      singleLanguageRecording && single ? [single] : ["burm", "eng", "viet"];
-    const missing = requiredLangs.filter((l) => !langs[l]);
-    if (missing.length > 0) {
-      recordError(
-        `Transcript group missing language(s) [${missing.join(", ")}] for ${rel(base)}`,
-      );
+    const record = recordId ? archive?.discourseMeta?.[recordId] : undefined;
+    const present = Object.keys(langs) as TranscriptLanguage[];
+    const policy = resolveTranscriptAuditPolicy(record, present);
+    if (recordId && record?.transcriptAlignment === "independent") {
+      independentGroups.set(recordId, (independentGroups.get(recordId) ?? 0) + 1);
     }
+    for (const problem of policy.problems) {
+      recordError(`${problem} for ${rel(base)}`);
+    }
+    const isUnproofreadBurmDraft = policy.singleLanguageRecording &&
+      policy.required[0] === "burm";
     if (langs.burm) {
       if (langs.burm.includes(`${path.sep}discourses${path.sep}text${path.sep}`)) {
         discourseBurmFiles.push(langs.burm);
@@ -333,7 +327,7 @@ function checkTranscriptPurityAndAlignment(): {
     const lineCounts: Record<string, number> = {};
     const timestampSeqs: Record<string, string[]> = {};
 
-    for (const lang of requiredLangs) {
+    for (const lang of present) {
       const file = langs[lang];
       if (!file) continue;
 
@@ -404,7 +398,7 @@ function checkTranscriptPurityAndAlignment(): {
       timestampSeqs[lang] = timestamps;
     }
 
-    if (missing.length === 0 && requiredLangs.length > 1) {
+    if (policy.problems.length === 0 && policy.alignAcrossLanguages && policy.required.length > 1) {
       const burmCount = lineCounts.burm;
       const engCount = lineCounts.eng;
       const vietCount = lineCounts.viet;
@@ -430,6 +424,11 @@ function checkTranscriptPurityAndAlignment(): {
     }
   }
 
+  for (const [id, meta] of Object.entries(archive?.discourseMeta ?? {})) {
+    if (meta.transcriptAlignment !== undefined && independentGroups.get(id) !== 1) {
+      recordError(`Independent transcript declaration "${id}" must resolve to exactly one on-disk transcript group.`);
+    }
+  }
   return { discourseBurmFiles, finalizedDiscourseBurmFiles, practiceBurmFiles };
 }
 
