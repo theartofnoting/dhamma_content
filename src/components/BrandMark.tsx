@@ -99,13 +99,15 @@ export function BrandLockup({
   }
 
   // Header and footer use exactly the same two-line official brand lockup.
-
+  // Block-level flex avoids the inline baseline gap that pushed it off centre;
+  // the negative margin cancels the emblem's own side padding so its visible
+  // edge sits on the page margin.
   return (
     <span
       data-testid="brand-lockup"
-      className="inline-flex items-center gap-2 text-left min-[360px]:gap-3"
+      className="flex items-center gap-2 text-left min-[360px]:gap-3"
     >
-      <ArtOfNotingEmblem className="h-10 w-10 shrink-0 sm:h-12 sm:w-12" />
+      <ArtOfNotingEmblem className="-ml-[3px] h-10 w-10 shrink-0 sm:-ml-1 sm:h-12 sm:w-12" />
       <span className="flex min-w-0 flex-col">
         <span className="font-serif text-base font-medium min-[380px]:text-xl leading-none tracking-[-0.01em] text-[var(--text-primary)] transition-colors group-hover/brand:text-[var(--accent)] sm:text-2xl whitespace-nowrap">
           The Art of Noting
