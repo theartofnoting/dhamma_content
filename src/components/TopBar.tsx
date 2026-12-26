@@ -200,7 +200,7 @@ export function TopBar({
                     aria-pressed={isActive}
                     onClick={() => onChangeLocale(item.id)}
                     title={item.native}
-                    className={`rounded-md px-2 py-1.5 text-xs sm:px-2.5 font-medium transition-colors whitespace-nowrap ${
+                    className={`rounded-md px-2 py-1.5 text-xs max-[359px]:px-1.5 sm:px-2.5 font-medium transition-colors whitespace-nowrap ${
                       isActive
                         ? "bg-[var(--bg-canvas)] text-[var(--accent)] shadow-xs"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"

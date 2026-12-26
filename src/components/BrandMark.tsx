@@ -122,10 +122,10 @@ export function BrandLockup({
   return (
     <span
       data-testid="brand-lockup"
-      className="flex items-center gap-2 text-left min-[380px]:gap-[9px] sm:gap-3"
+      className="flex items-center gap-2 text-left max-[359px]:gap-1.5 min-[380px]:gap-[9px] sm:gap-3"
     >
-      <ArtOfNotingEmblem className="-ml-[3px] h-[38px] w-[38px] shrink-0 sm:-ml-1 sm:h-11 sm:w-11" />
-      <span className="font-serif text-base font-medium leading-none text-[var(--text-primary)] transition-colors group-hover/brand:text-[var(--accent)] min-[380px]:text-[19px] sm:text-[23px] whitespace-nowrap">
+      <ArtOfNotingEmblem className="-ml-[3px] h-[38px] w-[38px] shrink-0 max-[359px]:h-8 max-[359px]:w-8 sm:-ml-1 sm:h-11 sm:w-11" />
+      <span className="font-serif text-base font-medium leading-none text-[var(--text-primary)] transition-colors group-hover/brand:text-[var(--accent)] max-[359px]:text-sm max-[359px]:leading-none min-[380px]:text-[19px] sm:text-[23px] whitespace-nowrap">
         The Art of Noting
       </span>
     </span>
