@@ -124,7 +124,7 @@ export function TopBar({
           </div>
         )}
 
-        <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-2 px-4 sm:gap-8 sm:px-8 lg:h-16">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-2 px-4 sm:gap-8 sm:px-8 lg:h-[76px]">
           {/* Zone 1: Brand emblem & wordmark -> returns to Home overview */}
           <button
             type="button"

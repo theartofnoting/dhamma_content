@@ -737,7 +737,7 @@ export function LineageSection({
         {activeLineageGroup && (
           <article
             ref={sanctuaryRef}
-            className="mt-2 scroll-mt-24 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 p-4 sm:p-8"
+            className="mt-2 scroll-mt-26 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/55 p-4 sm:p-8"
           >
             {/* Zone A: Selected Lineage Overview */}
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">

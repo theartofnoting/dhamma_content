@@ -98,23 +98,35 @@ export function BrandLockup({
     );
   }
 
-  // Header and footer use exactly the same two-line official brand lockup.
-  // Block-level flex avoids the inline baseline gap that pushed it off centre;
-  // the negative margin cancels the emblem's own side padding so its visible
-  // edge sits on the page margin.
+  // Footer: the full brand, centred on its own axis.
+  if (variant === "footer") {
+    return (
+      <span
+        data-testid="brand-lockup"
+        className="flex flex-col items-center text-center"
+      >
+        <ArtOfNotingEmblem className="h-16 w-16 shrink-0" />
+        <span className="mt-3.5 font-serif text-[26px] font-medium leading-none text-[var(--text-primary)] transition-colors group-hover/brand:text-[var(--accent)] whitespace-nowrap">
+          The Art of Noting
+        </span>
+        <span className="mt-2.5 font-sans text-sm leading-none text-[var(--text-muted)] whitespace-nowrap">
+          {brandTitle}
+        </span>
+      </span>
+    );
+  }
+
+  // Header: emblem and name on one line. Block-level flex avoids the inline
+  // baseline gap that pushed it off centre; the negative margin cancels the
+  // emblem's own side padding so its visible edge sits on the page margin.
   return (
     <span
       data-testid="brand-lockup"
-      className="flex items-center gap-2 text-left min-[360px]:gap-3"
+      className="flex items-center gap-2 text-left min-[380px]:gap-[9px] sm:gap-3"
     >
-      <ArtOfNotingEmblem className="-ml-[3px] h-10 w-10 shrink-0 sm:-ml-1 sm:h-12 sm:w-12" />
-      <span className="flex min-w-0 flex-col items-center">
-        <span className="font-serif text-base font-medium min-[380px]:text-xl leading-none tracking-[-0.01em] text-[var(--text-primary)] transition-colors group-hover/brand:text-[var(--accent)] sm:text-2xl whitespace-nowrap">
-          The Art of Noting
-        </span>
-        <span className="mt-1 font-sans text-xs font-medium leading-none text-[var(--text-muted)] sm:mt-1.5 whitespace-nowrap">
-          {brandTitle}
-        </span>
+      <ArtOfNotingEmblem className="-ml-[3px] h-[38px] w-[38px] shrink-0 sm:-ml-1 sm:h-11 sm:w-11" />
+      <span className="font-serif text-base font-medium leading-none text-[var(--text-primary)] transition-colors group-hover/brand:text-[var(--accent)] min-[380px]:text-[19px] sm:text-[23px] whitespace-nowrap">
+        The Art of Noting
       </span>
     </span>
   );

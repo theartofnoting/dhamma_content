@@ -471,7 +471,7 @@ export function ArchiveView({
         </>
       )}
 
-      <div ref={listTopRef} className="mt-4 scroll-mt-28">
+      <div ref={listTopRef} className="mt-4 scroll-mt-30">
         {allDiscourses.length === 0 ? (
           <p className="py-16 text-center text-sm text-[var(--text-muted)]">
             {dict.emptyCatalog}
