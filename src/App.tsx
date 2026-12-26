@@ -54,7 +54,7 @@ import {
   toggleThemeMode,
 } from "./utils/theme";
 import { getUsableForms, isPastEvent } from "./utils/publicContent";
-import type { DiscourseSortOption } from "./utils/archiveFilters";
+import { countDiscourseRecordings, type DiscourseSortOption } from "./utils/archiveFilters";
 import { NoteUndoToast } from "./components/NoteUndoToast";
 import { TopBar } from "./components/TopBar";
 import { HomeOverview } from "./components/HomeOverview";
@@ -1350,7 +1350,7 @@ export default function App() {
   const totalAudioCount = useMemo(
     () =>
       allDiscourses.reduce(
-        (sum, d) => sum + Object.keys(d.audioFiles).length,
+        (sum, d) => sum + countDiscourseRecordings(d),
         0
       ),
     [allDiscourses]

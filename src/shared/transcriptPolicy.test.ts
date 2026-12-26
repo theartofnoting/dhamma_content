@@ -107,3 +107,61 @@ test("original recording rejects unsafe URLs, misdeclared languages, language-tr
   assert.equal(validateAndSanitizeArchivePayload({...base,discourseMeta:{"MyayZin::Teacher::001":meta}}).valid,false);
   assert.equal(validateAndSanitizeArchivePayload({...base,discourseMeta:{[id]:{...meta,originalRecording:{...rec,url:"http://example.org/a"}}}}).valid,false);
 });
+
+test("indexed review admits exactly one declared reading language covered by an original bilingual recording", async () => {
+  const {parseOriginalRecording} = await import("./transcriptPolicy.ts");
+  const {isDiscourseMetaPublic} = await import("./catalog.ts");
+  const id = "Example::Teacher::20261111-teacher-01";
+  const originalRecording = {url:"https://example.org/original.m4a",languages:["eng","viet"] as ("eng"|"viet")[]};
+  const meta = {transcriptAlignment:"independent" as const, transcriptLanguages:["viet"] as ("viet")[],readingCoverage:"indexed-review" as const,originalRecording};
+  const data = {lineages:[],sayadaws:[],tips:[],events:[],formTabs:[],discourseMeta:{[id]:meta}};
+  const validated = validateAndSanitizeArchivePayload(data);
+  assert.equal(validated.valid,true,validated.error);
+  assert.deepEqual(validated.archive?.discourseMeta[id],meta);
+  assert.equal(isDiscourseMetaPublic(id,meta),true);
+  const policy = resolveTranscriptAuditPolicy(meta,["viet"]);
+  assert.deepEqual(policy.required,["viet"]);
+  assert.deepEqual(policy.problems,[]);
+  assert.equal(policy.alignAcrossLanguages,false);
+  assert.equal(policy.singleLanguageRecording,false);
+  assert.match(resolveTranscriptAuditPolicy(meta,["viet","eng"]).problems.join(" "),/undeclared.*eng/);
+  assert.match(resolveTranscriptAuditPolicy(meta,[]).problems.join(" "),/missing declared.*viet/);
+
+  for (const variant of [
+    {...meta,readingCoverage:undefined},
+    {...meta,readingCoverage:"unknown"},
+    {...meta,originalRecording:undefined},
+    {...meta,originalRecording:{...originalRecording,url:"http://example.org/a"}},
+    {...meta,originalRecording:{...originalRecording,languages:["eng","burm"]}},
+    {...meta,transcriptLanguages:["eng","viet"]},
+    {...meta,transcriptAlignment:undefined},
+    {...meta,externalAudioUrls:{viet:originalRecording.url}},
+  ]) {
+    assert.equal(validateAndSanitizeArchivePayload({...data,discourseMeta:{[id]:variant}}).valid,false);
+    assert.ok(resolveTranscriptAuditPolicy(variant as any,["viet"]).problems.length>0);
+  }
+  assert.equal(parseOriginalRecording(originalRecording,"independent",["viet"]),null);
+  assert.deepEqual(parseOriginalRecording(originalRecording,"independent",["viet"],"indexed-review"),originalRecording);
+  assert.equal(isDiscourseMetaPublic("MyayZin::Teacher::001",meta),false);
+  assert.equal(validateAndSanitizeArchivePayload({...data,discourseMeta:{"MyayZin::Teacher::001":meta}}).valid,false);
+  assert.equal(isDiscourseMetaPublic(id,{...meta,lineage:"MyayZin"}),false);
+});
+
+test("indexed reading scanner refuses missing and extra text languages and never fabricates audio tracks", () => {
+  const id = "Example::Teacher::20261111-teacher-01";
+  const base = "public/assets/discourses/text/Example/Teacher/11_11_26_Teacher_01";
+  const originalRecording = {url:"https://example.org/original.m4a",languages:["eng","viet"] as ("eng"|"viet")[]};
+  const meta = {transcriptAlignment:"independent" as const, transcriptLanguages:["viet"] as ("viet")[],readingCoverage:"indexed-review" as const,originalRecording};
+  function materialize(languages:string[]) {
+    const catalog=buildCatalogFromEntries(languages.map(lang=>({path:`${base}_${lang}.txt`,source:"local" as const,url:`/${base}_${lang}.txt`})),"example/repo");
+    return materializeDiscoursesWithMeta(catalog.teachers.flatMap(t=>t.discourses),{[id]:meta});
+  }
+  const [record] = materialize(["viet"]);
+  assert.equal(record.id,id);
+  assert.deepEqual(Object.keys(record.textFiles),["viet"]);
+  assert.deepEqual(record.audioFiles,{});
+  assert.deepEqual(record.originalRecording,originalRecording);
+  assert.equal(record.readingCoverage,"indexed-review");
+  for (const invalid of [[],["viet","eng"],["eng"],["burm"]]) assert.deepEqual(materialize(invalid),[]);
+  assert.deepEqual(materializeDiscoursesWithMeta([],{[id]:{...meta,externalAudioUrls:{viet:"https://example.org/vi.m4a"}}}),[]);
+});

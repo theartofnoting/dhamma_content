@@ -47,6 +47,7 @@ import {
 } from "../utils/lineageHelpers";
 import type { ShareOutcome } from "../utils/shareDiscourse";
 import { getDiscourseDisplayTitle } from "../utils/discourseTitle";
+import { countDiscourseRecordings } from "../utils/archiveFilters";
 import { AudioLangButton } from "./AudioLangButton";
 
 interface LineageSectionProps {
@@ -411,11 +412,7 @@ export function LineageSection({
         );
 
         const audioCount = matchedDiscourses.reduce(
-          (sum, d) =>
-            sum +
-            (["viet", "eng", "burm"] as LanguageKey[]).filter((l) =>
-              Boolean(d.audioFiles[l])
-            ).length,
+          (sum, d) => sum + countDiscourseRecordings(d),
           0
         );
 

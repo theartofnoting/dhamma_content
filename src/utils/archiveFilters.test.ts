@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import fs from "node:fs";
+import { buildCatalogFromEntries, materializeDiscoursesWithMeta } from "../shared/catalog";
+import { buildAutoPlayQueue, pickPlayableLanguage } from "./audioQueue";
 import type { DiscourseRecord } from "../data/lectures";
 import {
   computeAvailabilityCounts,
+  countDiscourseRecordings,
+  hasAnyRecording,
   extractFilterableTopics,
   matchesAvailabilityFilter,
   matchesDiscourseBaseFilters,
@@ -42,6 +47,7 @@ function makeDiscourse(overrides: Partial<DiscourseRecord> = {}): DiscourseRecor
       },
     },
     audioFiles: overrides.audioFiles ?? {},
+    originalRecording: overrides.originalRecording,
   };
 }
 
@@ -257,4 +263,51 @@ test("configured collection default sorts chronologically without overriding sea
   assert.equal(resolve("recommended", { selectedLineage: "all" }), "recommended");
   assert.equal(resolve("recommended", { selectedLineage: "Other" }), "recommended");
   assert.equal(resolveCollectionSort("recommended", lineages, [...records, {...records[0], lineage:"Other"}], {...filters, selectedLineage:"all", selectedSayadaw:"Teacher A"}), "recommended");
+});
+
+test("mixed original counts once for discovery, not as a language track or a Play All item", () => {
+  const originalRecording = { url: "https://example.org/original.m4a", languages: ["eng", "viet"] as ("eng" | "viet")[] };
+  const textOnly = makeDiscourse({id:"Example::Teacher::002",textFiles:{},audioFiles:{}});
+  const mixed = makeDiscourse({id:"Example::Teacher::003",textFiles:{},audioFiles:{},originalRecording});
+  const track = {filename:"viet.m4a",url:"https://example.org/viet.m4a",path:"",size:100,source:"github" as const};
+  const separate = makeDiscourse({id:"Example::Teacher::004",textFiles:{},audioFiles:{viet:track}});
+  const both = makeDiscourse({id:"Example::Teacher::005",textFiles:{},audioFiles:{viet:track},originalRecording});
+  const records=[textOnly,mixed,separate,both];
+  assert.deepEqual(records.map(countDiscourseRecordings),[0,1,1,2]);
+  assert.deepEqual(records.map(hasAnyRecording),[false,true,true,true]);
+  assert.deepEqual(computeAvailabilityCounts(records),{all:4,viet:2,eng:0,burm:0,audio:3});
+  assert.deepEqual(records.filter(d=>matchesAvailabilityFilter(d,"audio")).map(d=>d.id),[mixed.id,separate.id,both.id]);
+  assert.equal(matchesAvailabilityFilter(mixed,"viet"),false);
+  assert.equal(matchesAvailabilityFilter(mixed,"eng"),false);
+  assert.equal(matchesAvailabilityFilter(mixed,"burm"),false);
+  assert.equal(pickPlayableLanguage(mixed,"viet"),null);
+  assert.deepEqual(buildAutoPlayQueue({records:[mixed],startRecordId:mixed.id,preferredLang:"viet"}),{queue:[],startIndex:-1});
+  const queue=buildAutoPlayQueue({records,startRecordId:separate.id,preferredLang:"viet"});
+  assert.deepEqual(queue.queue.map(item=>item.record.id),[separate.id,both.id]);
+  assert.ok(queue.queue.every(item=>item.lang==="viet"));
+  assert.deepEqual(mixed.audioFiles,{});
+});
+
+test("Mogok Audio filter discovers actual published and staged Parami originals without language badges", () => {
+  const root="public/assets/discourses/text/Mogok/Sayadaw Parami";
+  const entries=fs.readdirSync(root).filter(f=>f.endsWith(".txt")).map(f=>({path:root+"/"+f,url:"/"+root+"/"+f,source:"local" as const}));
+  const archive=JSON.parse(fs.readFileSync("public/content/archive.json","utf8"));
+  const expectedIds=Object.entries(archive.discourseMeta).filter(([id, meta])=>id.startsWith("Mogok::Sayadaw Parami::") && Boolean((meta as {originalRecording?:unknown}).originalRecording)).map(([id])=>id).sort();
+  const firstId="Mogok::Sayadaw Parami::20261111-sayadaw-parami-01";
+  assert.ok(expectedIds.includes(firstId));
+  const catalog=buildCatalogFromEntries(entries,"example/repo");
+  const list=materializeDiscoursesWithMeta(catalog.teachers.flatMap(t=>t.discourses),archive.discourseMeta);
+  const filtered=list.filter(d=>matchesDiscourseBaseFilters(d,undefined,{query:"",selectedLineage:"Mogok Tradition",selectedSayadaw:"Ven. Parami",selectedTopic:"all"}));
+  const audio=filtered.filter(d=>matchesAvailabilityFilter(d,"audio"));
+  const originals=audio.filter(d=>d.originalRecording);
+  assert.deepEqual(originals.map(d=>d.id).sort(),expectedIds);
+  assert.equal(computeAvailabilityCounts(filtered).audio,audio.length);
+  for(const d of originals) {
+    assert.equal(countDiscourseRecordings(d),Object.values(d.audioFiles).filter(Boolean).length+1);
+    assert.ok(Object.values(d.audioFiles).every(track=>track?.url!==d.originalRecording?.url));
+    if(!Object.values(d.audioFiles).some(Boolean)) assert.equal(pickPlayableLanguage(d,"viet"),null);
+    assert.equal(matchesAvailabilityFilter(d,"eng"),Boolean(d.textFiles.eng||d.audioFiles.eng));
+    assert.equal(matchesAvailabilityFilter(d,"viet"),Boolean(d.textFiles.viet||d.audioFiles.viet));
+    assert.equal(matchesAvailabilityFilter(d,"burm"),Boolean(d.textFiles.burm||d.audioFiles.burm));
+  }
 });

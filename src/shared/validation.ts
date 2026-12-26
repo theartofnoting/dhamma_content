@@ -1,5 +1,5 @@
 import { isListeningTopicId } from "./topicIds";
-import { independentTranscriptLanguages, parseOriginalRecording } from "./transcriptPolicy";
+import { declaredIndependentTranscriptLanguages, parseOriginalRecording } from "./transcriptPolicy";
 import { isOriginalRecordingPublic } from "./catalog";
 import type {
   ActivityEvent,
@@ -330,13 +330,13 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       }
 
       const entry: DiscourseMetadataOverride = {};
-      if (rec.transcriptAlignment !== undefined) {
-        const langs = rec.transcriptAlignment === "independent"
-          ? independentTranscriptLanguages(rec.transcriptLanguages) : null;
+      if (rec.transcriptAlignment !== undefined || rec.readingCoverage !== undefined) {
+        const langs = declaredIndependentTranscriptLanguages({...rec, externalAudioUrls});
         if (!langs || label !== "discourse") {
           return { valid: false, error: `Invalid independent transcript declaration for "${key}".` };
         }
         entry.transcriptAlignment = "independent";
+        if (rec.readingCoverage === "indexed-review") entry.readingCoverage = rec.readingCoverage;
         entry.transcriptLanguages = langs;
       } else if (Array.isArray(rec.transcriptLanguages)) {
         const langs = rec.transcriptLanguages.filter(
@@ -365,7 +365,7 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
         entry.externalAudioUrls = externalAudioUrls;
       }
       if (rec.originalRecording !== undefined) {
-        const recording = parseOriginalRecording(rec.originalRecording, entry.transcriptAlignment, entry.transcriptLanguages);
+        const recording = parseOriginalRecording(rec.originalRecording, entry.transcriptAlignment, entry.transcriptLanguages, entry.readingCoverage);
         if (!recording || label !== "discourse" ||
           !isOriginalRecordingPublic(key, {...entry, originalRecording: recording})) {
           return { valid: false, error: `Invalid original recording for "${key}".` };

@@ -108,6 +108,16 @@ export function matchesDiscourseBaseFilters(
   );
 }
 
+/** General catalog discovery only: a mixed original counts once, never as
+ * a language-specific playable/completable track. */
+export function countDiscourseRecordings(record: DiscourseRecord): number {
+  return Object.values(record.audioFiles).filter(Boolean).length + Number(Boolean(record.originalRecording));
+}
+
+export function hasAnyRecording(record: DiscourseRecord): boolean {
+  return countDiscourseRecordings(record) > 0;
+}
+
 export function computeAvailabilityCounts(
   baseDiscourses: DiscourseRecord[]
 ): AvailabilityCounts {
@@ -120,7 +130,7 @@ export function computeAvailabilityCounts(
     if (d.textFiles.viet || d.audioFiles.viet) viet += 1;
     if (d.textFiles.eng || d.audioFiles.eng) eng += 1;
     if (d.textFiles.burm || d.audioFiles.burm) burm += 1;
-    if (Object.keys(d.audioFiles).length > 0) audio += 1;
+    if (hasAnyRecording(d)) audio += 1;
   }
 
   return {
@@ -139,7 +149,7 @@ export function matchesAvailabilityFilter(
   if (filter === "viet") return Boolean(d.textFiles.viet || d.audioFiles.viet);
   if (filter === "eng") return Boolean(d.textFiles.eng || d.audioFiles.eng);
   if (filter === "burm") return Boolean(d.textFiles.burm || d.audioFiles.burm);
-  if (filter === "audio") return Object.keys(d.audioFiles).length > 0;
+  if (filter === "audio") return hasAnyRecording(d);
   return true;
 }
 

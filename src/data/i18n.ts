@@ -46,6 +46,7 @@ export interface UiDictionary {
   originalRecording: string;
   originalRecordingNote: string;
   originalRecordingOpen: string;
+  indexedReadingNotice: string;
   audioSectionLabel: string;
   readingSectionLabel: string;
   fallbackLangNotice: string;
@@ -263,6 +264,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     originalRecording: "Bản ghi gốc",
     originalRecordingNote: "Âm thanh gốc nhiều ngôn ngữ, chưa tách riêng hoặc đồng bộ với phần chữ.",
     originalRecordingOpen: "Mở bản ghi gốc",
+    indexedReadingNotice: "Bản chữ đã rà từ nguồn lập chỉ mục, có thể chưa đầy đủ; bản chữ ngôn ngữ còn lại chưa có.",
     audioSectionLabel: "Nghe pháp âm",
     readingSectionLabel: "Ngôn ngữ văn bản",
     fallbackLangNotice:
@@ -499,6 +501,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     originalRecording: "Original recording",
     originalRecordingNote: "Original multilingual audio, not separated by language or synchronized with the transcript.",
     originalRecordingOpen: "Open original recording",
+    indexedReadingNotice: "Reading text reviewed against the indexed source; it may be incomplete. Text in the other language(s) is not yet available.",
     audioSectionLabel: "Listen by language",
     readingSectionLabel: "Transcript language",
     fallbackLangNotice:
@@ -735,6 +738,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     originalRecording: "မူရင်းအသံဖိုင်",
     originalRecordingNote: "ဘာသာစကားအလိုက် မခွဲရသေးသော၊ စာသားနှင့် မချိန်ညှိရသေးသော မူရင်းအသံဖိုင်။",
     originalRecordingOpen: "မူရင်းအသံဖိုင် ဖွင့်ရန်",
+    indexedReadingNotice: "အညွှန်းပါ မူရင်းမှ စစ်ဆေးထားသော စာသားဖြစ်ပြီး မပြည့်စုံနိုင်သေးပါ။ အခြားဘာသာစကားဖြင့် စာသား မရရှိသေးပါ။",
     audioSectionLabel: "ဘာသာစကားအလိုက် နားဆင်ရန်",
     readingSectionLabel: "ဖတ်ရှုမည့် ဘာသာစကား",
     fallbackLangNotice:

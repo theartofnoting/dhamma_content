@@ -264,6 +264,8 @@ function checkTranscriptPurityAndAlignment(): {
             externalAudioUrls?: Partial<Record<"burm" | "eng" | "viet", string>>;
             transcriptLanguages?: Array<"burm" | "eng" | "viet">;
             transcriptAlignment?: unknown;
+            originalRecording?: unknown;
+            readingCoverage?: unknown;
             topics?: unknown;
           }
         >;

@@ -1,7 +1,7 @@
 import type { ListeningTopicId } from "./topicIds";
 import publicationPolicy from "../data/discourse-publication.json";
 import type { FileBook } from "./fileBooks";
-import { parseOriginalRecording, type OriginalRecording } from "./transcriptPolicy";
+import { declaredIndependentTranscriptLanguages, parseOriginalRecording, type OriginalRecording, type ReadingCoverage } from "./transcriptPolicy";
 
 export type LanguageKey = "burm" | "eng" | "viet";
 export type ContentCollection = "discourses" | "practice" | "books";
@@ -46,6 +46,7 @@ export interface DiscourseRecord {
   summary?: { vi?: string; en?: string; my?: string };
   transcriptAlignment?: "independent";
   originalRecording?: OriginalRecording;
+  readingCoverage?: ReadingCoverage;
   textFiles: Partial<Record<LanguageKey, TextAssetRef>>;
   audioFiles: Partial<Record<LanguageKey, AudioAssetRef>>;
 }
@@ -892,7 +893,7 @@ export function buildCatalogFromEntries(
   };
 }
 
-type PublicDiscourseMeta = Pick<DiscourseMetaLike, "lineage" | "externalAudioUrls" | "transcriptAlignment" | "transcriptLanguages" | "originalRecording">;
+type PublicDiscourseMeta = Pick<DiscourseMetaLike, "lineage" | "externalAudioUrls" | "transcriptAlignment" | "transcriptLanguages" | "originalRecording" | "readingCoverage">;
 
 /** Original recordings are outside the governed-lineage approved release contract. */
 export function isOriginalRecordingPublic(
@@ -902,7 +903,7 @@ export function isOriginalRecordingPublic(
     !Object.hasOwn(policy.records, id) &&
     !governedLineage(id.split("::")[0], policy) &&
     !governedLineage(meta.lineage ?? "", policy) &&
-    Boolean(parseOriginalRecording(meta.originalRecording, meta.transcriptAlignment, meta.transcriptLanguages)) &&
+    Boolean(parseOriginalRecording(meta.originalRecording, meta.transcriptAlignment, meta.transcriptLanguages, meta.readingCoverage)) &&
     !Object.values(meta.externalAudioUrls ?? {}).includes(meta.originalRecording?.url ?? "");
 }
 
@@ -912,7 +913,7 @@ export function isDiscourseMetaPublic(
   policy: DiscoursePublicationPolicy = POLICY,
 ): boolean {
   if (!isDiscoursePublic(id, meta?.lineage, policy)) return false;
-  if (meta?.originalRecording !== undefined && !isOriginalRecordingPublic(id, meta, policy)) return false;
+  if (meta && (meta.originalRecording !== undefined || meta.readingCoverage !== undefined) && !isOriginalRecordingPublic(id, meta, policy)) return false;
   if (policy.records[id] !== "public_teaching") return true;
   const released = policy.approvedReleases?.[id]?.externalAudioUrls;
   if (!meta || !released) return false;
@@ -948,6 +949,7 @@ export interface DiscourseMetaLike {
   transcriptLanguages?: LanguageKey[];
   transcriptAlignment?: "independent";
   originalRecording?: OriginalRecording;
+  readingCoverage?: ReadingCoverage;
 }
 
 /**
@@ -1010,6 +1012,13 @@ export function mergeDiscourseWithMeta(
     }
   }
 
+  const originalRecording = discourse.collection === "discourses" &&
+    !governedLineage(discourse.lineage, POLICY) &&
+    isOriginalRecordingPublic(discourse.id, meta) &&
+    !Object.values(mergedAudioFiles).some(audio => audio?.url === meta.originalRecording?.url)
+    ? parseOriginalRecording(meta.originalRecording, meta.transcriptAlignment, meta.transcriptLanguages, meta.readingCoverage) ?? undefined
+    : undefined;
+
   return {
     ...discourse,
     urlSlug: buildDiscourseUrlSlug({
@@ -1032,12 +1041,8 @@ export function mergeDiscourseWithMeta(
     topics: meta.topics,
     summary: meta.summary,
     transcriptAlignment: meta.transcriptAlignment ?? discourse.transcriptAlignment,
-    originalRecording: discourse.collection === "discourses" &&
-      !governedLineage(discourse.lineage, POLICY) &&
-      isOriginalRecordingPublic(discourse.id, meta) &&
-      !Object.values(mergedAudioFiles).some(audio => audio?.url === meta.originalRecording?.url)
-      ? parseOriginalRecording(meta.originalRecording, meta.transcriptAlignment, meta.transcriptLanguages) ?? undefined
-      : undefined,
+    originalRecording,
+    readingCoverage: originalRecording ? meta.readingCoverage : undefined,
     audioFiles: mergedAudioFiles,
   };
 }
@@ -1077,12 +1082,20 @@ export function materializeDiscoursesWithMeta(
   for (const d of discovered) {
     seenIds.add(d.id);
     if (!isDiscoursePublic(d.id, d.lineage) || !isDiscourseMetaPublic(d.id, metaMap?.[d.id])) continue;
-    results.push(mergeDiscourseWithMeta(d, metaMap?.[d.id]));
+    const meta = metaMap?.[d.id];
+    const merged = mergeDiscourseWithMeta(d, meta);
+    if (meta?.readingCoverage !== undefined) {
+      const declared = declaredIndependentTranscriptLanguages(meta);
+      const present = Object.keys(merged.textFiles);
+      if (!merged.originalRecording || !declared || declared.length !== present.length ||
+          !declared.every(lang => present.includes(lang))) continue;
+    }
+    results.push(merged);
   }
 
   if (metaMap) {
     for (const [id, meta] of Object.entries(metaMap)) {
-      if (!meta || seenIds.has(id) || !isDiscourseMetaPublic(id, meta)) continue;
+      if (!meta || seenIds.has(id) || !isDiscourseMetaPublic(id, meta) || meta.readingCoverage !== undefined) continue;
       const isPracticeId = id.startsWith("practice::");
       if (collection === "practice" && !isPracticeId) continue;
       if (collection === "discourses" && isPracticeId) continue;
