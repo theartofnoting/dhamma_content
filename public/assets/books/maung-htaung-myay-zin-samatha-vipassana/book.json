@@ -14,9 +14,9 @@
     "my": "ဓမ္မဒါနအဖြစ် အခမဲ့ဖတ်ရှုနိုင်ပါသည်။"
   },
   "description": {
-    "vi": "Đang phát hành lần lượt: 7/37 phần theo thứ tự bản in. Bản Miến trích từ sách, đối chiếu hình ảnh; tên riêng chưa xác định cách chuyển tự được giữ theo chữ Miến.",
-    "en": "Serial publication: 7 of 37 sections from the source edition. Burmese text checked against page images; uncertain romanizations retain the Burmese spelling.",
-    "my": "စာအုပ်မှ အခန်း ၃၇ ခန်းအနက် ၇ ခန်းကို ထုတ်ဝေထားပါသည်။"
+    "vi": "Đang phát hành lần lượt: 8/37 phần theo thứ tự bản in. Bản Miến trích từ sách, đối chiếu hình ảnh; tên riêng chưa xác định cách chuyển tự được giữ theo chữ Miến.",
+    "en": "Serial publication: 8 of 37 sections from the source edition. Burmese text checked against page images; uncertain romanizations retain the Burmese spelling.",
+    "my": "စာအုပ်မှ အခန်း ၃၇ ခန်းအနက် ၈ ခန်းကို ထုတ်ဝေထားပါသည်။"
   },
   "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
   "chapters": {
@@ -67,6 +67,13 @@
         "vi": "Nimitta (Tướng Thiền)",
         "en": "Nimitta",
         "my": "နိမိတ်"
+      }
+    },
+    "anapana-second": {
+      "title": {
+        "vi": "Ānāpāna – Phương pháp thứ hai (Biết hơi thở ngắn, dài)",
+        "en": "Ānāpāna: The Second Method (Knowing Short and Long Breaths)",
+        "my": "အာနာပါနဒုတိယနည်း (ဒုမှာတိုရှည်သိ)"
       }
     }
   }
