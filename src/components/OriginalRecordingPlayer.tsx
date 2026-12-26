@@ -8,7 +8,14 @@ export function OriginalRecordingPlayer({url,label,dockPlaying}: {
   dockPlaying: boolean;
 }) {
   const bell = useMemo(()=>createOriginalRecordingBell(),[]);
-  useEffect(()=>()=>bell.stop(),[bell]);
+  useEffect(()=>{
+    const onVisibilityChange=()=>bell.visibilityChanged();
+    document.addEventListener("visibilitychange",onVisibilityChange);
+    return ()=>{
+      document.removeEventListener("visibilitychange",onVisibilityChange);
+      bell.stop();
+    };
+  },[bell]);
   useEffect(()=>{ if (dockPlaying) bell.stop(); },[bell,dockPlaying]);
 
   return (
