@@ -572,6 +572,41 @@ async function createServer() {
     const SAFE_SAMPLE_FILENAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{1,120}\.mp3$/;
 
     const SAMPLE_DESCRIPTIONS: Record<string, { label: string; detail: string; order?: number }> = {
+      "edge_pali_te_shruti_female.mp3": {
+        order: 0.01,
+        label: "Edge TTS Pāli 0A (Mới) — Nữ Telugu không nuốt âm -a cuối (te-IN-ShrutiNeural · -12%)",
+        detail: "Chuyển Pāli sang chữ Telugu (giữ rõ âm -a cuối như tassa, dukkha, nibbāna, anicca): Namo tassa bhagavato arahato sammāsambuddhassa · Vipassanā, Satipaṭṭhāna, Saṃsāra, Paṭiccasamuppāda, Anicca, Dukkha, Anattā, Kilesa, Upādānakkhandha, Nibbāna · Sabbarasaṃ dhammaraso jināti.",
+      },
+      "edge_pali_te_mohan_male.mp3": {
+        order: 0.02,
+        label: "Edge TTS Pāli 0B (Mới) — Nam Telugu không nuốt âm -a cuối (te-IN-MohanNeural · -12%)",
+        detail: "Cùng đoạn Pāli chữ Telugu trên bằng giọng nam trầm rõ (không nuốt nguyên âm -a cuối từ).",
+      },
+      "edge_pali_si_thilini_female.mp3": {
+        order: 0.1,
+        label: "Edge TTS Pāli 1A — Nữ Sinhala Theravāda (si-LK-ThiliniNeural · -12%)",
+        detail: "Chuyển Pāli sang chữ Sinhala: Namo tassa bhagavato arahato sammāsambuddhassa · Vipassanā, Satipaṭṭhāna, Saṃsāra, Paṭiccasamuppāda, Anicca, Dukkha, Anattā, Kilesa, Upādānakkhandha, Nibbāna · Sabbarasaṃ dhammaraso jināti.",
+      },
+      "edge_pali_si_sameera_male.mp3": {
+        order: 0.2,
+        label: "Edge TTS Pāli 1B — Nam Sinhala Theravāda (si-LK-SameeraNeural · -12%)",
+        detail: "Cùng đoạn tụng & thuật ngữ Pāli chuẩn Theravāda trên bằng giọng nam Sinhala.",
+      },
+      "edge_pali_hi_swara_female.mp3": {
+        order: 0.3,
+        label: "Edge TTS Pāli 2A — Nữ Hindi Devanagari (hi-IN-SwaraNeural · -12%)",
+        detail: "Chuyển Pāli sang chữ Devanagari: Namo tassa... Vipassanā, Satipaṭṭhāna, Saṃsāra, Paṭiccasamuppāda, Nibbāna, Sabbarasaṃ dhammaraso jināti.",
+      },
+      "edge_pali_hi_madhur_male.mp3": {
+        order: 0.4,
+        label: "Edge TTS Pāli 2B — Nam Hindi Devanagari (hi-IN-MadhurNeural · -12%)",
+        detail: "Cùng đoạn Pāli chữ Devanagari bằng giọng nam Hindi trầm rõ.",
+      },
+      "edge_pali_en_ava_multilingual.mp3": {
+        order: 0.5,
+        label: "Edge TTS Pāli 3 — Đa ngôn ngữ Anh-Việt (en-US-AvaMultilingualNeural · -10%)",
+        detail: "Đối chiếu giọng đa ngôn ngữ đọc Pāli trong câu tiếng Anh + câu tiếng Việt (dùng phiên âm CSV) — minh họa hạn chế không có SSML IPA của Edge TTS.",
+      },
       "wavenet_5001_vi_wavenet_A_088_p-25.mp3": {
         order: 1,
         label: "Mẫu 1A (Nữ trầm · WaveNet-A · tốc độ 0.88 · hạ trầm -2.5) — Bài 5.001",
@@ -740,10 +775,10 @@ async function createServer() {
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.send(
-        `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Nghe thử WaveNet 0.88 hạ trầm &amp; giọng nữ — Bài 5.001</title></head>` +
+        `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Nghe thử phát âm Pāli (Microsoft Edge TTS) &amp; WaveNet</title></head>` +
           `<body style="font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:32px auto;padding:0 20px;background:#f8f6f1;color:#2c2823;line-height:1.5;">` +
-          `<h1 style="font-size:22px;margin-bottom:6px;color:#142822;">Nghe thử Google WaveNet (0.88 · hạ trầm &amp; giọng nữ) — Bài 5.001</h1>` +
-          `<p style="color:#5c564e;margin-top:0;">6 mẫu mới nhất ở tốc độ <strong>0.88</strong> trên bài <strong>5.001</strong>: giọng nữ tiếng Việt <strong>1A (WaveNet-A hạ trầm -2.5)</strong>, <strong>1B (WaveNet-C hạ trầm -2.5)</strong>, <strong>1C (WaveNet-A nguyên cao độ)</strong>, giọng nam <strong>1D (WaveNet-D hạ trầm sâu -3.0)</strong>, cùng 2 giọng tiếng Anh hạ trầm <strong>2A (Nữ WaveNet-F)</strong> và <strong>2B (Nam WaveNet-J)</strong>.</p>` +
+          `<h1 style="font-size:22px;margin-bottom:6px;color:#142822;">Nghe thử phát âm Pāli — Microsoft Edge TTS (mới) &amp; Google WaveNet</h1>` +
+          `<p style="color:#5c564e;margin-top:0;">2 mẫu mới nhất ở ngay đầu trang: <strong>0A/0B — Telugu (nữ &amp; nam, không nuốt âm -a cuối)</strong>. Phía dưới là các mẫu Sinhala, Hindi, Ava Multilingual và Google WaveNet để đối chiếu.</p>` +
           (itemsHtml || `<p>Chưa có file mẫu nào trong training/tts_samples/.</p>`) +
           `<p style="margin-top:24px;font-size:13px;"><a href="/" style="color:#1e5b4c;">← Quay lại trang chính</a></p>` +
           `<script>(function(){` +
