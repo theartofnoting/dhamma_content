@@ -6,6 +6,7 @@ import {
   useRef,
 } from "react";
 import { DISCOURSES_COPY } from "../data/discoursesCopy";
+import type { LineageProfile } from "../types/archive";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import {
   type DiscourseRecord,
@@ -18,6 +19,7 @@ import {
   matchesAvailabilityFilter,
   matchesDiscourseBaseFilters,
   sortDiscourses,
+  resolveCollectionSort,
   type AvailabilityFilter,
   type DiscourseSortOption,
 } from "../utils/archiveFilters";
@@ -46,6 +48,7 @@ interface ArchiveViewProps {
   dict: UiDictionary;
   locale: SiteLocale;
   allDiscourses: DiscourseRecord[];
+  lineages: LineageProfile[];
   transcriptCache: Record<string, LoadedTranscripts>;
   activeAudioId: string | null;
   isAudioPlaying: boolean;
@@ -101,6 +104,7 @@ export function ArchiveView({
   dict,
   locale,
   allDiscourses,
+  lineages,
   transcriptCache,
   activeAudioId,
   isAudioPlaying,
@@ -200,13 +204,16 @@ export function ArchiveView({
           selectedTopic,
         })
     );
+    const effectiveSort = resolveCollectionSort(sortBy, lineages, allDiscourses, {
+      selectedLineage, selectedSayadaw, selectedTopic, query: deferredQuery,
+    });
     const sorted = sortDiscourses(
       matching,
-      sortBy,
+      effectiveSort,
       (d) => getDiscourseDisplayTitle(d, transcriptCache[d.id], locale).primary,
       locale
     );
-    if (sortBy !== "recommended") return sorted;
+    if (effectiveSort !== "recommended") return sorted;
     return rankByMatch(
       topic ? sortForTopic(sorted, topic.id, chosenLang ?? localeLang) : sorted,
       deferredQuery,
@@ -217,6 +224,7 @@ export function ArchiveView({
     availabilityFilter,
     chosenLang,
     deferredQuery,
+    lineages,
     locale,
     localeLang,
     selectedLineage,

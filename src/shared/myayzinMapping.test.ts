@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { resolveCollectionSort, sortDiscourses, parseDateRawTimestamp } from "../utils/archiveFilters";
+import type { LineageProfile } from "../types/archive";
 import { buildLoadedTranscripts, parseTranscript } from "../data/lectures.ts";
 import {
   buildCatalogFromEntries,
@@ -21,6 +23,7 @@ const archive = JSON.parse(
   fs.readFileSync(path.join(root, "public/content/archive.json"), "utf8")
 ) as {
   discourseMeta: Record<string, DiscourseMetaLike>;
+  lineages: LineageProfile[];
 };
 
 test("Myay Zin original recording URLs, concise titles, and local drafts map 1-to-1", () => {
@@ -104,6 +107,23 @@ test("Myay Zin original recording URLs, concise titles, and local drafts map 1-t
     Object.fromEntries(meta)
   );
   assert.equal(results.length, meta.length);
+  const lineageName = results[0].lineage;
+  const recommended = resolveCollectionSort("recommended", archive.lineages, results, {
+    selectedLineage: lineageName, selectedSayadaw: "all", selectedTopic: "all", query: "",
+  });
+  assert.equal(recommended, "date-asc");
+  const chronological = sortDiscourses(results, recommended);
+  const dates = chronological.map(d => parseDateRawTimestamp(d.dateRaw));
+  assert.ok(dates.every(d => d !== null));
+  assert.deepEqual(dates, [...dates].sort((a,b) => a! - b!));
+  for (const locale of ["vi", "en"] as const) {
+    const titles = results.map(r => r.customTitle?.[locale]);
+    assert.ok(titles.every(t => t && !/^Myay Zin \(/.test(t)));
+    assert.equal(new Set(titles).size, results.length);
+  }
+  const sameDayParts = chronological.filter(d => d.dateRaw === "17.8.2026").map(d => d.number);
+  assert.deepEqual(sameDayParts, [...sameDayParts].sort((a,b) => a.localeCompare(b, undefined, {numeric:true})));
+
   assert.equal(new Set(results.map((d) => d.urlSlug)).size, meta.length);
   for (const d of discovered) {
     const found = results.find((r) => r.id === d.id);

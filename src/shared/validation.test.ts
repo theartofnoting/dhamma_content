@@ -296,3 +296,18 @@ describe("security validation helpers", () => {
 });
 
 
+
+
+it("retains a valid lineage sort preference and drops unsupported values", () => {
+  const result = validateAndSanitizeArchivePayload({
+    version: 2,
+    lineages: [
+      {id:"dated", name:"Dated", description:{}, defaultDiscourseSort:"date-asc"},
+      {id:"bad", name:"Other", description:{}, defaultDiscourseSort:"invalid"}
+    ],
+    sayadaws:[], discourseMeta:{}, tips:[], events:[], formTabs:[]
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.archive?.lineages[0].defaultDiscourseSort, "date-asc");
+  assert.equal(result.archive?.lineages[1].defaultDiscourseSort, undefined);
+});

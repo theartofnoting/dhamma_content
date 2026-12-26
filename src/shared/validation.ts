@@ -236,6 +236,7 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       name,
       description: sanitizeLocalizedText(rec.description, 2000),
       ...(coverImage ? { coverImage } : {}),
+      ...(rec.defaultDiscourseSort === "date-asc" ? { defaultDiscourseSort: "date-asc" as const } : {}),
     });
   }
 

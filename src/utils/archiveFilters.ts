@@ -1,3 +1,4 @@
+import type { LineageProfile } from "../types/archive";
 import { isDiscoursePublic } from "../shared/catalog";
 import type {
   DiscourseRecord,
@@ -149,6 +150,24 @@ export type DiscourseSortOption =
   | "date-desc"
   | "date-asc"
   | "title-asc";
+
+/** Collection-configured default applies only to an unsearched lineage or a teacher in one lineage.
+ * Explicit sort choices and topic/search relevance remain authoritative. */
+export function resolveCollectionSort(
+  requested: DiscourseSortOption,
+  lineages: Pick<LineageProfile, "name" | "defaultDiscourseSort">[],
+  discourses: Pick<DiscourseRecord, "lineage" | "sayadaw">[],
+  filters: { selectedLineage: string; selectedSayadaw: string; selectedTopic: string; query: string }
+): DiscourseSortOption {
+  if (requested !== "recommended" || filters.query.trim() || filters.selectedTopic !== "all") return requested;
+  const names = filters.selectedLineage !== "all"
+    ? [filters.selectedLineage]
+    : filters.selectedSayadaw !== "all"
+      ? [...new Set(discourses.filter(d => d.sayadaw === filters.selectedSayadaw).map(d => d.lineage))]
+      : [];
+  if (names.length !== 1) return requested;
+  return lineages.find(lineage => lineage.name === names[0])?.defaultDiscourseSort ?? requested;
+}
 
 /**
  * Parses a DD.MM.YYYY dateRaw string into a UTC epoch timestamp for reliable chronological sorting.

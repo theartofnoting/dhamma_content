@@ -107,6 +107,7 @@ export function AdminLineageTab({
     try {
       const existing = archive.lineages.find((l) => l.id === editingLineageId);
       const nextItem: LineageProfile = {
+        ...existing,
         id: existing ? existing.id : createId("lineage"),
         name: cleanName,
         description: {

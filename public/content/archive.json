@@ -33,6 +33,7 @@
     },
     {
       "id": "lineage-mxfrzof2-rmk61p",
+      "defaultDiscourseSort": "date-asc",
       "name": "Myay Zin Tradition",
       "description": {}
     },
@@ -1929,8 +1930,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Myay Zin (Others) — 13/08/2026",
-        "en": "Myay Zin (Others) — 13/08/2026",
+        "vi": "Rải tâm từ và tích lũy công phu thiền tập",
+        "en": "Radiating Loving-Kindness and Developing a Foundation of Meditation Practice",
         "my": "မြေဇင်း (အခြား) — 13/08/2026"
       },
       "keywords": [
@@ -1959,8 +1960,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Myay Zin (Others) — 25/08/2026",
-        "en": "Myay Zin (Others) — 25/08/2026",
+        "vi": "Quán danh sắc bằng Vipassanā để đoạn trừ chấp thủ",
+        "en": "Contemplating Mind and Matter through Vipassanā to Overcome Clinging",
         "my": "မြေဇင်း (အခြား) — 25/08/2026"
       },
       "keywords": [
@@ -1993,8 +1994,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Myay Zin (Others) — 29/09/2026",
-        "en": "Myay Zin (Others) — 29/09/2026",
+        "vi": "Tự mình bước đi trên đạo lộ và thấu rõ duyên khởi",
+        "en": "Walking the Path Oneself and Understanding Dependent Origination",
         "my": "မြေဇင်း (အခြား) — 29/09/2026"
       },
       "keywords": [
@@ -2028,8 +2029,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 02/08/2026",
-        "en": "Sayadaw U Kelasa — 02/08/2026",
+        "vi": "Công đức đảnh lễ năm vóc và niệm Namo Tassa",
+        "en": "The Merit of Five-Point Prostration and Reciting Namo Tassa",
         "my": "ဆရာတော် ဦးကေလာသ — 02/08/2026"
       },
       "keywords": [
@@ -2063,8 +2064,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 11/08/2026",
-        "en": "Sayadaw U Kelasa — 11/08/2026",
+        "vi": "Thoát khỏi dục lạc và vô minh qua tích chó rừng trong bụng voi",
+        "en": "Escaping Sensual Craving and Ignorance: The Jackal in the Elephant’s Belly",
         "my": "ဆရာတော် ဦးကေလာသ — 11/08/2026"
       },
       "keywords": [
@@ -2099,8 +2100,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 17/08/2026 (01)",
-        "en": "Sayadaw U Kelasa — 17/08/2026 (01)",
+        "vi": "Chiêm bái bốn thánh tích bằng tâm từ và ấn tướng",
+        "en": "Contemplating the Four Sacred Sites with Loving-Kindness and Nimitta",
         "my": "ဆရာတော် ဦးကေလာသ — 17/08/2026 (01)"
       },
       "keywords": [
@@ -2133,8 +2134,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 17/08/2026 (03)",
-        "en": "Sayadaw U Kelasa — 17/08/2026 (03)",
+        "vi": "Chiêm bái bảo tháp Cūḷāmaṇi và quán nghiệp của chính mình",
+        "en": "Contemplating Cūḷāmaṇi Pagoda and Reflecting on One’s Own Kamma",
         "my": "ဆရာတော် ဦးကေလာသ — 17/08/2026 (03)"
       },
       "keywords": [
@@ -2169,8 +2170,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 18/08/2026",
-        "en": "Sayadaw U Kelasa — 18/08/2026",
+        "vi": "Phước bố thí và phẩm hạnh của người thọ thí",
+        "en": "The Merit of Generosity and the Virtue of Its Recipients",
         "my": "ဆရာတော် ဦးကေလာသ — 18/08/2026"
       },
       "keywords": [
@@ -2204,8 +2205,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 21/08/2026",
-        "en": "Sayadaw U Kelasa — 21/08/2026",
+        "vi": "Dùng năm lực chiến thắng phiền não",
+        "en": "Overcoming Defilements with the Five Spiritual Powers",
         "my": "ဆရာတော် ဦးကေလာသ — 21/08/2026"
       },
       "keywords": [
@@ -2239,8 +2240,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 27/08/2026",
-        "en": "Sayadaw U Kelasa — 27/08/2026",
+        "vi": "Nhẫn nại quán cảm giác đau và phân biệt danh sắc",
+        "en": "Patiently Observing Pain and Discerning Mind and Matter",
         "my": "ဆရာတော် ဦးကေလာသ — 27/08/2026"
       },
       "keywords": [
@@ -2275,8 +2276,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 28/08/2026",
-        "en": "Sayadaw U Kelasa — 28/08/2026",
+        "vi": "Năm nhân quá khứ và tuệ phân biệt nhân duyên",
+        "en": "The Five Past Causes and Insight into Conditionality",
         "my": "ဆရာတော် ဦးကေလာသ — 28/08/2026"
       },
       "keywords": [
@@ -2310,8 +2311,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 29/08/2026",
-        "en": "Sayadaw U Kelasa — 29/08/2026",
+        "vi": "Năm nhân tái sinh, ân đức cha mẹ và tam học",
+        "en": "Five Causes of Rebirth, Gratitude to Parents, and the Threefold Training",
         "my": "ဆရာတော် ဦးကေလာသ — 29/08/2026"
       },
       "keywords": [
@@ -2346,8 +2347,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 02/09/2026",
-        "en": "Sayadaw U Kelasa — 02/09/2026",
+        "vi": "Bốn cách quán sự sinh diệt của danh sắc",
+        "en": "Four Ways of Contemplating the Arising and Passing of Mind and Matter",
         "my": "ဆရာတော် ဦးကေလာသ — 02/09/2026"
       },
       "keywords": [
@@ -2380,8 +2381,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 03/09/2026",
-        "en": "Sayadaw U Kelasa — 03/09/2026",
+        "vi": "Định tướng và sự phối hợp thiền định với minh sát",
+        "en": "Nimitta and the Integration of Samatha with Vipassanā",
         "my": "ဆရာတော် ဦးကေလာသ — 03/09/2026"
       },
       "keywords": [
@@ -2416,8 +2417,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 13/09/2026",
-        "en": "Sayadaw U Kelasa — 13/09/2026",
+        "vi": "Rải tâm từ trong đời sống và chuyển hóa sân hận",
+        "en": "Cultivating Loving-Kindness in Daily Life and Transforming Anger",
         "my": "ဆရာတော် ဦးကေလာသ — 13/09/2026"
       },
       "keywords": [
@@ -2451,8 +2452,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 18/09/2026",
-        "en": "Sayadaw U Kelasa — 18/09/2026",
+        "vi": "Từ định đến tuệ và ví dụ cỗ xe về vô ngã",
+        "en": "From Concentration to Insight: The Chariot Simile of Non-Self",
         "my": "ဆရာတော် ဦးကေလာသ — 18/09/2026"
       },
       "keywords": [
@@ -2487,8 +2488,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Kelasa — 19/09/2026",
-        "en": "Sayadaw U Kelasa — 19/09/2026",
+        "vi": "Sáu pháp đem lại an lạc ngay trong hiện tại",
+        "en": "Six Qualities for Happiness Here and Now",
         "my": "ဆရာတော် ဦးကေလာသ — 19/09/2026"
       },
       "keywords": [
@@ -2522,8 +2523,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Pannadipa — 08/08/2026",
-        "en": "Sayadaw U Pannadipa — 08/08/2026",
+        "vi": "Giữ thân tâm tĩnh lặng và niệm ân đức Phật",
+        "en": "Maintaining Bodily and Mental Stillness and Recollecting the Buddha",
         "my": "ဆရာတော် ဦးပညာဒီပ — 08/08/2026"
       },
       "keywords": [
@@ -2558,8 +2559,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Pannadipa — 09/08/2026",
-        "en": "Sayadaw U Pannadipa — 09/08/2026",
+        "vi": "Nương tựa Tam Bảo, vượt sợ hãi và tu tập tâm từ",
+        "en": "Taking Refuge in the Triple Gem, Overcoming Fear, and Cultivating Loving-Kindness",
         "my": "ဆရာတော် ဦးပညာဒီပ — 09/08/2026"
       },
       "keywords": [
@@ -2593,8 +2594,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Pannadipa — 10/08/2026",
-        "en": "Sayadaw U Pannadipa — 10/08/2026",
+        "vi": "Niệm hơi thở và cách đếm từ một đến tám",
+        "en": "Mindfulness of Breathing and Counting from One to Eight",
         "my": "ဆရာတော် ဦးပညာဒီပ — 10/08/2026"
       },
       "keywords": [
@@ -2629,8 +2630,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Pannadipa — 20/08/2026",
-        "en": "Sayadaw U Pannadipa — 20/08/2026",
+        "vi": "Đời người như khách trọ và ba tấm gương quán chiếu",
+        "en": "Life as a Passing Guest and the Three Mirrors of Reflection",
         "my": "ဆရာတော် ဦးပညာဒီပ — 20/08/2026"
       },
       "keywords": [
@@ -2665,8 +2666,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Pannadipa — 22/08/2026",
-        "en": "Sayadaw U Pannadipa — 22/08/2026",
+        "vi": "Quán thân bằng ấn tướng ánh sáng",
+        "en": "Contemplating the Body with the Light Nimitta",
         "my": "ဆရာတော် ဦးပညာဒီပ — 22/08/2026"
       },
       "keywords": [
@@ -2700,8 +2701,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Pannadipa — 25/08/2026",
-        "en": "Sayadaw U Pannadipa — 25/08/2026",
+        "vi": "Quán sự biến đổi của sắc pháp bằng chánh niệm và trí tuệ",
+        "en": "Observing the Changing Nature of Matter with Mindfulness and Wisdom",
         "my": "ဆရာတော် ဦးပညာဒီပ — 25/08/2026"
       },
       "keywords": [
@@ -2735,8 +2736,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Pannadipa — 20/09/2026",
-        "en": "Sayadaw U Pannadipa — 20/09/2026",
+        "vi": "Quán năm vị thiên sứ để sống không phóng dật",
+        "en": "Contemplating the Five Divine Messengers to Live Heedfully",
         "my": "ဆရာတော် ဦးပညာဒီပ — 20/09/2026"
       },
       "keywords": [
@@ -2771,8 +2772,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Pannadipa — 21/09/2026",
-        "en": "Sayadaw U Pannadipa — 21/09/2026",
+        "vi": "Quy y và cúng dường Tam Bảo",
+        "en": "Taking Refuge in and Honoring the Triple Gem",
         "my": "ဆရာတော် ဦးပညာဒီပ — 21/09/2026"
       },
       "keywords": [
@@ -2805,8 +2806,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Pannadipa — 23/09/2026",
-        "en": "Sayadaw U Pannadipa — 23/09/2026",
+        "vi": "Tụng niệm đúng và các pháp chuẩn bị hành thiền",
+        "en": "Accurate Recitation and Preparatory Practices for Meditation",
         "my": "ဆရာတော် ဦးပညာဒီပ — 23/09/2026"
       },
       "keywords": [
@@ -2840,8 +2841,8 @@
         "viet"
       ],
       "title": {
-        "vi": "Sayadaw U Pannadipa — 23/12/2026",
-        "en": "Sayadaw U Pannadipa — 23/12/2026",
+        "vi": "Năm pháp lành và bài tập an tịnh hơi thở",
+        "en": "Five Wholesome Practices and the Calming Breath Exercise",
         "my": "ဆရာတော် ဦးပညာဒီပ — 23/12/2026"
       },
       "keywords": [

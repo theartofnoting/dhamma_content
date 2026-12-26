@@ -8,6 +8,7 @@ import {
   matchesDiscourseBaseFilters,
   parseDateRawTimestamp,
   sortDiscourses,
+  resolveCollectionSort,
 } from "./archiveFilters";
 
 function makeDiscourse(overrides: Partial<DiscourseRecord> = {}): DiscourseRecord {
@@ -233,4 +234,27 @@ test("search ignores missing diacritics in titles and transcripts", () => {
   assert.equal(search("chanh niem"), true);
   assert.equal(search("chánh niệm"), true);
   assert.equal(search("chành niêm"), false);
+});
+
+test("configured collection default sorts chronologically without overriding search, topics, or explicit sorts", () => {
+  const lineages = [{ name: "Dated collection", defaultDiscourseSort: "date-asc" as const }, { name: "Other" }];
+  const records = [
+    makeDiscourse({ id: "late", lineage: "Dated collection", sayadaw: "Teacher A", dateRaw: "23.12.2026", number: "20261223-a" }),
+    makeDiscourse({ id: "early-03", lineage: "Dated collection", sayadaw: "Teacher B", dateRaw: "17.8.2026", number: "20260817-b-03" }),
+    makeDiscourse({ id: "early-01", lineage: "Dated collection", sayadaw: "Teacher B", dateRaw: "17.8.2026", number: "20260817-b-01" }),
+    makeDiscourse({ id: "old", lineage: "Dated collection", sayadaw: "Teacher A", dateRaw: "2.8.2026", number: "20260802-a" }),
+  ];
+  const filters = { selectedLineage: "Dated collection", selectedSayadaw: "all", selectedTopic: "all", query: "" };
+  const resolve = (sort: Parameters<typeof resolveCollectionSort>[0], patch = {}) =>
+    resolveCollectionSort(sort, lineages, records, { ...filters, ...patch });
+  assert.equal(resolve("recommended"), "date-asc");
+  assert.deepEqual(sortDiscourses(records, resolve("recommended")).map(d => d.id), ["old", "early-01", "early-03", "late"]);
+  assert.equal(resolve("date-desc"), "date-desc");
+  assert.equal(resolve("title-asc"), "title-asc");
+  assert.equal(resolve("recommended", { query: "metta" }), "recommended");
+  assert.equal(resolve("recommended", { selectedTopic: "sila" }), "recommended");
+  assert.equal(resolve("recommended", { selectedLineage: "all", selectedSayadaw: "Teacher A" }), "date-asc");
+  assert.equal(resolve("recommended", { selectedLineage: "all" }), "recommended");
+  assert.equal(resolve("recommended", { selectedLineage: "Other" }), "recommended");
+  assert.equal(resolveCollectionSort("recommended", lineages, [...records, {...records[0], lineage:"Other"}], {...filters, selectedLineage:"all", selectedSayadaw:"Teacher A"}), "recommended");
 });

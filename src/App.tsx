@@ -1690,6 +1690,7 @@ export default function App() {
             dict={dict}
             locale={locale}
             allDiscourses={allDiscourses}
+            lineages={archive.lineages}
             transcriptCache={transcriptCache}
             activeAudioId={activeTrack?.id ?? null}
             isAudioPlaying={isAudioPlaying}

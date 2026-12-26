@@ -16,6 +16,8 @@ export interface LineageProfile {
   name: string;
   description: LocalizedText;
   coverImage?: string;
+  /** Recommended list order for a lineage when no search/topic is active. */
+  defaultDiscourseSort?: "date-asc";
 }
 
 export interface SayadawProfile {
