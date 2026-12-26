@@ -14,6 +14,8 @@ interface BookTalkReaderProps {
   locale: SiteLocale;
   book: ResolvedBook;
   record: DiscourseRecord;
+  preferredReadingLanguage?: LanguageKey;
+  onChooseReadingLanguage: (lang: LanguageKey) => void;
   activeAudioId: string | null;
   isAudioPlaying: boolean;
   onLoadText: (ref: TextAssetRef) => Promise<string>;
@@ -22,7 +24,16 @@ interface BookTalkReaderProps {
   onPressPlay: (record: DiscourseRecord, lang: LanguageKey) => void;
 }
 
-const HTML_LANG: Record<LanguageKey, string> = { viet: "vi", eng: "en", burm: "my" };
+const HTML_LANG: Record<LanguageKey, SiteLocale> = { viet: "vi", eng: "en", burm: "my" };
+
+/** Fall back for this section only; never overwrite the book's preferred reading language. */
+export function resolveBookReadingLanguage(
+  available: LanguageKey[], preferred: LanguageKey | undefined, locale: SiteLocale,
+): LanguageKey | undefined {
+  const localeLang = localeToLangKey(locale);
+  return preferred && available.includes(preferred) ? preferred :
+    available.includes(localeLang) ? localeLang : available[0];
+}
 
 /** One track of a file book. The text is shown exactly as in the source file. */
 export function BookTalkReader({
@@ -30,6 +41,8 @@ export function BookTalkReader({
   locale,
   book,
   record,
+  preferredReadingLanguage,
+  onChooseReadingLanguage,
   activeAudioId,
   isAudioPlaying,
   onLoadText,
@@ -43,9 +56,9 @@ export function BookTalkReader({
     burm: dict.langBurm,
   };
   const languages = LANG_ORDER.filter((l) => record.textFiles[l]);
-  const [chosenLang, setChosenLang] = useState(() => localeToLangKey(locale));
-  const lang = languages.includes(chosenLang) ? chosenLang : languages[0];
-  const ref = record.textFiles[lang];
+  const lang = resolveBookReadingLanguage(languages, preferredReadingLanguage, locale);
+  // Scanner guarantees text for each track; keep an incomplete/invalid record safe.
+  const ref = lang ? record.textFiles[lang] : undefined;
 
   const [loaded, setLoaded] = useState<{ url: string; text: string } | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
@@ -61,13 +74,16 @@ export function BookTalkReader({
     };
   }, [onLoadText, ref, retryNonce]);
 
-  const content = loaded?.text ? splitBookText(loaded.text) : null;
+  // Never display a previous language's text under the newly chosen HTML lang
+  // while its fetch is pending.
+  const currentLoad = loaded?.url === ref?.url ? loaded : null;
+  const content = currentLoad?.text ? splitBookText(currentLoad.text) : null;
   const title =
-    content?.title || getDiscourseDisplayTitle(record, undefined, locale).primary;
+    content?.title || getDiscourseDisplayTitle(record, undefined, lang ? HTML_LANG[lang] : locale).primary;
   const chapter = book.chapters.find((c) => c.records.some((r) => r.id === record.id));
   const records = book.chapters.flatMap((c) => c.records);
   const index = records.findIndex((r) => r.id === record.id);
-  const hasAudio = Boolean(record.audioFiles[lang]);
+  const hasAudio = Boolean(lang && record.audioFiles[lang]);
   const isPlayingHere = activeAudioId === `${record.id}:${lang}` && isAudioPlaying;
   const PlayIcon = isPlayingHere ? Pause : Play;
 
@@ -102,7 +118,7 @@ export function BookTalkReader({
         </p>
       )}
       <h1
-        lang={content ? HTML_LANG[lang] : undefined}
+        lang={lang ? HTML_LANG[lang] : undefined}
         className="mt-1.5 font-serif text-3xl font-medium leading-tight text-[var(--text-primary)] sm:text-4xl"
       >
         {title}
@@ -112,7 +128,7 @@ export function BookTalkReader({
         <button
           type="button"
           disabled={!hasAudio}
-          onClick={() => onPressPlay(record, lang)}
+          onClick={() => { if (lang && hasAudio) onPressPlay(record, lang); }}
           className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <PlayIcon className="h-4 w-4" aria-hidden="true" />
@@ -129,7 +145,7 @@ export function BookTalkReader({
                 key={item}
                 type="button"
                 aria-pressed={item === lang}
-                onClick={() => setChosenLang(item)}
+                onClick={() => onChooseReadingLanguage(item)}
                 className={`min-h-[40px] rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors ${
                   item === lang
                     ? "bg-[var(--bg-canvas)] text-[var(--accent)] shadow-xs"
@@ -148,12 +164,12 @@ export function BookTalkReader({
 
       {content ? (
         <div
-          lang={HTML_LANG[lang]}
+          lang={lang ? HTML_LANG[lang] : undefined}
           className="mt-8 max-w-[70ch] whitespace-pre-wrap break-words text-[17px] leading-[1.8] text-[var(--text-primary)]"
         >
           {content.body}
         </div>
-      ) : loaded ? (
+      ) : currentLoad || !ref ? (
         <div role="alert" className="mt-8 text-sm text-[var(--text-secondary)]">
           <p>{copy.textFailed}</p>
           <button

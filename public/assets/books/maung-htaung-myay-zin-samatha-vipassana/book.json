@@ -1,0 +1,66 @@
+{
+  "title": {
+    "vi": "Maung Htaung Myay Zin – Thiền Chỉ và Thiền Quán",
+    "en": "Maung Htaung Myay Zin – Samatha and Vipassanā",
+    "my": "မောင်းထောင်မြေဇင်း သမထ ဝိပဿနာ"
+  },
+  "author": "Sayadaw U Paññādīpa (အရှင်ပညာဒီပ)",
+  "originalTitle": "မောင်းထောင်မြေဇင်း သမထ ဝိပဿနာ",
+  "source": "Maung Htaung Myay Zin Samatha–Vipassanā, ấn bản thứ hai, tháng 8/2025 (Second edition, August 2025).",
+  "translator": "Bản Anh và Việt do nhóm The Art of Noting thực hiện với sự hỗ trợ AI, đối chiếu bản Miến. English and Vietnamese translations prepared with AI-assisted review.",
+  "rights": {
+    "vi": "Ấn tống Pháp miễn phí. Bản Anh, Việt được thực hiện với sự cho phép của Sayadaw; không thu phí.",
+    "en": "Free Dhamma distribution. English and Vietnamese translations prepared with Sayadaw’s permission; no charge.",
+    "my": "ဓမ္မဒါနအဖြစ် အခမဲ့ဖတ်ရှုနိုင်ပါသည်။"
+  },
+  "description": {
+    "vi": "Đang phát hành lần lượt: 6/37 phần theo thứ tự bản in. Bản Miến trích từ sách, đối chiếu hình ảnh; tên riêng chưa xác định cách chuyển tự được giữ theo chữ Miến.",
+    "en": "Serial publication: 6 of 37 sections from the source edition. Burmese text checked against page images; uncertain romanizations retain the Burmese spelling.",
+    "my": "စာအုပ်မှ အခန်း ၃၇ ခန်းအနက် ၆ ခန်းကို ထုတ်ဝေထားပါသည်။"
+  },
+  "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
+  "chapters": {
+    "foreword": {
+      "title": {
+        "vi": "Lời nói đầu",
+        "en": "Foreword",
+        "my": "ရှေးဦးစကား"
+      }
+    },
+    "preliminaries": {
+      "title": {
+        "vi": "Các Pháp Chuẩn Bị (Parikamma)",
+        "en": "Preliminaries",
+        "my": "ပရိကံပြုဖွယ်"
+      }
+    },
+    "buddhanussati": {
+      "title": {
+        "vi": "Tu tập niệm ân đức Phật (Buddhānussati Bhāvanā)",
+        "en": "Cultivating Recollection of the Buddha (Buddhānussati Bhāvanā)",
+        "my": "ဗုဒ္ဓါနုဿတိဘာဝနာ"
+      }
+    },
+    "metta": {
+      "title": {
+        "vi": "Tu tập tâm từ (Mettā Bhāvanā)",
+        "en": "Cultivating Loving-Kindness (Mettā Bhāvanā)",
+        "my": "မေတ္တာ ဘာဝနာ"
+      }
+    },
+    "maranassati": {
+      "title": {
+        "vi": "Maraṇassati Bhāvanā (Thiền Quán Niệm Sự Chết)",
+        "en": "Maraṇassati Bhāvanā",
+        "my": "မရဏဿတိဘာဝနာ"
+      }
+    },
+    "anapana-first": {
+      "title": {
+        "vi": "Ānāpāna – Phương pháp thứ nhất (Chánh niệm vững bền)",
+        "en": "Ānāpāna: The First Method (Steadfast Mindfulness)",
+        "my": "အာနာပါန ပထမနည်း (သတိမြဲရာပထမာ)"
+      }
+    }
+  }
+}

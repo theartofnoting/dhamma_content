@@ -49,6 +49,10 @@ interface BooksSectionProps {
 export function BooksSection(props: BooksSectionProps) {
   const { books, activeBookPath, locale, sayadaws, onOpenBook } = props;
   const copy = BOOKS_COPY[locale];
+  // Reading language belongs to the book, not the keyed section reader.
+  // Keep audio/continuous-listening choices entirely separate.
+  const [readingLanguageByBook, setReadingLanguageByBook] =
+    useState<ReadonlyMap<string, LanguageKey>>(() => new Map());
   const book = books.find((b) => b.id === activeBookPath?.split("/")[0]);
   const record =
     activeBookPath && activeBookPath !== book?.id
@@ -75,6 +79,9 @@ export function BooksSection(props: BooksSectionProps) {
             locale={locale}
             book={book}
             record={record}
+            preferredReadingLanguage={readingLanguageByBook.get(book.id)}
+            onChooseReadingLanguage={(lang)=>setReadingLanguageByBook(previous =>
+              new Map(previous).set(book.id, lang))}
             activeAudioId={props.activeAudioId}
             isAudioPlaying={props.isAudioPlaying}
             onLoadText={props.onLoadText}
