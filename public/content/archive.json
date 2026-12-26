@@ -129,6 +129,41 @@
     }
   ],
   "discourseMeta": {
+      "Mogok::Sayadaw Parami::20261116-sayadaw-parami-01": {
+        "number": "20261116-sayadaw-parami-01",
+        "slugTitle": "Loại trừ thân kiến và khép lại bốn cửa đọa xứ",
+        "dateRaw": "16.11.2026",
+        "lineageId": "mogok-tradition",
+        "sayadawId": "ven-parami",
+        "lineage": "Mogok Tradition",
+        "sayadaw": "Ven. Parami",
+        "title": {
+          "vi": "Loại trừ thân kiến và khép lại bốn cửa đọa xứ",
+          "en": "Removing Identity View and Closing the Four Doors to Woeful States"
+        },
+        "summary": {
+          "vi": "Nguy hại của thân kiến và sự dính mắc do tham ái, phân biệt tục đế và chân đế trong đời sống gia đình, thực hành quán ngũ uẩn để hướng đến giải thoát.",
+          "en": "The danger of identity view and attachment driven by craving, conventional and ultimate truth in family life, and contemplating the five aggregates toward liberation."
+        },
+        "transcriptLanguages": [
+          "viet"
+        ],
+        "transcriptAlignment": "independent",
+        "readingCoverage": "indexed-review",
+        "originalRecording": {
+          "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/16_11_26_Sayadaw_Parami_Sang.m4a",
+          "languages": [
+            "eng",
+            "viet"
+          ]
+        },
+        "topics": [
+          "vo-nga",
+          "luan-hoi",
+          "thoat-kho",
+          "doi-song"
+        ]
+      },
       "Mogok::Sayadaw Parami::20261114-sayadaw-parami-02": {
         "number": "20261114-sayadaw-parami-02",
         "slugTitle": "Bốn lớp Duyên Khởi và cắt đứt mối liên hệ thọ–ái",
