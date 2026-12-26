@@ -1418,6 +1418,8 @@ async function createServer() {
         itemIdentifier?: unknown;
         remoteFilename?: unknown;
         title?: unknown;
+        creator?: unknown;
+        description?: unknown;
         lang?: unknown;
         recordId?: unknown;
       };
@@ -1446,7 +1448,14 @@ async function createServer() {
             typeof body.title === "string" && body.title.trim()
               ? body.title.trim()
               : path.basename(resolvedFile, ".mp3").replace(/_/g, " "),
-          creator: "Aung Thu Kha Sayadaw (Vipassana Bhavana Archive)",
+          creator:
+            typeof body.creator === "string" && body.creator.trim()
+              ? body.creator.trim()
+              : "Aung Thu Kha Sayadaw (Vipassana Bhavana Archive)",
+          description:
+            typeof body.description === "string" && body.description.trim()
+              ? body.description.trim()
+              : undefined,
           language: lang === "eng" ? "eng" : lang === "viet" ? "vie" : lang === "burm" ? "mya" : undefined,
         });
 

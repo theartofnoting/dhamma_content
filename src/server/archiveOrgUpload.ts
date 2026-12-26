@@ -9,6 +9,7 @@ export const DEFAULT_ARCHIVE_ORG_ITEM = "vipassana-bhavana-discourses";
 export const DEFAULT_ARCHIVE_THRESHOLD_BYTES = 18 * 1024 * 1024; // 18 MB
 
 const VALID_IDENTIFIER_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{2,99}$/;
+const VALID_PATH_SEGMENT_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}$/;
 const VALID_REMOTE_FILENAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{1,180}\.(mp3|m4a|wav|ogg|opus)$/i;
 
 export interface ArchiveOrgCredentials {
@@ -67,10 +68,28 @@ export function validateArchiveOrgIdentifier(identifier: string): string {
 export function validateArchiveOrgRemoteFilename(filename: string): string {
   const clean = filename.trim();
   if (
-    !VALID_REMOTE_FILENAME_RE.test(clean) ||
+    !clean ||
+    clean.length > 240 ||
     clean.includes("..") ||
-    clean.includes("/") ||
-    clean.includes("\\")
+    clean.includes("\\") ||
+    clean.startsWith("/") ||
+    clean.endsWith("/")
+  ) {
+    throw new Error(
+      `Invalid Archive.org remote audio filename "${filename}".`
+    );
+  }
+  const segments = clean.split("/");
+  if (segments.length > 4) {
+    throw new Error(
+      `Invalid Archive.org remote audio filename "${filename}".`
+    );
+  }
+  const leaf = segments[segments.length - 1];
+  const dirs = segments.slice(0, -1);
+  if (
+    !VALID_REMOTE_FILENAME_RE.test(leaf) ||
+    dirs.some((seg) => !VALID_PATH_SEGMENT_RE.test(seg))
   ) {
     throw new Error(
       `Invalid Archive.org remote audio filename "${filename}".`
@@ -79,13 +98,20 @@ export function validateArchiveOrgRemoteFilename(filename: string): string {
   return clean;
 }
 
+function encodeArchiveOrgPath(remotePath: string): string {
+  return remotePath
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+}
+
 export function buildArchiveOrgPublicUrl(
   itemIdentifier: string,
   remoteFilename: string
 ): string {
   const safeId = validateArchiveOrgIdentifier(itemIdentifier);
   const safeFile = validateArchiveOrgRemoteFilename(remoteFilename);
-  return `${ARCHIVE_ORG_DOWNLOAD_BASE}/${encodeURIComponent(safeId)}/${encodeURIComponent(safeFile)}`;
+  return `${ARCHIVE_ORG_DOWNLOAD_BASE}/${encodeURIComponent(safeId)}/${encodeArchiveOrgPath(safeFile)}`;
 }
 
 export function shouldHostOnArchiveOrg(
@@ -96,7 +122,16 @@ export function shouldHostOnArchiveOrg(
 }
 
 function sanitizeHeaderValue(value: string): string {
-  return value.replace(/[\r\n]+/g, " ").trim().slice(0, 300);
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .replace(/[–—]/g, "-")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/[^\x20-\x7E]/g, "")
+    .trim()
+    .slice(0, 300);
 }
 
 function streamPutFile(
@@ -187,7 +222,7 @@ export async function uploadAudioToArchiveOrg(
   );
 
   const fileSize = fs.statSync(opts.localFilePath).size;
-  const uploadUrl = `${ARCHIVE_ORG_IAS3_HOST}/${encodeURIComponent(itemIdentifier)}/${encodeURIComponent(remoteFilename)}`;
+  const uploadUrl = `${ARCHIVE_ORG_IAS3_HOST}/${encodeURIComponent(itemIdentifier)}/${encodeArchiveOrgPath(remoteFilename)}`;
 
   const headers: Record<string, string> = {
     Authorization: `LOW ${creds.accessKey}:${creds.secretKey}`,

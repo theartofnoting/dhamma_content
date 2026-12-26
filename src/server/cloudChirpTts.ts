@@ -182,6 +182,65 @@ export const EXTRA_VIET_PALI_READINGS: Record<string, string> = {
   "sukhino": "su khi nô",
   "viharati": "vi ha ra ti",
   "vineyya": "vi nây ya",
+  // Kanni / Mye-zin book Pāli & Burmese terms
+  "cūḷāmaṇi": "chu la ma ni",
+  "paṭibhāga": "pa ti ba ga",
+  "ānāpānasati": "a na pa na sa ti",
+  "ānāpānassati": "a na pa na sát ti",
+  "nandavaṃsa": "năn đa văng sa",
+  "sappāya": "sắp pa ya",
+  "ādicca": "a đít cha",
+  "buddhānussati": "bút đa nút sa ti",
+  "dīpanī": "đi pa ni",
+  "guṇa": "gu na",
+  "sudhammā": "su đăm ma",
+  "bhogavatī": "bô ga va ti",
+  "mahācetiya": "ma ha chê ti ya",
+  "ṭhapanā": "tha pa na",
+  "gaṇanā": "ga na na",
+  "phusanā": "phu sa na",
+  "paṇḍukambala": "păn đu căm ba la",
+  "paṇḍukambalasilā": "păn đu căm ba la si la",
+  "ṭīkā": "ti ca",
+  "saṃvega": "săm vê ga",
+  "upaṭṭhāna": "u pát tha na",
+  "upatthāna": "u pát tha na",
+  "maṇḍala": "măn đa la",
+  "buddhavaṃsa": "bút đa văng sa",
+  "pāmojja": "pa mốt gia",
+  "assāsa": "át sa sa",
+  "passāsa": "pát sa sa",
+  "pabhāvana": "pa ba va na",
+  "pabhavana": "pa ba va na",
+  "dhammacakkhu": "đăm ma chắc khu",
+  "dassana": "đát sa na",
+  "kanni": "căn ni",
+  "vassa": "vát sa",
+  "shwedagon": "suê đa gôn",
+  "shila": "si la",
+  "tissa": "tít sa",
+  "uttamo": "út ta mô",
+  "sobhita": "sô bi ta",
+  "abhidhammattha": "a bi đăm mát tha",
+  "sammasana": "săm ma sa na",
+  "tapussa": "ta pút sa",
+  "bhallika": "băn li ca",
+  "metteyya": "mét tây ya",
+  "bodhisatta": "bô đi sát ta",
+  "nekkhamma": "néc khăm ma",
+  "kicca": "cít cha",
+  "sukhuma": "su khu ma",
+  "paccaya": "pát cha ya",
+  "vejayanta": "vê gia yăn ta",
+  "sabbe": "sắp bê",
+  "mye-zin": "myê zin",
+  "shwebo": "suê bô",
+  "monywa": "môn yua",
+  "tawya": "to ya",
+  "webu": "uê bu",
+  "ajahn": "a chan",
+  "yeiktha": "yết tha",
+  "khemantasari": "khê măn ta sa ri",
 };
 
 /**
@@ -801,15 +860,24 @@ export function sanitizeEllipsesForChirp(text: string): string {
   return out;
 }
 
+function stripDraftAndSpeakerTags(raw: string): string {
+  return raw
+    // Strip inline timestamps [MM:SS] or [HH:MM:SS]
+    .replace(/\[\d{1,2}:\d{2}(?::\d{2})?\]\s*/g, "")
+    // Strip Myay Zin paragraph & speaker tags: [P001], [Speaker 1], [Speaker 1 / Speaker 2 - mixed], [uncertain]
+    .replace(/\[P\d{3,}\]\s*/gi, "")
+    .replace(/\[(?:Speaker[^\]]*|uncertain)\]\s*/gi, "")
+    // Strip editorial bracket annotations like [Bản lược dịch], [Lược ...], [Abridged translation], [... left out...]
+    .replace(/\[(?:Bản lược dịch|Lược[^\]]*|Tụng kinh[^\]]*|Abridged translation|Chanting[^\]]*|[^\]]*left out[^\]]*)\]\s*/gi, "");
+}
+
 export function prepareVietnameseTextForChirp(
   rawText: string,
   lookupMap?: Map<string, string>
 ): string {
   const dict = lookupMap ?? loadVietPaliLookupMap();
-  let text = rawText.normalize("NFC");
+  let text = stripDraftAndSpeakerTags(rawText.normalize("NFC"));
 
-  // Strip inline timestamps [MM:SS] or [HH:MM:SS]
-  text = text.replace(/\[\d{1,2}:\d{2}(?::\d{2})?\]\s*/g, "");
   // Strip leading catalog numbering like "4.004. ", "1.007. ", or "Số 2.010. "
   text = text.replace(/^\s*(?:Số\s+)?\d+(?:\.\d+)?\.\s+/gim, "");
   // Strip stray markdown emphasis asterisks (*word*)
@@ -1039,10 +1107,8 @@ export function prepareVietnameseSsmlForNeural2(
   lookupMap?: Map<string, string>
 ): VietNeural2SsmlPreparation {
   const dict = lookupMap ?? loadVietPaliLookupMap();
-  let text = rawText.normalize("NFC");
+  let text = stripDraftAndSpeakerTags(rawText.normalize("NFC"));
 
-  // Strip inline timestamps [MM:SS] or [HH:MM:SS]
-  text = text.replace(/\[\d{1,2}:\d{2}(?::\d{2})?\]\s*/g, "");
   // Strip leading catalog numbering like "4.004. ", "1.007. ", or "Số 2.010. "
   text = text.replace(/^\s*(?:Số\s+)?\d+(?:\.\d+)?\.\s+/gim, "");
   // Strip stray markdown emphasis asterisks (*word*)
@@ -1075,6 +1141,26 @@ export function prepareVietnameseSsmlForNeural2(
     text = text.replace(re, dict.get(key)!);
   }
 
+  const paliDiacriticWordToVietPhonetic = (word: string): string => {
+    let s = stripPaliDiacriticsToAscii(word);
+    if (!s) return word;
+    s = s
+      .replace(/bh/g, "b")
+      .replace(/dh/g, "đ")
+      .replace(/jh/g, "gi")
+      .replace(/gh/g, "g")
+      .replace(/ph/g, "p")
+      .replace(/ch/g, "ch")
+      .replace(/cc/g, "t ch")
+      .replace(/jj/g, "t gi")
+      .replace(/c/g, "ch")
+      .replace(/j/g, "gi")
+      .replace(/d/g, "đ")
+      .replace(/k(?!h)/g, "c");
+    // Break long Pāli consonant-vowel chains gently into speakable Vietnamese chunks
+    return s.replace(/([aeiouy])(?=[bđgpcklmnstvy])/g, "$1 ").replace(/\s+/g, " ").trim();
+  };
+
   const mapSinglePaliWord = (word: string): string | null => {
     const lower = word.toLowerCase();
     const ascii = stripPaliDiacriticsToAscii(word);
@@ -1092,6 +1178,9 @@ export function prepareVietnameseSsmlForNeural2(
     }
 
     if (direct) return direct;
+    if (hasPaliDiacritic && ascii.length >= 3) {
+      return paliDiacriticWordToVietPhonetic(word);
+    }
     return null;
   };
 
@@ -1197,10 +1286,8 @@ export function prepareEnglishTextForChirp(rawText: string): {
   text: string;
   pronunciations: CustomPronunciationEntry[];
 } {
-  let text = rawText.normalize("NFC");
+  let text = stripDraftAndSpeakerTags(rawText.normalize("NFC"));
 
-  // Strip inline timestamps [MM:SS] or [HH:MM:SS]
-  text = text.replace(/\[\d{1,2}:\d{2}(?::\d{2})?\]\s*/g, "");
   // Strip leading catalog numbering like "1.007. " or "4.004. "
   text = text.replace(/^\s*\d+(?:\.\d+)?\.\s+/gm, "");
   // Strip stray markdown emphasis asterisks (*word*)

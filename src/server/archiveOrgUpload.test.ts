@@ -23,7 +23,13 @@ test("validateArchiveOrgIdentifier and filename reject path traversal and invali
     validateArchiveOrgRemoteFilename("4.004_Bhavanga_Citta_19.7.2025_eng.mp3"),
     "4.004_Bhavanga_Citta_19.7.2025_eng.mp3"
   );
+  assert.equal(
+    validateArchiveOrgRemoteFilename("00-loi-mo-dau/001-anh-sang-than-thong_viet.mp3"),
+    "00-loi-mo-dau/001-anh-sang-than-thong_viet.mp3"
+  );
   assert.throws(() => validateArchiveOrgRemoteFilename("../secret.mp3"));
+  assert.throws(() => validateArchiveOrgRemoteFilename("/leading/slash.mp3"));
+  assert.throws(() => validateArchiveOrgRemoteFilename("00-ch/../evil.mp3"));
   assert.throws(() => validateArchiveOrgRemoteFilename("notes.txt"));
 });
 
@@ -35,6 +41,15 @@ test("buildArchiveOrgPublicUrl builds canonical archive.org download link", () =
   assert.equal(
     url,
     "https://archive.org/download/vipassana-bhavana-discourses/4.004_Bhavanga_Citta_19.7.2025_eng.mp3"
+  );
+
+  const bookUrl = buildArchiveOrgPublicUrl(
+    "theartofnoting-divine-light-and-dhamma-light",
+    "00-loi-mo-dau/001-anh-sang-than-thong_viet.mp3"
+  );
+  assert.equal(
+    bookUrl,
+    "https://archive.org/download/theartofnoting-divine-light-and-dhamma-light/00-loi-mo-dau/001-anh-sang-than-thong_viet.mp3"
   );
 });
 
