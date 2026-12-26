@@ -8,6 +8,7 @@ interface BellDependencies {
   requestFrame: (cb: FrameRequestCallback) => number;
   cancelFrame: (id: number) => void;
   now: () => number;
+  isHidden: () => boolean;
 }
 
 const defaults: BellDependencies = {
@@ -17,6 +18,7 @@ const defaults: BellDependencies = {
   requestFrame: (cb) => window.requestAnimationFrame(cb),
   cancelFrame: (id) => window.cancelAnimationFrame(id),
   now: () => performance.now(),
+  isHidden: () => typeof document !== "undefined" && document.hidden,
 };
 
 const close = (a: number, b: number) => Math.abs(a-b) < 0.00001;
@@ -58,12 +60,12 @@ export function createOriginalRecordingBell(deps: BellDependencies = defaults) {
 
   return {
     prime(audio: Player, dockPlaying: boolean) {
-      if (!started && !dockPlaying && !audio.muted && audio.volume > 0) deps.prime();
+      if (!started && !deps.isHidden() && !dockPlaying && !audio.muted && audio.volume > 0) deps.prime();
     },
     play(audio: Player, dockPlaying: boolean) {
       if (started) return;
       started = true;
-      if (dockPlaying || audio.seeking || audio.currentTime > 0.2 || audio.muted || audio.volume <= 0) return;
+      if (deps.isHidden() || dockPlaying || audio.seeking || audio.currentTime > 0.2 || audio.muted || audio.volume <= 0) return;
       deps.prime();
       ownsBell = deps.play({muted:audio.muted, volume:audio.volume, owner});
       if (!ownsBell) return; // no Web Audio: the original continues at its user's volume
@@ -72,6 +74,7 @@ export function createOriginalRecordingBell(deps: BellDependencies = defaults) {
       setVolume(audio, targetVolume * 0.08);
     },
     playing(audio: Player) {
+      if (deps.isHidden()) { stop(); return; }
       if (!ownsBell || player !== audio || blending) return;
       deps.fade(MEDITATION_BELL_CONFIG.blendOutSeconds, owner);
       if (audio.muted) { stop(); return; }
@@ -89,6 +92,7 @@ export function createOriginalRecordingBell(deps: BellDependencies = defaults) {
       const duration = 780;
       function step(now: number) {
         if (!blending || player !== audio) return;
+        if (deps.isHidden()) { stop(); return; }
         if (audio.muted || lastVolume === null || !close(audio.volume,lastVolume)) {
           stop(false);
           return;
@@ -104,6 +108,11 @@ export function createOriginalRecordingBell(deps: BellDependencies = defaults) {
         }
       }
       frame = deps.requestFrame(step);
+    },
+    visibilityChanged() {
+      // rAF may be suspended in a background tab. Restore the user's owned
+      // volume immediately without interrupting media playback or rearming.
+      if (deps.isHidden()) stop();
     },
     seeking() {
       started = true; // seeking before first play is not a fresh beginning

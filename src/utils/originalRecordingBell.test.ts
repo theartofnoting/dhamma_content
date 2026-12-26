@@ -8,6 +8,7 @@ function fixture(available=true) {
   const frames=new Map<number,FrameRequestCallback>();
   let nonce=0;
   let now=0;
+  let hidden=false;
   const audio={currentTime:0,seeking:false,muted:false,volume:0.65};
   const deps={
     prime:()=>{log.push({kind:"prime"})},
@@ -19,9 +20,11 @@ function fixture(available=true) {
     requestFrame:(cb:FrameRequestCallback)=>{frames.set(++nonce,cb);return nonce},
     cancelFrame:(id:number)=>{frames.delete(id)},
     now:()=>now,
+    isHidden:()=>hidden,
   };
   const step=(time:number)=>{now=time; for (const [id,cb] of [...frames]){frames.delete(id);cb(now)}};
-  return {audio,controller:createOriginalRecordingBell(deps),deps,log,frames,step};
+  const setHidden=(value:boolean)=>{hidden=value};
+  return {audio,controller:createOriginalRecordingBell(deps),deps,log,frames,step,setHidden};
 }
 
 test("first native play rings one scaled bell and gently blends back to user's volume",()=>{
@@ -76,4 +79,42 @@ test("native mute and user volume changes during fade win over the animation",()
   const changed=fixture();changed.controller.play(changed.audio,false);changed.controller.playing(changed.audio);
   changed.audio.volume=.3;changed.controller.volumeChanged(changed.audio);
   changed.step(1000);assert.equal(changed.audio.volume,.3);assert.equal(changed.frames.size,0);
+});
+
+
+test("visibilitychange restores owned volume even when animation frames never run",()=>{
+  const f=fixture();
+  f.controller.play(f.audio,false);f.controller.playing(f.audio);
+  assert.equal(f.audio.volume,.65*.08);assert.equal(f.frames.size,1);
+  f.setHidden(true);f.controller.visibilityChanged();
+  assert.equal(f.audio.volume,.65);assert.equal(f.frames.size,0);
+  assert.equal(f.log.at(-1)?.kind,"fade");assert.equal(f.log.at(-1)?.value,.2);
+  f.setHidden(false);f.controller.visibilityChanged();
+  f.controller.play(f.audio,false);f.controller.playing(f.audio);f.step(2000);
+  assert.equal(f.audio.volume,.65);
+  assert.equal(f.log.filter(x=>x.kind==="play").length,1,"return does not replay the bell");
+});
+
+test("initial hidden play leaves audio volume untouched and does not prime, arm or replay the bell",()=>{
+  const f=fixture();f.setHidden(true);
+  f.controller.prime(f.audio,false);f.controller.play(f.audio,false);f.controller.playing(f.audio);
+  assert.equal(f.audio.volume,.65);assert.equal(f.frames.size,0);assert.deepEqual(f.log,[]);
+  f.setHidden(false);f.controller.visibilityChanged();f.controller.prime(f.audio,false);f.controller.play(f.audio,false);f.controller.playing(f.audio);
+  assert.deepEqual(f.log,[]);
+});
+
+test("visibility during startup before playing restores volume; hidden transition preserves external volume edits",()=>{
+  const f=fixture();
+  f.controller.play(f.audio,false);assert.equal(f.audio.volume,.65*.08);
+  f.setHidden(true);f.controller.playing(f.audio);
+  assert.equal(f.audio.volume,.65);assert.equal(f.frames.size,0);
+  const user=fixture();user.controller.play(user.audio,false);user.controller.playing(user.audio);
+  user.audio.volume=.3;user.setHidden(true);user.controller.visibilityChanged();
+  assert.equal(user.audio.volume,.3);assert.equal(user.frames.size,0);
+});
+
+test("a frame that runs before the visibility event still restores volume rather than blending hidden",()=>{
+  const f=fixture();f.controller.play(f.audio,false);f.controller.playing(f.audio);
+  f.setHidden(true);f.step(200);
+  assert.equal(f.audio.volume,.65);assert.equal(f.frames.size,0);
 });
