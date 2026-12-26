@@ -145,6 +145,8 @@ export interface AudioBookChapter {
 export interface BookAttribution {
   author: string;
   rights: LocalizedText;
+  /** Display rights in the reader; the required rights metadata is retained. */
+  showRights?: boolean;
   translator?: string;
   originalTitle?: string;
   /** Edition or publisher the text was taken from. */

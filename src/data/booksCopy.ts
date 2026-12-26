@@ -166,6 +166,6 @@ export function describeAttribution(
     [copy.translator, translator],
     [copy.originalTitle, originalTitle],
     [copy.source, source],
-    [copy.rights, pickLocalizedText(rights, locale)],
+    [copy.rights, attribution.showRights === false ? undefined : pickLocalizedText(rights, locale)],
   ].flatMap(([label, value]) => (value ? [`${label}: ${value}`] : []));
 }

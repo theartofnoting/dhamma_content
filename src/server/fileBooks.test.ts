@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 import { buildCatalogFromEntries } from "../shared/catalog.ts";
+import { BOOKS_COPY, describeAttribution } from "../data/booksCopy.ts";
 import { splitBookText } from "../shared/fileBooks.ts";
 import { buildBookQueue, resolveAudioBooks } from "../utils/audioBooks.ts";
 import { scanFileBooksOnDisk } from "./fileBooks.ts";
@@ -96,6 +97,30 @@ describe("file books", () => {
     assert.deepEqual(queueIds({ books, problems }, "sach-thu", null, "viet"), []);
   });
 
+  it("hides rights only when explicitly configured; retains required rights and other attribution", () => {
+    const source = "Source edition", originalTitle = "Original title";
+    const { books, problems } = scan({
+      "normal-book": { ...BASE, "book.json": JSON.stringify({ ...META, source, originalTitle }) },
+      "minimal-attribution": { ...BASE, "book.json": JSON.stringify({
+        ...META, translator: undefined, showRights: false, source, originalTitle,
+      }) },
+    });
+    assert.deepEqual(problems, []);
+    const normal = books.find(b => b.book.id === "normal-book")!.book.attribution!;
+    const minimal = books.find(b => b.book.id === "minimal-attribution")!.book.attribution!;
+    for (const locale of ["en", "vi", "my"] as const) {
+      const copy = BOOKS_COPY[locale];
+      assert.ok(describeAttribution(copy, normal, locale).some(l => l.startsWith(copy.rights + ":")));
+      assert.ok(describeAttribution(copy, normal, locale).some(l => l.startsWith(copy.translator + ":")));
+      const rendered = describeAttribution(copy, minimal, locale);
+      assert.ok(!rendered.some(l => l.startsWith(copy.rights + ":") || l.startsWith(copy.translator + ":")));
+      assert.ok(rendered.includes(copy.source + ": " + source));
+      assert.ok(rendered.includes(copy.originalTitle + ": " + originalTitle));
+      assert.ok(rendered.includes(copy.author + ": " + META.author));
+    }
+    assert.deepEqual(minimal.rights, META.rights);
+  });
+
   it("keeps ids when tracks are renumbered", () => {
     const moved: Files = { ...BASE, "chapters/02-chuong-b/002-b-mot_viet.txt": text("B một") };
     delete moved["chapters/02-chuong-b/001-b-mot_viet.txt"];
@@ -186,6 +211,7 @@ describe("file books", () => {
     ["book without title", /"title" is required/, meta({ title: {} })],
     ["book without author", /"author" is required/, meta({ author: " " })],
     ["book without rights", /"rights" is required/, meta({ rights: undefined })],
+    ["invalid rights visibility", /"showRights" must be boolean/, meta({ showRights: "false" })],
     ["unknown key", /unknown key "titel"/, meta({ titel: "x" })],
     ["unknown teacher", /unknown sayadawId/, meta({ sayadawId: "nobody" })],
     ["chapter without title", /chapter "chuong-c" needs/, meta({ chapters: { ...META.chapters, "chuong-c": {} } })],

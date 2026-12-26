@@ -69,6 +69,7 @@ const BOOK_KEYS = [
   "title",
   "author",
   "rights",
+  "showRights",
   "chapters",
   "description",
   "translator",
@@ -345,6 +346,9 @@ function readBook(
       problems.push(`book.json: "${key}" is required, e.g. { "vi": "…" }`);
     }
   }
+  if (meta.showRights !== undefined && typeof meta.showRights !== "boolean") {
+    problems.push('book.json: "showRights" must be boolean');
+  }
   if (!isText(meta.author)) problems.push('book.json: "author" is required');
   if (meta.description !== undefined && !isLocalizedText(meta.description)) {
     problems.push('book.json: "description" must look like { "vi": "…" }');
@@ -431,6 +435,7 @@ function readBook(
         attribution: {
           author,
           rights: meta.rights as LocalizedText,
+          ...(typeof meta.showRights === "boolean" ? { showRights: meta.showRights } : {}),
           ...optionalText("translator"),
           ...optionalText("originalTitle"),
           ...optionalText("source"),
