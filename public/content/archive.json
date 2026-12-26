@@ -129,6 +129,41 @@
     }
   ],
   "discourseMeta": {
+      "Mogok::Sayadaw Parami::20261114-sayadaw-parami-02": {
+        "number": "20261114-sayadaw-parami-02",
+        "slugTitle": "Bốn lớp Duyên Khởi và cắt đứt mối liên hệ thọ–ái",
+        "dateRaw": "14.11.2026",
+        "lineageId": "mogok-tradition",
+        "sayadawId": "ven-parami",
+        "lineage": "Mogok Tradition",
+        "sayadaw": "Ven. Parami",
+        "title": {
+          "vi": "Bốn lớp Duyên Khởi và cắt đứt mối liên hệ thọ–ái",
+          "en": "The Four Layers of Dependent Origination and Breaking the Feeling–Craving Link"
+        },
+        "summary": {
+          "vi": "Bốn nhóm nhân quả trong Duyên Khởi, phân biệt tục đế và chân đế, thực hành quán sự sanh diệt của thọ.",
+          "en": "The four groups of causes and results in dependent origination, the distinction between conventional and ultimate truth, and contemplating the arising and passing of feeling."
+        },
+        "transcriptLanguages": [
+          "viet"
+        ],
+        "transcriptAlignment": "independent",
+        "readingCoverage": "indexed-review",
+        "originalRecording": {
+          "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/14_11_26_Sayadaw_Parami_Toi.m4a",
+          "languages": [
+            "eng",
+            "viet"
+          ]
+        },
+        "topics": [
+          "luan-hoi",
+          "thoat-kho",
+          "vo-nga",
+          "chinh-sua"
+        ]
+      },
       "Mogok::Sayadaw Parami::20261111-sayadaw-parami-02": {
         "number": "20261111-sayadaw-parami-02",
         "slugTitle": "Mười hai nhân duyên và cắt đứt ái",
