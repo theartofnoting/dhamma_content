@@ -1,6 +1,7 @@
 import type { ListeningTopicId } from "./topicIds";
 import publicationPolicy from "../data/discourse-publication.json";
 import type { FileBook } from "./fileBooks";
+import { parseOriginalRecording, type OriginalRecording } from "./transcriptPolicy";
 
 export type LanguageKey = "burm" | "eng" | "viet";
 export type ContentCollection = "discourses" | "practice" | "books";
@@ -44,6 +45,7 @@ export interface DiscourseRecord {
   /** One sentence on what the talk is about. */
   summary?: { vi?: string; en?: string; my?: string };
   transcriptAlignment?: "independent";
+  originalRecording?: OriginalRecording;
   textFiles: Partial<Record<LanguageKey, TextAssetRef>>;
   audioFiles: Partial<Record<LanguageKey, AudioAssetRef>>;
 }
@@ -890,12 +892,27 @@ export function buildCatalogFromEntries(
   };
 }
 
+type PublicDiscourseMeta = Pick<DiscourseMetaLike, "lineage" | "externalAudioUrls" | "transcriptAlignment" | "transcriptLanguages" | "originalRecording">;
+
+/** Original recordings are outside the governed-lineage approved release contract. */
+export function isOriginalRecordingPublic(
+  id: string, meta: PublicDiscourseMeta, policy: DiscoursePublicationPolicy = POLICY,
+): boolean {
+  return !id.startsWith("practice::") &&
+    !Object.hasOwn(policy.records, id) &&
+    !governedLineage(id.split("::")[0], policy) &&
+    !governedLineage(meta.lineage ?? "", policy) &&
+    Boolean(parseOriginalRecording(meta.originalRecording, meta.transcriptAlignment, meta.transcriptLanguages)) &&
+    !Object.values(meta.externalAudioUrls ?? {}).includes(meta.originalRecording?.url ?? "");
+}
+
 /** Remove all suppressed meta before exporting it, including audio-only entries. */
 export function isDiscourseMetaPublic(
-  id: string, meta: Pick<DiscourseMetaLike, "lineage" | "externalAudioUrls"> | undefined,
+  id: string, meta: PublicDiscourseMeta | undefined,
   policy: DiscoursePublicationPolicy = POLICY,
 ): boolean {
   if (!isDiscoursePublic(id, meta?.lineage, policy)) return false;
+  if (meta?.originalRecording !== undefined && !isOriginalRecordingPublic(id, meta, policy)) return false;
   if (policy.records[id] !== "public_teaching") return true;
   const released = policy.approvedReleases?.[id]?.externalAudioUrls;
   if (!meta || !released) return false;
@@ -903,7 +920,7 @@ export function isDiscourseMetaPublic(
   return Object.keys(urls).length === Object.keys(released).length &&
     Object.entries(released).every(([lang, url]) => urls[lang as LanguageKey] === url);
 }
-export function publicDiscourseMeta<T extends Pick<DiscourseMetaLike, "lineage" | "externalAudioUrls">>(
+export function publicDiscourseMeta<T extends PublicDiscourseMeta>(
   meta: Record<string, T> | undefined,
 ): Record<string, T> {
   return Object.fromEntries(Object.entries(meta ?? {}).filter(([id, value]) =>
@@ -930,6 +947,7 @@ export interface DiscourseMetaLike {
   externalAudioUrls?: Partial<Record<LanguageKey, string>>;
   transcriptLanguages?: LanguageKey[];
   transcriptAlignment?: "independent";
+  originalRecording?: OriginalRecording;
 }
 
 /**
@@ -1014,6 +1032,12 @@ export function mergeDiscourseWithMeta(
     topics: meta.topics,
     summary: meta.summary,
     transcriptAlignment: meta.transcriptAlignment ?? discourse.transcriptAlignment,
+    originalRecording: discourse.collection === "discourses" &&
+      !governedLineage(discourse.lineage, POLICY) &&
+      isOriginalRecordingPublic(discourse.id, meta) &&
+      !Object.values(mergedAudioFiles).some(audio => audio?.url === meta.originalRecording?.url)
+      ? parseOriginalRecording(meta.originalRecording, meta.transcriptAlignment, meta.transcriptLanguages) ?? undefined
+      : undefined,
     audioFiles: mergedAudioFiles,
   };
 }

@@ -43,6 +43,9 @@ export interface UiDictionary {
   audioEng: string;
   audioViet: string;
   audioComingSoon: string;
+  originalRecording: string;
+  originalRecordingNote: string;
+  originalRecordingOpen: string;
   audioSectionLabel: string;
   readingSectionLabel: string;
   fallbackLangNotice: string;
@@ -257,6 +260,9 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     audioEng: "Pháp âm Tiếng Anh",
     audioViet: "Pháp âm Tiếng Việt",
     audioComingSoon: "Chưa có",
+    originalRecording: "Bản ghi gốc",
+    originalRecordingNote: "Âm thanh gốc nhiều ngôn ngữ, chưa tách riêng hoặc đồng bộ với phần chữ.",
+    originalRecordingOpen: "Mở bản ghi gốc",
     audioSectionLabel: "Nghe pháp âm",
     readingSectionLabel: "Ngôn ngữ văn bản",
     fallbackLangNotice:
@@ -490,6 +496,9 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     audioEng: "English Audio",
     audioViet: "Vietnamese Audio",
     audioComingSoon: "Forthcoming",
+    originalRecording: "Original recording",
+    originalRecordingNote: "Original multilingual audio, not separated by language or synchronized with the transcript.",
+    originalRecordingOpen: "Open original recording",
     audioSectionLabel: "Listen by language",
     readingSectionLabel: "Transcript language",
     fallbackLangNotice:
@@ -723,6 +732,9 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     audioEng: "အင်္ဂလိပ် အသံတရား",
     audioViet: "ဗီယက်နမ် အသံတရား",
     audioComingSoon: "မရှိသေးပါ",
+    originalRecording: "မူရင်းအသံဖိုင်",
+    originalRecordingNote: "ဘာသာစကားအလိုက် မခွဲရသေးသော၊ စာသားနှင့် မချိန်ညှိရသေးသော မူရင်းအသံဖိုင်။",
+    originalRecordingOpen: "မူရင်းအသံဖိုင် ဖွင့်ရန်",
     audioSectionLabel: "ဘာသာစကားအလိုက် နားဆင်ရန်",
     readingSectionLabel: "ဖတ်ရှုမည့် ဘာသာစကား",
     fallbackLangNotice:

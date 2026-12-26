@@ -146,6 +146,10 @@
         "viet"
       ],
       "transcriptAlignment": "independent",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/11_11_26_Sayadaw_Parami_Sang.m4a",
+        "languages": ["eng", "viet"]
+      },
       "topics": [
         "bat-dau",
         "tho-dau",

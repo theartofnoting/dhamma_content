@@ -64,3 +64,46 @@ test("independent reader preserves first spoken paragraph and never pairs unmatc
   assert.deepEqual(t.rows.flatMap(row=>row.eng?[row.eng.text]:[]),["Opening statement.","Teacher actual speech."]);
   assert.deepEqual(t.rows.flatMap(row=>row.viet?[row.viet.text]:[]),["Lời khai mạc.","Lời dịch.","Lời cuối."]);
 });
+
+test("actual Parami original is distinct from language tracks and survives metadata validation", async () => {
+  const {readFileSync} = await import("node:fs");
+  const archive = JSON.parse(readFileSync("public/content/archive.json", "utf8"));
+  const id = "Mogok::Sayadaw Parami::20261111-sayadaw-parami-01";
+  const meta = archive.discourseMeta[id];
+  const validated = validateAndSanitizeArchivePayload(archive);
+  assert.equal(validated.valid, true, validated.error);
+  assert.deepEqual(validated.archive?.discourseMeta[id].originalRecording, meta.originalRecording);
+  const base = "public/assets/discourses/text/Mogok/Sayadaw Parami/11_11_26_Sayadaw_Parami_01";
+  const catalog = buildCatalogFromEntries(["eng","viet"].map(lang=>({path: `${base}_${lang}.txt`,source: "local" as const,url: `/${base}_${lang}.txt`})), "example/repo");
+  const [record] = materializeDiscoursesWithMeta(catalog.teachers.flatMap(t=>t.discourses), {[id]:meta});
+  assert.equal(record.urlSlug,"mogok-tradition/20261111-sayadaw-parami-01");
+  assert.deepEqual(record.originalRecording, {
+    url:"https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/11_11_26_Sayadaw_Parami_Sang.m4a",
+    languages:["eng","viet"]
+  });
+  assert.deepEqual(record.audioFiles,{});
+});
+
+test("original recording rejects unsafe URLs, misdeclared languages, language-track duplication, and privacy bypasses", async () => {
+  const {parseOriginalRecording} = await import("./transcriptPolicy.ts");
+  const {isDiscourseMetaPublic, isOriginalRecordingPublic, publicDiscourseMeta} = await import("./catalog.ts");
+  const rec = {url:"https://example.org/recording.m4a", languages:["eng","viet"] as ("eng"|"viet")[]};
+  const meta = {transcriptAlignment:"independent" as const, transcriptLanguages: ["eng","viet"] as ("eng"|"viet")[],originalRecording: rec};
+  const id = "Example::Teacher::001";
+  assert.equal(isOriginalRecordingPublic(id,meta), true);
+  for (const url of ["http://example.org/audio", "javascript:alert(1)", "https://", "https://user:pass@example.org/audio", "https://example.org/a b", "https://example.org\\a"]) {
+    assert.equal(parseOriginalRecording({...rec,url}, "independent", ["eng","viet"]),null);
+  }
+  assert.equal(parseOriginalRecording(rec,undefined,["eng","viet"]),null);
+  assert.equal(parseOriginalRecording({...rec,languages:["eng","burm"]},"independent",["eng","viet"]),null);
+  assert.equal(isDiscourseMetaPublic(id,{...meta,externalAudioUrls:{eng:rec.url}}), false);
+  const policy = {version:1, governedLineages:["Protected"], records:{"Protected::Teacher::001":"legacy_unreviewed","Example::Teacher::002":"public_teaching"},approvedReleases:{"Example::Teacher::002":{assetBlobs:{},externalAudioUrls:{}}}};
+  for (const variant of ["Protected::Teacher::001","Protected::Teacher::002","Example::Teacher::002"]) {
+    assert.equal(isDiscourseMetaPublic(variant,meta,policy),false);
+  }
+  assert.equal(isDiscourseMetaPublic(id,{...meta,lineage:"Protected"},policy),false);
+  assert.deepEqual(publicDiscourseMeta({"MyayZin::Teacher::001":meta}),{});
+  const base={lineages:[],sayadaws:[],tips:[],events:[],formTabs:[]};
+  assert.equal(validateAndSanitizeArchivePayload({...base,discourseMeta:{"MyayZin::Teacher::001":meta}}).valid,false);
+  assert.equal(validateAndSanitizeArchivePayload({...base,discourseMeta:{[id]:{...meta,originalRecording:{...rec,url:"http://example.org/a"}}}}).valid,false);
+});

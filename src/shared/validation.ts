@@ -1,5 +1,6 @@
 import { isListeningTopicId } from "./topicIds";
-import { independentTranscriptLanguages } from "./transcriptPolicy";
+import { independentTranscriptLanguages, parseOriginalRecording } from "./transcriptPolicy";
+import { isOriginalRecordingPublic } from "./catalog";
 import type {
   ActivityEvent,
   AudioBook,
@@ -362,6 +363,14 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       if (Object.keys(summary).length > 0) entry.summary = summary;
       if (Object.keys(externalAudioUrls).length > 0) {
         entry.externalAudioUrls = externalAudioUrls;
+      }
+      if (rec.originalRecording !== undefined) {
+        const recording = parseOriginalRecording(rec.originalRecording, entry.transcriptAlignment, entry.transcriptLanguages);
+        if (!recording || label !== "discourse" ||
+          !isOriginalRecordingPublic(key, {...entry, originalRecording: recording})) {
+          return { valid: false, error: `Invalid original recording for "${key}".` };
+        }
+        entry.originalRecording = recording;
       }
       out[key] = entry;
     }

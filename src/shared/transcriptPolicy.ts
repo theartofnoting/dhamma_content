@@ -1,6 +1,27 @@
 export const TRANSCRIPT_LANGUAGES = ["burm", "eng", "viet"] as const;
 export type TranscriptLanguage = typeof TRANSCRIPT_LANGUAGES[number];
 
+export interface OriginalRecording {
+  url: string;
+  languages: TranscriptLanguage[];
+}
+
+/** A mixed recording is not a language-specific track and cannot imply alignment. */
+export function parseOriginalRecording(raw: unknown, alignment: unknown, declaredLanguages: unknown): OriginalRecording | null {
+  if (!raw || typeof raw !== "object" || alignment !== "independent") return null;
+  const {url, languages: rawLanguages} = raw as Record<string, unknown>;
+  const languages = independentTranscriptLanguages(rawLanguages);
+  const declared = independentTranscriptLanguages(declaredLanguages);
+  if (!languages || !declared || languages.length !== declared.length ||
+      languages.some(lang => !declared.includes(lang))) return null;
+  if (typeof url !== "string" || url.length > 1000 || !/^https:\/\/[^\s]+$/i.test(url) || /[\\\x00-\x1f\x7f]/.test(url)) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || !parsed.hostname || parsed.username || parsed.password) return null;
+  } catch { return null; }
+  return {url, languages};
+}
+
 export interface TranscriptAuditMetadata {
   transcriptLanguages?: unknown;
   transcriptAlignment?: unknown;

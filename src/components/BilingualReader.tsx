@@ -527,6 +527,19 @@ export function BilingualReader({
           {secondaryTitle}
         </p>
       )}
+      {discourse.originalRecording && (
+        <section className="mt-4 space-y-2 rounded-xl border border-[var(--border-color)] p-3">
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+            {dict.originalRecording} ({discourse.originalRecording.languages.map(langLabel).join(" – ")})
+          </h2>
+          <p className="text-xs text-[var(--text-muted)]">{dict.originalRecordingNote}</p>
+          <audio className="w-full" controls preload="none" src={discourse.originalRecording.url}
+            aria-label={dict.originalRecording} />
+          <a className="text-xs underline" href={discourse.originalRecording.url} target="_blank" rel="noopener noreferrer">
+            {dict.originalRecordingOpen}
+          </a>
+        </section>
+      )}
     </>
   );
 
