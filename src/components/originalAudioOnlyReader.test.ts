@@ -65,17 +65,18 @@ test("an audio-only metadata record must not accidentally publish discovered loc
    assert.equal(findIndexedTextOnlyAudioProblems([discovered],{[discovered.id]:meta}).length,1);
  }
 });
-test("actual 20 Parami originals preserve 9 prior transcript records and have canonical reader links",()=>{
+test("19 approved Parami originals preserve 9 prior transcript records and exclude one held recording",()=>{
  const root="public/assets/discourses/text/Mogok/Sayadaw Parami";
  const entries=fs.readdirSync(root).filter(f=>f.endsWith(".txt")).map(f=>({path:root+"/"+f,url:"/"+root+"/"+f,source:"local" as const}));
  const archive=JSON.parse(fs.readFileSync("public/content/archive.json","utf8"));
  const parami=Object.fromEntries(Object.entries(archive.discourseMeta).filter(([key])=>key.startsWith("Mogok::Sayadaw Parami::")));
  const result=materializeDiscoursesWithMeta(buildCatalogFromEntries(entries,"example/repo").teachers.flatMap(t=>t.discourses),parami as Record<string,DiscourseMetaLike>);
- assert.equal(result.length,20);
+ assert.equal(result.length,19);
+ assert.ok(!result.some(r=>r.id==="Mogok::Sayadaw Parami::20261114-sayadaw-parami-01"));
  assert.equal(result.filter(r=>Object.keys(r.textFiles).length>0).length,9);
- assert.equal(result.filter(r=>r.readingCoverage==="original-audio-only").length,11);
- assert.equal(result.filter(r=>r.originalRecording).length,20);
- assert.equal(new Set(result.map(r=>r.originalRecording?.url)).size,20);
+ assert.equal(result.filter(r=>r.readingCoverage==="original-audio-only").length,10);
+ assert.equal(result.filter(r=>r.originalRecording).length,19);
+ assert.equal(new Set(result.map(r=>r.originalRecording?.url)).size,19);
  for(const r of result){
   assert.equal(findDiscourseByUrlParam(result,r.urlSlug)?.id,r.id);
   assert.equal(matchesAvailabilityFilter(r,"audio"),true);
