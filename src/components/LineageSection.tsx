@@ -49,6 +49,8 @@ import type { ShareOutcome } from "../utils/shareDiscourse";
 import { getDiscourseDisplayTitle } from "../utils/discourseTitle";
 import { countDiscourseRecordings } from "../utils/archiveFilters";
 import { AudioLangButton } from "./AudioLangButton";
+import type { ResolvedBook } from "../utils/audioBooks";
+import { getTeacherBookLinks, type TeacherBookLink } from "../utils/teacherBookLinks";
 
 interface LineageSectionProps {
   dict: UiDictionary;
@@ -56,6 +58,8 @@ interface LineageSectionProps {
   lineages: LineageProfile[];
   sayadaws: SayadawProfile[];
   allDiscourses: DiscourseRecord[];
+  books: ResolvedBook[];
+  onOpenBook: (bookPath: string) => void;
   allPracticeGuides?: DiscourseRecord[];
   events?: ActivityEvent[];
   formTabs?: GoogleFormTab[];
@@ -190,6 +194,7 @@ interface EnrichedSayadawEntry {
   isOtherGroup: boolean;
   customPortraitUrl: string | null;
   matchedDiscourses: DiscourseRecord[];
+  matchedBooks: TeacherBookLink[];
   matchedPracticeGuides: DiscourseRecord[];
   matchedEvents: ActivityEvent[];
   matchedForms: GoogleFormTab[];
@@ -202,7 +207,7 @@ interface EnrichedLineageGroup {
   coverImage: string;
   sayadaws: EnrichedSayadawEntry[];
   allLineageDiscourses: DiscourseRecord[];
-  allLineageBooks: Array<{ id: string; title: string; url: string }>;
+  allLineageBooks: TeacherBookLink[];
   totalDiscourses: number;
   totalAudioCount: number;
   totalBooks: number;
@@ -215,6 +220,8 @@ export function LineageSection({
   lineages,
   sayadaws,
   allDiscourses,
+  books,
+  onOpenBook,
   allPracticeGuides = [],
   events = [],
   formTabs = [],
@@ -436,6 +443,7 @@ export function LineageSection({
             sayadaw.name.trim().toLowerCase() === "others",
           customPortraitUrl,
           matchedDiscourses,
+          matchedBooks: getTeacherBookLinks(sayadaw, books, locale),
           matchedPracticeGuides,
           matchedEvents,
           matchedForms,
@@ -456,11 +464,11 @@ export function LineageSection({
           .sort((a, b) => {
             const scoreA =
               a.matchedDiscourses.length * 10 +
-              a.sayadaw.books.length * 5 +
+              a.matchedBooks.length * 5 +
               a.matchedPracticeGuides.length * 3;
             const scoreB =
               b.matchedDiscourses.length * 10 +
-              b.sayadaw.books.length * 5 +
+              b.matchedBooks.length * 5 +
               b.matchedPracticeGuides.length * 3;
             if (scoreA !== scoreB) return scoreB - scoreA;
             return a.originalIdx - b.originalIdx;
@@ -469,7 +477,7 @@ export function LineageSection({
         const allLineageDiscourses = linSayadaws.flatMap(
           (s) => s.matchedDiscourses
         );
-        const allLineageBooks = linSayadaws.flatMap((s) => s.sayadaw.books);
+        const allLineageBooks = linSayadaws.flatMap((s) => s.matchedBooks);
 
         const totalDiscourses = allLineageDiscourses.length;
         const totalAudioCount = linSayadaws.reduce(
@@ -525,6 +533,8 @@ export function LineageSection({
   }, [
     allDiscourses,
     allPracticeGuides,
+    books,
+    locale,
     dict.sayadawLabel,
     dict.unknownSayadaw,
     events,
@@ -624,9 +634,9 @@ export function LineageSection({
     if (entry.audioCount > 0) {
       parts.push(`${entry.audioCount} ${dict.audioReadyUnit}`);
     }
-    if (entry.sayadaw.books.length > 0) {
+    if (entry.matchedBooks.length > 0) {
       parts.push(
-        `${entry.sayadaw.books.length} ${dict.booksLabel.toLowerCase()}`
+        `${entry.matchedBooks.length} ${dict.booksLabel.toLowerCase()}`
       );
     }
     return parts.length > 0 ? parts.join(" · ") : dict.lineageComingSoon;
@@ -828,6 +838,7 @@ export function LineageSection({
                       locale
                     );
                     const hasSecondaryLinks =
+                      entry.matchedBooks.some((book) => book.bookPath) ||
                       entry.matchedPracticeGuides.length > 0 ||
                       entry.matchedEvents.length > 0 ||
                       entry.matchedForms.length > 0;
@@ -955,6 +966,14 @@ export function LineageSection({
                                 </span>
                               </button>
                             )}
+
+                            {entry.matchedBooks.filter((book) => book.bookPath).map((book) => (
+                              <button key={book.id} type="button" onClick={() => onOpenBook(book.bookPath!)}
+                                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] hover:underline">
+                                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                                {book.title}
+                              </button>
+                            ))}
 
                             {entry.matchedPracticeGuides.length > 0 &&
                               onFilterPracticeBySayadaw && (
@@ -1158,7 +1177,12 @@ export function LineageSection({
                     <ul className="mt-3 space-y-2">
                       {activeLineageGroup.allLineageBooks.map((book) => (
                         <li key={book.id}>
-                          {isSafeHttpUrl(book.url) ? (
+                          {book.bookPath ? (
+                            <button type="button" onClick={() => onOpenBook(book.bookPath!)}
+                              className="text-left text-sm font-medium text-[var(--accent)] hover:underline">
+                              {book.title}
+                            </button>
+                          ) : isSafeHttpUrl(book.url) ? (
                             <a
                               href={book.url}
                               target="_blank"

@@ -1740,6 +1740,8 @@ export default function App() {
             locale={locale}
             lineages={archive.lineages}
             sayadaws={archive.sayadaws}
+            books={audioBooks}
+            onOpenBook={handleOpenBook}
             allDiscourses={allDiscourses}
             allPracticeGuides={allPracticeGuides}
             events={upcomingEvents}
