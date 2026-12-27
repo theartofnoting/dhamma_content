@@ -1,0 +1,70 @@
+{
+  "title": {
+    "vi": "Bốn giai đoạn của Đạo (Magga)",
+    "en": "The Four Stages of Magga"
+  },
+  "author": "Theinngu Sayadaw",
+  "originalTitle": "The Four Stages of Magga",
+  "source": "The Four Stages of Magga, Theinngu Sayadaw (bản scan tiếng Anh / English scan; 112 printed pages).",
+  "sayadawId": "sayadaw-mxfs5uhs-iprtru",
+  "showRights": true,
+  "chapters": {
+    "tieu-su-va-mo-dau": {
+      "title": {
+        "vi": "Tiểu sử và mở đầu",
+        "en": "Biography and introduction"
+      }
+    },
+    "loi-thinh-cau-va-loi-day": {
+      "title": {
+        "vi": "Lời thỉnh cầu và lời dạy",
+        "en": "Request and Teaching"
+      }
+    },
+    "quan-sat-hien-tai": {
+      "title": {
+        "vi": "Quán sát hiện tại",
+        "en": "Contemplate on the Present"
+      }
+    },
+    "doan-tru-nhan": {
+      "title": {
+        "vi": "Đoạn trừ nhân",
+        "en": "Eradicating the Cause"
+      }
+    },
+    "nhat-lai": {
+      "title": {
+        "vi": "Tiến đến Nhất lai (Sakadāgāmi)",
+        "en": "Towards Once-returning"
+      }
+    },
+    "bat-lai": {
+      "title": {
+        "vi": "Tiến đến Bất lai (Anāgāmi)",
+        "en": "Towards Non-returning"
+      }
+    },
+    "bon-giai-doan": {
+      "title": {
+        "vi": "Tiến trình các Đạo tuệ",
+        "en": "The Stages of Path Knowledge"
+      }
+    },
+    "a-la-han": {
+      "title": {
+        "vi": "Tiến đến A-la-hán (Arahatta)",
+        "en": "Towards Arahantship"
+      }
+    }
+  },
+  "translator": "U Kan Nyunt, U Kyaw Soe, U Tin Win (biên soạn rút gọn và chuyển ngữ bản Anh gốc / original English abridgment and translation).",
+  "description": {
+    "vi": "Lưu ý: Bản đọc miễn phí, phi thương mại, phục vụ học Pháp; không phải ấn bản chính thức. Bản Anh được chép lại từ bản scan; bản Việt được dịch từ bản Anh với sự hỗ trợ của AI và đã được rà soát đối chiếu. Nội dung 112 trang in được trình bày qua tám nhóm đọc biên tập, không phải số chương trong nguyên tác. Xin đối chiếu bản gốc khi gặp chỗ chưa rõ.",
+    "en": "Disclaimer: This free, non-commercial reading edition is for Dhamma study and is not an official edition. The English text is transcribed from the scan; the Vietnamese text is translated from the English with AI-assisted review and source checking. The 112 printed pages are organized into eight editorial reading sections, not the original chapter numbering. Please consult the original for uncertain passages."
+  },
+  "rights": {
+    "vi": "Tôn trọng quyền và ghi công của tác giả, người biên soạn, chuyển ngữ và các bên giữ quyền đối với ấn bản gốc. Bản đọc miễn phí này không tuyên bố tác phẩm thuộc phạm vi công cộng và không cấp quyền tái bản.",
+    "en": "Respect the rights and credits of the author, abridgers, translators and rights holders of the original edition. This free reading edition does not assert public-domain status or grant republication rights."
+  }
+}
