@@ -564,6 +564,42 @@
       ],
       "duplicate_audit": "76 prior actual Burmese transcripts; no distributed substantive duplicate; no claim against untranscribed works",
       "qa": "202_Aung_Thu_Kha_QA.md"
+    },
+    {
+      "source_number": 203,
+      "aligned_EN_VI_markers": 32,
+      "burmese_base_P_markers": 27,
+      "recovered_indexed_passages": 5,
+      "recovered_gap_markers": 3,
+      "unresolved_boundary_markers": 2,
+      "files": {
+        "burm": {
+          "file": "203_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "bdd5c3d43f4e8f7c0b54551712ed1a5d810211f4b97fadecf5f0a3efed713d66",
+          "bytes": 121564
+        },
+        "eng": {
+          "file": "203_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "058e1fa197ef4dcd900fc9c6cb8c426c435f28d13b6e00f68db98883d0044977",
+          "bytes": 54558
+        },
+        "viet": {
+          "file": "203_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "2e55dcddef39fa831f6f89b19cc34a61a26b83cbfb05bbc28be89d8c4c23f513",
+          "bytes": 67225
+        }
+      },
+      "status": "REVIEW_ONLY — 32 aligned indexed IDs; five spans recovered in G02/G03/G04, G01/G05 absent; literal numeric, name and Pāli uncertainties held; not audio-verified or site/TTS release",
+      "source_filename": "(203) သဒ္ဓါကြည်ဖြူ ပြည့်စုံသူ.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.203",
+      "canonical_stem": "6.203_Dhamma_Talk",
+      "canonical_number": "6.203",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ],
+      "duplicate_audit": "77 prior actual Burmese transcripts; no distributed substantive duplicate; no claim against untranscribed works",
+      "qa": "203_Aung_Thu_Kha_QA.md"
     }
   ],
   "numbering": {
