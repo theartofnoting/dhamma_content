@@ -43,7 +43,9 @@
     "MyayZin::Sayadaw U Panna Dipa::20260924-sayadaw-u-panna-dipa": "needs_review",
     "MyayZin::Sayadaw U Panna Dipa::20260927-sayadaw-u-panna-dipa": "needs_review",
     "MyayZin::Sayadaw U Panna Dipa::20260928-sayadaw-u-panna-dipa": "needs_review",
-    "MyayZin::Sayadaw U Panna Dipa::20261223-sayadaw-u-panna-dipa": "legacy_unreviewed"
+    "MyayZin::Sayadaw U Panna Dipa::20261223-sayadaw-u-panna-dipa": "legacy_unreviewed",
+    "Aung Thu Kha::Aung Thu Kha::5.001": "needs_review",
+    "Aung Thu Kha::Aung Thu Kha::5.002": "needs_review"
   },
   "approvedReleases": {}
 }
