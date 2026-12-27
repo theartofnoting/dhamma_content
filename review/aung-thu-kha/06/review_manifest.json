@@ -351,6 +351,41 @@
       ],
       "duplicate_audit": "70 prior source transcripts, whole/quarter distribution, no substantive distributed duplicate detected; no audio identity claim",
       "qa": "196_Aung_Thu_Kha_QA.md"
+    },
+    {
+      "source_number": 197,
+      "aligned_EN_VI_markers": 26,
+      "burmese_base_P_markers": 16,
+      "recovered_gap_markers": 8,
+      "unresolved_boundary_markers": 2,
+      "files": {
+        "burm": {
+          "file": "197_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "e4f678bd8ede60cb8a61931727c56efc8561afabab848330f8ac5a7a163d5876",
+          "bytes": 138753
+        },
+        "eng": {
+          "file": "197_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "7cb09607457c61111d594d9271c20451f72204ea5c2f5872fe48784b33312b26",
+          "bytes": 60579
+        },
+        "viet": {
+          "file": "197_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "45b6f08bccbfe2d89915ec2a189cdbfc97f6ffb1e1d6e2cae65ff1ac88884b3d",
+          "bytes": 68367
+        }
+      },
+      "status": "REVIEW_ONLY — 26 ordered IDs; 8 indexed boundary gaps recovered, G01/G10 and P006 internal gap unresolved; numeric/Pāli uncertainty; no full audio verification or website/TTS release",
+      "source_filename": "(197) သာယာပြစ်ရှာ ထွက်မြောက်ရာ.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.197",
+      "canonical_stem": "6.197_Dhamma_Talk",
+      "canonical_number": "6.197",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ],
+      "duplicate_audit": "71 prior source transcripts; no distributed substantive duplicate detected; no claim about untranscribed sources",
+      "qa": "197_Aung_Thu_Kha_QA.md"
     }
   ],
   "numbering": {
