@@ -6,6 +6,7 @@ import test from "node:test";
 import {
   breakOverlongSentences,
   evaluateChirpChunkDuration,
+  expandVietnameseAbbreviationsForTts,
   extractEnglishPaliPronunciations,
   extractPcmFromWav,
   findExistingExternalAudioInArchiveJson,
@@ -299,4 +300,34 @@ test("prepareVietnameseSsmlForNeural2 and prepareEnglishTextForChirp strip Myay 
   assert.ok(!/\[P001\]|\[Speaker|Abridged translation|omitted|unclear|Chanting/i.test(enPrep.text), enPrep.text);
   assert.ok(enPrep.text.includes("Pass the sign (nimitta) through."), enPrep.text);
 });
+
+test("Vietnamese TTS expands v.v. / v.v... / v. v. into vân vân across all punctuation contexts", () => {
+  const sample = [
+    "như bị rắn cắn, bị xe đụng, v.v., gọi là chết đứt đoạn.",
+    "đau đớn nơi mắt, tai, mũi, lưỡi, thân, tâm, v.v. Người ta có thể chết vì bệnh tim, bệnh thận, v.v.",
+    "như nóng, lạnh v.v... làm cho sắc pháp biến đổi.",
+    "như áo, thanh gươm, chiếc nhẫn, v.v.—được tôn trí bên trong.",
+    "...v.v., liền kinh hãi.",
+    "như obhāsa, pīti v. v. xuất hiện.",
+  ].join("\n");
+
+  const direct = expandVietnameseAbbreviationsForTts(sample);
+  assert.ok(!/\bv\s*\.\s*v/i.test(direct), `Leftover v.v. in direct: ${direct}`);
+  assert.ok(direct.includes("bị xe đụng, vân vân, gọi là"), direct);
+  assert.ok(direct.includes("thân, tâm, vân vân. Người ta"), direct);
+  assert.ok(direct.includes("bệnh thận, vân vân."), direct);
+  assert.ok(direct.includes("nóng, lạnh vân vân làm cho"), direct);
+  assert.ok(direct.includes("chiếc nhẫn, vân vân—được"), direct);
+  assert.ok(direct.includes("vân vân, liền kinh hãi."), direct);
+  assert.ok(direct.includes("pīti vân vân xuất hiện."), direct);
+
+  const neural = prepareVietnameseSsmlForNeural2(sample);
+  assert.ok(!/\bv\s*\.\s*v/i.test(neural.plainText), `Leftover v.v. in Neural2: ${neural.plainText}`);
+  assert.ok(neural.plainText.includes("thân, tâm, vân vân. Người ta"), neural.plainText);
+
+  const chirp = prepareVietnameseTextForChirp(sample);
+  assert.ok(!/\bv\s*\.\s*v/i.test(chirp), `Leftover v.v. in Chirp: ${chirp}`);
+  assert.ok(chirp.includes("bị xe đụng, vân vân, gọi là"), chirp);
+});
+
 

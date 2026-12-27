@@ -871,6 +871,34 @@ function stripDraftAndSpeakerTags(raw: string): string {
     .replace(/\[(?:Bản lược dịch|Lược[^\]]*|Tụng kinh[^\]]*|Abridged translation|Chanting[^\]]*|[^\]]*(?:left out|omitted|unclear|không rõ|bỏ qua|redacted)[^\]]*)\]\s*/gi, "");
 }
 
+/**
+ * Expands Vietnamese spoken abbreviations like "v.v.", "v.v...", "...v.v.",
+ * and "v. v." into natural Vietnamese "vân vân" so WaveNet/Neural2/Chirp
+ * never reads them literally as "vê vê".
+ */
+export function expandVietnameseAbbreviationsForTts(text: string): string {
+  return text
+    .replace(/(?:\.\.\.|…)\s*(v\s*\.\s*v\b\.?)/giu, " $1")
+    .replace(
+      /(?<![\p{L}\p{N}])(v)\s*\.\s*v(?:\s*\.(?:\.\.|…)?|\.\.\.|…)?(?![\p{L}\p{N}])/giu,
+      (match, firstV: string, offset: number, full: string) => {
+        const replacement = firstV === "V" ? "Vân vân" : "vân vân";
+        const after = full.slice(offset + match.length);
+        const hadTrailingDot = /[.…]$/.test(match);
+        if (/^\s*[,;:\u2014\u2013\-)\]”"!?]/.test(after)) {
+          return replacement;
+        }
+        if (
+          hadTrailingDot &&
+          (/^\s*$/.test(after) || /^\s*\r?\n/.test(after) || /^\s+\p{Lu}/u.test(after))
+        ) {
+          return `${replacement}.`;
+        }
+        return replacement;
+      }
+    );
+}
+
 export function prepareVietnameseTextForChirp(
   rawText: string,
   lookupMap?: Map<string, string>
@@ -884,6 +912,8 @@ export function prepareVietnameseTextForChirp(
   text = text.replace(/\*+/g, "");
   // Remove redundant English parenthetical glosses inside Vietnamese text
   text = text.replace(/\(\s*(?:coma|inner\s+self)\s*\)/gi, "");
+  // Expand Vietnamese abbreviations ("v.v." -> "vân vân") before token/punctuation smoothing
+  text = expandVietnameseAbbreviationsForTts(text);
 
   // Step 1: Match multi-word Pāli phrases (longest-first)
   const multiWordKeys = Array.from(dict.keys())
@@ -1115,6 +1145,8 @@ export function prepareVietnameseSsmlForNeural2(
   text = text.replace(/\*+/g, "");
   // Remove redundant English parenthetical glosses inside Vietnamese text
   text = text.replace(/\(\s*(?:coma|inner\s+self)\s*\)/gi, "");
+  // Expand Vietnamese abbreviations ("v.v." -> "vân vân") before token/punctuation smoothing
+  text = expandVietnameseAbbreviationsForTts(text);
 
   const placeholders: Array<{ token: string; asciiLabel: string; ipa: string }> = [];
   const makeRPlaceholder = (paliWord: string): string | null => {
