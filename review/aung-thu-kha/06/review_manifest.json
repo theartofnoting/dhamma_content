@@ -115,6 +115,29 @@
         }
       },
       "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification"
+    },
+    {
+      "source_number": 191,
+      "aligned_EN_VI_markers": 39,
+      "burmese_base_P_markers": 33,
+      "files": {
+        "eng": {
+          "file": "191_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "03f80a1854cf3cc3f879c536978dc513a8e0517196b5fb62f0d0634d3320f6df",
+          "bytes": 51894
+        },
+        "viet": {
+          "file": "191_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "36cc1ec699eb6118cba6b511e4cc418c0ede09d728856c0c9548243c2f4db7ae",
+          "bytes": 61506
+        },
+        "burm": {
+          "file": "191_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "c9f7b53785072ab2fd52d3caecee65f604afef40319b795d407cbd9ef725eec9",
+          "bytes": 96150
+        }
+      },
+      "status": "REVIEW_ONLY — 4 gaps recovered, 1 partial, 1 unresolved; name and numeral variants unresolved; not raw audio verified"
     }
   ]
 }
