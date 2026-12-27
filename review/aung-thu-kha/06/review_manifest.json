@@ -317,6 +317,40 @@
       ],
       "duplicate_audit": "69 prior source transcripts, whole/quarter distribution; no substantive distributed duplicate detected; does not certify untranscribed sources",
       "qa": "195_Aung_Thu_Kha_QA.md"
+    },
+    {
+      "source_number": 196,
+      "aligned_EN_VI_markers": 32,
+      "burmese_base_P_markers": 24,
+      "recovered_gap_markers": 8,
+      "files": {
+        "eng": {
+          "file": "196_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "c9bf05ae15deb38f2a20b3162b9de805f32c884036df6158dca031bb5b0d5b48",
+          "bytes": 61747
+        },
+        "viet": {
+          "file": "196_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "a8584cba864798a2c7053629fda1e449130078cbf14f619c051f2d14884709c6",
+          "bytes": 73790
+        },
+        "burm": {
+          "file": "196_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "2fb4770456cbeb500c8498637a04dfc04149e95cb011e44977fe37bfe409dfef",
+          "bytes": 141563
+        }
+      },
+      "status": "REVIEW_ONLY — 32 ordered IDs; all eight indexed boundary gaps retrieved, P001 homage syllable unresolved, P021 digit context-derived, source index numbering drift and remaining ASR uncertainty; no full audio verification or website/TTS release",
+      "source_filename": "(196) ပေါ့ဆသုံးချက် သိက္ခာပျက်.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.196",
+      "canonical_stem": "6.196_Dhamma_Talk",
+      "canonical_number": "6.196",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ],
+      "duplicate_audit": "70 prior source transcripts, whole/quarter distribution, no substantive distributed duplicate detected; no audio identity claim",
+      "qa": "196_Aung_Thu_Kha_QA.md"
     }
   ],
   "numbering": {
