@@ -1,5 +1,5 @@
 import { isListeningTopicId } from "./topicIds";
-import { declaredIndependentTranscriptLanguages, parseOriginalRecording } from "./transcriptPolicy";
+import { declaredIndependentTranscriptLanguages, parseOriginalRecording, parseIndexedReadingRange } from "./transcriptPolicy";
 import { isIndexedTextOnlyReadingPublic, isOriginalRecordingPublic } from "./catalog";
 import type {
   ActivityEvent,
@@ -330,6 +330,11 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       }
 
       const entry: DiscourseMetadataOverride = {};
+      if (rec.indexedReadingRange !== undefined) {
+        const range = parseIndexedReadingRange(rec.indexedReadingRange, rec.readingCoverage);
+        if (!range || label !== "discourse") return {valid: false, error: `Invalid indexed reading range for "${key}".`};
+        entry.indexedReadingRange = range;
+      }
       if (rec.transcriptAlignment !== undefined || rec.readingCoverage !== undefined) {
         // Do not quietly discard unsafe or unknown audio keys for an explicit text-only record.
         const langs = declaredIndependentTranscriptLanguages(rec.readingCoverage === "indexed-review-text-only" || rec.readingCoverage === "original-audio-only"

@@ -1,7 +1,7 @@
 import type { ListeningTopicId } from "./topicIds";
 import publicationPolicy from "../data/discourse-publication.json";
 import type { FileBook } from "./fileBooks";
-import { declaredIndependentTranscriptLanguages, isIndexedTextOnlyReading, isOriginalAudioOnly, parseOriginalRecording, type OriginalRecording, type ReadingCoverage } from "./transcriptPolicy";
+import { declaredIndependentTranscriptLanguages, isIndexedTextOnlyReading, isOriginalAudioOnly, parseOriginalRecording, parseIndexedReadingRange, isIndexedReadingRangeValid, type IndexedReadingRange, type OriginalRecording, type ReadingCoverage } from "./transcriptPolicy";
 
 export type LanguageKey = "burm" | "eng" | "viet";
 export type ContentCollection = "discourses" | "practice" | "books";
@@ -47,6 +47,7 @@ export interface DiscourseRecord {
   transcriptAlignment?: "independent";
   originalRecording?: OriginalRecording;
   readingCoverage?: ReadingCoverage;
+  indexedReadingRange?: IndexedReadingRange;
   textFiles: Partial<Record<LanguageKey, TextAssetRef>>;
   audioFiles: Partial<Record<LanguageKey, AudioAssetRef>>;
 }
@@ -893,13 +894,13 @@ export function buildCatalogFromEntries(
   };
 }
 
-type PublicDiscourseMeta = Pick<DiscourseMetaLike, "lineage" | "externalAudioUrls" | "transcriptAlignment" | "transcriptLanguages" | "originalRecording" | "readingCoverage">;
+type PublicDiscourseMeta = Pick<DiscourseMetaLike, "lineage" | "externalAudioUrls" | "transcriptAlignment" | "transcriptLanguages" | "originalRecording" | "readingCoverage" | "indexedReadingRange">;
 
 /** Original recordings are outside the governed-lineage approved release contract. */
 export function isOriginalRecordingPublic(
   id: string, meta: PublicDiscourseMeta, policy: DiscoursePublicationPolicy = POLICY,
 ): boolean {
-  return !id.startsWith("practice::") &&
+  return isIndexedReadingRangeValid(meta) && !id.startsWith("practice::") &&
     !Object.hasOwn(policy.records, id) &&
     !governedLineage(id.split("::")[0], policy) &&
     !governedLineage(meta.lineage ?? "", policy) &&
@@ -913,7 +914,7 @@ export function isOriginalRecordingPublic(
 export function isIndexedTextOnlyReadingPublic(
   id: string, meta: PublicDiscourseMeta, policy: DiscoursePublicationPolicy = POLICY,
 ): boolean {
-  return !id.startsWith("practice::") &&
+  return isIndexedReadingRangeValid(meta) && !id.startsWith("practice::") &&
     !Object.hasOwn(policy.records, id) &&
     !governedLineage(id.split("::")[0], policy) &&
     !governedLineage(meta.lineage ?? "", policy) &&
@@ -941,6 +942,7 @@ export function isDiscourseMetaPublic(
   policy: DiscoursePublicationPolicy = POLICY,
 ): boolean {
   if (!isDiscoursePublic(id, meta?.lineage, policy)) return false;
+  if (meta && !isIndexedReadingRangeValid(meta)) return false;
   if (meta?.readingCoverage === "indexed-review-text-only")
     return isIndexedTextOnlyReadingPublic(id, meta, policy);
   if (meta && (meta.originalRecording !== undefined || meta.readingCoverage !== undefined) && !isOriginalRecordingPublic(id, meta, policy)) return false;
@@ -992,6 +994,7 @@ export interface DiscourseMetaLike {
   transcriptAlignment?: "independent";
   originalRecording?: OriginalRecording;
   readingCoverage?: ReadingCoverage;
+  indexedReadingRange?: IndexedReadingRange;
 }
 
 /**
@@ -1061,7 +1064,12 @@ export function mergeDiscourseWithMeta(
     ? parseOriginalRecording(meta.originalRecording, meta.transcriptAlignment, meta.transcriptLanguages, meta.readingCoverage) ?? undefined
     : undefined;
 
-  return {
+  const readingCoverage = originalRecording ? meta.readingCoverage :
+    discourse.collection === "discourses" && !governedLineage(discourse.lineage, POLICY) &&
+    isIndexedTextOnlyReadingPublic(discourse.id, meta) && !Object.values(mergedAudioFiles).some(Boolean)
+      ? "indexed-review-text-only" : undefined;
+  const indexedReadingRange = parseIndexedReadingRange(meta.indexedReadingRange, readingCoverage);
+  const merged: DiscourseRecord = {
     ...discourse,
     urlSlug: buildDiscourseUrlSlug({
       lineage: nextLineage,
@@ -1084,12 +1092,12 @@ export function mergeDiscourseWithMeta(
     summary: meta.summary,
     transcriptAlignment: meta.transcriptAlignment ?? discourse.transcriptAlignment,
     originalRecording,
-    readingCoverage: originalRecording ? meta.readingCoverage :
-      discourse.collection === "discourses" && !governedLineage(discourse.lineage, POLICY) &&
-      isIndexedTextOnlyReadingPublic(discourse.id, meta) && !Object.values(mergedAudioFiles).some(Boolean)
-        ? "indexed-review-text-only" : undefined,
+    readingCoverage,
     audioFiles: mergedAudioFiles,
   };
+  if (indexedReadingRange) merged.indexedReadingRange = indexedReadingRange;
+  else delete merged.indexedReadingRange;
+  return merged;
 }
 
 function isSafeExternalAudioUrl(raw: string | undefined): raw is string {

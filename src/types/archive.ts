@@ -1,6 +1,6 @@
 import type { ListeningTopicId } from "../shared/topicIds";
 import type { SiteLocale } from "../data/i18n";
-import type { OriginalRecording, ReadingCoverage } from "../shared/transcriptPolicy";
+import type { OriginalRecording, ReadingCoverage, IndexedReadingRange } from "../shared/transcriptPolicy";
 
 export type LocalizedText = Partial<Record<SiteLocale, string>> & { en?: string };
 
@@ -53,6 +53,8 @@ export interface DiscourseMetadataOverride {
   transcriptAlignment?: "independent";
   originalRecording?: OriginalRecording;
   readingCoverage?: ReadingCoverage;
+  /** Optional source-clip bounds for an indexed reading, not transcript alignment. */
+  indexedReadingRange?: IndexedReadingRange;
 }
 
 export type TipCategory =
