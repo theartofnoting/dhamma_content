@@ -15,9 +15,9 @@
     "my": "မူရင်းမြန်မာစာအုပ်မှ ကူးယူရေးသား၍ ဘာသာပြန်ဆိုထားသော အခမဲ့၊ စီးပွားရေးမဟုတ်သည့် ဓမ္မစာဖတ်မူဖြစ်ပါသည်။ AI နည်းပညာဖြင့် ပြန်လည်စစ်ဆေးထားပါသည်။ တရားဝင်ဘာသာပြန်မူ သို့မဟုတ် မူပိုင်ခွင့်ကင်းလွတ်ကြောင်း ကြေညာချက် မဟုတ်ပါ။ စာသားအတိအကျအတွက် မူရင်းကို ကိုးကားပါ။ မူရင်းပြုစုသူနှင့် ရင်းမြစ်ကို လေးစားပါသည်။ သမိုင်းကြောင်းနှင့် ဘာသာရေးဆိုင်ရာ ဖော်ပြချက်များမှာ မူရင်းစာအုပ်၏ ဖော်ပြချက်များသာ ဖြစ်ပါသည်။"
   },
   "description": {
-    "en": "First released reading sections: Mettā Udāna and the brief biography (printed pages 3–8), in Burmese, English, and Vietnamese. Remaining narrative and teaching excerpts will follow after their scan review. Photo and donor appendices are not included.",
-    "vi": "Phát hành hai phần đầu đã rà: Lời cảm niệm tâm từ và Tiểu sử tóm tắt (trang in 3–8), tiếng Miến, Anh và Việt. Các phần tự thuật, trích pháp thoại và lợi ích Vipassanā sẽ tiếp tục sau khi rà ảnh nguồn. Không bao gồm phụ lục ảnh và danh sách thí chủ.",
-    "my": "ပထမထုတ်ဝေသော အပိုင်းနှစ်ခုမှာ မေတ္တာဥဒါန်းနှင့် ထေရုပ္ပတ္တိအကျဉ်း (စာမျက်နှာ ၃–၈) ဖြစ်ပြီး မြန်မာ၊ အင်္ဂလိပ်၊ ဗီယက်နမ် သုံးဘာသာဖြင့် ဖတ်ရှုနိုင်ပါသည်။ ကျန်အပိုင်းများကို မူရင်းဓာတ်ပုံ စစ်ဆေးပြီးနောက် ဆက်လက်ထုတ်ဝေပါမည်။ မှတ်တမ်းဓာတ်ပုံနှင့် အလှူရှင်စာရင်းများ မပါဝင်ပါ။"
+    "en": "All five supplied reading sections are available in Burmese, English and Vietnamese, covering the 47 printed body-text pages (3–8, 11–45 and 49–54). Pages 9, 10, 46–48 and 55 are dividers, blank or photograph-only. This reading edition excludes documentary photographs and donor appendices.",
+    "vi": "Đủ năm phần nội dung chữ được cung cấp, tiếng Miến, Anh và Việt, bao gồm 47 trang in (3–8, 11–45 và 49–54). Các trang 9, 10, 46–48, 55 là trang phân phần, trang trắng hoặc chỉ có ảnh. Bản đọc này không gồm phụ lục ảnh và danh sách thí chủ.",
+    "my": "မူရင်းစာသားပါ အပိုင်းငါးခုစလုံး (စာမျက်နှာ ၃–၈၊ ၁၁–၄၅၊ ၄၉–၅၄ စုစုပေါင်း ၄၇ မျက်နှာ) ကို မြန်မာ၊ အင်္ဂလိပ်၊ ဗီယက်နမ် သုံးဘာသာဖြင့် ဖတ်ရှုနိုင်ပါသည်။ အပိုင်းခွဲစာမျက်နှာ၊ စာမျက်နှာအလွတ်၊ မှတ်တမ်းဓာတ်ပုံနှင့် အလှူရှင်စာရင်းများ မပါဝင်ပါ။"
   },
   "chapters": {
     "metta-udana": {
@@ -32,6 +32,27 @@
         "vi": "Tiểu sử tóm tắt",
         "en": "Brief Biography",
         "my": "ထေရုပ္ပတ္တိအကျဉ်း"
+      }
+    },
+    "autobiography": {
+      "title": {
+        "vi": "Phần I: Tiểu sử do chính Sayadaw kể lại",
+        "en": "Part I: Biography Spoken by the Sayadaw Himself",
+        "my": "ပထမပိုင်း — ဆရာတော်ကြီးကိုယ်တိုင် မြွက်ကြားခဲ့သော ထေရုပ္ပတ္တိ"
+      }
+    },
+    "dhamma-excerpts": {
+      "title": {
+        "vi": "Phần II: Trích các pháp thoại của Sayadaw",
+        "en": "Part II: Excerpts from the Sayadaw’s Dhamma Talks",
+        "my": "ဒုတိယပိုင်း — တရားကောက်နုတ်ချက်များ"
+      }
+    },
+    "benefits-vipassana": {
+      "title": {
+        "vi": "Lợi ích lớn của tu tập Vipassanā",
+        "en": "The Great Benefit of Cultivating Vipassanā",
+        "my": "ဝိပဿနာပွားများခြင်း၏ အကျိုးကြီးပုံ"
       }
     }
   }
