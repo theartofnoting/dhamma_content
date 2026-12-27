@@ -1,0 +1,120 @@
+{
+  "status": "REVIEW_ONLY_NOT_SITE_RELEASE",
+  "records": [
+    {
+      "source_number": 186,
+      "aligned_EN_VI_markers": 41,
+      "burmese_base_P_markers": 36,
+      "files": {
+        "eng": {
+          "file": "186_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "f4acaa3264e0ae9e14a0f8a5fe3d5000c64ed437163e665666649dff94bbc73c",
+          "bytes": 61090
+        },
+        "viet": {
+          "file": "186_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "ef8aad453929e717caa5b11f6a2ee31dad6d533c03ec9e186553a714351d1cea",
+          "bytes": 73454
+        },
+        "burm": {
+          "file": "186_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "5f219bd23144c8cbf847a5c4c12a9db8253dd85a4c5a79ba5e82d1964bd836a7",
+          "bytes": 118996
+        }
+      },
+      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification"
+    },
+    {
+      "source_number": 187,
+      "aligned_EN_VI_markers": 44,
+      "burmese_base_P_markers": 39,
+      "files": {
+        "eng": {
+          "file": "187_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "aa8d5a1648439a995465e0cd0194e6d86784b7912baa5b954d0a5cb4121de4b5",
+          "bytes": 55889
+        },
+        "viet": {
+          "file": "187_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "38a1a75ab28eebf6ec3b04c5de282a0d7f468299c34a6695a3ad516aba01139b",
+          "bytes": 64202
+        },
+        "burm": {
+          "file": "187_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "81bf58a423150297eb2ebdbfba76bad34044eee9e25c860b1112217f72bb0b66",
+          "bytes": 134893
+        }
+      },
+      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification"
+    },
+    {
+      "source_number": 188,
+      "aligned_EN_VI_markers": 49,
+      "burmese_base_P_markers": 41,
+      "files": {
+        "eng": {
+          "file": "188_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "4bce08b5eeb7c294c4d791fcda094e163baf4aab038817093d9086a75535e096",
+          "bytes": 51142
+        },
+        "viet": {
+          "file": "188_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "aec3c2ec6cca3de73682cba0058cfeda9ee2a20813097706df5bb5f32205cd58",
+          "bytes": 59499
+        },
+        "burm": {
+          "file": "188_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "46840e6db853a8d2d37ff67ce8289a8707539a84f800aa355890136af5a232f0",
+          "bytes": 112272
+        }
+      },
+      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification"
+    },
+    {
+      "source_number": 189,
+      "aligned_EN_VI_markers": 42,
+      "burmese_base_P_markers": 36,
+      "files": {
+        "eng": {
+          "file": "189_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "78582f832ab4e52db90bfc4b14351fe6079c866d32d7dce8c9993cde9eb2d433",
+          "bytes": 52935
+        },
+        "viet": {
+          "file": "189_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "4b482925e07a1e515bfb1bb3c52abf7f5f2b94c490b355c772f015227ece8543",
+          "bytes": 62030
+        },
+        "burm": {
+          "file": "189_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "cf4ce65659c25c5324ffb20f496acb24a345ac472dfacbd2ca9f19309ec63992",
+          "bytes": 124410
+        }
+      },
+      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification"
+    },
+    {
+      "source_number": 190,
+      "aligned_EN_VI_markers": 41,
+      "burmese_base_P_markers": 36,
+      "files": {
+        "eng": {
+          "file": "190_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "93044e2ce0f1601986c2084619035036a60956b8c5ddd3de1105bd3b1bcb85dd",
+          "bytes": 57483
+        },
+        "viet": {
+          "file": "190_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "b54ddc8dbd4dd3907c510e5535b3f5f93ff50ff26ee06fd55ed75d6a9286a889",
+          "bytes": 69407
+        },
+        "burm": {
+          "file": "190_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "f4526604d5ca6fd9db98e862d705b011238ef639cc7311c2ec945f3945a1762e",
+          "bytes": 127617
+        }
+      },
+      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification"
+    }
+  ]
+}
