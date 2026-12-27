@@ -1,0 +1,527 @@
+{
+  "as_of": "2026-12-27T10:22:00+07:00",
+  "scope": "all six Aung Thu Kha source folders, 60 mapped Burmese originals, 67 actual Burmese TXT",
+  "folder_counts": {
+    "01": 235,
+    "06": 51,
+    "05": 14,
+    "02": 12,
+    "04": 12,
+    "03": 12
+  },
+  "total_valid_audio": 336,
+  "excluded_resource_forks": 1,
+  "byte_identical_pairs": 50,
+  "byte_distinct_source_files": 286,
+  "exact_title_pairs": 50,
+  "unnamed_number_only": 14,
+  "other_same_size_candidates": 0,
+  "archive_source_crosswalk": [
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::001",
+      "source_group": "03",
+      "source_filename": "(001) ဩဝါဒကထာ (21.9.2024).mp3",
+      "md5": "4004d1fdc7f50cfb7459b07294b94887",
+      "sha256": "77c580be770005612ca23181894b125be4ff16b53cde5060522599037f4c4db0",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::003",
+      "source_group": "03",
+      "source_filename": "(003) ဩဝါဒကထာ (4.4.2025).mp3",
+      "md5": "b98392fbcaee3ebf33ed80e7d6f0f1d1",
+      "sha256": "7f57eb78f40b76ba6d29e4a4b3ee20e8f5121e76e89e33140052f498601206de",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::004",
+      "source_group": "03",
+      "source_filename": "(004) ဩဝါဒကထာ (20.7.2025).mp3",
+      "md5": "a6ddf05ff4acae9bc66eff4ed0e8ebab",
+      "sha256": "ab9ea1e36a83012063512ee7a1f14eb7c652871c1f9146024398485bebe2dda7",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::002",
+      "source_group": "03",
+      "source_filename": "(002) ဩဝါဒကထာ (27.11.2024).mp3",
+      "md5": "8b65cbd20091e4cd6b4029307b723361",
+      "sha256": "152f0a6cc19c323951b7ac808679e3980a4156df1e4f119c8443d838245e7c06",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::006",
+      "source_group": "03",
+      "source_filename": "(006) ဩဝါဒကထာ (22.9.2025).mp3",
+      "md5": "a7c4428fb245967da6aae6ed276145ff",
+      "sha256": "01e173be7bb0fcc2deab482a9b335f602bdd214780a53848a73f7582f7862688",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::007",
+      "source_group": "03",
+      "source_filename": "(007) ဩဝါဒကထာ (20.11.2025).mp3",
+      "md5": "d0f9593ba712d305a2e2339bbd8b54ba",
+      "sha256": "343b738e897640d8091b9435f7af1cbb4ca44a7e4f5c91a9bf773d5371473f29",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::009",
+      "source_group": "03",
+      "source_filename": "(009) ဩဝါဒကထာ (21.12.2025 pm).mp3",
+      "md5": "9ec3c86e1e7ee108c6cdacffcedd69c6",
+      "sha256": "5479b5834a895082c8bc15f381900d7e1dad8adbfdb4297410acdc3a6394acf8",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::005",
+      "source_group": "03",
+      "source_filename": "(005) ဩဝါဒကထာ (21.8.2025).mp3",
+      "md5": "9f7a266c343c4c01b886f03c8c13bb4f",
+      "sha256": "159a8618e6459f072196a184dbaaff4c924d51c0edcd624ae03f1035b60c4b0c",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::008",
+      "source_group": "03",
+      "source_filename": "(008) ဩဝါဒကထာ (21.12.2025 am).mp3",
+      "md5": "1e9fae5d90c25db98183c291ea945080",
+      "sha256": "307b1ac8ac598ba421fce3037fed53fbd4a5826a9555c747bc19cfb04188f9da",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::010",
+      "source_group": "03",
+      "source_filename": "(010) ဩဝါဒကထာ (22.12.2025 am).mp3",
+      "md5": "0983aa11c89185b95ec4efc5d7b71df3",
+      "sha256": "84e267ea302275feceb4543c4d74a498a4641a1fde31e731e86d710b3e7c3c9d",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::011",
+      "source_group": "03",
+      "source_filename": "(011) ဩဝါဒကထာ (22.12.2025 pm).mp3",
+      "md5": "480d016db9d228452a40b95020df082a",
+      "sha256": "c1c6e8ff4cd3cd50c48ce2cafa2d86c535e47a4bad20fd143ef6337a9173d0dd",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::012",
+      "source_group": "03",
+      "source_filename": "(012) ဩဝါဒကထာ (24.7.2026 am).mp3",
+      "md5": "c407c4f06b2fe1a1ee096ed7404127cb",
+      "sha256": "ae42c0f5a92bd4bec96dc74b3da75cda208ba35fe5322d974d092fa82c0158ea",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::1.001",
+      "source_group": "01",
+      "source_filename": "(001) ဆရာတော်ကြီးတရားကျင့်ခဲ့ပုံ(၁).mp3",
+      "md5": "4c82f064eaa1ea05c2bb33beb91f3bba",
+      "sha256": "2843305284387eb1f82e1f0ed6ecaeb32257593e2964048b748df17f5fb70827",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::1.002",
+      "source_group": "01",
+      "source_filename": "(002) ဆရာတော်ကြီးတရားကျင့်ခဲ့ပုံ(၂).mp3",
+      "md5": "dcd6337efc90f21941b76b540b831b96",
+      "sha256": "b9d1c4f450b07da3fa56533420a0ca5d6865c6edb57514947800386ec593856c",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::1.003",
+      "source_group": "01",
+      "source_filename": "(003) ပစ်တိုင်းထောင်.mp3",
+      "md5": "ab799910708f877989c4017de15a8e04",
+      "sha256": "556a325f3444afc45f52111dbefd398958276fe960fd870e45b1c60a3ca41652",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::1.004",
+      "source_group": "01",
+      "source_filename": "(004) ရှစ်ပါးသီလပေး.mp3",
+      "md5": "72ebf433b19ebecd4830226057f21ad0",
+      "sha256": "28741633c2faf25297970bec7eb528d39536ac31e233e07ead4a213f5f121279",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::1.005",
+      "source_group": "01",
+      "source_filename": "(005) ဝဋ်ကြွေးချေ.mp3",
+      "md5": "ca7fa4607375e6ad859d3bd2af7a025e",
+      "sha256": "47e41f71ff03d6e8164602f46477420530fe2dcd2e485c82e4526bd0807d5ec5",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::1.006",
+      "source_group": "01",
+      "source_filename": "(006) ခန္ဓာလှူ.mp3",
+      "md5": "f1b210688251537075a1ca24ebcd0668",
+      "sha256": "999704c7aed6ca5ba2ed90e583b60ca5ae23dda8098924d254d32c257b978f3a",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::1.007",
+      "source_group": "01",
+      "source_filename": "(007) အမျှဝေ.mp3",
+      "md5": "de51103fef5be97d935fc7528dec07e8",
+      "sha256": "ec9306f70006426016a794a572004b17dfb70387977823af480d694d74e45c41",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::1.008",
+      "source_group": "01",
+      "source_filename": "(008) နမောတသ.mp3",
+      "md5": "53902ccdc293146fcf5bd9520c83d946",
+      "sha256": "435583e4330de31e3553dd36eb0d10bcaf3837ed3f2e74a0da1ed44fe852c1fd",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::1.009",
+      "source_group": "01",
+      "source_filename": "(009) သီလပေး၊ ကျောင်းတိုက် စည်းကမ်း သံသရာနှင့် သာသနာ.mp3",
+      "md5": "b035b8f756c5a1ec1a0f87e60ec2ba6a",
+      "sha256": "2f4a8d32eed6c7e6217020bdea79b2dd551b901918b2cefd577b01e44577bd75",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::1.010",
+      "source_group": "01",
+      "source_filename": "(010) သံသရာနှင့်သာသနာအဆက်၊ မာလုကျပုတ္တ သူဌေးကြီး၊ ခန္ဓာကိုယ် မကောင်းပုံ။.mp3",
+      "md5": "b1e325d72ab1cb87d01599354c72f32d",
+      "sha256": "bb9f5008bc92fcd89f7008812c4bcf2d7d900c2498860a89863df807f96a5f18",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::2.001",
+      "source_group": "02",
+      "source_filename": "(001) နယကထာ (18.9.2024).mp3",
+      "md5": "13415ecfc7c09ccc981654aec6b6ce97",
+      "sha256": "3ba5a056753273db2dbf77fe24d8c67933bb022d3dd56edbabf4dcb6d7bb0e7b",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::2.002",
+      "source_group": "02",
+      "source_filename": "(002) နယကထာ (21.11.2024).mp3",
+      "md5": "a55be952e35f3acd72e6bb3359e3fc2f",
+      "sha256": "6d5e602c7e4d945470401a566021561293842c3ff3bcbcd46fbc65e772260a6c",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::2.003",
+      "source_group": "02",
+      "source_filename": "(003) နယကထာ (2.4.2025).mp3",
+      "md5": "ee75d785bceede0b5b534bcbc155bc8f",
+      "sha256": "52b726ce5b66ee6de5aaf1cbb9bfdd623a4c68f777cbf248b66da7bdf16e599e",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::2.004",
+      "source_group": "02",
+      "source_filename": "(004) နယကထာ (18.7.2025).mp3",
+      "md5": "00f3664856555edd6b2c3236ab9d90aa",
+      "sha256": "995542dfe2e94b051642eec4474082eb9d837e15fd23f8c6658f352fe8f8670e",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::2.005",
+      "source_group": "02",
+      "source_filename": "(005) နယကထာ (20.8.2025).mp3",
+      "md5": "cf66a790d9b110e197b7c9588ef41223",
+      "sha256": "f07b19adaee5149b2a4043877a9c7f4b91b972840c252a4d52fc61f463f355d0",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::2.006",
+      "source_group": "02",
+      "source_filename": "(006) နယကထာ (21.9.2025).mp3",
+      "md5": "e737dffb40e02e95b3e0e4c81643a645",
+      "sha256": "f184238952d8f766e7a7f1649cd5e959a26d39e86e79924b80698aa7b0ad8134",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::2.007",
+      "source_group": "02",
+      "source_filename": "(007) နယကထာ 21.10.2025.mp3",
+      "md5": "a621f0312cea5f4c3616b741ab142ae2",
+      "sha256": "b5641102c00511766156abbf21366c4d565b504ce6e60b66136c101706c44b71",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::2.008",
+      "source_group": "02",
+      "source_filename": "(008) နယကထာ 20.12.2025.mp3",
+      "md5": "828c20f49c5ff19caa3454576dbe24ae",
+      "sha256": "96d7cacbc52e48a5c0259e986b0450c0390bf59d461b76a7ad719f0be02eec15",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::2.009",
+      "source_group": "02",
+      "source_filename": "(009) နယကထာ (5.4.2026).mp3",
+      "md5": "f53d9a34538c45a70034b3c56811d6dc",
+      "sha256": "da88288704e45ad25416c1a7a08c4feeee4c51a1cb5261a4f25dbbd5c054bfd8",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::2.010",
+      "source_group": "02",
+      "source_filename": "(010) နယကထာ (21.5.2026).mp3",
+      "md5": "db505eb428b1f700206a7cf8c3782651",
+      "sha256": "0e98dbba0130ed0a701274e6acbb99d35f1fad94855985dd523e52532dec9a6d",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::2.011",
+      "source_group": "02",
+      "source_filename": "(011) နယကထာ (24.6.2026).mp3",
+      "md5": "50825d2342791d83e9330c3fd0c59a71",
+      "sha256": "e5f6afb87557cedbfff6bd238671ae996d9105fd5ca034da797b0e4d270ce8a4",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::2.012",
+      "source_group": "02",
+      "source_filename": "(012) နယကထာ (29.9.2026 am).mp3",
+      "md5": "005aa2f2daff5fbd11c99f64d63e2ac7",
+      "sha256": "a728c6e0bae2b1e5b4b5c1939e1346831db70a51a1dab2e1ef2810f8907971fd",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::4.001",
+      "source_group": "04",
+      "source_filename": "(001) ဓမ္မကထာ (22.9.2024).mp3",
+      "md5": "8ea0a5517d5a79276f7b67a337d47d3d",
+      "sha256": "0f7f74d05715ea137a1e3e542a7365ee5eeaa48b7fd9c01b93b9c2c9efd1476e",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::4.002",
+      "source_group": "04",
+      "source_filename": "(002) ဓမ္မကထာ (17.11.2024).mp3",
+      "md5": "b3e984139727fcb2a002832d688aab14",
+      "sha256": "4b48bd964e2e9ac9ecf5c6018507761838fe3f1ab974336552c1d1844b3a1e21",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::4.003",
+      "source_group": "04",
+      "source_filename": "(003) ဓမ္မကထာ (19.2.2025).mp3",
+      "md5": "6baa932c79ad0e9738320c290a314a7d",
+      "sha256": "a4c3ed86d7ac9df4aafe8705dd6e01b786fef6d68344b8206722e2da63f25717",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::4.004",
+      "source_group": "04",
+      "source_filename": "(004) ဓမ္မကထာ (19.7.2025).mp3",
+      "md5": "78596b7bef3dcb845d18d5e0002eedfa",
+      "sha256": "a96941e0b255e5c3d8c66541383c77554f2998b79f99ac63ae8ad401eb14bdfd",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::4.005",
+      "source_group": "04",
+      "source_filename": "(005) ဓမ္မကထာ (19.8.2025).mp3",
+      "md5": "4022b0613b2a01b123f75354e4d28cbf",
+      "sha256": "3b4d1723efa5e91177f9c74506ba70ff49fdef595aa8907fbf31625f8a4776aa",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::4.006",
+      "source_group": "04",
+      "source_filename": "(006) ဓမ္မကထာ (20.9.2025).mp3",
+      "md5": "e4df388b87aa127ebedd197dc205091b",
+      "sha256": "982cf009eccb2ffb5bc8fecc75cce254973842b2074990e6a340d8b7e0707bc9",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::4.007",
+      "source_group": "04",
+      "source_filename": "(007) ဓမ္မကထာ (20.10.2025).mp3",
+      "md5": "11197be2312691a41531b03e03ab9433",
+      "sha256": "9ffb8c2eafa2b80255d4021291b4ab24c1d1126a7d4133dd58543c6d8066687c",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::4.008",
+      "source_group": "04",
+      "source_filename": "(008) ဓမ္မကထာ (18.1.2026).mp3",
+      "md5": "827e55b5a265a4f9942d0203b380f57d",
+      "sha256": "660916e250027467d39f8e36757c662fefe21ff72d807962356261ca3f5c41d8",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::4.009",
+      "source_group": "04",
+      "source_filename": "(009) ဓမ္မကထာ (6.4.2026).mp3",
+      "md5": "2fbd62241fe1b28b09afb730d6a5e444",
+      "sha256": "44c5bf8a7f66300dcb280908ffbb5383c8e62ba775ff102c979ca947f6a65364",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::4.010",
+      "source_group": "04",
+      "source_filename": "(010) ဓမ္မကထာ (19.5.2026).mp3",
+      "md5": "d45388fee2d0e1ad74b146a7215d9206",
+      "sha256": "f972556f17af4d661c0fea7806ce92e4e283d0fd4323f970b7c960eadb39564c",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::4.011",
+      "source_group": "04",
+      "source_filename": "(011) ဓမ္မကထာ (20.5.2026).mp3",
+      "md5": "f173f5ed67c43a1028013399c0ba105f",
+      "sha256": "e34101d2f9216d98ab30972b884d8437ef99c87ca60dc06a565c8d135a9797dc",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::4.012",
+      "source_group": "04",
+      "source_filename": "(012) ဓမ္မကထာ (24.8.2026).mp3",
+      "md5": "03cbff1b8b80e4be5e97fb1d47ba8a62",
+      "sha256": "c1b6cc7fd528a2a7b217a84f680d4d88090dfe1b5a2d4e7510d9aa305b91a072",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.001",
+      "source_group": "05",
+      "source_filename": "(01).mp3",
+      "md5": "97610ae717f90eea38cd807fd06e45a2",
+      "sha256": "94762a7b4f7ced034e2ef2dfe404d8f49dacc0d5f06466f9a15c312f084bf795",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.002",
+      "source_group": "05",
+      "source_filename": "(02).mp3",
+      "md5": "c6e5967750039bf216d8b78c3b6bd20c",
+      "sha256": "8d70761ff117055d51276bea43840aebec73c357fdba2681b7c88869bc037fb2",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.004",
+      "source_group": "05",
+      "source_filename": "(04).mp3",
+      "md5": "4ab020d7d8c2ade35d44b2c32024d45e",
+      "sha256": "81edbb4e95f560a60594f743d4e33819e09898f1d7199f227376616dc20a10c1",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.006",
+      "source_group": "05",
+      "source_filename": "(06).mp3",
+      "md5": "591c658bd2548e6dd10d9adcd46f9cda",
+      "sha256": "29776ebcaf2e9c8fd93998c3a9e05e96d4b041ef357b3661601848b2b547a6ca",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.007",
+      "source_group": "05",
+      "source_filename": "(07).mp3",
+      "md5": "d4b3a29fb8e53d490c2107abc211723e",
+      "sha256": "3736d02a114e21abd07f8cbcd415bdcf886b2815b8d595f4bb4c1d84acfb7806",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.008",
+      "source_group": "05",
+      "source_filename": "(08).mp3",
+      "md5": "ab77ba32f9dac9e43846fffdd6ae2137",
+      "sha256": "96d293050897cec34f24a7f510ec45890535a574b002ffaef1d6df778a20de0f",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.009",
+      "source_group": "05",
+      "source_filename": "(09).mp3",
+      "md5": "d29fe1f53fe4754ee843d8dc6dc554c5",
+      "sha256": "161dfd3221f204ca5c34da9c7ac171bd76cf412a091a6acb6cc39c6fedc88165",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.010",
+      "source_group": "05",
+      "source_filename": "(10).mp3",
+      "md5": "d57ce763f625cff263d3891e74c7b8d7",
+      "sha256": "3790fdfd846e5e2d0db090636074c74af84875755b003f46b193caaec6147cd7",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.012",
+      "source_group": "05",
+      "source_filename": "(12).mp3",
+      "md5": "11fb8c175fc78da020e421f03b5b57dd",
+      "sha256": "23c66eaf41bcc37d4d19763e766508d4d8610b9490cb8b2f82caf750110c63ff",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.013",
+      "source_group": "05",
+      "source_filename": "(13).mp3",
+      "md5": "eda6b4c7990485f6188e772728eb52d4",
+      "sha256": "7122bfe6369904af7ad74ae73f5f0407ac9a7d9f79784a7db1a483ec7fa35f07",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.015",
+      "source_group": "05",
+      "source_filename": "(15).mp3",
+      "md5": "3aed63ba1e9d3ba8f4a7243fafb11992",
+      "sha256": "a5f4a275fdd0dda3f255bf466daf4284938a5e546d19c8605cc58e8a1a919e70",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.016",
+      "source_group": "05",
+      "source_filename": "(16).mp3",
+      "md5": "64629b6eb2701d008649ffbbfbb757d7",
+      "sha256": "244176ab579c50da1861bb86707a90d9b111a686f85f0d0184d51b5500ad702e",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.017",
+      "source_group": "05",
+      "source_filename": "(17).mp3",
+      "md5": "47b50a31169fc990ef9f89a0d4bb20da",
+      "sha256": "9c30a6d8cd839111a0cecdd51b8c4b91922a017fd97cc01c64bb4a2cf7824aac",
+      "exact": true
+    },
+    {
+      "catalog_id": "Aung Thu Kha::Aung Thu Kha::5.018",
+      "source_group": "05",
+      "source_filename": "(18).mp3",
+      "md5": "c782bd066d892dcf667901f72f1a8654",
+      "sha256": "1c43d7ec064d736a3aa65fabd7bd12bb0cc767baa799354a6859f9c56174e924",
+      "exact": true
+    }
+  ],
+  "known_duplicate_recording_candidates": [
+    {
+      "existing_ids": [
+        "1.009",
+        "5.001"
+      ],
+      "evidence": "8/8 distributed source audio waveform matches, correlation 0.747–0.954; same sermon, edits/durations differ",
+      "safe_action": "HOLD_BOTH_VERIFY_FULL_COVERAGE"
+    },
+    {
+      "existing_ids": [
+        "1.010",
+        "5.002"
+      ],
+      "evidence": "8/8 ordered tempo-adjusted audio spectral matches, local time ratio about 0.91; matching distinctive text and topic, no proof all coverage identical",
+      "safe_action": "HOLD_BOTH_VERIFY_FULL_COVERAGE"
+    }
+  ],
+  "text_compare": {
+    "existing": 60,
+    "new_review": 7,
+    "pairs": 2211,
+    "remaining_group06_without_transcript": 44,
+    "conclusion": "No substantive old/new duplicate found for 186–192. Short ritual text overlap not separate same sermon. Wider recordings with changed encoding or titles require further content comparison."
+  },
+  "publication": "NONE; preserve original IDs, no file delete/replacement"
+}

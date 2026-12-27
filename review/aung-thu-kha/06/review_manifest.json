@@ -24,8 +24,13 @@
       },
       "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification",
       "source_filename": "(186) သစ္စာသိမှ ဘေးလွတ်ရ.mp3",
-      "canonical_id": "Aung Thu Kha::Aung Thu Kha::186",
-      "canonical_stem": "186_Dhamma_Talk"
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.186",
+      "canonical_stem": "6.186_Dhamma_Talk",
+      "canonical_number": "6.186",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ]
     },
     {
       "source_number": 187,
@@ -50,8 +55,13 @@
       },
       "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification",
       "source_filename": "(187) ကာလဟုတ်သည် မဟုတ်သည်.mp3",
-      "canonical_id": "Aung Thu Kha::Aung Thu Kha::187",
-      "canonical_stem": "187_Dhamma_Talk"
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.187",
+      "canonical_stem": "6.187_Dhamma_Talk",
+      "canonical_number": "6.187",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ]
     },
     {
       "source_number": 188,
@@ -76,8 +86,13 @@
       },
       "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification",
       "source_filename": "(188) နာဖျားရဟန်း စွဲကုန်ခမ်း.mp3",
-      "canonical_id": "Aung Thu Kha::Aung Thu Kha::188",
-      "canonical_stem": "188_Dhamma_Talk"
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.188",
+      "canonical_stem": "6.188_Dhamma_Talk",
+      "canonical_number": "6.188",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ]
     },
     {
       "source_number": 189,
@@ -102,8 +117,13 @@
       },
       "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification",
       "source_filename": "(189) အနောက်တိုင်းသွား ရဟန်းများ.mp3",
-      "canonical_id": "Aung Thu Kha::Aung Thu Kha::189",
-      "canonical_stem": "189_Dhamma_Talk"
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.189",
+      "canonical_stem": "6.189_Dhamma_Talk",
+      "canonical_number": "6.189",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ]
     },
     {
       "source_number": 190,
@@ -128,8 +148,13 @@
       },
       "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification",
       "source_filename": "(190) ပြိတ္တာကြီးမှ တရားပြ .mp3",
-      "canonical_id": "Aung Thu Kha::Aung Thu Kha::190",
-      "canonical_stem": "190_Dhamma_Talk"
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.190",
+      "canonical_stem": "6.190_Dhamma_Talk",
+      "canonical_number": "6.190",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ]
     },
     {
       "source_number": 191,
@@ -154,8 +179,13 @@
       },
       "status": "REVIEW_ONLY — 4 gaps recovered, 1 partial, 1 unresolved; name and numeral variants unresolved; not raw audio verified",
       "source_filename": "(191) ချမ်းသာမျိုးစုံ ပညတ်ပုံ.mp3",
-      "canonical_id": "Aung Thu Kha::Aung Thu Kha::191",
-      "canonical_stem": "191_Dhamma_Talk"
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.191",
+      "canonical_stem": "6.191_Dhamma_Talk",
+      "canonical_number": "6.191",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ]
     },
     {
       "source_number": 192,
@@ -180,8 +210,13 @@
       },
       "status": "REVIEW_ONLY — indexed source, G01/G02 not retrieved, G03 partial, G04/G05 retrieved from index; no audio verification",
       "source_filename": "(192) လေးမြတ်ပူဇော် တရားတော်.mp3",
-      "canonical_id": "Aung Thu Kha::Aung Thu Kha::192",
-      "canonical_stem": "192_Dhamma_Talk"
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.192",
+      "canonical_stem": "6.192_Dhamma_Talk",
+      "canonical_number": "6.192",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ]
     }
   ],
   "numbering": {
