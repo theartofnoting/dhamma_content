@@ -156,6 +156,32 @@
       "source_filename": "(191) ချမ်းသာမျိုးစုံ ပညတ်ပုံ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::191",
       "canonical_stem": "191_Dhamma_Talk"
+    },
+    {
+      "source_number": 192,
+      "aligned_EN_VI_markers": 56,
+      "burmese_base_P_markers": 51,
+      "files": {
+        "eng": {
+          "file": "192_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "a35542e974aa5f6f6a93c082ca532655f0980515bf536bc8bc89feddcb1c5dac",
+          "bytes": 56171
+        },
+        "viet": {
+          "file": "192_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "9d7bed10b38b2c05bc420ded28e6e17f9d1c52a14e795e58e1aaea6a93b13764",
+          "bytes": 71690
+        },
+        "burm": {
+          "file": "192_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "9e3688ab7b10f09d5310a267f8e3e989dc1a6e674773827dba1f24017c5d7d11",
+          "bytes": 130697
+        }
+      },
+      "status": "REVIEW_ONLY — indexed source, G01/G02 not retrieved, G03 partial, G04/G05 retrieved from index; no audio verification",
+      "source_filename": "(192) လေးမြတ်ပူဇော် တရားတော်.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::192",
+      "canonical_stem": "192_Dhamma_Talk"
     }
   ],
   "numbering": {
