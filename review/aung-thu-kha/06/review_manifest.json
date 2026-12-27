@@ -258,21 +258,21 @@
       "files": {
         "eng": {
           "file": "194_Aung_Thu_Kha_eng_REVIEW.txt",
-          "sha256": "9f43c75ae967678e8c67ba6841a77d3619c720ed7e80cac2016a5ad47c1260cb",
-          "bytes": 52009
+          "sha256": "01f9cc50cf62c339adf99686a7dc156f86e698d3f78c31c782e917e7c18654e2",
+          "bytes": 52011
         },
         "viet": {
           "file": "194_Aung_Thu_Kha_viet_REVIEW.txt",
-          "sha256": "71364760b789433e86cbcec83ec8fc4624b29c21940070d280567b6b7c407612",
-          "bytes": 64106
+          "sha256": "38f00d1fbb5731118e5a7ebfc473ae64158057830bef11b93ffbfc67f1f73e97",
+          "bytes": 64110
         },
         "burm": {
           "file": "194_Aung_Thu_Kha_burm_REVIEW.txt",
-          "sha256": "55b18d44e163db1f94bec27fb43acb3ffdb28b3b7c6dc7264789c36d965668c9",
-          "bytes": 114199
+          "sha256": "c9ae82a654b91aee12ea9db2fafe271f027da7d27f09554de831060fc7a2cde9",
+          "bytes": 114221
         }
       },
-      "status": "REVIEW_ONLY — all four known indexed gaps recovered; 39/39 IDs aligned; P019 literal food gloss corrected; unresolved title/realm, probable ASR 300 and garbled Pāli; extra cited parallel text needs coverage check; no full raw audio verification; no site release or TTS",
+      "status": "REVIEW_ONLY — 39/39 IDs aligned; P019 literal gloss and P024 ASR 300→partaking corrected from source; holds title/realm, garbled Pāli, additional missing P023/P027 wording; no full source or audio verification, no website/TTS release",
       "source_filename": "(194) နတ်တို့ဆိုကြောင်း သူတော်ကောင်း.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.194",
       "canonical_stem": "6.194_Dhamma_Talk",
