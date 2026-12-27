@@ -275,9 +275,11 @@
         "vi": "Pháp thoại ngày 18/11/2026 (buổi tối)",
         "en": "Dhamma talk — 18 November 2026 (evening session)"
       },
-      "transcriptLanguages": [],
+      "transcriptLanguages": [
+        "viet"
+      ],
       "transcriptAlignment": "independent",
-      "readingCoverage": "original-audio-only",
+      "readingCoverage": "indexed-review",
       "originalRecording": {
         "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/18_11_26_Sayadaw_Parami_Toi.m4a",
         "languages": [
