@@ -456,6 +456,42 @@
       ],
       "duplicate_audit": "73 prior actual Burmese transcripts; no distributed substantive duplicate; no claim against untranscribed works",
       "qa": "199_Aung_Thu_Kha_QA.md"
+    },
+    {
+      "source_number": 200,
+      "aligned_EN_VI_markers": 26,
+      "burmese_base_P_markers": 24,
+      "recovered_indexed_passages": 1,
+      "recovered_gap_markers": 1,
+      "unresolved_boundary_markers": 1,
+      "files": {
+        "burm": {
+          "file": "200_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "052d153cb0937077798bb67ff0dbe779dcaef6b06076da7214f108f0a0dcd1b1",
+          "bytes": 112372
+        },
+        "eng": {
+          "file": "200_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "8fa6b20cf072b10f92e0429d606a5ce761edddff6abbd3146f88d4f59ba96f6b",
+          "bytes": 49457
+        },
+        "viet": {
+          "file": "200_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "17850c40c9bd9c4d570d7ae8767586cdb3c202884aaebadf56c070004eb39437",
+          "bytes": 59578
+        }
+      },
+      "status": "REVIEW_ONLY — 26 indexed IDs; G02 recovered, G01 absent; P019 literal negation conflict, P003/P005/P023 uncertainty and index drift held; not audio-verified or public site/TTS release",
+      "source_filename": "(200) ချမ်းသာလိုက စောင့်ရှောက်ကြ.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.200",
+      "canonical_stem": "6.200_Dhamma_Talk",
+      "canonical_number": "6.200",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ],
+      "duplicate_audit": "74 prior actual Burmese transcripts; no distributed substantive duplicate; no claim against untranscribed works",
+      "qa": "200_Aung_Thu_Kha_QA.md"
     }
   ],
   "numbering": {
