@@ -492,6 +492,42 @@
       ],
       "duplicate_audit": "74 prior actual Burmese transcripts; no distributed substantive duplicate; no claim against untranscribed works",
       "qa": "200_Aung_Thu_Kha_QA.md"
+    },
+    {
+      "source_number": 201,
+      "aligned_EN_VI_markers": 23,
+      "burmese_base_P_markers": 18,
+      "recovered_indexed_passages": 9,
+      "recovered_gap_markers": 5,
+      "unresolved_boundary_markers": 0,
+      "files": {
+        "burm": {
+          "file": "201_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "8068e2fcf7ca7ac2c497e8d07c2124dbf99e9b0b28977ee00a000c8b931c57c3",
+          "bytes": 153383
+        },
+        "eng": {
+          "file": "201_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "e343a88ad7d47caafe01f6693de41690b22bd0267ce07949a55b5c7186f352cb",
+          "bytes": 66982
+        },
+        "viet": {
+          "file": "201_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "e11ca697423dd6bdca5e77b51e66a79b9a79355911ad51e3b4e5317c09b03f93",
+          "bytes": 80757
+        }
+      },
+      "status": "REVIEW_ONLY — 23 indexed IDs; all five indexed boundaries recovered; material literal numerals and garbled Pāli held; not audio-verified or site/TTS release",
+      "source_filename": "(201) အောက်တန်းမှစ ထက်တန်းကျ.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.201",
+      "canonical_stem": "6.201_Dhamma_Talk",
+      "canonical_number": "6.201",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ],
+      "duplicate_audit": "75 prior actual Burmese transcripts; no distributed substantive duplicate; no claim against untranscribed works",
+      "qa": "201_Aung_Thu_Kha_QA.md"
     }
   ],
   "numbering": {
