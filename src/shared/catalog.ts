@@ -1112,6 +1112,20 @@ function extractFilenameFromUrl(url: string, fallback: string): string {
 }
 
 /**
+ * Materialize the same authorized records for both reader navigation and
+ * transcript hydration. Raw discovery alone does not carry transcript metadata.
+ */
+export function materializeCatalogCollection(
+  catalog: CatalogResponse | null | undefined,
+  metaMap: Record<string, DiscourseMetaLike> | undefined,
+  collection: ContentCollection = "discourses",
+): DiscourseRecord[] {
+  const discovered = (catalog?.teachers.flatMap(t => t.discourses) ?? [])
+    .filter(d => collection === "practice" ? d.collection === "practice" : d.collection !== "practice");
+  return materializeDiscoursesWithMeta(discovered, metaMap, collection);
+}
+
+/**
  * Merges file-discovered DiscourseRecords with archive.json metadata AND
  * synthesizes standalone DiscourseRecords for metadata-only external-audio
  * entries (e.g. Archive.org MP3 collections without local .txt/.mp3 files).

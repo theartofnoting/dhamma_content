@@ -338,6 +338,11 @@ export function BilingualReader({
       : discourse.sayadaw;
 
   const rows = transcripts?.rows ?? [];
+  // Independent streams are displayed one language at a time, so report the
+  // selected stream's paragraph count rather than the sum of all languages.
+  const displayedSegmentCount = independent && resolvedSingleLang
+    ? rows.filter(row => Boolean(row[resolvedSingleLang])).length
+    : rows.length;
   const hasAnyTimestamp = useMemo(
     () => rows.some((r) => Boolean(r.timestamp)),
     [rows]
@@ -506,11 +511,11 @@ export function BilingualReader({
             <span>{displayDate}</span>
           </>
         )}
-        {rows.length > 0 && (
+        {displayedSegmentCount > 0 && (
           <>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">
-              {rows.length} {dict.segmentsUnit}
+              {displayedSegmentCount} {dict.segmentsUnit}
             </span>
           </>
         )}

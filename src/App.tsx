@@ -19,7 +19,7 @@ import { resetGitHubAdminCaches } from "./services/githubAdmin";
 import {
   buildTeacherUrlSlug,
   findDiscourseByUrlParam,
-  materializeDiscoursesWithMeta,
+  materializeCatalogCollection,
   resolveTeacherBySlug,
   type TextAssetRef,
 } from "./shared/catalog";
@@ -274,7 +274,13 @@ export default function App() {
         setIsLoadingInitial(false);
 
         // Hydrate transcript titles & previews in the background in small batches
-        const flatRecords = catalogData.teachers.flatMap((t) => t.discourses);
+        // Use the same metadata-aware, policy-checked records as the reader.
+        // Otherwise the background cache can parse an independent transcript
+        // as an aligned one and consume its first spoken paragraph as a title.
+        const flatRecords = [
+          ...materializeCatalogCollection(catalogData, archiveData.discourseMeta, "discourses"),
+          ...materializeCatalogCollection(catalogData, archiveData.practiceMeta, "practice"),
+        ].filter(d => Object.keys(d.textFiles).length > 0);
         const BATCH_SIZE = 10;
         for (let i = 0; i < flatRecords.length; i += BATCH_SIZE) {
           if (generation !== loadGenerationRef.current) return;
@@ -330,27 +336,15 @@ export default function App() {
   }, []);
 
   // Strict separation: Discourses (assets/discourses/**) vs Practice Guides (assets/practice/**)
-  const allDiscourses = useMemo<DiscourseRecord[]>(() => {
-    const rawList = (catalog?.teachers.flatMap((t) => t.discourses) ?? []).filter(
-      (d) => d.collection !== "practice"
-    );
-    return materializeDiscoursesWithMeta(
-      rawList,
-      archive.discourseMeta,
-      "discourses"
-    );
-  }, [archive.discourseMeta, catalog]);
+  const allDiscourses = useMemo<DiscourseRecord[]>(
+    () => materializeCatalogCollection(catalog, archive.discourseMeta, "discourses"),
+    [archive.discourseMeta, catalog],
+  );
 
-  const allPracticeGuides = useMemo<DiscourseRecord[]>(() => {
-    const rawList = (catalog?.teachers.flatMap((t) => t.discourses) ?? []).filter(
-      (d) => d.collection === "practice"
-    );
-    return materializeDiscoursesWithMeta(
-      rawList,
-      archive.practiceMeta,
-      "practice"
-    );
-  }, [archive.practiceMeta, catalog]);
+  const allPracticeGuides = useMemo<DiscourseRecord[]>(
+    () => materializeCatalogCollection(catalog, archive.practiceMeta, "practice"),
+    [archive.practiceMeta, catalog],
+  );
 
   const {
     activeTrack,
