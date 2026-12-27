@@ -1,306 +1,366 @@
 {
-  "as_of": "2026-12-27T09:26:00+07:00",
+  "as_of": "2026-12-27T09:50:00+07:00",
   "source_group": "06",
   "status": "NUMBERING_INVENTORY_ONLY_NOT_A_PUBLIC_RELEASE",
-  "source_count": 49,
-  "missing_in_observed_span": [
-    225,
-    231
-  ],
+  "source_count": 51,
+  "missing_in_observed_span": [],
   "records": [
     {
       "source_number": "186",
       "source_filename": "(186) သစ္စာသိမှ ဘေးလွတ်ရ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::186",
-      "canonical_stem": "186_Dhamma_Talk"
+      "canonical_stem": "186_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "187",
       "source_filename": "(187) ကာလဟုတ်သည် မဟုတ်သည်.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::187",
-      "canonical_stem": "187_Dhamma_Talk"
+      "canonical_stem": "187_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "188",
       "source_filename": "(188) နာဖျားရဟန်း စွဲကုန်ခမ်း.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::188",
-      "canonical_stem": "188_Dhamma_Talk"
+      "canonical_stem": "188_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "189",
       "source_filename": "(189) အနောက်တိုင်းသွား ရဟန်းများ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::189",
-      "canonical_stem": "189_Dhamma_Talk"
+      "canonical_stem": "189_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "190",
       "source_filename": "(190) ပြိတ္တာကြီးမှ တရားပြ .mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::190",
-      "canonical_stem": "190_Dhamma_Talk"
+      "canonical_stem": "190_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "191",
       "source_filename": "(191) ချမ်းသာမျိုးစုံ ပညတ်ပုံ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::191",
-      "canonical_stem": "191_Dhamma_Talk"
+      "canonical_stem": "191_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "192",
       "source_filename": "(192) လေးမြတ်ပူဇော် တရားတော်.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::192",
-      "canonical_stem": "192_Dhamma_Talk"
+      "canonical_stem": "192_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "193",
       "source_filename": "(193) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၁၉.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::193",
-      "canonical_stem": "193_Dhamma_Talk"
+      "canonical_stem": "193_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "194",
       "source_filename": "(194) နတ်တို့ဆိုကြောင်း သူတော်ကောင်း.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::194",
-      "canonical_stem": "194_Dhamma_Talk"
+      "canonical_stem": "194_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "195",
       "source_filename": "(195) ငါးမျိုးကင်းတုံ မငြင်းခုံ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::195",
-      "canonical_stem": "195_Dhamma_Talk"
+      "canonical_stem": "195_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "196",
       "source_filename": "(196) ပေါ့ဆသုံးချက် သိက္ခာပျက်.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::196",
-      "canonical_stem": "196_Dhamma_Talk"
+      "canonical_stem": "196_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "197",
       "source_filename": "(197) သာယာပြစ်ရှာ ထွက်မြောက်ရာ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::197",
-      "canonical_stem": "197_Dhamma_Talk"
+      "canonical_stem": "197_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "198",
       "source_filename": "(198) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၀.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::198",
-      "canonical_stem": "198_Dhamma_Talk"
+      "canonical_stem": "198_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "199",
       "source_filename": "(199) လွတ်မြောက်ဖို့ရန် အသိမှန်.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::199",
-      "canonical_stem": "199_Dhamma_Talk"
+      "canonical_stem": "199_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "200",
       "source_filename": "(200) ချမ်းသာလိုက စောင့်ရှောက်ကြ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::200",
-      "canonical_stem": "200_Dhamma_Talk"
+      "canonical_stem": "200_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "201",
       "source_filename": "(201) အောက်တန်းမှစ ထက်တန်းကျ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::201",
-      "canonical_stem": "201_Dhamma_Talk"
+      "canonical_stem": "201_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "202",
       "source_filename": "(202) အလွန်ရှားတယ် အနည်းငယ်.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::202",
-      "canonical_stem": "202_Dhamma_Talk"
+      "canonical_stem": "202_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "203",
       "source_filename": "(203) သဒ္ဓါကြည်ဖြူ ပြည့်စုံသူ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::203",
-      "canonical_stem": "203_Dhamma_Talk"
+      "canonical_stem": "203_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "204",
       "source_filename": "(204) နှစ်မျိုးပြုကြ ပဓာန.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::204",
-      "canonical_stem": "204_Dhamma_Talk"
+      "canonical_stem": "204_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "205",
       "source_filename": "(205) တည်ကြည်ရသူ မြင်ရသူ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::205",
-      "canonical_stem": "205_Dhamma_Talk"
+      "canonical_stem": "205_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "206",
       "source_filename": "(206) အာသာကင်းသူ မရှိသူ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::206",
-      "canonical_stem": "206_Dhamma_Talk"
+      "canonical_stem": "206_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "207",
       "source_filename": "(207) မတွေးသုံးမျိုး တွေးလေးမျိုး.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::207",
-      "canonical_stem": "207_Dhamma_Talk"
+      "canonical_stem": "207_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "208",
       "source_filename": "(208) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၁.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::208",
-      "canonical_stem": "208_Dhamma_Talk"
+      "canonical_stem": "208_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "209",
       "source_filename": "(209) နှစ်မျိုးသုတ်သင် လေးသုံးယှဉ်.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::209",
-      "canonical_stem": "209_Dhamma_Talk"
+      "canonical_stem": "209_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "210",
       "source_filename": "(210) ဟော၊ကျင့်၊ရောက်သူ ထိုဘိက္ခူ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::210",
-      "canonical_stem": "210_Dhamma_Talk"
+      "canonical_stem": "210_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "211",
       "source_filename": "(211) မသိမြင်ခြင်း သိမြင်ခြင်း.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::211",
-      "canonical_stem": "211_Dhamma_Talk"
+      "canonical_stem": "211_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "212",
       "source_filename": "(212) မျက်မှောက်နောင်ခါ အကျိုးဖြာ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::212",
-      "canonical_stem": "212_Dhamma_Talk"
+      "canonical_stem": "212_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "213",
       "source_filename": "(213) ရွေးချယ်လှူပြီး အကျိုးကြီး.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::213",
-      "canonical_stem": "213_Dhamma_Talk"
+      "canonical_stem": "213_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "214",
       "source_filename": "(214) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၂.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::214",
-      "canonical_stem": "214_Dhamma_Talk"
+      "canonical_stem": "214_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "215",
       "source_filename": "(215) ကိုယ့်ကိုပြစ်တင် ကျွတ်တမ်းဝင်.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::215",
-      "canonical_stem": "215_Dhamma_Talk"
+      "canonical_stem": "215_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "216",
       "source_filename": "(216) ရွတ်ဆိုကြကုန် မငြင်းခုံ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::216",
-      "canonical_stem": "216_Dhamma_Talk"
+      "canonical_stem": "216_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "217",
       "source_filename": "(217) တရားမွေ့လျော် မထေရ်ကျော်.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::217",
-      "canonical_stem": "217_Dhamma_Talk"
+      "canonical_stem": "217_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "218",
       "source_filename": "(218) ငါးဦးဒကာ အထုံပါ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::218",
-      "canonical_stem": "218_Dhamma_Talk"
+      "canonical_stem": "218_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "219",
       "source_filename": "(219) အတွေးရပ်ရေး နည်းလမ်းပေး.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::219",
-      "canonical_stem": "219_Dhamma_Talk"
+      "canonical_stem": "219_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "220",
       "source_filename": "(220) တင့်တယ်စွာသော အင်ကြင်းတော.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::220",
-      "canonical_stem": "220_Dhamma_Talk"
+      "canonical_stem": "220_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "221",
       "source_filename": "(221) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၃.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::221",
-      "canonical_stem": "221_Dhamma_Talk"
+      "canonical_stem": "221_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "222",
       "source_filename": "(222) အကုသိုလ်ဟာ ကြောက်စရာ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::222",
-      "canonical_stem": "222_Dhamma_Talk"
+      "canonical_stem": "222_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "223",
       "source_filename": "(223) သားငယ်မှသည် ဗုဒ္ဓဆီ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::223",
-      "canonical_stem": "223_Dhamma_Talk"
+      "canonical_stem": "223_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "224",
       "source_filename": "(224) ဗာလနက္ခတ် ခုနစ်ရက်.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::224",
-      "canonical_stem": "224_Dhamma_Talk"
+      "canonical_stem": "224_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": "225",
+      "source_filename": "225_ခန္ဓာငါးပါး_အကျယ်ပွား၊_အပိုင်း_၂၄.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::225",
+      "canonical_stem": "225_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "226",
       "source_filename": "226_တစ်ပါးတည်းနေ_ထိုမထေရ်.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::226",
-      "canonical_stem": "226_Dhamma_Talk"
+      "canonical_stem": "226_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "227",
       "source_filename": "(227) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၅.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::227",
-      "canonical_stem": "227_Dhamma_Talk"
+      "canonical_stem": "227_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "228",
       "source_filename": "(228) ကွေကွင်းသောက ကုမာရ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::228",
-      "canonical_stem": "228_Dhamma_Talk"
+      "canonical_stem": "228_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "229",
       "source_filename": "(229) ကုသိုလ်ပြုရာ ဆုတောင်းပါ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::229",
-      "canonical_stem": "229_Dhamma_Talk"
+      "canonical_stem": "229_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "230",
       "source_filename": "(230) ရဟန်းမဖြေ ဗုဒ္ဓဖြေ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::230",
-      "canonical_stem": "230_Dhamma_Talk"
+      "canonical_stem": "230_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": "231",
+      "source_filename": "(231) စုံလင်ပေစွ ဩဝါဒ.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::231",
+      "canonical_stem": "231_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "232",
       "source_filename": "(232) ခန္ဓာငါးလီ နုသာရီ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::232",
-      "canonical_stem": "232_Dhamma_Talk"
+      "canonical_stem": "232_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "233",
       "source_filename": "(233) ဝေဒနာမှာ မငြင်းရာ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::233",
-      "canonical_stem": "233_Dhamma_Talk"
+      "canonical_stem": "233_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "234",
       "source_filename": "(234) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၆.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::234",
-      "canonical_stem": "234_Dhamma_Talk"
+      "canonical_stem": "234_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "235",
       "source_filename": "(235) တရားနာစဥ် မာရ်နတ်ဝင်.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::235",
-      "canonical_stem": "235_Dhamma_Talk"
+      "canonical_stem": "235_Dhamma_Talk",
+      "duplicate_check": "BYTE_IDENTICAL"
     },
     {
       "source_number": "236",
       "source_filename": "(236) ဉာဏ်မြင်ရှင်းတာ အရိယာ.mp3",
       "canonical_id": "Aung Thu Kha::Aung Thu Kha::236",
-      "canonical_stem": "236_Dhamma_Talk"
+      "canonical_stem": "236_Dhamma_Talk",
+      "duplicate_check": "NO_SAME_NUMBER_OR_SAME_SIZE_IN_FOLDER_01"
     }
   ]
 }

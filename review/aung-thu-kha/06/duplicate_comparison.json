@@ -1,0 +1,464 @@
+{
+  "checked_at": "2026-12-27T09:50:00+07:00",
+  "folder01_count": 236,
+  "folder06_count": 51,
+  "records": [
+    {
+      "source_number": 186,
+      "source_filename": "(186) သစ္စာသိမှ ဘေးလွတ်ရ.mp3",
+      "source_bytes": 57677250,
+      "folder01_filename": "(186) သစ္စာသိမှ ဘေးလွတ်ရ.mp3",
+      "sha256": "83e6ac35848e2586fd63af6cb1fdfdc9048dd0e5e9985cedd4a5b71cab5713b6",
+      "folder01_sha256": "83e6ac35848e2586fd63af6cb1fdfdc9048dd0e5e9985cedd4a5b71cab5713b6",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 187,
+      "source_filename": "(187) ကာလဟုတ်သည် မဟုတ်သည်.mp3",
+      "source_bytes": 62377619,
+      "folder01_filename": "(187) ကာလဟုတ်သည် မဟုတ်သည်.mp3",
+      "sha256": "a5fb53e252931002fccbdf79c4ef493054fd0a3c159d8d9469da95b02821f372",
+      "folder01_sha256": "a5fb53e252931002fccbdf79c4ef493054fd0a3c159d8d9469da95b02821f372",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 188,
+      "source_filename": "(188) နာဖျားရဟန်း စွဲကုန်ခမ်း.mp3",
+      "source_bytes": 63442579,
+      "folder01_filename": "(188) နာဖျားရဟန်း စွဲကုန်ခမ်း.mp3",
+      "sha256": "96c18297114d54324e6280e126fb257d859bc606478ff7b080fdf7aa266475a9",
+      "folder01_sha256": "96c18297114d54324e6280e126fb257d859bc606478ff7b080fdf7aa266475a9",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 189,
+      "source_filename": "(189) အနောက်တိုင်းသွား ရဟန်းများ.mp3",
+      "source_bytes": 63591372,
+      "folder01_filename": "(189) အနောက်တိုင်းသွား ရဟန်းများ.mp3",
+      "sha256": "ae1c0b33a4ad9280e87f63272c17cd11b66dd7334caaccfa613bdefc3de2d2f5",
+      "folder01_sha256": "ae1c0b33a4ad9280e87f63272c17cd11b66dd7334caaccfa613bdefc3de2d2f5",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 190,
+      "source_filename": "(190) ပြိတ္တာကြီးမှ တရားပြ .mp3",
+      "source_bytes": 63218553,
+      "folder01_filename": "(190) ပြိတ္တာကြီးမှ တရားပြ .mp3",
+      "sha256": "095b0875ca85451d07026b5ab453fb92726225175a10d97475de8b5530072b5a",
+      "folder01_sha256": "095b0875ca85451d07026b5ab453fb92726225175a10d97475de8b5530072b5a",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 191,
+      "source_filename": "(191) ချမ်းသာမျိုးစုံ ပညတ်ပုံ.mp3",
+      "source_bytes": 59700623,
+      "folder01_filename": "(191) ချမ်းသာမျိုးစုံ ပညတ်ပုံ.mp3",
+      "sha256": "3a1d3a322976b87645b24fc29753b2746bcdc3455ee2916fc70f435fe3d55c16",
+      "folder01_sha256": "3a1d3a322976b87645b24fc29753b2746bcdc3455ee2916fc70f435fe3d55c16",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 192,
+      "source_filename": "(192) လေးမြတ်ပူဇော် တရားတော်.mp3",
+      "source_bytes": 65822857,
+      "folder01_filename": "(192) လေးမြတ်ပူဇော် တရားတော်.mp3",
+      "sha256": "494983069838a00b2c57a96a43e3348b35fe64c1d542ea1e494e09686f9d254d",
+      "folder01_sha256": "494983069838a00b2c57a96a43e3348b35fe64c1d542ea1e494e09686f9d254d",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 193,
+      "source_filename": "(193) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၁၉.mp3",
+      "source_bytes": 44715115,
+      "folder01_filename": "(193) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၁၉.mp3",
+      "sha256": "a2ed446a96be5129e85b3b63713af624487e473b36630f3861f8ba6e6458aa4e",
+      "folder01_sha256": "a2ed446a96be5129e85b3b63713af624487e473b36630f3861f8ba6e6458aa4e",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 194,
+      "source_filename": "(194) နတ်တို့ဆိုကြောင်း သူတော်ကောင်း.mp3",
+      "source_bytes": 60384405,
+      "folder01_filename": "(194) နတ်တို့ဆိုကြောင်း သူတော်ကောင်း.mp3",
+      "sha256": "02ceb131646ab6fb7dcc7f9df6a0eece9816c4188d0a511355bfb6389efdd887",
+      "folder01_sha256": "02ceb131646ab6fb7dcc7f9df6a0eece9816c4188d0a511355bfb6389efdd887",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 195,
+      "source_filename": "(195) ငါးမျိုးကင်းတုံ မငြင်းခုံ.mp3",
+      "source_bytes": 61202399,
+      "folder01_filename": "(195) ငါးမျိုးကင်းတုံ မငြင်းခုံ.mp3",
+      "sha256": "499dd8c481b790480454aed5849f676c671f7160f4aa6a13b583ef0ca5d144c4",
+      "folder01_sha256": "499dd8c481b790480454aed5849f676c671f7160f4aa6a13b583ef0ca5d144c4",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 196,
+      "source_filename": "(196) ပေါ့ဆသုံးချက် သိက္ခာပျက်.mp3",
+      "source_bytes": 31071003,
+      "folder01_filename": "(196) ပေါ့ဆသုံးချက် သိက္ခာပျက်.mp3",
+      "sha256": "38eda37033e9f476837696fd9f1584272e2c035503e0643920c7405a733de491",
+      "folder01_sha256": "38eda37033e9f476837696fd9f1584272e2c035503e0643920c7405a733de491",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 197,
+      "source_filename": "(197) သာယာပြစ်ရှာ ထွက်မြောက်ရာ.mp3",
+      "source_bytes": 60600956,
+      "folder01_filename": "(197) သာယာပြစ်ရှာ ထွက်မြောက်ရာ.mp3",
+      "sha256": "1350988ebc7cc844d8c726a4770a86378fea2ba6a8a0fbdd765971ea10930a39",
+      "folder01_sha256": "1350988ebc7cc844d8c726a4770a86378fea2ba6a8a0fbdd765971ea10930a39",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 198,
+      "source_filename": "(198) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၀.mp3",
+      "source_bytes": 42023562,
+      "folder01_filename": "(198) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၀.mp3",
+      "sha256": "9182a09713f0db105f7c43da9247dfea50e9b89a5c43056f30b49a7cd58597ec",
+      "folder01_sha256": "9182a09713f0db105f7c43da9247dfea50e9b89a5c43056f30b49a7cd58597ec",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 199,
+      "source_filename": "(199) လွတ်မြောက်ဖို့ရန် အသိမှန်.mp3",
+      "source_bytes": 58361530,
+      "folder01_filename": "(199) လွတ်မြောက်ဖို့ရန် အသိမှန်.mp3",
+      "sha256": "09a11100839c4aa9bca79f56fc744db7e3772ed5b773ea322a02ffefdc36a5de",
+      "folder01_sha256": "09a11100839c4aa9bca79f56fc744db7e3772ed5b773ea322a02ffefdc36a5de",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 200,
+      "source_filename": "(200) ချမ်းသာလိုက စောင့်ရှောက်ကြ.mp3",
+      "source_bytes": 58256622,
+      "folder01_filename": "(200) ချမ်းသာလိုက စောင့်ရှောက်ကြ.mp3",
+      "sha256": "1fc585d5d7e00f33761ed0b1b77dd3f4682d334708e34d0a9c65518291a770d3",
+      "folder01_sha256": "1fc585d5d7e00f33761ed0b1b77dd3f4682d334708e34d0a9c65518291a770d3",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 201,
+      "source_filename": "(201) အောက်တန်းမှစ ထက်တန်းကျ.mp3",
+      "source_bytes": 66812247,
+      "folder01_filename": "(201) အောက်တန်းမှစ ထက်တန်းကျ.mp3",
+      "sha256": "100fc7d8deebf5b5f07190294a2ae1fd00f544ef1bb67baa95a02a504acf7a45",
+      "folder01_sha256": "100fc7d8deebf5b5f07190294a2ae1fd00f544ef1bb67baa95a02a504acf7a45",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 202,
+      "source_filename": "(202) အလွန်ရှားတယ် အနည်းငယ်.mp3",
+      "source_bytes": 59150219,
+      "folder01_filename": "(202) အလွန်ရှားတယ် အနည်းငယ်.mp3",
+      "sha256": "0a440bead1dfd51f942fd8b84c281b41d4b11821737c8decf512b77fc1aee869",
+      "folder01_sha256": "0a440bead1dfd51f942fd8b84c281b41d4b11821737c8decf512b77fc1aee869",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 203,
+      "source_filename": "(203) သဒ္ဓါကြည်ဖြူ ပြည့်စုံသူ.mp3",
+      "source_bytes": 62155530,
+      "folder01_filename": "(203) သဒ္ဓါကြည်ဖြူ ပြည့်စုံသူ.mp3",
+      "sha256": "06b15411d1c3b4d19edc6ee6fb735732fbfa811bde3caa39ae8766bba225a2aa",
+      "folder01_sha256": "06b15411d1c3b4d19edc6ee6fb735732fbfa811bde3caa39ae8766bba225a2aa",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 204,
+      "source_filename": "(204) နှစ်မျိုးပြုကြ ပဓာန.mp3",
+      "source_bytes": 60815370,
+      "folder01_filename": "(204) နှစ်မျိုးပြုကြ ပဓာန.mp3",
+      "sha256": "1bfa2651987596be0a83f3d0f6421d90628ed27726635d5d05fe267d11154c59",
+      "folder01_sha256": "1bfa2651987596be0a83f3d0f6421d90628ed27726635d5d05fe267d11154c59",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 205,
+      "source_filename": "(205) တည်ကြည်ရသူ မြင်ရသူ.mp3",
+      "source_bytes": 61200522,
+      "folder01_filename": "(205) တည်ကြည်ရသူ မြင်ရသူ.mp3",
+      "sha256": "97d2cc2d5780776cf693c70b51459bf26012ff01dc9aa3569429f9a8559089ea",
+      "folder01_sha256": "97d2cc2d5780776cf693c70b51459bf26012ff01dc9aa3569429f9a8559089ea",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 206,
+      "source_filename": "(206) အာသာကင်းသူ မရှိသူ.mp3",
+      "source_bytes": 56791050,
+      "folder01_filename": "(206) အာသာကင်းသူ မရှိသူ.mp3",
+      "sha256": "95b26b9c45c37bcb0406c26cf73efb7b87c52e1b5827fdc83aa255bcc5c2c5e4",
+      "folder01_sha256": "95b26b9c45c37bcb0406c26cf73efb7b87c52e1b5827fdc83aa255bcc5c2c5e4",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 207,
+      "source_filename": "(207) မတွေးသုံးမျိုး တွေးလေးမျိုး.mp3",
+      "source_bytes": 60050085,
+      "folder01_filename": "(207) မတွေးသုံးမျိုး တွေးလေးမျိုး.mp3",
+      "sha256": "3d7ef66f4be8439a07004fbba17a5e348b8d98b5563636fff97a93033b9439d3",
+      "folder01_sha256": "3d7ef66f4be8439a07004fbba17a5e348b8d98b5563636fff97a93033b9439d3",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 208,
+      "source_filename": "(208) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၁.mp3",
+      "source_bytes": 45512211,
+      "folder01_filename": "(208) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၁.mp3",
+      "sha256": "ad0541a096364e0e03c35002c4a9434dc065640d155cb7bd164ac0837d347e5d",
+      "folder01_sha256": "ad0541a096364e0e03c35002c4a9434dc065640d155cb7bd164ac0837d347e5d",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 209,
+      "source_filename": "(209) နှစ်မျိုးသုတ်သင် လေးသုံးယှဉ်.mp3",
+      "source_bytes": 65295891,
+      "folder01_filename": "(209) နှစ်မျိုးသုတ်သင် လေးသုံးယှဉ်.mp3",
+      "sha256": "dce7b681a982f56e407317465a1c2d5760538d61e499334e57bca20d2d33a7cf",
+      "folder01_sha256": "dce7b681a982f56e407317465a1c2d5760538d61e499334e57bca20d2d33a7cf",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 210,
+      "source_filename": "(210) ဟော၊ကျင့်၊ရောက်သူ ထိုဘိက္ခူ.mp3",
+      "source_bytes": 61232910,
+      "folder01_filename": "(210) ဟော၊ကျင့်၊ရောက်သူ ထိုဘိက္ခူ.mp3",
+      "sha256": "2042a789c54d7700a62222c8bb3e6fb3ddef08315cd0382e72817f4a67564e01",
+      "folder01_sha256": "2042a789c54d7700a62222c8bb3e6fb3ddef08315cd0382e72817f4a67564e01",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 211,
+      "source_filename": "(211) မသိမြင်ခြင်း သိမြင်ခြင်း.mp3",
+      "source_bytes": 59577791,
+      "folder01_filename": "(211) မသိမြင်ခြင်း သိမြင်ခြင်း.mp3",
+      "sha256": "425cd02e51206704494ea8b0ed5773e1ea01dd076dd331078ab02186dfc738d1",
+      "folder01_sha256": "425cd02e51206704494ea8b0ed5773e1ea01dd076dd331078ab02186dfc738d1",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 212,
+      "source_filename": "(212) မျက်မှောက်နောင်ခါ အကျိုးဖြာ.mp3",
+      "source_bytes": 59550206,
+      "folder01_filename": "(212) မျက်မှောက်နောင်ခါ အကျိုးဖြာ.mp3",
+      "sha256": "0766e62d53c96716f52de021f51d91d43d3848b6e7004d3124f1fb2e0a9cbef3",
+      "folder01_sha256": "0766e62d53c96716f52de021f51d91d43d3848b6e7004d3124f1fb2e0a9cbef3",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 213,
+      "source_filename": "(213) ရွေးချယ်လှူပြီး အကျိုးကြီး.mp3",
+      "source_bytes": 63643698,
+      "folder01_filename": "(213) ရွေးချယ်လှူပြီး အကျိုးကြီး.mp3",
+      "sha256": "c841b66e229f1d2c58c78b8250dfe5e108d84702619cdfdc86ae5040fe47786c",
+      "folder01_sha256": "c841b66e229f1d2c58c78b8250dfe5e108d84702619cdfdc86ae5040fe47786c",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 214,
+      "source_filename": "(214) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၂.mp3",
+      "source_bytes": 48747402,
+      "folder01_filename": "(214) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၂.mp3",
+      "sha256": "881f284c764cc22e933efb4e7b5981628db20d2a421701166ac1bf923508f802",
+      "folder01_sha256": "881f284c764cc22e933efb4e7b5981628db20d2a421701166ac1bf923508f802",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 215,
+      "source_filename": "(215) ကိုယ့်ကိုပြစ်တင် ကျွတ်တမ်းဝင်.mp3",
+      "source_bytes": 58491933,
+      "folder01_filename": "(215) ကိုယ့်ကိုပြစ်တင် ကျွတ်တမ်းဝင်.mp3",
+      "sha256": "14dac07ff507dd528a2d887ce962c6c1b021fd1ad9f915b981c052fc7a068aba",
+      "folder01_sha256": "14dac07ff507dd528a2d887ce962c6c1b021fd1ad9f915b981c052fc7a068aba",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 216,
+      "source_filename": "(216) ရွတ်ဆိုကြကုန် မငြင်းခုံ.mp3",
+      "source_bytes": 59546027,
+      "folder01_filename": "(216) ရွတ်ဆိုကြကုန် မငြင်းခုံ.mp3",
+      "sha256": "3d4f7d5fc3e124a4eafd74749a9fc564290c2c1086e9dad1a778310dfa031f09",
+      "folder01_sha256": "3d4f7d5fc3e124a4eafd74749a9fc564290c2c1086e9dad1a778310dfa031f09",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 217,
+      "source_filename": "(217) တရားမွေ့လျော် မထေရ်ကျော်.mp3",
+      "source_bytes": 61019333,
+      "folder01_filename": "(217) တရားမွေ့လျော် မထေရ်ကျော်.mp3",
+      "sha256": "10acc44eef6aa5db452481b1e9620174f3fd9d8ed175f2a51dd0043d91206de5",
+      "folder01_sha256": "10acc44eef6aa5db452481b1e9620174f3fd9d8ed175f2a51dd0043d91206de5",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 218,
+      "source_filename": "(218) ငါးဦးဒကာ အထုံပါ.mp3",
+      "source_bytes": 60251542,
+      "folder01_filename": "(218) ငါးဦးဒကာ အထုံပါ.mp3",
+      "sha256": "33f4234a905d7e9b3f31db41a7ec4952ffff7cc0d69885bda2219ce39a70aec9",
+      "folder01_sha256": "33f4234a905d7e9b3f31db41a7ec4952ffff7cc0d69885bda2219ce39a70aec9",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 219,
+      "source_filename": "(219) အတွေးရပ်ရေး နည်းလမ်းပေး.mp3",
+      "source_bytes": 62391075,
+      "folder01_filename": "(219) အတွေးရပ်ရေး နည်းလမ်းပေး.mp3",
+      "sha256": "510e15a3b240ddec9affcf21a720e0c91974e314943ebea925eb142398412d87",
+      "folder01_sha256": "510e15a3b240ddec9affcf21a720e0c91974e314943ebea925eb142398412d87",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 220,
+      "source_filename": "(220) တင့်တယ်စွာသော အင်ကြင်းတော.mp3",
+      "source_bytes": 61382121,
+      "folder01_filename": "(220) တင့်တယ်စွာသော အင်ကြင်းတော.mp3",
+      "sha256": "c4df3a2b8210f6a065ff85c57e1dc08d4c6c7f6b9695f30fef0ca71f584ca1a1",
+      "folder01_sha256": "c4df3a2b8210f6a065ff85c57e1dc08d4c6c7f6b9695f30fef0ca71f584ca1a1",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 221,
+      "source_filename": "(221) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၃.mp3",
+      "source_bytes": 44198147,
+      "folder01_filename": "(221) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၃.mp3",
+      "sha256": "2e0dc6c8c80423ed61af0fcff01f12cf115cc6bee1bf7c7c46e9afbd4ab0fd66",
+      "folder01_sha256": "2e0dc6c8c80423ed61af0fcff01f12cf115cc6bee1bf7c7c46e9afbd4ab0fd66",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 222,
+      "source_filename": "(222) အကုသိုလ်ဟာ ကြောက်စရာ.mp3",
+      "source_bytes": 61736551,
+      "folder01_filename": "(222) အကုသိုလ်ဟာ ကြောက်စရာ.mp3",
+      "sha256": "15f0b25fde6e611c27e44dffdd836d02a1a5ed137af31ac2ca2ac55bde647988",
+      "folder01_sha256": "15f0b25fde6e611c27e44dffdd836d02a1a5ed137af31ac2ca2ac55bde647988",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 223,
+      "source_filename": "(223) သားငယ်မှသည် ဗုဒ္ဓဆီ.mp3",
+      "source_bytes": 60538680,
+      "folder01_filename": "(223) သားငယ်မှသည် ဗုဒ္ဓဆီ.mp3",
+      "sha256": "e06676fbc13a61f2d7cef2a27a27aa1191a4555deeaa158c8c9cfa5ad60881aa",
+      "folder01_sha256": "e06676fbc13a61f2d7cef2a27a27aa1191a4555deeaa158c8c9cfa5ad60881aa",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 224,
+      "source_filename": "(224) ဗာလနက္ခတ် ခုနစ်ရက်.mp3",
+      "source_bytes": 59635888,
+      "folder01_filename": "(224) ဗာလနက္ခတ် ခုနစ်ရက်.mp3",
+      "sha256": "2e5032a5a2d11825e2bc73822f9d2b422f8ea2d8505cf09ef021cdc319bf54c0",
+      "folder01_sha256": "2e5032a5a2d11825e2bc73822f9d2b422f8ea2d8505cf09ef021cdc319bf54c0",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 225,
+      "source_filename": "225_ခန္ဓာငါးပါး_အကျယ်ပွား၊_အပိုင်း_၂၄.mp3",
+      "source_bytes": 42829331,
+      "folder01_filename": "(225) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၄.mp3",
+      "sha256": "e280194f48cdb6ee74b1a6593094814e09486e7bf294999867161360dca77874",
+      "folder01_sha256": "e280194f48cdb6ee74b1a6593094814e09486e7bf294999867161360dca77874",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 226,
+      "source_filename": "226_တစ်ပါးတည်းနေ_ထိုမထေရ်.mp3",
+      "source_bytes": 56906614,
+      "folder01_filename": "(226) တစ်ပါးတည်းနေ ထိုမထေရ်.mp3",
+      "sha256": "0fcf388f46a8fa7f789bcfcf1e532f02bcd8316e825cdd2229f3215bb5a153a7",
+      "folder01_sha256": "0fcf388f46a8fa7f789bcfcf1e532f02bcd8316e825cdd2229f3215bb5a153a7",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 227,
+      "source_filename": "(227) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၅.mp3",
+      "source_bytes": 38740854,
+      "folder01_filename": "(227) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၅.mp3",
+      "sha256": "c0fed852a332e5bea7f6e36bb08e728bad8ba07802ada166f24d2dfdfd8d3c97",
+      "folder01_sha256": "c0fed852a332e5bea7f6e36bb08e728bad8ba07802ada166f24d2dfdfd8d3c97",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 228,
+      "source_filename": "(228) ကွေကွင်းသောက ကုမာရ.mp3",
+      "source_bytes": 58384936,
+      "folder01_filename": "(228) ကွေကွင်းသောက ကုမာရ.mp3",
+      "sha256": "dda1c02e9c52fc46f066c48f6977e259e10e8d232ef31577d7e5d404e8e7bba4",
+      "folder01_sha256": "dda1c02e9c52fc46f066c48f6977e259e10e8d232ef31577d7e5d404e8e7bba4",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 229,
+      "source_filename": "(229) ကုသိုလ်ပြုရာ ဆုတောင်းပါ.mp3",
+      "source_bytes": 43621782,
+      "folder01_filename": "(229) ကုသိုလ်ပြုရာ ဆုတောင်းပါ.mp3",
+      "sha256": "1255c572746e39128ba7d4560ec4b642acc527b79ccd8fbebfe20d3eef5cd395",
+      "folder01_sha256": "1255c572746e39128ba7d4560ec4b642acc527b79ccd8fbebfe20d3eef5cd395",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 230,
+      "source_filename": "(230) ရဟန်းမဖြေ ဗုဒ္ဓဖြေ.mp3",
+      "source_bytes": 58980528,
+      "folder01_filename": "(230) ရဟန်းမဖြေ ဗုဒ္ဓဖြေ.mp3",
+      "sha256": "9ed8940c063bdc25b256a13f6b6395ad49b3445c1ffe18eef210de7d69e268b4",
+      "folder01_sha256": "9ed8940c063bdc25b256a13f6b6395ad49b3445c1ffe18eef210de7d69e268b4",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 231,
+      "source_filename": "(231) စုံလင်ပေစွ ဩဝါဒ.mp3",
+      "source_bytes": 60020828,
+      "folder01_filename": "(231) စုံလင်ပေစွ ဩဝါဒ.mp3",
+      "sha256": "650ecb279b88ac84551f2a6e21b45e332977d094f22053ee7a0f98a8d7a421f4",
+      "folder01_sha256": "650ecb279b88ac84551f2a6e21b45e332977d094f22053ee7a0f98a8d7a421f4",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 232,
+      "source_filename": "(232) ခန္ဓာငါးလီ နုသာရီ.mp3",
+      "source_bytes": 58592244,
+      "folder01_filename": "(232) ခန္ဓာငါးလီ နုသာရီ.mp3",
+      "sha256": "508775c6898c50a95a733910398622edb388e9fea2f8e99cc8c8ec2c87d3cacb",
+      "folder01_sha256": "508775c6898c50a95a733910398622edb388e9fea2f8e99cc8c8ec2c87d3cacb",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 233,
+      "source_filename": "(233) ဝေဒနာမှာ မငြင်းရာ.mp3",
+      "source_bytes": 56791676,
+      "folder01_filename": "(233) ဝေဒနာမှာ မငြင်းရာ.mp3",
+      "sha256": "725252b83f2d403da290e46cb8dee3d00de59129856540f82f7b450c2d657e42",
+      "folder01_sha256": "725252b83f2d403da290e46cb8dee3d00de59129856540f82f7b450c2d657e42",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 234,
+      "source_filename": "(234) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၆.mp3",
+      "source_bytes": 41434603,
+      "folder01_filename": "(234) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၆.mp3",
+      "sha256": "28e3cb322a7645a462ac887a86b0f460d717da99b0db63c9422f328ec68dcbcb",
+      "folder01_sha256": "28e3cb322a7645a462ac887a86b0f460d717da99b0db63c9422f328ec68dcbcb",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 235,
+      "source_filename": "(235) တရားနာစဥ် မာရ်နတ်ဝင်.mp3",
+      "source_bytes": 58629442,
+      "folder01_filename": "(235) တရားနာစဥ် မာရ်နတ်ဝင်.mp3",
+      "sha256": "61f944c85e3c5cb0b3a7ad52d356927606dc3db57ea0b2225615ecfeda65a4db",
+      "folder01_sha256": "61f944c85e3c5cb0b3a7ad52d356927606dc3db57ea0b2225615ecfeda65a4db",
+      "classification": "BYTE_IDENTICAL"
+    },
+    {
+      "source_number": 236,
+      "source_filename": "(236) ဉာဏ်မြင်ရှင်းတာ အရိယာ.mp3",
+      "source_bytes": 61165618,
+      "folder01_filename": null,
+      "classification": "NO_SAME_NUMBER_OR_SAME_SIZE_IN_FOLDER_01"
+    }
+  ]
+}

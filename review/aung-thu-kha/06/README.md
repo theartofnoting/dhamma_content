@@ -6,4 +6,8 @@ Không phát sinh audio, TTS, thay đổi catalog hoặc ghi đè nội dung đa
 
 ## Quy tắc đánh số nguồn
 
-Giữ đúng số ở đầu tên tệp audio gốc, kể cả dạng (212) hoặc 226_. Thư mục 06 chỉ là nhóm nhập nguồn, không phải thành phần của số bài. Không đổi thành 6.001, 6.212, không đánh lại số khi thiếu 225 hoặc 231. [source_numbering.json](source_numbering.json) lưu 49 mã và tên nguồn đã kiểm; mã dự kiến dùng chung cho audio và ba bản text trên website. Chỉ đưa tệp đọc đạt nghiệm thu vào catalog; kiểm trùng mã/nội dung trước khi phát hành. Các nhóm cũ có số nguồn lặp nhau giữ mã phạm vi nhóm và đường dẫn hiện hữu.
+Giữ đúng số ở đầu tên tệp audio gốc, kể cả dạng (212) hoặc 226_. Thư mục 06 chỉ là nhóm nhập nguồn, không phải thành phần của số bài. Không đổi thành 6.001, 6.212, không đánh lại số khi thiếu nguồn. [source_numbering.json](source_numbering.json) lưu đủ 51 mã và tên nguồn đã kiểm (186–236); mã dự kiến dùng chung cho audio và ba bản text trên website. Chỉ đưa tệp đọc đạt nghiệm thu vào catalog; kiểm trùng mã/nội dung trước khi phát hành. Các nhóm cũ có số nguồn lặp nhau giữ mã phạm vi nhóm và đường dẫn hiện hữu.
+
+## Đối chiếu Folder 01 và 06
+
+Bài 186–235 (50/51) có cùng kích thước byte và SHA-256 trong hai thư mục; chỉ xử lý một lần theo mã nguồn. Bài 236 không có cùng số hoặc cùng kích thước trong Folder 01. Xem `duplicate_comparison.json`. Không xóa nguồn hoặc tạo bản phát hành trùng.
