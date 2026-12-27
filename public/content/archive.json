@@ -129,29 +129,6 @@
     }
   ],
   "discourseMeta": {
-    "Mogok::Sayadaw Parami::20261114-sayadaw-parami-01": {
-      "number": "20261114-sayadaw-parami-01",
-      "slugTitle": "Pháp thoại ngày 14/11/2026 (buổi sáng)",
-      "dateRaw": "14.11.2026",
-      "lineageId": "mogok-tradition",
-      "sayadawId": "ven-parami",
-      "lineage": "Mogok Tradition",
-      "sayadaw": "Ven. Parami",
-      "title": {
-        "vi": "Pháp thoại ngày 14/11/2026 (buổi sáng)",
-        "en": "Dhamma talk — 14 November 2026 (morning session)"
-      },
-      "transcriptLanguages": [],
-      "transcriptAlignment": "independent",
-      "readingCoverage": "original-audio-only",
-      "originalRecording": {
-        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/14_11_26_Sayadaw_Parami_Sang.m4a",
-        "languages": [
-          "eng",
-          "viet"
-        ]
-      }
-    },
     "Mogok::Sayadaw Parami::20261115-sayadaw-parami-02": {
       "number": "20261115-sayadaw-parami-02",
       "slugTitle": "Pháp thoại ngày 15/11/2026 (buổi 2)",
