@@ -283,6 +283,40 @@
       ],
       "duplicate_audit": "68 prior source transcripts; no substantive distributed duplicate detected; this does not certify untranscribed sources",
       "qa": "194_Aung_Thu_Kha_QA.md"
+    },
+    {
+      "source_number": 195,
+      "aligned_EN_VI_markers": 40,
+      "burmese_base_P_markers": 35,
+      "recovered_gap_markers": 5,
+      "files": {
+        "eng": {
+          "file": "195_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "f00d4e393d2a92b529dce647a94243f07f615eade18d5dcecf099417e31e752d",
+          "bytes": 59830
+        },
+        "viet": {
+          "file": "195_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "917aa2c5e27cfe11ce0ac277634aff028973d979073240502a769c2733faa969",
+          "bytes": 73072
+        },
+        "burm": {
+          "file": "195_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "560ee902c2543df7d322ce86db94940afecc068b7ee85559fc66d3ab6bb12a15",
+          "bytes": 127693
+        }
+      },
+      "status": "REVIEW_ONLY — 40 IDs aligned; G02/G03/G04 complete indexed recovery, G01/G05 partial and source residual explicitly marked; direct sampled audio corroborates substantial G05 missing tail; no full source/audio verification or site/TTS release",
+      "source_filename": "(195) ငါးမျိုးကင်းတုံ မငြင်းခုံ.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.195",
+      "canonical_stem": "6.195_Dhamma_Talk",
+      "canonical_number": "6.195",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ],
+      "duplicate_audit": "69 prior source transcripts, whole/quarter distribution; no substantive distributed duplicate detected; does not certify untranscribed sources",
+      "qa": "195_Aung_Thu_Kha_QA.md"
     }
   ],
   "numbering": {
