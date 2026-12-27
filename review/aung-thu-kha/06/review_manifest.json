@@ -386,6 +386,40 @@
       ],
       "duplicate_audit": "71 prior source transcripts; no distributed substantive duplicate detected; no claim about untranscribed sources",
       "qa": "197_Aung_Thu_Kha_QA.md"
+    },
+    {
+      "source_number": 198,
+      "aligned_EN_VI_markers": 30,
+      "burmese_base_P_markers": 30,
+      "recovered_indexed_passages": 1,
+      "files": {
+        "burm": {
+          "file": "198_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "7d63d9cc02125e76f0a119bac397da1a13fab97476f72f4672259e615645ebae",
+          "bytes": 82841
+        },
+        "eng": {
+          "file": "198_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "b1cbd68bf794c3f015d22fef4cf8964ba4f1590d7897bc61a53be0baac99d3a6",
+          "bytes": 37824
+        },
+        "viet": {
+          "file": "198_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "1087f3f8c79d801913f6f92be8abe3f44ba0c718b5b771dc3339c759f7ae89aa",
+          "bytes": 44811
+        }
+      },
+      "status": "REVIEW_ONLY — 30 ordered IDs; one missing indexed span recovered, P008 literal contradiction and opening index absence/P030 trailing syllable held; no full audio verification or website/TTS release",
+      "source_filename": "(198) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၂၀.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.198",
+      "canonical_stem": "6.198_Dhamma_Talk",
+      "canonical_number": "6.198",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ],
+      "duplicate_audit": "72 prior actual Burmese transcripts; no distributed substantive duplicate detected; related 193 distinct in tested text; no claim for untranscribed sources",
+      "qa": "198_Aung_Thu_Kha_QA.md"
     }
   ],
   "numbering": {
