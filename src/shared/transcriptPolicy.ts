@@ -1,7 +1,7 @@
 export const TRANSCRIPT_LANGUAGES = ["burm", "eng", "viet"] as const;
 export type TranscriptLanguage = typeof TRANSCRIPT_LANGUAGES[number];
 
-export type ReadingCoverage = "indexed-review" | "indexed-review-text-only";
+export type ReadingCoverage = "indexed-review" | "indexed-review-text-only" | "original-audio-only";
 
 export interface OriginalRecording {
   url: string;
@@ -14,10 +14,14 @@ export function parseOriginalRecording(raw: unknown, alignment: unknown, declare
   const {url, languages: rawLanguages} = raw as Record<string, unknown>;
   const languages = independentTranscriptLanguages(rawLanguages);
   const partial = readingCoverage === "indexed-review";
-  const declared = independentTranscriptLanguages(declaredLanguages, partial ? 1 : 2);
-  if (!languages || !declared || (partial
-    ? declared.length !== 1 || !languages.includes(declared[0])
-    : readingCoverage !== undefined || languages.length !== declared.length || languages.some(lang => !declared.includes(lang))
+  const audioOnly = readingCoverage === "original-audio-only";
+  const declared = audioOnly && Array.isArray(declaredLanguages) && declaredLanguages.length === 0
+    ? [] : independentTranscriptLanguages(declaredLanguages, partial ? 1 : 2);
+  if (!languages || !declared || (audioOnly
+    ? declared.length !== 0
+    : partial
+      ? declared.length !== 1 || !languages.includes(declared[0])
+      : readingCoverage !== undefined || languages.length !== declared.length || languages.some(lang => !declared.includes(lang))
   )) return null;
   if (typeof url !== "string" || url.length > 1000 || !/^https:\/\/[^\s]+$/i.test(url) || /[\\\x00-\x1f\x7f]/.test(url)) return null;
   try {
@@ -45,15 +49,29 @@ export function independentTranscriptLanguages(raw: unknown, minimum: 1 | 2 = 2)
   return [...raw];
 }
 
+function hasNoExternalAudio(record: TranscriptAuditMetadata): boolean {
+  const external = record.externalAudioUrls;
+  return external === undefined || (typeof external === "object" && external !== null &&
+    !Array.isArray(external) && Object.keys(external).length === 0);
+}
+
+/** Audio-only original is an explicitly mixed recording, not a language track or transcript. */
+export function isOriginalAudioOnly(record: TranscriptAuditMetadata): boolean {
+  return record.readingCoverage === "original-audio-only" &&
+    record.transcriptAlignment === "independent" &&
+    Array.isArray(record.transcriptLanguages) && record.transcriptLanguages.length === 0 &&
+    hasNoExternalAudio(record) &&
+    Boolean(parseOriginalRecording(record.originalRecording, record.transcriptAlignment,
+      record.transcriptLanguages, record.readingCoverage));
+}
+
 /** Explicit text-only indexed reading never authorizes a recording URL. */
 export function isIndexedTextOnlyReading(record: TranscriptAuditMetadata): boolean {
-  const external = record.externalAudioUrls;
   return record.readingCoverage === "indexed-review-text-only" &&
     record.transcriptAlignment === "independent" &&
     independentTranscriptLanguages(record.transcriptLanguages, 1)?.length === 1 &&
     record.originalRecording === undefined &&
-    (external === undefined || (typeof external === "object" && external !== null &&
-      !Array.isArray(external) && Object.keys(external).length === 0));
+    hasNoExternalAudio(record);
 }
 
 /** Indexed single-language reading must explicitly identify incomplete coverage.
@@ -63,6 +81,8 @@ export function declaredIndependentTranscriptLanguages(record: TranscriptAuditMe
   if (record.readingCoverage === undefined) return independentTranscriptLanguages(record.transcriptLanguages);
   if (record.readingCoverage === "indexed-review-text-only")
     return isIndexedTextOnlyReading(record) ? independentTranscriptLanguages(record.transcriptLanguages, 1) : null;
+  if (record.readingCoverage === "original-audio-only")
+    return isOriginalAudioOnly(record) ? [] : null;
   if (record.readingCoverage !== "indexed-review") return null;
   const recording = parseOriginalRecording(record.originalRecording, record.transcriptAlignment, record.transcriptLanguages, record.readingCoverage);
   if (!recording || Object.values(record.externalAudioUrls ?? {}).includes(recording.url)) return null;

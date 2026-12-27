@@ -54,6 +54,10 @@ export function DiscourseRow({
   onToggleFavorite,
   onShare,
 }: DiscourseRowProps) {
+  // Mixed originals are discoverable audio, but must never masquerade as a language-specific
+  // track or enter Play All. Open the real reader/player instead.
+  const openOriginal = !canPlay && Boolean(discourse.originalRecording);
+  const canOpenAudio = canPlay || openOriginal;
   const isPlayingRow = isActive && isPlaying;
   const PlayIcon = isPlayingRow ? Pause : Play;
   const label = formatDiscourseNumberLabel(discourse.number);
@@ -76,10 +80,10 @@ export function DiscourseRow({
     >
       <button
         type="button"
-        disabled={!canPlay}
-        onClick={onPlay}
-        aria-label={`${isPlayingRow ? dict.pauseAudio : dict.playAudio}: ${title}`}
-        title={canPlay ? undefined : copy.noAudio}
+        disabled={!canOpenAudio}
+        onClick={openOriginal ? onOpen : onPlay}
+        aria-label={`${openOriginal ? dict.originalRecordingOpen : isPlayingRow ? dict.pauseAudio : dict.playAudio}: ${title}`}
+        title={openOriginal ? dict.originalRecordingOpen : canPlay ? undefined : copy.noAudio}
         className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
           isActive
             ? "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
@@ -139,7 +143,7 @@ export function DiscourseRow({
               )}
             </span>
           )}
-          {!canPlay && <span>{copy.noAudio}</span>}
+          {openOriginal ? <span>{dict.originalRecording}</span> : !canPlay && <span>{copy.noAudio}</span>}
           {hasNote && (
             <span className="inline-flex items-center gap-1">
               <NotebookPen className="h-3 w-3" aria-hidden="true" />

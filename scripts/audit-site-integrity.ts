@@ -7,13 +7,14 @@ import type {
   SayadawProfile,
 } from "../src/types/archive";
 import { isListeningTopicId } from "../src/shared/topicIds";
-import { resolveTranscriptAuditPolicy, type TranscriptLanguage } from "../src/shared/transcriptPolicy";
+import { isOriginalAudioOnly, resolveTranscriptAuditPolicy, type TranscriptLanguage } from "../src/shared/transcriptPolicy";
 import { findAudioBookProblems } from "../src/shared/audioBookAudit";
 import { scanFileBooksOnDisk } from "../src/server/fileBooks";
 import {
   buildCatalogFromEntries,
   findIndexedTextOnlyAudioProblems,
   isIndexedTextOnlyReadingPublic,
+  isApprovedTextOnlyLanguage,
   isDiscoursePublic,
   isDiscourseMetaPublic,
   expectedPublicAssetBlob,
@@ -429,8 +430,13 @@ function checkTranscriptPurityAndAlignment(): {
   }
 
   for (const [id, meta] of Object.entries(archive?.discourseMeta ?? {})) {
-    if (meta.transcriptAlignment !== undefined && independentGroups.get(id) !== 1) {
-      recordError(`Independent transcript declaration "${id}" must resolve to exactly one on-disk transcript group.`);
+    if (meta.transcriptAlignment === undefined) continue;
+    const originalOnly = isOriginalAudioOnly(meta);
+    const expectedGroups = originalOnly ? 0 : 1;
+    if ((independentGroups.get(id) ?? 0) !== expectedGroups) {
+      recordError(originalOnly
+        ? `Original audio-only declaration "${id}" must have zero on-disk transcript groups.`
+        : `Independent transcript declaration "${id}" must resolve to exactly one on-disk transcript group.`);
     }
   }
   return { discourseBurmFiles, finalizedDiscourseBurmFiles, practiceBurmFiles };
@@ -965,7 +971,7 @@ function computeOffloadedDuplicateBytes(): number {
       const meta = archive.discourseMeta?.[d.id];
       const talk = meta ? mergeDiscourseWithMeta(d, meta) : d;
       if (!meta) recordError(`Talk "${d.id}" has text but no archive.json discourseMeta (title/teacher lost)`);
-      if (!talk.audioFiles.burm && !(meta && isIndexedTextOnlyReadingPublic(d.id, meta)))
+      if (!talk.audioFiles.burm && !(meta && (isIndexedTextOnlyReadingPublic(d.id, meta) || isApprovedTextOnlyLanguage(d.id, "burm", meta, d.textFiles.burm.path))))
         recordError(`Talk "${d.id}" has Burmese text but no Burmese audio in the catalog`);
     }
   }
@@ -1093,7 +1099,7 @@ function checkPublicationGate(root: string) {
   }
   // Match actual audio paths through the same catalog scanner, not filename heuristics.
   if (Object.values(archive.discourseMeta ?? {}).some(meta =>
-      (meta as DiscourseMetadataOverride).readingCoverage === "indexed-review-text-only")) {
+      ["indexed-review-text-only", "original-audio-only"].includes((meta as DiscourseMetadataOverride).readingCoverage ?? ""))) {
     const entries: RawAssetEntry[] = walkFilesAndDirs(assets).files.map(file => ({
       path: "public/" + path.relative(root, file).split(path.sep).join("/"), source: "local", url: ""
     }));

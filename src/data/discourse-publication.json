@@ -6,7 +6,7 @@
   ],
   "records": {
     "MyayZin::Others::20260813-others": "legacy_unreviewed",
-    "MyayZin::Others::20260825-others": "legacy_unreviewed",
+    "MyayZin::Others::20260825-others": "public_teaching",
     "MyayZin::Others::20260929-others": "legacy_unreviewed",
     "MyayZin::Sayadaw Kelasa::20260802-sayadaw-kelasa": "legacy_unreviewed",
     "MyayZin::Sayadaw Kelasa::20260803-sayadaw-kelasa": "needs_review",
@@ -17,16 +17,16 @@
     "MyayZin::Sayadaw Kelasa::20260818-sayadaw-kelasa": "legacy_unreviewed",
     "MyayZin::Sayadaw Kelasa::20260821-sayadaw-kelasa": "legacy_unreviewed",
     "MyayZin::Sayadaw Kelasa::20260827-sayadaw-kelasa": "legacy_unreviewed",
-    "MyayZin::Sayadaw Kelasa::20260828-sayadaw-kelasa": "legacy_unreviewed",
-    "MyayZin::Sayadaw Kelasa::20260829-sayadaw-kelasa": "legacy_unreviewed",
+    "MyayZin::Sayadaw Kelasa::20260828-sayadaw-kelasa": "public_teaching",
+    "MyayZin::Sayadaw Kelasa::20260829-sayadaw-kelasa": "public_teaching",
     "MyayZin::Sayadaw Kelasa::20260830-sayadaw-kelasa": "needs_review",
-    "MyayZin::Sayadaw Kelasa::20260902-sayadaw-kelasa": "legacy_unreviewed",
-    "MyayZin::Sayadaw Kelasa::20260903-sayadaw-kelasa": "legacy_unreviewed",
+    "MyayZin::Sayadaw Kelasa::20260902-sayadaw-kelasa": "public_teaching",
+    "MyayZin::Sayadaw Kelasa::20260903-sayadaw-kelasa": "public_teaching",
     "MyayZin::Sayadaw Kelasa::20260910-sayadaw-kelasa": "needs_review",
     "MyayZin::Sayadaw Kelasa::20260913-sayadaw-kelasa": "legacy_unreviewed",
     "MyayZin::Sayadaw Kelasa::20260916-sayadaw-kelasa": "needs_review",
     "MyayZin::Sayadaw Kelasa::20260917-sayadaw-kelasa": "needs_review",
-    "MyayZin::Sayadaw Kelasa::20260918-sayadaw-kelasa": "legacy_unreviewed",
+    "MyayZin::Sayadaw Kelasa::20260918-sayadaw-kelasa": "public_teaching",
     "MyayZin::Sayadaw Kelasa::20260919-sayadaw-kelasa": "legacy_unreviewed",
     "MyayZin::Sayadaw U Panna Dipa::20260807-sayadaw-u-panna-dipa": "needs_review",
     "MyayZin::Sayadaw U Panna Dipa::20260808-sayadaw-u-panna-dipa": "legacy_unreviewed",
@@ -47,5 +47,77 @@
     "Aung Thu Kha::Aung Thu Kha::5.001": "needs_review",
     "Aung Thu Kha::Aung Thu Kha::5.002": "needs_review"
   },
-  "approvedReleases": {}
+  "approvedReleases": {
+    "MyayZin::Others::20260825-others": {
+      "assetBlobs": {
+        "public/assets/discourses/text/MyayZin/Others/25_08_26_Others_burm.txt": "9a314ce96e9addfa4b3945c141233dbfa2cec063",
+        "public/assets/discourses/text/MyayZin/Others/25_08_26_Others_eng.txt": "f32b1c32265e1b87029a69d3525fb7b43723ef4a",
+        "public/assets/discourses/text/MyayZin/Others/25_08_26_Others_viet.txt": "2a0c637c510c48359142f33c3da7c6c31dabcc59"
+      },
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/25_08_26_Others_Teaching_Only_d12ce600_burm.m4a",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/25_08_26_Others_Teaching_Only_bf30aa48_eng.mp3",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/25_08_26_Others_Teaching_Only_566941a8_viet.mp3"
+      }
+    },
+    "MyayZin::Sayadaw Kelasa::20260828-sayadaw-kelasa": {
+      "assetBlobs": {
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/28_08_26_Sayadaw_Kelasa_burm.txt": "d4dd8604bef95bb3cb62770202d396348bed7582",
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/28_08_26_Sayadaw_Kelasa_eng.txt": "3510b7c09e5369b98a821cd4d6f42228c981b6c8",
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/28_08_26_Sayadaw_Kelasa_viet.txt": "f3ecbd3c3f71ff9b6c16b8a62b075fbfe59e1a8a"
+      },
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/28_08_26_Sayadaw_Kelasa_Teaching_Only_d8097a49_burm.m4a",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/28_08_26_Sayadaw_Kelasa_Teaching_Only_8d2481c5_eng.mp3",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/28_08_26_Sayadaw_Kelasa_Teaching_Only_7349403a_viet.mp3"
+      }
+    },
+    "MyayZin::Sayadaw Kelasa::20260829-sayadaw-kelasa": {
+      "assetBlobs": {
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/29_08_26_Sayadaw_Kelasa_burm.txt": "965bcf9efc45d6e20235195303bc952a5d06a6df",
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/29_08_26_Sayadaw_Kelasa_eng.txt": "bc6463c63fc555d16ee28d9bcc39723a136b7e5b",
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/29_08_26_Sayadaw_Kelasa_viet.txt": "3fe6547eed0ce742cb6ae8be497bd2b1cb17df68"
+      },
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/29_08_26_Sayadaw_Kelasa_Teaching_Only_5db16629_burm.m4a",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/29_08_26_Sayadaw_Kelasa_Teaching_Only_13d46384_eng.mp3",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/29_08_26_Sayadaw_Kelasa_Teaching_Only_8d5d1ae8_viet.mp3"
+      }
+    },
+    "MyayZin::Sayadaw Kelasa::20260902-sayadaw-kelasa": {
+      "assetBlobs": {
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/02_09_26_Sayadaw_Kelasa_burm.txt": "afa623d2bc2669ffc0fa9c0f15929731c2f9a077",
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/02_09_26_Sayadaw_Kelasa_eng.txt": "26d5c4ab16d5e23913988d622e9070480e96caef",
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/02_09_26_Sayadaw_Kelasa_viet.txt": "0367b5e4496170bf4f7b3c6b046bba67c97f5540"
+      },
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/02_09_26_Sayadaw_Kelasa_Teaching_Only_bd83258b_burm.m4a",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/02_09_26_Sayadaw_Kelasa_Teaching_Only_ffa47db6_eng.mp3",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/02_09_26_Sayadaw_Kelasa_Teaching_Only_2de07f1f_viet.mp3"
+      }
+    },
+    "MyayZin::Sayadaw Kelasa::20260903-sayadaw-kelasa": {
+      "assetBlobs": {
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/03_09_26_Sayadaw_Kelasa_burm.txt": "099832c200fcfd845b38196291b738970be231dc",
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/03_09_26_Sayadaw_Kelasa_eng.txt": "6c78c8f5fca0817a58e932b99914e14061d2867d",
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/03_09_26_Sayadaw_Kelasa_viet.txt": "e51b66bf88955b8353a6d0844df0d56e084de9e0"
+      },
+      "externalAudioUrls": {
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/03_09_26_Sayadaw_Kelasa_Teaching_Only_f078aaf2_burm.m4a",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/03_09_26_Sayadaw_Kelasa_Teaching_Only_14f56a27_eng.mp3",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/03_09_26_Sayadaw_Kelasa_Teaching_Only_3b64cc5f_viet.mp3"
+      }
+    },
+    "MyayZin::Sayadaw Kelasa::20260918-sayadaw-kelasa": {
+      "assetBlobs": {
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/18_09_26_Sayadaw_Kelasa_burm.txt": "cabd21855ee8902d20df425ba4a29dac14f961d7",
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/18_09_26_Sayadaw_Kelasa_eng.txt": "bcf53f2f240ef3df994668662f8cdaee3ef06165",
+        "public/assets/discourses/text/MyayZin/Sayadaw_Kelasa/18_09_26_Sayadaw_Kelasa_viet.txt": "62d0092e667ee4d036af6364bd2e6fc96db71e64"
+      },
+      "externalAudioUrls": {
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/18_09_26_Sayadaw_Kelasa_Teaching_Only_2fbc6c7b_eng.mp3",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/18_09_26_Sayadaw_Kelasa_Teaching_Only_875134a7_viet.mp3"
+      }
+    }
+  }
 }

@@ -4,7 +4,7 @@ import policy from "../data/discourse-publication.json";
 import {
   buildCatalogFromEntries, findDiscourseByUrlParam, isDiscoursePublic,
   isPublicDiscourseAsset, isDiscourseMetaPublic, materializeDiscoursesWithMeta,
-  publicDiscourseMeta, type DiscourseRecord, type RawAssetEntry,
+  publicDiscourseMeta, isApprovedTextOnlyLanguage, type DiscourseRecord, type RawAssetEntry,
 } from "./catalog.ts";
 import { buildAutoPlayQueue } from "../utils/audioQueue.ts";
 import { matchesDiscourseBaseFilters } from "../utils/archiveFilters.ts";
@@ -75,4 +75,17 @@ test("stale records cannot appear via direct URL, search, autoplay or transcript
     assert.equal(await fetchSingleText({ path: heldPath, url: "/" + heldPath.slice(7), filename: "held.txt", source: "local" }), "");
     assert.equal(calls,0);
   } finally { globalThis.fetch = originalFetch; }
+});
+
+// A reviewed language-specific absence must not weaken the legacy audio requirement.
+test("approved text-only language requires an exact release, path and no unreviewed audio",()=>{
+  const textPath=base+"text/MyayZin/Sayadaw_U_Panna_Dipa/22_09_26_Sayadaw_U_Panna_Dipa_burm.txt";
+  const release={assetBlobs:{[textPath]:"synthetic-text-blob"},externalAudioUrls:{eng:"https://example.test/verified-eng.mp3"}};
+  const hypothetical={...policy,records:{...policy.records,[clean]:"public_teaching"},approvedReleases:{[clean]:release}};
+  const meta={transcriptLanguages:["burm" as const],externalAudioUrls:release.externalAudioUrls};
+  assert.equal(isApprovedTextOnlyLanguage(clean,"burm",meta,textPath,hypothetical),true);
+  assert.equal(isApprovedTextOnlyLanguage(clean,"burm",meta,textPath,policy),false);
+  assert.equal(isApprovedTextOnlyLanguage(clean,"burm",meta,textPath+".old",hypothetical),false);
+  assert.equal(isApprovedTextOnlyLanguage(clean,"burm",{...meta,externalAudioUrls:{...meta.externalAudioUrls,burm:"https://example.test/raw.m4a"}},textPath,hypothetical),false);
+  assert.equal(isApprovedTextOnlyLanguage(clean,"eng",meta,textPath,hypothetical),false);
 });

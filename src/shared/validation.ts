@@ -332,14 +332,14 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       const entry: DiscourseMetadataOverride = {};
       if (rec.transcriptAlignment !== undefined || rec.readingCoverage !== undefined) {
         // Do not quietly discard unsafe or unknown audio keys for an explicit text-only record.
-        const langs = declaredIndependentTranscriptLanguages(rec.readingCoverage === "indexed-review-text-only"
+        const langs = declaredIndependentTranscriptLanguages(rec.readingCoverage === "indexed-review-text-only" || rec.readingCoverage === "original-audio-only"
           ? {...rec, externalAudioUrls: rec.externalAudioUrls as typeof externalAudioUrls}
           : {...rec, externalAudioUrls});
         if (!langs || label !== "discourse") {
           return { valid: false, error: `Invalid independent transcript declaration for "${key}".` };
         }
         entry.transcriptAlignment = "independent";
-        if (rec.readingCoverage === "indexed-review" || rec.readingCoverage === "indexed-review-text-only")
+        if (rec.readingCoverage === "indexed-review" || rec.readingCoverage === "indexed-review-text-only" || rec.readingCoverage === "original-audio-only")
           entry.readingCoverage = rec.readingCoverage;
         entry.transcriptLanguages = langs;
       } else if (Array.isArray(rec.transcriptLanguages)) {

@@ -129,6 +129,259 @@
     }
   ],
   "discourseMeta": {
+    "Mogok::Sayadaw Parami::20261114-sayadaw-parami-01": {
+      "number": "20261114-sayadaw-parami-01",
+      "slugTitle": "Pháp thoại ngày 14/11/2026 (buổi sáng)",
+      "dateRaw": "14.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Pháp thoại ngày 14/11/2026 (buổi sáng)",
+        "en": "Dhamma talk — 14 November 2026 (morning session)"
+      },
+      "transcriptLanguages": [],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "original-audio-only",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/14_11_26_Sayadaw_Parami_Sang.m4a",
+        "languages": [
+          "eng",
+          "viet"
+        ]
+      }
+    },
+    "Mogok::Sayadaw Parami::20261115-sayadaw-parami-02": {
+      "number": "20261115-sayadaw-parami-02",
+      "slugTitle": "Pháp thoại ngày 15/11/2026 (buổi 2)",
+      "dateRaw": "15.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Pháp thoại ngày 15/11/2026 (buổi 2)",
+        "en": "Dhamma talk — 15 November 2026 (session 2)"
+      },
+      "transcriptLanguages": [],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "original-audio-only",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/15_11_26_Sayadaw_Parami_Toi.m4a",
+        "languages": [
+          "eng",
+          "viet"
+        ]
+      }
+    },
+    "Mogok::Sayadaw Parami::20261116-sayadaw-parami-02": {
+      "number": "20261116-sayadaw-parami-02",
+      "slugTitle": "Pháp thoại ngày 16/11/2026 (buổi tối)",
+      "dateRaw": "16.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Pháp thoại ngày 16/11/2026 (buổi tối)",
+        "en": "Dhamma talk — 16 November 2026 (evening session)"
+      },
+      "transcriptLanguages": [],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "original-audio-only",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/16_11_26_Sayadaw_Parami_Toi.m4a",
+        "languages": [
+          "eng",
+          "viet"
+        ]
+      }
+    },
+    "Mogok::Sayadaw Parami::20261117-sayadaw-parami-01": {
+      "number": "20261117-sayadaw-parami-01",
+      "slugTitle": "Pháp thoại ngày 17/11/2026 (buổi sáng)",
+      "dateRaw": "17.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Pháp thoại ngày 17/11/2026 (buổi sáng)",
+        "en": "Dhamma talk — 17 November 2026 (morning session)"
+      },
+      "transcriptLanguages": [],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "original-audio-only",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/17_11_26_Sayadaw_Parami_Sang.m4a",
+        "languages": [
+          "eng",
+          "viet"
+        ]
+      }
+    },
+    "Mogok::Sayadaw Parami::20261117-sayadaw-parami-02": {
+      "number": "20261117-sayadaw-parami-02",
+      "slugTitle": "Pháp thoại ngày 17/11/2026 (buổi tối)",
+      "dateRaw": "17.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Pháp thoại ngày 17/11/2026 (buổi tối)",
+        "en": "Dhamma talk — 17 November 2026 (evening session)"
+      },
+      "transcriptLanguages": [],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "original-audio-only",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/17_11_26_Sayadaw_Parami_Toi.m4a",
+        "languages": [
+          "eng",
+          "viet"
+        ]
+      }
+    },
+    "Mogok::Sayadaw Parami::20261118-sayadaw-parami-01": {
+      "number": "20261118-sayadaw-parami-01",
+      "slugTitle": "Pháp thoại ngày 18/11/2026 (buổi sáng)",
+      "dateRaw": "18.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Pháp thoại ngày 18/11/2026 (buổi sáng)",
+        "en": "Dhamma talk — 18 November 2026 (morning session)"
+      },
+      "transcriptLanguages": [],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "original-audio-only",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/18_11_26_Sayadaw_Parami_Sang.m4a",
+        "languages": [
+          "eng",
+          "viet"
+        ]
+      }
+    },
+    "Mogok::Sayadaw Parami::20261118-sayadaw-parami-02": {
+      "number": "20261118-sayadaw-parami-02",
+      "slugTitle": "Pháp thoại ngày 18/11/2026 (buổi tối)",
+      "dateRaw": "18.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Pháp thoại ngày 18/11/2026 (buổi tối)",
+        "en": "Dhamma talk — 18 November 2026 (evening session)"
+      },
+      "transcriptLanguages": [],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "original-audio-only",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/18_11_26_Sayadaw_Parami_Toi.m4a",
+        "languages": [
+          "eng",
+          "viet"
+        ]
+      }
+    },
+    "Mogok::Sayadaw Parami::20261119-sayadaw-parami-01": {
+      "number": "20261119-sayadaw-parami-01",
+      "slugTitle": "Pháp thoại ngày 19/11/2026 (buổi sáng)",
+      "dateRaw": "19.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Pháp thoại ngày 19/11/2026 (buổi sáng)",
+        "en": "Dhamma talk — 19 November 2026 (morning session)"
+      },
+      "transcriptLanguages": [],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "original-audio-only",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/19_11_26_Sayadaw_Parami_Sang.m4a",
+        "languages": [
+          "eng",
+          "viet"
+        ]
+      }
+    },
+    "Mogok::Sayadaw Parami::20261119-sayadaw-parami-02": {
+      "number": "20261119-sayadaw-parami-02",
+      "slugTitle": "Pháp thoại ngày 19/11/2026 (buổi tối)",
+      "dateRaw": "19.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Pháp thoại ngày 19/11/2026 (buổi tối)",
+        "en": "Dhamma talk — 19 November 2026 (evening session)"
+      },
+      "transcriptLanguages": [],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "original-audio-only",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/19_11_26_Sayadaw_Parami_Toi.m4a",
+        "languages": [
+          "eng",
+          "viet"
+        ]
+      }
+    },
+    "Mogok::Sayadaw Parami::20261120-sayadaw-parami-01": {
+      "number": "20261120-sayadaw-parami-01",
+      "slugTitle": "Pháp thoại ngày 20/11/2026 (buổi sáng)",
+      "dateRaw": "20.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Pháp thoại ngày 20/11/2026 (buổi sáng)",
+        "en": "Dhamma talk — 20 November 2026 (morning session)"
+      },
+      "transcriptLanguages": [],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "original-audio-only",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/20_11_26_Sayadaw_Parami_Sang.m4a",
+        "languages": [
+          "eng",
+          "viet"
+        ]
+      }
+    },
+    "Mogok::Sayadaw Parami::20261120-sayadaw-parami-02": {
+      "number": "20261120-sayadaw-parami-02",
+      "slugTitle": "Pháp thoại ngày 20/11/2026 (buổi tối)",
+      "dateRaw": "20.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Pháp thoại ngày 20/11/2026 (buổi tối)",
+        "en": "Dhamma talk — 20 November 2026 (evening session)"
+      },
+      "transcriptLanguages": [],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "original-audio-only",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/20_11_26_Sayadaw_Parami_Toi.m4a",
+        "languages": [
+          "eng",
+          "viet"
+        ]
+      }
+    },
       "Mogok::Sayadaw Parami::20261115-sayadaw-parami-01": {
         "number": "20261115-sayadaw-parami-01",
         "slugTitle": "Mười ba đối tượng quán tâm",
@@ -149,12 +402,19 @@
           "viet"
         ],
         "transcriptAlignment": "independent",
-        "readingCoverage": "indexed-review-text-only",
+        "readingCoverage": "indexed-review",
         "topics": [
           "vo-nga",
           "chinh-sua",
           "thoat-kho"
-        ]
+        ],
+        "originalRecording": {
+          "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/15_11_26_Sayadaw_Parami_Sang.m4a",
+          "languages": [
+            "eng",
+            "viet"
+          ]
+        }
       },
       "Mogok::Sayadaw Parami::20261116-sayadaw-parami-01": {
         "number": "20261116-sayadaw-parami-01",
@@ -2222,9 +2482,9 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "Others",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/25-08-2026%20Others.m4a",
-        "viet": "https://archive.org/download/theartofnoting-myay-zin/25_08_26_Others_viet.mp3",
-        "eng": "https://archive.org/download/theartofnoting-myay-zin/25_08_26_Others_eng.mp3"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/25_08_26_Others_Teaching_Only_d12ce600_burm.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/25_08_26_Others_Teaching_Only_566941a8_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/25_08_26_Others_Teaching_Only_bf30aa48_eng.mp3"
       },
       "transcriptLanguages": [
         "burm",
@@ -2538,9 +2798,9 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/28-08-2026%20Sayadaw%20Kelasa.m4a",
-        "viet": "https://archive.org/download/theartofnoting-myay-zin/28_08_26_Sayadaw_Kelasa_viet.mp3",
-        "eng": "https://archive.org/download/theartofnoting-myay-zin/28_08_26_Sayadaw_Kelasa_eng.mp3"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/28_08_26_Sayadaw_Kelasa_Teaching_Only_d8097a49_burm.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/28_08_26_Sayadaw_Kelasa_Teaching_Only_7349403a_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/28_08_26_Sayadaw_Kelasa_Teaching_Only_8d2481c5_eng.mp3"
       },
       "transcriptLanguages": [
         "burm",
@@ -2573,9 +2833,9 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/29-08-2026%20Sayadaw%20Kelasa.m4a",
-        "viet": "https://archive.org/download/theartofnoting-myay-zin/29_08_26_Sayadaw_Kelasa_viet.mp3",
-        "eng": "https://archive.org/download/theartofnoting-myay-zin/29_08_26_Sayadaw_Kelasa_eng.mp3"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/29_08_26_Sayadaw_Kelasa_Teaching_Only_5db16629_burm.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/29_08_26_Sayadaw_Kelasa_Teaching_Only_8d5d1ae8_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/29_08_26_Sayadaw_Kelasa_Teaching_Only_13d46384_eng.mp3"
       },
       "transcriptLanguages": [
         "burm",
@@ -2609,9 +2869,9 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/02-09-2026%20Sayadaw%20Kelasa.m4a",
-        "viet": "https://archive.org/download/theartofnoting-myay-zin/02_09_26_Sayadaw_Kelasa_viet.mp3",
-        "eng": "https://archive.org/download/theartofnoting-myay-zin/02_09_26_Sayadaw_Kelasa_eng.mp3"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/02_09_26_Sayadaw_Kelasa_Teaching_Only_bd83258b_burm.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/02_09_26_Sayadaw_Kelasa_Teaching_Only_2de07f1f_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/02_09_26_Sayadaw_Kelasa_Teaching_Only_ffa47db6_eng.mp3"
       },
       "transcriptLanguages": [
         "burm",
@@ -2643,9 +2903,9 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/03-09-2026%20Sayadaw%20Kelasa.m4a",
-        "viet": "https://archive.org/download/theartofnoting-myay-zin/03_09_26_Sayadaw_Kelasa_viet.mp3",
-        "eng": "https://archive.org/download/theartofnoting-myay-zin/03_09_26_Sayadaw_Kelasa_eng.mp3"
+        "burm": "https://archive.org/download/theartofnoting-myay-zin/03_09_26_Sayadaw_Kelasa_Teaching_Only_f078aaf2_burm.m4a",
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/03_09_26_Sayadaw_Kelasa_Teaching_Only_3b64cc5f_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/03_09_26_Sayadaw_Kelasa_Teaching_Only_14f56a27_eng.mp3"
       },
       "transcriptLanguages": [
         "burm",
@@ -2714,9 +2974,8 @@
       "lineage": "Myay Zin Tradition",
       "sayadaw": "U Kelasa",
       "externalAudioUrls": {
-        "burm": "https://archive.org/download/theartofnoting-myay-zin/18-09-2026%20Sayadaw%20Kelasa.m4a",
-        "viet": "https://archive.org/download/theartofnoting-myay-zin/18_09_26_Sayadaw_Kelasa_viet.mp3",
-        "eng": "https://archive.org/download/theartofnoting-myay-zin/18_09_26_Sayadaw_Kelasa_eng.mp3"
+        "viet": "https://archive.org/download/theartofnoting-myay-zin/18_09_26_Sayadaw_Kelasa_Teaching_Only_875134a7_viet.mp3",
+        "eng": "https://archive.org/download/theartofnoting-myay-zin/18_09_26_Sayadaw_Kelasa_Teaching_Only_2fbc6c7b_eng.mp3"
       },
       "transcriptLanguages": [
         "burm",

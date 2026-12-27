@@ -1,5 +1,6 @@
 import publicationPolicy from "../data/discourse-publication.json";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -34,6 +35,29 @@ test("Myay Zin original recording URLs, concise titles, and local drafts map 1-t
   assert.deepEqual(meta.map(([id]) => id).sort(), expectedPublic.map(([id]) => id).sort());
   const urls = new Set<string>();
   for (const [id, record] of meta) {
+    const policies=publicationPolicy as {records:Record<string,string>,approvedReleases:Record<string,{assetBlobs:Record<string,string>,externalAudioUrls:Record<string,string>}>};
+    if (policies.records[id]==="public_teaching") {
+      const release=policies.approvedReleases[id]; assert.ok(release,id);
+      assert.deepEqual(record.externalAudioUrls,release.externalAudioUrls);
+      const languages:string[]=[];
+      for(const [relative,blob] of Object.entries(release.assetBlobs)){
+        const match=relative.match(/^public\/assets\/discourses\/text\/MyayZin\/([^/]+)\/(.+)_(burm|eng|viet)\.txt$/); assert.ok(match,relative);
+        const expected=parseDatedTeacherAsset(lineage,match[1],match[2]); assert.ok(expected);
+        assert.equal(id,`${lineage}::${expected.sayadaw}::${expected.number}`);
+        assert.equal(record.number,expected.number); assert.equal(record.dateRaw,expected.dateRaw);
+        const bytes=fs.readFileSync(path.join(root,relative));
+        assert.equal(createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex"),blob);
+        languages.push(match[3]);
+      }
+      assert.deepEqual([...record.transcriptLanguages??[]].sort(),languages.sort());
+      assert.ok(record.title?.vi && record.title?.en && record.title?.my);
+      for(const audio of Object.values(release.externalAudioUrls)){
+        const url=new URL(audio); assert.equal(url.origin,"https://archive.org");
+        assert.ok(url.pathname.startsWith("/download/theartofnoting-myay-zin/"));
+        assert.ok(!urls.has(audio),`Duplicate audio URL ${audio}`); urls.add(audio);
+      }
+      continue;
+    }
     const input = record.externalAudioUrls?.burm;
     assert(input, `Missing externalAudioUrls.burm on ${id}`);
     const url = new URL(input);

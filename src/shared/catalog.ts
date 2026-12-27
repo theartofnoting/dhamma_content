@@ -1,7 +1,7 @@
 import type { ListeningTopicId } from "./topicIds";
 import publicationPolicy from "../data/discourse-publication.json";
 import type { FileBook } from "./fileBooks";
-import { declaredIndependentTranscriptLanguages, isIndexedTextOnlyReading, parseOriginalRecording, type OriginalRecording, type ReadingCoverage } from "./transcriptPolicy";
+import { declaredIndependentTranscriptLanguages, isIndexedTextOnlyReading, isOriginalAudioOnly, parseOriginalRecording, type OriginalRecording, type ReadingCoverage } from "./transcriptPolicy";
 
 export type LanguageKey = "burm" | "eng" | "viet";
 export type ContentCollection = "discourses" | "practice" | "books";
@@ -903,6 +903,7 @@ export function isOriginalRecordingPublic(
     !Object.hasOwn(policy.records, id) &&
     !governedLineage(id.split("::")[0], policy) &&
     !governedLineage(meta.lineage ?? "", policy) &&
+    (meta.readingCoverage !== "original-audio-only" || isOriginalAudioOnly(meta)) &&
     Boolean(parseOriginalRecording(meta.originalRecording, meta.transcriptAlignment, meta.transcriptLanguages, meta.readingCoverage)) &&
     !Object.values(meta.externalAudioUrls ?? {}).includes(meta.originalRecording?.url ?? "");
 }
@@ -924,9 +925,14 @@ export function isIndexedTextOnlyReadingPublic(
 export function findIndexedTextOnlyAudioProblems(
   discourses: DiscourseRecord[], metaMap: Record<string, DiscourseMetaLike> | undefined,
 ): string[] {
-  return discourses.filter(d=>metaMap?.[d.id]?.readingCoverage === "indexed-review-text-only" &&
-    Object.values(d.audioFiles).some(Boolean))
-    .map(d=>`Indexed text-only record "${d.id}" must not have local audio assets.`);
+  return discourses.flatMap(d => {
+    const coverage = metaMap?.[d.id]?.readingCoverage;
+    if (coverage === "indexed-review-text-only" && Object.values(d.audioFiles).some(Boolean))
+      return [`Indexed text-only record "${d.id}" must not have local audio assets.`];
+    if (coverage === "original-audio-only" && (Object.values(d.audioFiles).some(Boolean) || Object.values(d.textFiles).some(Boolean)))
+      return [`Original audio-only record "${d.id}" must not have local audio or transcript assets.`];
+    return [];
+  });
 }
 
 /** Remove all suppressed meta before exporting it, including audio-only entries. */
@@ -951,6 +957,18 @@ export function publicDiscourseMeta<T extends PublicDiscourseMeta>(
   return Object.fromEntries(Object.entries(meta ?? {}).filter(([id, value]) =>
     value && isDiscourseMetaPublic(id, value)));
 }
+/** A reviewed teaching release may intentionally have verified text but no approved
+ * recording for one language. Never infer permission to reuse the unreviewed recording. */
+export function isApprovedTextOnlyLanguage(id: string, lang: LanguageKey, meta: PublicDiscourseMeta, repoPath: string, policy: DiscoursePublicationPolicy = POLICY): boolean {
+  const release=policy.approvedReleases?.[id];
+  return policy.records[id] === "public_teaching" && Boolean(release) &&
+    isDiscourseMetaPublic(id, meta, policy) &&
+    Boolean(meta.transcriptLanguages?.includes(lang)) &&
+    !release?.externalAudioUrls[lang] &&
+    Boolean(release?.assetBlobs[repoPath]) &&
+    Boolean(release && Object.hasOwn(release.assetBlobs, repoPath));
+}
+
 export function expectedPublicAssetBlob(repoPath: string): string | undefined {
   for (const [id, release] of Object.entries(POLICY.approvedReleases ?? {})) {
     if (POLICY.records[id] === "public_teaching" && Object.hasOwn(release.assetBlobs, repoPath)) {
@@ -1115,20 +1133,26 @@ export function materializeDiscoursesWithMeta(
       const declared = declaredIndependentTranscriptLanguages(meta);
       const present = Object.keys(merged.textFiles);
       if (merged.readingCoverage !== meta.readingCoverage || !declared || declared.length !== present.length ||
-          !declared.every(lang => present.includes(lang))) continue;
+          !declared.every(lang => present.includes(lang)) ||
+          (meta.readingCoverage === "original-audio-only" && Object.values(merged.audioFiles).some(Boolean))) continue;
     }
     results.push(merged);
   }
 
   if (metaMap) {
     for (const [id, meta] of Object.entries(metaMap)) {
-      if (!meta || seenIds.has(id) || !isDiscourseMetaPublic(id, meta) || meta.readingCoverage !== undefined) continue;
+      if (!meta || seenIds.has(id) || !isDiscourseMetaPublic(id, meta)) continue;
+      const originalOnly = meta.readingCoverage === "original-audio-only";
+      if (meta.readingCoverage !== undefined && !originalOnly) continue;
+      const originalRecording = originalOnly
+        ? parseOriginalRecording(meta.originalRecording, meta.transcriptAlignment, meta.transcriptLanguages, meta.readingCoverage) ?? undefined
+        : undefined;
       const isPracticeId = id.startsWith("practice::");
       if (collection === "practice" && !isPracticeId) continue;
       if (collection === "discourses" && isPracticeId) continue;
 
-      const extAudio = meta.externalAudioUrls;
-      if (!extAudio) continue;
+      const extAudio = meta.externalAudioUrls ?? {};
+      if (!originalRecording && !Object.values(extAudio).some(Boolean)) continue;
 
       const audioFiles: Partial<Record<LanguageKey, AudioAssetRef>> = {};
       let hasAnyAudio = false;
@@ -1169,7 +1193,7 @@ export function materializeDiscoursesWithMeta(
         }
       }
 
-      if (!hasAnyAudio) continue;
+      if (!hasAnyAudio && !originalRecording) continue;
 
       const dateRaw = meta.dateRaw?.trim() || "";
       const parsedDate = parseDateRaw(dateRaw);
@@ -1197,6 +1221,11 @@ export function materializeDiscoursesWithMeta(
         keywords: meta.keywords ?? [],
         topics: meta.topics,
         summary: meta.summary,
+        ...(originalRecording ? {
+          originalRecording,
+          transcriptAlignment: "independent" as const,
+          readingCoverage: "original-audio-only" as const,
+        } : {}),
         textFiles: {},
         audioFiles,
       });
