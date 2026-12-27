@@ -15,9 +15,9 @@
     "my": "မူရင်းမြန်မာစာအုပ်မှ ကူးယူရေးသား၍ ဘာသာပြန်ဆိုထားသော အခမဲ့၊ စီးပွားရေးမဟုတ်သည့် ဓမ္မစာဖတ်မူဖြစ်ပါသည်။ AI နည်းပညာဖြင့် ပြန်လည်စစ်ဆေးထားပါသည်။ တရားဝင်ဘာသာပြန်မူ သို့မဟုတ် မူပိုင်ခွင့်ကင်းလွတ်ကြောင်း ကြေညာချက် မဟုတ်ပါ။ စာသားအတိအကျအတွက် မူရင်းကို ကိုးကားပါ။ မူရင်းပြုစုသူနှင့် ရင်းမြစ်ကို လေးစားပါသည်။ သမိုင်းကြောင်းနှင့် ဘာသာရေးဆိုင်ရာ ဖော်ပြချက်များမှာ မူရင်းစာအုပ်၏ ဖော်ပြချက်များသာ ဖြစ်ပါသည်။"
   },
   "description": {
-    "en": "All five supplied reading sections are available in Burmese, English and Vietnamese, covering the 47 printed body-text pages (3–8, 11–45 and 49–54). Pages 9, 10, 46–48 and 55 are dividers, blank or photograph-only. This reading edition excludes documentary photographs and donor appendices.",
-    "vi": "Đủ năm phần nội dung chữ được cung cấp, tiếng Miến, Anh và Việt, bao gồm 47 trang in (3–8, 11–45 và 49–54). Các trang 9, 10, 46–48, 55 là trang phân phần, trang trắng hoặc chỉ có ảnh. Bản đọc này không gồm phụ lục ảnh và danh sách thí chủ.",
-    "my": "မူရင်းစာသားပါ အပိုင်းငါးခုစလုံး (စာမျက်နှာ ၃–၈၊ ၁၁–၄၅၊ ၄၉–၅၄ စုစုပေါင်း ၄၇ မျက်နှာ) ကို မြန်မာ၊ အင်္ဂလိပ်၊ ဗီယက်နမ် သုံးဘာသာဖြင့် ဖတ်ရှုနိုင်ပါသည်။ အပိုင်းခွဲစာမျက်နှာ၊ စာမျက်နှာအလွတ်၊ မှတ်တမ်းဓာတ်ပုံနှင့် အလှူရှင်စာရင်းများ မပါဝင်ပါ။"
+    "en": "All five supplied reading sections are available in Burmese, English and Vietnamese, organized as fifteen continuous readings using the original printed headings and content. The 47 body-text pages (3–8, 11–45 and 49–54) are retained in full. Documentary photographs and donor appendices are excluded.",
+    "vi": "Đủ năm phần nội dung chữ được cung cấp bằng tiếng Miến, Anh và Việt, chia thành 15 mục đọc liền mạch theo đề mục và nội dung nguyên tác. Giữ đủ 47 trang in (3–8, 11–45 và 49–54). Không gồm phụ lục ảnh và danh sách thí chủ.",
+    "my": "မူရင်းစာသားပါ အပိုင်းငါးခုစလုံးကို မူရင်းခေါင်းစဉ်နှင့် အကြောင်းအရာအလိုက် ဖတ်ရှုရန် အပိုင်း ၁၅ ခုအဖြစ် မြန်မာ၊ အင်္ဂလိပ်၊ ဗီယက်နမ် သုံးဘာသာဖြင့် စီစဉ်ထားပါသည်။ စာမျက်နှာ ၃–၈၊ ၁၁–၄၅၊ ၄၉–၅၄ စုစုပေါင်း ၄၇ မျက်နှာ၏ စာသားအပြည့်ပါဝင်ပါသည်။ မှတ်တမ်းဓာတ်ပုံနှင့် အလှူရှင်စာရင်းများ မပါဝင်ပါ။"
   },
   "chapters": {
     "metta-udana": {
