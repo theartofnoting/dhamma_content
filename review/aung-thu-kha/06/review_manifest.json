@@ -420,6 +420,42 @@
       ],
       "duplicate_audit": "72 prior actual Burmese transcripts; no distributed substantive duplicate detected; related 193 distinct in tested text; no claim for untranscribed sources",
       "qa": "198_Aung_Thu_Kha_QA.md"
+    },
+    {
+      "source_number": 199,
+      "aligned_EN_VI_markers": 31,
+      "burmese_base_P_markers": 26,
+      "recovered_indexed_passages": 5,
+      "recovered_gap_markers": 3,
+      "unresolved_boundary_markers": 2,
+      "files": {
+        "burm": {
+          "file": "199_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "bdbb802bb4361907b8e2d5b9dd7ad15faa9b5513910a7cc65ac54d554daca8b4",
+          "bytes": 122210
+        },
+        "eng": {
+          "file": "199_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "72915cfb420e56247aaa8eaf39723df86901398dad9061452430789d96a8d25a",
+          "bytes": 54730
+        },
+        "viet": {
+          "file": "199_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "55123fbae611924e650d102905929a29e2bb4defe15f1cf9b11cc9891ff7be74",
+          "bytes": 65520
+        }
+      },
+      "status": "REVIEW_ONLY — 31 indexed IDs, five raw passages recovered; G01/G04 absent; literal numerals/name and Pāli uncertainties held; not audio-verified or website/TTS release",
+      "source_filename": "(199) လွတ်မြောက်ဖို့ရန် အသိမှန်.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.199",
+      "canonical_stem": "6.199_Dhamma_Talk",
+      "canonical_number": "6.199",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ],
+      "duplicate_audit": "73 prior actual Burmese transcripts; no distributed substantive duplicate; no claim against untranscribed works",
+      "qa": "199_Aung_Thu_Kha_QA.md"
     }
   ],
   "numbering": {
