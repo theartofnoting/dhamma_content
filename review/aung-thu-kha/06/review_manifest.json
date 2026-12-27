@@ -249,6 +249,40 @@
         "01"
       ],
       "series_part": 19
+    },
+    {
+      "source_number": 194,
+      "aligned_EN_VI_markers": 39,
+      "burmese_base_P_markers": 35,
+      "recovered_gap_markers": 4,
+      "files": {
+        "eng": {
+          "file": "194_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "02ee31a92fbc240882f08047af22d84454c65a8847bf6f50e36d981984d44bd5",
+          "bytes": 52023
+        },
+        "viet": {
+          "file": "194_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "6ce748ee88b6306bddf939f52df64646c560427c56915bcceae9980acde9ddd8",
+          "bytes": 64109
+        },
+        "burm": {
+          "file": "194_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "55b18d44e163db1f94bec27fb43acb3ffdb28b3b7c6dc7264789c36d965668c9",
+          "bytes": 114199
+        }
+      },
+      "status": "REVIEW_ONLY — all four indexed gaps recovered; 39/39 IDs aligned; unresolved name, realm, 300 and garbled Pāli; no raw audio verification; no site release or TTS",
+      "source_filename": "(194) နတ်တို့ဆိုကြောင်း သူတော်ကောင်း.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.194",
+      "canonical_stem": "6.194_Dhamma_Talk",
+      "canonical_number": "6.194",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ],
+      "duplicate_audit": "68 prior source transcripts; no substantive distributed duplicate detected; this does not certify untranscribed sources",
+      "qa": "194_Aung_Thu_Kha_QA.md"
     }
   ],
   "numbering": {
