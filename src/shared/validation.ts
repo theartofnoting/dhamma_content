@@ -1,5 +1,5 @@
 import { isListeningTopicId } from "./topicIds";
-import { declaredIndependentTranscriptLanguages, parseOriginalRecording, parseIndexedReadingRange } from "./transcriptPolicy";
+import { declaredIndependentTranscriptLanguages, parseOriginalRecording, parseIndexedReadingRange, isIndexedReadingExcerptValid } from "./transcriptPolicy";
 import { isIndexedTextOnlyReadingPublic, isOriginalRecordingPublic } from "./catalog";
 import type {
   ActivityEvent,
@@ -330,6 +330,10 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       }
 
       const entry: DiscourseMetadataOverride = {};
+      if (rec.indexedReadingExcerpt !== undefined) {
+        if (!isIndexedReadingExcerptValid(rec) || label !== "discourse") return {valid: false, error: `Invalid indexed reading excerpt for "${key}".`};
+        entry.indexedReadingExcerpt = true;
+      }
       if (rec.indexedReadingRange !== undefined) {
         const range = parseIndexedReadingRange(rec.indexedReadingRange, rec.readingCoverage);
         if (!range || label !== "discourse") return {valid: false, error: `Invalid indexed reading range for "${key}".`};

@@ -1,7 +1,7 @@
 import type { ListeningTopicId } from "./topicIds";
 import publicationPolicy from "../data/discourse-publication.json";
 import type { FileBook } from "./fileBooks";
-import { declaredIndependentTranscriptLanguages, isIndexedTextOnlyReading, isOriginalAudioOnly, parseOriginalRecording, parseIndexedReadingRange, isIndexedReadingRangeValid, type IndexedReadingRange, type OriginalRecording, type ReadingCoverage } from "./transcriptPolicy";
+import { declaredIndependentTranscriptLanguages, isIndexedTextOnlyReading, isOriginalAudioOnly, parseOriginalRecording, parseIndexedReadingRange, isIndexedReadingRangeValid, isIndexedReadingExcerptValid, type IndexedReadingRange, type OriginalRecording, type ReadingCoverage } from "./transcriptPolicy";
 
 export type LanguageKey = "burm" | "eng" | "viet";
 export type ContentCollection = "discourses" | "practice" | "books";
@@ -48,6 +48,7 @@ export interface DiscourseRecord {
   originalRecording?: OriginalRecording;
   readingCoverage?: ReadingCoverage;
   indexedReadingRange?: IndexedReadingRange;
+  indexedReadingExcerpt?: true;
   textFiles: Partial<Record<LanguageKey, TextAssetRef>>;
   audioFiles: Partial<Record<LanguageKey, AudioAssetRef>>;
 }
@@ -894,13 +895,13 @@ export function buildCatalogFromEntries(
   };
 }
 
-type PublicDiscourseMeta = Pick<DiscourseMetaLike, "lineage" | "externalAudioUrls" | "transcriptAlignment" | "transcriptLanguages" | "originalRecording" | "readingCoverage" | "indexedReadingRange">;
+type PublicDiscourseMeta = Pick<DiscourseMetaLike, "lineage" | "externalAudioUrls" | "transcriptAlignment" | "transcriptLanguages" | "originalRecording" | "readingCoverage" | "indexedReadingRange" | "indexedReadingExcerpt">;
 
 /** Original recordings are outside the governed-lineage approved release contract. */
 export function isOriginalRecordingPublic(
   id: string, meta: PublicDiscourseMeta, policy: DiscoursePublicationPolicy = POLICY,
 ): boolean {
-  return isIndexedReadingRangeValid(meta) && !id.startsWith("practice::") &&
+  return isIndexedReadingRangeValid(meta) && isIndexedReadingExcerptValid(meta) && !id.startsWith("practice::") &&
     !Object.hasOwn(policy.records, id) &&
     !governedLineage(id.split("::")[0], policy) &&
     !governedLineage(meta.lineage ?? "", policy) &&
@@ -914,7 +915,7 @@ export function isOriginalRecordingPublic(
 export function isIndexedTextOnlyReadingPublic(
   id: string, meta: PublicDiscourseMeta, policy: DiscoursePublicationPolicy = POLICY,
 ): boolean {
-  return isIndexedReadingRangeValid(meta) && !id.startsWith("practice::") &&
+  return isIndexedReadingRangeValid(meta) && isIndexedReadingExcerptValid(meta) && !id.startsWith("practice::") &&
     !Object.hasOwn(policy.records, id) &&
     !governedLineage(id.split("::")[0], policy) &&
     !governedLineage(meta.lineage ?? "", policy) &&
@@ -942,7 +943,7 @@ export function isDiscourseMetaPublic(
   policy: DiscoursePublicationPolicy = POLICY,
 ): boolean {
   if (!isDiscoursePublic(id, meta?.lineage, policy)) return false;
-  if (meta && !isIndexedReadingRangeValid(meta)) return false;
+  if (meta && (!isIndexedReadingRangeValid(meta) || !isIndexedReadingExcerptValid(meta))) return false;
   if (meta?.readingCoverage === "indexed-review-text-only")
     return isIndexedTextOnlyReadingPublic(id, meta, policy);
   if (meta && (meta.originalRecording !== undefined || meta.readingCoverage !== undefined) && !isOriginalRecordingPublic(id, meta, policy)) return false;
@@ -995,6 +996,7 @@ export interface DiscourseMetaLike {
   originalRecording?: OriginalRecording;
   readingCoverage?: ReadingCoverage;
   indexedReadingRange?: IndexedReadingRange;
+  indexedReadingExcerpt?: true;
 }
 
 /**
@@ -1097,6 +1099,8 @@ export function mergeDiscourseWithMeta(
   };
   if (indexedReadingRange) merged.indexedReadingRange = indexedReadingRange;
   else delete merged.indexedReadingRange;
+  if (meta.indexedReadingExcerpt === true && isIndexedReadingExcerptValid({indexedReadingExcerpt: true, readingCoverage})) merged.indexedReadingExcerpt = true;
+  else delete merged.indexedReadingExcerpt;
   return merged;
 }
 

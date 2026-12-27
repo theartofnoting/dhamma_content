@@ -49,6 +49,7 @@ export interface UiDictionary {
   indexedReadingNotice: string;
   indexedReadingTextOnlyNotice: string;
   indexedReadingRangeNotice: string;
+  indexedReadingExcerptNotice: string;
   audioSectionLabel: string;
   readingSectionLabel: string;
   fallbackLangNotice: string;
@@ -269,6 +270,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     indexedReadingNotice: "Bản chữ đã rà từ nguồn lập chỉ mục, có thể chưa đầy đủ; bản chữ ngôn ngữ còn lại chưa có.",
     indexedReadingTextOnlyNotice: "Bản chữ đã rà từ nguồn lập chỉ mục, có thể chưa đầy đủ; bản chữ các ngôn ngữ còn lại và bản nghe chưa được phát hành.",
     indexedReadingRangeNotice: "Khoảng trích đoạn theo dữ liệu nguồn (xấp xỉ): {start}–{end} / {duration}. Chưa có phần {before} đầu và {after} cuối; một số câu chưa rõ có thể đã được lược bỏ. Chưa đối chiếu toàn bộ âm thanh hoặc đồng bộ mốc với lời đọc.",
+    indexedReadingExcerptNotice: "Đây là bản trích đoạn: những phần đáng kể chưa xác minh được đã được lược bỏ. Không phải bản chép lời đầy đủ.",
     audioSectionLabel: "Nghe pháp âm",
     readingSectionLabel: "Ngôn ngữ văn bản",
     fallbackLangNotice:
@@ -508,6 +510,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     indexedReadingNotice: "Reading text reviewed against the indexed source; it may be incomplete. Text in the other language(s) is not yet available.",
     indexedReadingTextOnlyNotice: "Reading text reviewed against the indexed source; it may be incomplete. Other language texts and audio have not been published.",
     indexedReadingRangeNotice: "Approximate source-clip range: {start}–{end} / {duration}. The first {before} and last {after} are not covered; unclear passages may have been omitted. Full audio and spoken-word timing have not been verified.",
+    indexedReadingExcerptNotice: "This is an excerpt: substantial unresolved portions have been omitted. It is not a complete transcript.",
     audioSectionLabel: "Listen by language",
     readingSectionLabel: "Transcript language",
     fallbackLangNotice:
@@ -747,6 +750,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     indexedReadingNotice: "အညွှန်းပါ မူရင်းမှ စစ်ဆေးထားသော စာသားဖြစ်ပြီး မပြည့်စုံနိုင်သေးပါ။ အခြားဘာသာစကားဖြင့် စာသား မရရှိသေးပါ။",
     indexedReadingTextOnlyNotice: "အညွှန်းပါ မူရင်းမှ စစ်ဆေးထားသော စာသားဖြစ်ပြီး မပြည့်စုံနိုင်သေးပါ။ အခြားဘာသာစကားဖြင့် စာသားနှင့် အသံဖိုင်ကို မထုတ်ပြန်ရသေးပါ။",
     indexedReadingRangeNotice: "မူရင်းအသံအပိုင်း၏ ခန့်မှန်းအချိန် - {start}–{end} / {duration}။ အစပိုင်း {before} နှင့် အဆုံးပိုင်း {after} မပါဝင်သေးပါ။ မရှင်းလင်းသော စာပိုဒ်များကို ချန်လှပ်ထားနိုင်ပါသည်။ အသံဖိုင်အပြည့်အစုံနှင့် စကားပြောချိန်များကို မစစ်ဆေးရသေးပါ။",
+    indexedReadingExcerptNotice: "ဤစာသားသည် ကောက်နုတ်ချက်ဖြစ်ပါသည်။ မစစ်ဆေးအတည်ပြုနိုင်သေးသော အကြောင်းအရာ အများအပြားကို ချန်လှပ်ထားပါသည်။ စကားပြောစာသား အပြည့်အစုံ မဟုတ်ပါ။",
     audioSectionLabel: "ဘာသာစကားအလိုက် နားဆင်ရန်",
     readingSectionLabel: "ဖတ်ရှုမည့် ဘာသာစကား",
     fallbackLangNotice:

@@ -29,6 +29,13 @@ export function isIndexedReadingRangeValid(record: {indexedReadingRange?: unknow
     parseIndexedReadingRange(record.indexedReadingRange, record.readingCoverage) !== null;
 }
 
+/** Only the explicit true flag denotes an indexed excerpt with substantial omissions. */
+export function isIndexedReadingExcerptValid(record: {indexedReadingExcerpt?: unknown; readingCoverage?: unknown}): boolean {
+  return record.indexedReadingExcerpt === undefined ||
+    (record.indexedReadingExcerpt === true &&
+      (record.readingCoverage === "indexed-review" || record.readingCoverage === "indexed-review-text-only"));
+}
+
 export interface OriginalRecording {
   url: string;
   languages: TranscriptLanguage[];
@@ -63,6 +70,7 @@ export interface TranscriptAuditMetadata {
   originalRecording?: unknown;
   readingCoverage?: unknown;
   indexedReadingRange?: unknown;
+  indexedReadingExcerpt?: unknown;
   externalAudioUrls?: Partial<Record<TranscriptLanguage, string>>;
 }
 
@@ -84,7 +92,7 @@ function hasNoExternalAudio(record: TranscriptAuditMetadata): boolean {
 
 /** Audio-only original is an explicitly mixed recording, not a language track or transcript. */
 export function isOriginalAudioOnly(record: TranscriptAuditMetadata): boolean {
-  return isIndexedReadingRangeValid(record) && record.readingCoverage === "original-audio-only" &&
+  return isIndexedReadingRangeValid(record) && isIndexedReadingExcerptValid(record) && record.readingCoverage === "original-audio-only" &&
     record.transcriptAlignment === "independent" &&
     Array.isArray(record.transcriptLanguages) && record.transcriptLanguages.length === 0 &&
     hasNoExternalAudio(record) &&
@@ -94,7 +102,7 @@ export function isOriginalAudioOnly(record: TranscriptAuditMetadata): boolean {
 
 /** Explicit text-only indexed reading never authorizes a recording URL. */
 export function isIndexedTextOnlyReading(record: TranscriptAuditMetadata): boolean {
-  return isIndexedReadingRangeValid(record) && record.readingCoverage === "indexed-review-text-only" &&
+  return isIndexedReadingRangeValid(record) && isIndexedReadingExcerptValid(record) && record.readingCoverage === "indexed-review-text-only" &&
     record.transcriptAlignment === "independent" &&
     independentTranscriptLanguages(record.transcriptLanguages, 1)?.length === 1 &&
     record.originalRecording === undefined &&
@@ -104,7 +112,7 @@ export function isIndexedTextOnlyReading(record: TranscriptAuditMetadata): boole
 /** Indexed single-language reading must explicitly identify incomplete coverage.
  * Recorded and text-only review are distinct publication contracts. */
 export function declaredIndependentTranscriptLanguages(record: TranscriptAuditMetadata): TranscriptLanguage[] | null {
-  if (record.transcriptAlignment !== "independent" || !isIndexedReadingRangeValid(record)) return null;
+  if (record.transcriptAlignment !== "independent" || !isIndexedReadingRangeValid(record) || !isIndexedReadingExcerptValid(record)) return null;
   if (record.readingCoverage === undefined) return independentTranscriptLanguages(record.transcriptLanguages);
   if (record.readingCoverage === "indexed-review-text-only")
     return isIndexedTextOnlyReading(record) ? independentTranscriptLanguages(record.transcriptLanguages, 1) : null;
@@ -126,6 +134,7 @@ export function resolveTranscriptAuditPolicy(
   problems: string[];
 } {
   const problems: string[] = [];
+  if (record && !isIndexedReadingExcerptValid(record)) problems.push("Invalid indexed reading excerpt: require explicit true for indexed coverage");
   if (record && !isIndexedReadingRangeValid(record)) problems.push("Invalid indexed reading range: require finite start/end/duration seconds within an indexed reading");
   if (record && (record.transcriptAlignment !== undefined || record.readingCoverage !== undefined)) {
     const declared = declaredIndependentTranscriptLanguages(record);

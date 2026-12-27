@@ -55,6 +55,8 @@ export interface DiscourseMetadataOverride {
   readingCoverage?: ReadingCoverage;
   /** Optional source-clip bounds for an indexed reading, not transcript alignment. */
   indexedReadingRange?: IndexedReadingRange;
+  /** Substantial unresolved portions were omitted; not a full transcript. */
+  indexedReadingExcerpt?: true;
 }
 
 export type TipCategory =

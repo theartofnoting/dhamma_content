@@ -125,3 +125,64 @@ test("text-only indexed reviews may carry source clip bounds but must never gain
   assert.match(html, /03:12–57:37 \/ 59:27/);
   assert.doesNotMatch(html, /<audio\b/);
 });
+
+test("explicit indexed excerpt is carried through validation and catalog and rendered in three locales", () => {
+  const excerpt = {...meta, indexedReadingExcerpt: true as const};
+  const validated = payload(excerpt);
+  assert.equal(validated.valid, true, validated.error);
+  assert.deepEqual(validated.archive?.discourseMeta[id], excerpt);
+  assert.deepEqual(publicDiscourseMeta({[id]: excerpt}), {[id]: excerpt});
+  assert.deepEqual(resolveTranscriptAuditPolicy(excerpt, ["viet"]).problems, []);
+  const [record] = materialize(excerpt);
+  assert.equal(record.indexedReadingExcerpt, true);
+  assert.equal(findDiscourseByUrlParam([record], record.urlSlug)?.id, id);
+  const [legacy] = materialize(meta);
+  assert.equal(Object.hasOwn(legacy, "indexedReadingExcerpt"), false);
+  assert.deepEqual(payload(meta).archive?.discourseMeta[id], meta);
+  for (const locale of ["vi", "en", "my"] as const) {
+    const dict = UI_DICTIONARY[locale];
+    const rendered = render(locale, record);
+    assert.ok(rendered.includes(dict.indexedReadingExcerptNotice));
+    assert.ok(rendered.includes(dict.indexedReadingNotice));
+    assert.ok(rendered.includes("Đây là bản đọc thử."));
+    assert.match(rendered, /<audio\b/);
+    assert.ok(!render(locale, legacy).includes(dict.indexedReadingExcerptNotice));
+  }
+});
+
+test("excerpt rejects false, non-booleans and wrong modes fail closed; absence remains legacy", () => {
+  for (const invalid of [false, null, 0, 1, "true", {}, []]) {
+    const bad = {...meta, indexedReadingExcerpt: invalid} as unknown as DiscourseMetaLike;
+    assert.equal(payload(bad).valid, false);
+    assert.equal(isDiscourseMetaPublic(id, bad), false);
+    assert.deepEqual(materialize(bad), []);
+    assert.match(resolveTranscriptAuditPolicy(bad, ["viet"]).problems.join(" "), /Invalid indexed reading excerpt/);
+  }
+  for (const coverage of [undefined, "original-audio-only", "unknown"]) {
+    const bad = {...meta, readingCoverage: coverage, indexedReadingExcerpt: true} as DiscourseMetaLike;
+    assert.equal(payload(bad).valid, false);
+    assert.equal(isDiscourseMetaPublic(id, bad), false);
+    assert.deepEqual(materialize(bad), []);
+  }
+  const excerpt = {...meta, indexedReadingExcerpt: true as const};
+  assert.equal(validateAndSanitizeArchivePayload({...base, practiceMeta: {["practice::"+id]: excerpt}}).valid, false);
+  assert.equal(isDiscourseMetaPublic("MyayZin::Teacher::001", excerpt), false);
+  assert.equal(payload({...excerpt, originalRecording: undefined}).valid, false);
+});
+
+test("text-only excerpt and range both display without gaining audio", () => {
+  const textOnly = {...meta, originalRecording: undefined, readingCoverage: "indexed-review-text-only" as const,
+    indexedReadingRange: range, indexedReadingExcerpt: true as const};
+  assert.equal(payload(textOnly).valid, true);
+  assert.equal(isDiscourseMetaPublic(id,textOnly),true);
+  const [record] = materialize(textOnly);
+  assert.equal(record.indexedReadingExcerpt,true);
+  assert.deepEqual(record.indexedReadingRange,range);
+  for (const locale of ["vi", "en", "my"] as const) {
+    const html=render(locale,record);
+    assert.ok(html.includes(UI_DICTIONARY[locale].indexedReadingTextOnlyNotice));
+    assert.ok(html.includes(UI_DICTIONARY[locale].indexedReadingExcerptNotice));
+    assert.match(html,/03:12–57:37 \/ 59:27/);
+    assert.doesNotMatch(html,/<audio\b/);
+  }
+});

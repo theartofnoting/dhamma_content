@@ -49,7 +49,7 @@ import { REDISTRIBUTION_POLICY_COPY } from "./RedistributionPolicySection";
 import { VisualGuideLightbox, VisualSummaryStrip } from "./VisualGuideLightbox";
 import { OriginalRecordingPlayer } from "./OriginalRecordingPlayer";
 import { ReaderCatalogLinks } from "./ReaderCatalogLinks";
-import { parseIndexedReadingRange } from "../shared/transcriptPolicy";
+import { parseIndexedReadingRange, isIndexedReadingExcerptValid } from "../shared/transcriptPolicy";
 
 export type ReadingMode = "single" | "parallel";
 type ReadingTextScale = "compact" | "comfort" | "large";
@@ -153,6 +153,7 @@ export function BilingualReader({
     .replace("{duration}", rangeTime(indexedRange.durationSeconds))
     .replace("{before}", rangeTime(indexedRange.startSeconds))
     .replace("{after}", rangeTime(indexedRange.durationSeconds - indexedRange.endSeconds)) : null;
+  const indexedExcerptNotice = discourse.indexedReadingExcerpt === true && isIndexedReadingExcerptValid(discourse) ? dict.indexedReadingExcerptNotice : null;
   const independent = discourse.transcriptAlignment === "independent";
   const readingMode = independent ? "single" : requestedReadingMode;
   const [textScale, setTextScale] = useState<ReadingTextScale>(() =>
@@ -542,12 +543,14 @@ export function BilingualReader({
       {discourse.readingCoverage === "indexed-review" && (
         <p role="note" className="mt-3 rounded-lg border border-[var(--border-color)] p-3 text-sm text-[var(--text-secondary)]">
           {dict.indexedReadingNotice}
+          {indexedExcerptNotice && <span className="mt-2 block">{indexedExcerptNotice}</span>}
           {indexedRangeNotice && <span className="mt-2 block">{indexedRangeNotice}</span>}
         </p>
       )}
       {discourse.readingCoverage === "indexed-review-text-only" && (
         <p role="note" className="mt-3 rounded-lg border border-[var(--border-color)] p-3 text-sm text-[var(--text-secondary)]">
           {dict.indexedReadingTextOnlyNotice}
+          {indexedExcerptNotice && <span className="mt-2 block">{indexedExcerptNotice}</span>}
           {indexedRangeNotice && <span className="mt-2 block">{indexedRangeNotice}</span>}
         </p>
       )}
