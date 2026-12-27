@@ -217,11 +217,43 @@
       "duplicate_source_groups": [
         "01"
       ]
+    },
+    {
+      "source_number": 193,
+      "aligned_EN_VI_markers": 29,
+      "burmese_base_P_markers": 29,
+      "files": {
+        "eng": {
+          "file": "193_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "504c23dd98fcb30425197e1f757b5495e570282c8a5833b0328fa3d518c28a72",
+          "bytes": 44422
+        },
+        "viet": {
+          "file": "193_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "ef3b8127d8a4f4f51127c06b0fb673ae4137884ebb692bb0cdaebee39e73b77c",
+          "bytes": 50096
+        },
+        "burm": {
+          "file": "193_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "6893e4d8bdcc04a3f3bf03d6f7b1b8d1f737422f1abbf0aa0096203b60fbe7a1",
+          "bytes": 96586
+        }
+      },
+      "status": "REVIEW_ONLY — 29/29 continuous indexed passages, unresolved spelling/ASR uncertainty, not raw audio verified",
+      "source_filename": "(193) ခန္ဓာငါးပါး အကျယ်ပွား၊ အပိုင်း ၁၉.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.193",
+      "canonical_stem": "6.193_Dhamma_Talk",
+      "canonical_number": "6.193",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ],
+      "series_part": 19
     }
   ],
   "numbering": {
-    "basis": "original_audio_filename_numeric_prefix",
-    "folder_is_ingestion_group_only": true,
+    "basis": "source_group_plus_original_audio_filename_numeric_prefix",
+    "folder_is_ingestion_group_only": false,
     "source_inventory": "source_numbering.json",
     "namespace_collision_policy": "reject before renaming or release"
   }

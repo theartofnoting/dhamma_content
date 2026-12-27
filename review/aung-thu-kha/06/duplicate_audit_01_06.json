@@ -518,10 +518,10 @@
   ],
   "text_compare": {
     "existing": 60,
-    "new_review": 7,
-    "pairs": 2211,
-    "remaining_group06_without_transcript": 44,
-    "conclusion": "No substantive old/new duplicate found for 186–192. Short ritual text overlap not separate same sermon. Wider recordings with changed encoding or titles require further content comparison."
+    "new_review": 8,
+    "pairs": 2278,
+    "remaining_group06_without_transcript": 43,
+    "conclusion": "193 compared against 60 old and 7 new (67 pairs); max 14-gram overlap 5.172% short excerpt, max 25-gram 0.535%; no substantive duplicate found for 186–193. 2278 total distinct comparisons (previous 2211 + 67)."
   },
-  "publication": "NONE; preserve original IDs, no file delete/replacement"
+  "publication": "Owner approved duplicate cleanup: main commit 31d2137ec00b3383b35daf7e7164249fe56ffa99 removed 5.001 and 5.002 web records, retains 1.009 and 1.010, all original recordings preserved; live 58 old catalog records. 50 byte-identical 01/06 copies not reimported."
 }
