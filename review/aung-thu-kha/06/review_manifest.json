@@ -22,7 +22,10 @@
           "bytes": 118996
         }
       },
-      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification"
+      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification",
+      "source_filename": "(186) သစ္စာသိမှ ဘေးလွတ်ရ.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::186",
+      "canonical_stem": "186_Dhamma_Talk"
     },
     {
       "source_number": 187,
@@ -45,7 +48,10 @@
           "bytes": 134893
         }
       },
-      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification"
+      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification",
+      "source_filename": "(187) ကာလဟုတ်သည် မဟုတ်သည်.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::187",
+      "canonical_stem": "187_Dhamma_Talk"
     },
     {
       "source_number": 188,
@@ -68,7 +74,10 @@
           "bytes": 112272
         }
       },
-      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification"
+      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification",
+      "source_filename": "(188) နာဖျားရဟန်း စွဲကုန်ခမ်း.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::188",
+      "canonical_stem": "188_Dhamma_Talk"
     },
     {
       "source_number": 189,
@@ -91,7 +100,10 @@
           "bytes": 124410
         }
       },
-      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification"
+      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification",
+      "source_filename": "(189) အနောက်တိုင်းသွား ရဟန်းများ.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::189",
+      "canonical_stem": "189_Dhamma_Talk"
     },
     {
       "source_number": 190,
@@ -114,7 +126,10 @@
           "bytes": 127617
         }
       },
-      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification"
+      "status": "REVIEW_ONLY — indexed source, unresolved ASR gaps, no audio-boundary verification",
+      "source_filename": "(190) ပြိတ္တာကြီးမှ တရားပြ .mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::190",
+      "canonical_stem": "190_Dhamma_Talk"
     },
     {
       "source_number": 191,
@@ -137,7 +152,16 @@
           "bytes": 96150
         }
       },
-      "status": "REVIEW_ONLY — 4 gaps recovered, 1 partial, 1 unresolved; name and numeral variants unresolved; not raw audio verified"
+      "status": "REVIEW_ONLY — 4 gaps recovered, 1 partial, 1 unresolved; name and numeral variants unresolved; not raw audio verified",
+      "source_filename": "(191) ချမ်းသာမျိုးစုံ ပညတ်ပုံ.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::191",
+      "canonical_stem": "191_Dhamma_Talk"
     }
-  ]
+  ],
+  "numbering": {
+    "basis": "original_audio_filename_numeric_prefix",
+    "folder_is_ingestion_group_only": true,
+    "source_inventory": "source_numbering.json",
+    "namespace_collision_policy": "reject before renaming or release"
+  }
 }
