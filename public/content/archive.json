@@ -54,6 +54,19 @@
   ],
   "sayadaws": [
     {
+      "id": "bhaddanta-candima",
+      "lineageId": "aung-thu-kha",
+      "name": "Bhaddanta Candimā",
+      "honorific": "Sayadaw",
+      "monastery": "Aung Thu Kha Dhamma Meditation Centre, Bago",
+      "bio": {
+        "vi": "Ngài Bhaddanta Candimā, bậc sáng lập các thiền viện Aung Thu Kha Dhamma, Bago, theo tiểu sử ấn bản tháng 12/2023.",
+        "en": "Bhaddanta Candimā, founding presiding teacher of the Aung Thu Kha Dhamma meditation centres in Bago, as identified in the December 2023 biography.",
+        "my": "ပဲခူးမြို့ အောင်သုခဓမ္မရိပ်သာများ၏ အာဒိကမ္မိက ပဓာနနာယက ဘဒ္ဒန္တစန္ဒိမာ။"
+      },
+      "books": []
+    },
+    {
       "id": "ven-parami",
       "lineageId": "mogok-tradition",
       "name": "Ven. Parami",

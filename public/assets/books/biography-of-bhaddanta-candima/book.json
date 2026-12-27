@@ -1,0 +1,38 @@
+{
+  "title": {
+    "vi": "Tiểu sử Ngài Bhaddanta Candimā",
+    "en": "Biography of Bhaddanta Candimā",
+    "my": "ဘဒ္ဒန္တစန္ဒိမာ ၏ ထေရုပ္ပတ္တိ"
+  },
+  "author": "Sāsanadāyaka (compiler)",
+  "originalTitle": "ဘဒ္ဒန္တစန္ဒိမာ ၏ ထေရုပ္ပတ္တိ",
+  "source": "First printing / Ấn bản đầu: December / tháng 12 năm 2023. 1,000 copies. Aung Thu Kha Dhamma Meditation Centre, Bago. Source: supplied printed edition.",
+  "sayadawId": "bhaddanta-candima",
+  "showRights": true,
+  "rights": {
+    "en": "Free, noncommercial Dhamma reading edition, transcribed and translated from the supplied Burmese printed edition with AI-assisted review. This is not an official translation or a public-domain claim; consult the original for exact wording. Respect the original compiler and source. Historical and religious narratives are presented as such, not independently verified guarantees.",
+    "vi": "Bản đọc Pháp miễn phí, phi thương mại, được chép và dịch từ bản in tiếng Miến với sự hỗ trợ rà soát của AI. Đây không phải bản dịch chính thức hay tuyên bố tác phẩm thuộc phạm vi công cộng; xin đối chiếu nguyên tác khi cần chính xác từng chữ. Tôn trọng người biên soạn và nguồn nguyên bản. Những lời thuật lịch sử, tôn giáo được trình bày theo nguyên tác, không phải cam kết đã được xác minh độc lập.",
+    "my": "မူရင်းမြန်မာစာအုပ်မှ ကူးယူရေးသား၍ ဘာသာပြန်ဆိုထားသော အခမဲ့၊ စီးပွားရေးမဟုတ်သည့် ဓမ္မစာဖတ်မူဖြစ်ပါသည်။ AI နည်းပညာဖြင့် ပြန်လည်စစ်ဆေးထားပါသည်။ တရားဝင်ဘာသာပြန်မူ သို့မဟုတ် မူပိုင်ခွင့်ကင်းလွတ်ကြောင်း ကြေညာချက် မဟုတ်ပါ။ စာသားအတိအကျအတွက် မူရင်းကို ကိုးကားပါ။ မူရင်းပြုစုသူနှင့် ရင်းမြစ်ကို လေးစားပါသည်။ သမိုင်းကြောင်းနှင့် ဘာသာရေးဆိုင်ရာ ဖော်ပြချက်များမှာ မူရင်းစာအုပ်၏ ဖော်ပြချက်များသာ ဖြစ်ပါသည်။"
+  },
+  "description": {
+    "en": "First released reading sections: Mettā Udāna and the brief biography (printed pages 3–8), in Burmese, English, and Vietnamese. Remaining narrative and teaching excerpts will follow after their scan review. Photo and donor appendices are not included.",
+    "vi": "Phát hành hai phần đầu đã rà: Lời cảm niệm tâm từ và Tiểu sử tóm tắt (trang in 3–8), tiếng Miến, Anh và Việt. Các phần tự thuật, trích pháp thoại và lợi ích Vipassanā sẽ tiếp tục sau khi rà ảnh nguồn. Không bao gồm phụ lục ảnh và danh sách thí chủ.",
+    "my": "ပထမထုတ်ဝေသော အပိုင်းနှစ်ခုမှာ မေတ္တာဥဒါန်းနှင့် ထေရုပ္ပတ္တိအကျဉ်း (စာမျက်နှာ ၃–၈) ဖြစ်ပြီး မြန်မာ၊ အင်္ဂလိပ်၊ ဗီယက်နမ် သုံးဘာသာဖြင့် ဖတ်ရှုနိုင်ပါသည်။ ကျန်အပိုင်းများကို မူရင်းဓာတ်ပုံ စစ်ဆေးပြီးနောက် ဆက်လက်ထုတ်ဝေပါမည်။ မှတ်တမ်းဓာတ်ပုံနှင့် အလှူရှင်စာရင်းများ မပါဝင်ပါ။"
+  },
+  "chapters": {
+    "metta-udana": {
+      "title": {
+        "vi": "Lời cảm niệm tâm từ (Mettā Udāna)",
+        "en": "Mettā Udāna (Solemn Utterance of Loving-Kindness)",
+        "my": "မေတ္တာဥဒါန်း"
+      }
+    },
+    "brief-biography": {
+      "title": {
+        "vi": "Tiểu sử tóm tắt",
+        "en": "Brief Biography",
+        "my": "ထေရုပ္ပတ္တိအကျဉ်း"
+      }
+    }
+  }
+}
