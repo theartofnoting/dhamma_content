@@ -528,6 +528,42 @@
       ],
       "duplicate_audit": "75 prior actual Burmese transcripts; no distributed substantive duplicate; no claim against untranscribed works",
       "qa": "201_Aung_Thu_Kha_QA.md"
+    },
+    {
+      "source_number": 202,
+      "aligned_EN_VI_markers": 23,
+      "burmese_base_P_markers": 18,
+      "recovered_indexed_passages": 6,
+      "recovered_gap_markers": 5,
+      "unresolved_boundary_markers": 0,
+      "files": {
+        "burm": {
+          "file": "202_Aung_Thu_Kha_burm_REVIEW.txt",
+          "sha256": "97f82e703cf88da092b9819ade5ed47571f25341a961e32b9013f2af757fe24e",
+          "bytes": 113618
+        },
+        "eng": {
+          "file": "202_Aung_Thu_Kha_eng_REVIEW.txt",
+          "sha256": "2864b741d91c7a763f02e7d5f47a9b564c60cf6d831722befac8a50bbbb80ac7",
+          "bytes": 47051
+        },
+        "viet": {
+          "file": "202_Aung_Thu_Kha_viet_REVIEW.txt",
+          "sha256": "81bf25ea6c656f730657c06d9dc6ae148d60cc43033bb5415c5d1bac419210d3",
+          "bytes": 56557
+        }
+      },
+      "status": "REVIEW_ONLY — 23 indexed IDs; five indexed boundaries recovered in six spans; material numerical contradictions, monastery/name and garbled Pāli remain, not raw audio-verified or site/TTS release",
+      "source_filename": "(202) အလွန်ရှားတယ် အနည်းငယ်.mp3",
+      "canonical_id": "Aung Thu Kha::Aung Thu Kha::6.202",
+      "canonical_stem": "6.202_Dhamma_Talk",
+      "canonical_number": "6.202",
+      "processing_source_group": "06",
+      "duplicate_source_groups": [
+        "01"
+      ],
+      "duplicate_audit": "76 prior actual Burmese transcripts; no distributed substantive duplicate; no claim against untranscribed works",
+      "qa": "202_Aung_Thu_Kha_QA.md"
     }
   ],
   "numbering": {
