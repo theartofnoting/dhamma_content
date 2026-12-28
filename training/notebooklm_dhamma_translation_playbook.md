@@ -78,6 +78,18 @@ Hệ thống web (`src/data/lectures.ts`) và bộ kiểm tra CI (`scripts/audit
 - Xử lý chỗ chưa rõ: đọc lại ASR gốc, các đoạn trước/sau, những câu lặp trong cùng audio và tra từ Pāli/Miến; ghi rõ đề xuất khôi phục theo ngữ cảnh, không biến kiến thức ngoài thành lời được cho là đã nghe. Lỗi chính tả có căn cứ được ghi vào `training/burmese_corrections.jsonl` và sinh lại guide theo quy trình hiện hành; từ đồng âm phải có ngữ cảnh cụ thể, không thay hàng loạt. Lời tụng, tên riêng, con số hoặc phần ASR mất hẳn vẫn cần nghe lại audio.
 - Trước khi đưa lên GitHub, nghiệm thu đủ ba ngôn ngữ, cùng mã và lượt nói, đủ đầu–cuối nội dung audio, không còn lỗi/chỗ chưa rõ chưa xử lý. Mã đoạn khớp chỉ là kiểm tra cấu trúc, không thay thế đối chiếu âm thanh. Không chuyển sang bài khác khi bài đang làm chưa hoàn tất bước nghiệm thu.
 
+
+### 3.5. Cổng nghiệm thu bắt buộc riêng Aung Thu Kha — trước khi lên GitHub (ADR-026)
+
+Áp dụng với **mọi bài mới và mọi bản sửa**, không chỉ các bài đang xử lý. Quy tắc này là điều kiện phát hành, không phải kiểm tra Unicode đơn thuần.
+
+1. **Khóa đúng nguồn.** Ghi mã bài, tệp/audio gốc, mã băm và thời lượng thực tế; chọn một audio cho mỗi lượt xử lý. Giữ nguyên bản chép máy thô và bản đã sửa để có thể đối chiếu. Kiểm trùng nội dung theo thứ tự đoạn mở đầu, thân bài và kết thúc trước khi dịch; trùng tên/chủ đề hoặc hash khác không đủ kết luận.
+2. **Chép đủ từ đầu đến cuối, không tóm tắt.** Dùng nguyên văn được lập chỉ mục để rà, nhưng không mặc nhận nó đầy đủ. Đối chiếu bản ghi, các đoạn thiếu, lượt nói, số lần tụng thực tế và đoạn cuối. Mốc thời gian chỉ ghi khi có bằng chứng trực tiếp; mã đoạn là mã đoạn, không phải timestamp. Độ dài chênh lệch lớn là tín hiệu cần nghe lại chứ không tự động suy ra nội dung thiếu.
+3. **Rà toàn văn Miến trước khi dịch.** Đọc từng đoạn xem từ có thật trong tiếng Miến, câu có nghĩa và đúng ngữ cảnh; phát hiện âm tiết vô nghĩa, từ đồng âm, sai từ vựng, ngữ pháp, Pāli, tên riêng, số liệu, phủ định và lời tụng. Đọc guide hiện tại; đối chiếu ngữ cảnh và các câu tương tự, nhưng nghe lại audio gốc cho mọi chỗ chưa rõ hoặc có thể đổi nghĩa. Thực hiện lượt rà độc lập có năng lực tiếng Miến; ghi rõ phần chỉ kiểm theo văn bản/index và phần thực sự được kiểm bằng audio. Không dùng bản tóm tắt hay bản dịch để dựng lại lời Sayadaw.
+4. **Lưu bằng chứng nghiệm thu.** Mỗi bài có bản ghi QA riêng ngoài thư mục public: nguồn và hash, phạm vi audio/anchor đã rà, số đoạn đầy đủ, danh sách lỗi (trước → sau, ngữ cảnh, bằng chứng), kết quả rà độc lập, số chỗ chưa giải quyết, kiểm trùng, hash của bản Miến chốt và hai bản dịch nếu đã có. Chỉ bổ sung từ vào từ điển chính khi có căn cứ xác minh, theo quy trình sinh guide hiện hành. Không hardcode từ sai/đúng trong script.
+5. **Dịch từ đúng bản Miến đã chốt.** Anh và Việt phải đầy đủ, đúng ý, không bổ sung lời không có nguồn, đúng Pāli, khớp đoạn và không lẫn chữ Miến. Rà lại bản dịch và nếu có TTS thì đối chiếu lời đọc với bản chữ được duyệt; không sinh TTS từ bản chưa đạt.
+6. **Quyết định:** PASS chỉ khi các mục trên đạt, không còn lỗi nghĩa, từ không có nghĩa, đoạn thiếu hoặc không rõ mang tính trọng yếu, nội dung riêng tư chưa xử lý, hay nghi trùng chưa xác minh. Thiếu chứng cứ, còn nghi vấn hoặc bản chép máy kết thúc giữa câu → REVIEW/HOLD, giữ riêng, không đẩy TXT/metadata/TTS lên `main`. Không xóa dấu chưa rõ hay giảm tiêu chí chỉ để báo đạt. `audit:site` và số dòng đúng chỉ là kiểm cấu trúc, không thay thế nghiệm thu ngôn ngữ.
+
 ## 4. Quy tắc sinh Tiêu đề 3 ngôn ngữ (chuẩn giống `2.004 - Nayakathā`)
 
 Tiêu đề phải ngắn gọn, phản ánh đúng **chủ đề tu tập cốt lõi** của toàn bài (không dịch máy móc hay đặt chung chung kiểu "Bài giảng số 4"):
