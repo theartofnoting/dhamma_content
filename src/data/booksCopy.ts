@@ -34,6 +34,7 @@ interface BooksCopy {
   originalTitle: string;
   source: string;
   rights: string;
+  downloadMp3: string;
 }
 
 export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
@@ -69,6 +70,7 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     originalTitle: "Nguyên tác",
     source: "Nguồn",
     rights: "Bản quyền",
+    downloadMp3: "Tải MP3",
   },
   en: {
     nav: "Books",
@@ -102,6 +104,7 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     originalTitle: "Original title",
     source: "Source",
     rights: "Rights",
+    downloadMp3: "Download MP3",
   },
   // PENDING: native Burmese review of this whole block.
   my: {
@@ -136,6 +139,7 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     originalTitle: "မူရင်းအမည်",
     source: "ရင်းမြစ်",
     rights: "မူပိုင်ခွင့်",
+    downloadMp3: "MP3 ဒေါင်းလုဒ်",
   },
 };
 

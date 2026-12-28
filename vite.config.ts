@@ -825,6 +825,21 @@ function generateStaticManifestAndSeoPlugin(): Plugin {
             name: 'Admin — Vipassanā Bhāvanā',
           },
         },
+        {
+          path: '/drive-backup',
+          title: 'Google Drive Audio Backup — Vipassanā Bhāvanā',
+          description: 'Internal Google Drive audio backup tool for Vipassanā Bhāvanā.',
+          keywords: ['Vipassanā Bhāvanā'],
+          priority: '0.1',
+          changefreq: 'monthly',
+          robots: 'noindex, nofollow',
+          prerenderHtml: '',
+          jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: 'Google Drive Audio Backup — Vipassanā Bhāvanā',
+          },
+        },
         ...(() => {
           const editingHierarchy = buildEditingHierarchy(
             [...materializedDiscourses, ...materializedPractice],

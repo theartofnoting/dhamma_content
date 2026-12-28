@@ -8,6 +8,7 @@ import {
   Compass,
   ExternalLink,
   FileCheck2,
+  HardDrive,
   LogOut,
   RefreshCw,
   ScrollText,
@@ -22,6 +23,8 @@ import type {
   ArchiveStoreData,
   GitHubRepoTarget,
 } from "../types/archive";
+import type { ResolvedBook } from "../utils/audioBooks";
+import { DriveAudioBackupPanel } from "./DriveAudioBackupPanel";
 import { AdminAuthCard } from "./admin/AdminAuthCard";
 import { AdminDiscoursesTab } from "./admin/AdminDiscoursesTab";
 import { AdminEventsTab } from "./admin/AdminEventsTab";
@@ -37,6 +40,7 @@ interface AdminPageProps {
   archive: ArchiveStoreData;
   allDiscourses: DiscourseRecord[];
   allPracticeGuides: DiscourseRecord[];
+  audioBooks: ResolvedBook[];
   transcriptCache: Record<string, LoadedTranscripts>;
   hasPendingChanges: boolean;
   onLoginSuccess: (session: AdminSession) => void;
@@ -48,6 +52,7 @@ interface AdminPageProps {
   onHydrateTranscript: (discourseId: string, loaded: LoadedTranscripts) => void;
   onBackToSite: () => void;
   onOpenProofreadPage: () => void;
+  onOpenDriveBackup: () => void;
 }
 
 type AdminTab =
@@ -56,7 +61,8 @@ type AdminTab =
   | "tips"
   | "events"
   | "forms"
-  | "proofread";
+  | "proofread"
+  | "drive-backup";
 
 export function AdminPage({
   locale,
@@ -64,6 +70,7 @@ export function AdminPage({
   archive,
   allDiscourses,
   allPracticeGuides,
+  audioBooks,
   transcriptCache,
   onLoginSuccess,
   onChangeRepoTarget,
@@ -74,6 +81,7 @@ export function AdminPage({
   onHydrateTranscript,
   onBackToSite,
   onOpenProofreadPage,
+  onOpenDriveBackup,
 }: AdminPageProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>("discourses");
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -125,6 +133,7 @@ export function AdminPage({
         initialRepoTarget={session.repoTarget}
         onLoginSuccess={onLoginSuccess}
         onBackToSite={onBackToSite}
+        onOpenDriveBackup={onOpenDriveBackup}
       />
     );
   }
@@ -175,6 +184,12 @@ export function AdminPage({
         allDiscourses.filter((d) => Boolean(d.textFiles.burm)).length +
         allPracticeGuides.filter((d) => Boolean(d.textFiles.burm)).length,
       icon: FileCheck2,
+    },
+    {
+      id: "drive-backup",
+      label: "Drive Backup",
+      count: audioBooks.length,
+      icon: HardDrive,
     },
   ];
 
@@ -430,6 +445,15 @@ export function AdminPage({
               session={session}
               onNotify={notify}
               onOpenProofreadPage={onOpenProofreadPage}
+            />
+          )}
+          {activeTab === "drive-backup" && (
+            <DriveAudioBackupPanel
+              locale={locale}
+              books={audioBooks}
+              allDiscourses={allDiscourses}
+              allPracticeGuides={allPracticeGuides}
+              embedded
             />
           )}
         </div>

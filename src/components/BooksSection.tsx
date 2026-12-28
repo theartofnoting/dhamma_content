@@ -1,4 +1,4 @@
-import { ArrowLeft, Pause, Play } from "lucide-react";
+import { ArrowLeft, Download, Pause, Play } from "lucide-react";
 import { useState } from "react";
 import {
   BOOKS_COPY,
@@ -23,6 +23,7 @@ import {
   type ResolvedBook,
 } from "../utils/audioBooks";
 import { getDiscourseDisplayTitle } from "../utils/discourseTitle";
+import { isSafePublicDownloadUrl } from "../utils/driveAudioCatalog";
 import { localeToLangKey } from "./BilingualReader";
 import { BookTalkReader } from "./BookTalkReader";
 
@@ -365,6 +366,8 @@ function BookDetail({
                 const isActive = activeAudioId === `${id}:${lang}`;
                 const isPlayingRow = isActive && isAudioPlaying;
                 const RowIcon = isPlayingRow ? Pause : Play;
+                const audioUrl = record?.audioFiles[lang]?.url;
+                const canDownload = isSafePublicDownloadUrl(audioUrl);
                 return (
                   <li
                     key={id}
@@ -412,6 +415,19 @@ function BookDetail({
                         {primary}
                         {missingNote}
                       </div>
+                    )}
+                    {canDownload && audioUrl && (
+                      <a
+                        href={audioUrl}
+                        download
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${copy.downloadMp3}: ${primary}`}
+                        title={copy.downloadMp3}
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--accent)]"
+                      >
+                        <Download className="h-4 w-4" aria-hidden="true" />
+                      </a>
                     )}
                   </li>
                 );

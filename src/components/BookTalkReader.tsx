@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Loader2, Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, Loader2, Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BOOKS_COPY, chapterLabel } from "../data/booksCopy";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
@@ -7,6 +7,7 @@ import { splitBookText } from "../shared/fileBooks";
 import type { TextAssetRef } from "../shared/catalog";
 import { LANG_ORDER, type ResolvedBook } from "../utils/audioBooks";
 import { getDiscourseDisplayTitle } from "../utils/discourseTitle";
+import { isSafePublicDownloadUrl } from "../utils/driveAudioCatalog";
 import { localeToLangKey } from "./BilingualReader";
 
 interface BookTalkReaderProps {
@@ -83,7 +84,9 @@ export function BookTalkReader({
   const chapter = book.chapters.find((c) => c.records.some((r) => r.id === record.id));
   const records = book.chapters.flatMap((c) => c.records);
   const index = records.findIndex((r) => r.id === record.id);
-  const hasAudio = Boolean(lang && record.audioFiles[lang]);
+  const audioUrl = lang ? record.audioFiles[lang]?.url : undefined;
+  const hasAudio = Boolean(audioUrl);
+  const canDownloadAudio = isSafePublicDownloadUrl(audioUrl);
   const isPlayingHere = activeAudioId === `${record.id}:${lang}` && isAudioPlaying;
   const PlayIcon = isPlayingHere ? Pause : Play;
 
@@ -134,6 +137,18 @@ export function BookTalkReader({
           <PlayIcon className="h-4 w-4" aria-hidden="true" />
           <span>{isPlayingHere ? copy.pause : copy.listen}</span>
         </button>
+        {canDownloadAudio && audioUrl && (
+          <a
+            href={audioUrl}
+            download
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>{copy.downloadMp3}</span>
+          </a>
+        )}
         {languages.length > 1 && (
           <div
             role="group"

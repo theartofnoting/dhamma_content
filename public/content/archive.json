@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-26T06:39:11.571Z",
+  "updatedAt": "2026-12-28T03:36:04.586Z",
   "lineages": [
     {
       "id": "aung-thu-kha",
@@ -154,7 +154,9 @@
         "vi": "Pháp thoại ngày 15/11/2026 (buổi 2)",
         "en": "Dhamma talk — 15 November 2026 (session 2)"
       },
-      "transcriptLanguages": ["viet"],
+      "transcriptLanguages": [
+        "viet"
+      ],
       "transcriptAlignment": "independent",
       "readingCoverage": "indexed-review",
       "indexedReadingExcerpt": true,
@@ -383,7 +385,9 @@
         "vi": "Pháp thoại ngày 20/11/2026 (buổi tối)",
         "en": "Dhamma talk — 20 November 2026 (evening session)"
       },
-      "transcriptLanguages": ["viet"],
+      "transcriptLanguages": [
+        "viet"
+      ],
       "transcriptAlignment": "independent",
       "readingCoverage": "indexed-review",
       "indexedReadingExcerpt": true,
@@ -395,281 +399,281 @@
         ]
       }
     },
-      "Mogok::Sayadaw Parami::20261115-sayadaw-parami-01": {
-        "number": "20261115-sayadaw-parami-01",
-        "slugTitle": "Mười ba đối tượng quán tâm",
-        "dateRaw": "15.11.2026",
-        "lineageId": "mogok-tradition",
-        "sayadawId": "ven-parami",
-        "lineage": "Mogok Tradition",
-        "sayadaw": "Ven. Parami",
-        "title": {
-          "vi": "Mười ba đối tượng quán tâm",
-          "en": "Thirteen Objects of Contemplation of Mind"
-        },
-        "summary": {
-          "vi": "Năm tâm khách bên ngoài, sáu tâm bên trong, hai tâm chủ và cách quán sự sanh diệt của tâm.",
-          "en": "Five external visiting minds, six internal minds, two host minds, and contemplating arising and passing of consciousness."
-        },
-        "transcriptLanguages": [
-          "viet"
-        ],
-        "transcriptAlignment": "independent",
-        "readingCoverage": "indexed-review",
-        "topics": [
-          "vo-nga",
-          "chinh-sua",
-          "thoat-kho"
-        ],
-        "originalRecording": {
-          "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/15_11_26_Sayadaw_Parami_Sang.m4a",
-          "languages": [
-            "eng",
-            "viet"
-          ]
-        }
+    "Mogok::Sayadaw Parami::20261115-sayadaw-parami-01": {
+      "number": "20261115-sayadaw-parami-01",
+      "slugTitle": "Mười ba đối tượng quán tâm",
+      "dateRaw": "15.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Mười ba đối tượng quán tâm",
+        "en": "Thirteen Objects of Contemplation of Mind"
       },
-      "Mogok::Sayadaw Parami::20261116-sayadaw-parami-01": {
-        "number": "20261116-sayadaw-parami-01",
-        "slugTitle": "Loại trừ thân kiến và khép lại bốn cửa đọa xứ",
-        "dateRaw": "16.11.2026",
-        "lineageId": "mogok-tradition",
-        "sayadawId": "ven-parami",
-        "lineage": "Mogok Tradition",
-        "sayadaw": "Ven. Parami",
-        "title": {
-          "vi": "Loại trừ thân kiến và khép lại bốn cửa đọa xứ",
-          "en": "Removing Identity View and Closing the Four Doors to Woeful States"
-        },
-        "summary": {
-          "vi": "Nguy hại của thân kiến và sự dính mắc do tham ái, phân biệt tục đế và chân đế trong đời sống gia đình, thực hành quán ngũ uẩn để hướng đến giải thoát.",
-          "en": "The danger of identity view and attachment driven by craving, conventional and ultimate truth in family life, and contemplating the five aggregates toward liberation."
-        },
-        "transcriptLanguages": [
+      "summary": {
+        "vi": "Năm tâm khách bên ngoài, sáu tâm bên trong, hai tâm chủ và cách quán sự sanh diệt của tâm.",
+        "en": "Five external visiting minds, six internal minds, two host minds, and contemplating arising and passing of consciousness."
+      },
+      "transcriptLanguages": [
+        "viet"
+      ],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "indexed-review",
+      "topics": [
+        "vo-nga",
+        "chinh-sua",
+        "thoat-kho"
+      ],
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/15_11_26_Sayadaw_Parami_Sang.m4a",
+        "languages": [
+          "eng",
           "viet"
-        ],
-        "transcriptAlignment": "independent",
-        "readingCoverage": "indexed-review",
-        "originalRecording": {
-          "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/16_11_26_Sayadaw_Parami_Sang.m4a",
-          "languages": [
-            "eng",
-            "viet"
-          ]
-        },
-        "topics": [
-          "vo-nga",
-          "luan-hoi",
-          "thoat-kho",
-          "doi-song"
+        ]
+      }
+    },
+    "Mogok::Sayadaw Parami::20261116-sayadaw-parami-01": {
+      "number": "20261116-sayadaw-parami-01",
+      "slugTitle": "Loại trừ thân kiến và khép lại bốn cửa đọa xứ",
+      "dateRaw": "16.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Loại trừ thân kiến và khép lại bốn cửa đọa xứ",
+        "en": "Removing Identity View and Closing the Four Doors to Woeful States"
+      },
+      "summary": {
+        "vi": "Nguy hại của thân kiến và sự dính mắc do tham ái, phân biệt tục đế và chân đế trong đời sống gia đình, thực hành quán ngũ uẩn để hướng đến giải thoát.",
+        "en": "The danger of identity view and attachment driven by craving, conventional and ultimate truth in family life, and contemplating the five aggregates toward liberation."
+      },
+      "transcriptLanguages": [
+        "viet"
+      ],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "indexed-review",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/16_11_26_Sayadaw_Parami_Sang.m4a",
+        "languages": [
+          "eng",
+          "viet"
         ]
       },
-      "Mogok::Sayadaw Parami::20261114-sayadaw-parami-02": {
-        "number": "20261114-sayadaw-parami-02",
-        "slugTitle": "Bốn lớp Duyên Khởi và cắt đứt mối liên hệ thọ–ái",
-        "dateRaw": "14.11.2026",
-        "lineageId": "mogok-tradition",
-        "sayadawId": "ven-parami",
-        "lineage": "Mogok Tradition",
-        "sayadaw": "Ven. Parami",
-        "title": {
-          "vi": "Bốn lớp Duyên Khởi và cắt đứt mối liên hệ thọ–ái",
-          "en": "The Four Layers of Dependent Origination and Breaking the Feeling–Craving Link"
-        },
-        "summary": {
-          "vi": "Bốn nhóm nhân quả trong Duyên Khởi, phân biệt tục đế và chân đế, thực hành quán sự sanh diệt của thọ.",
-          "en": "The four groups of causes and results in dependent origination, the distinction between conventional and ultimate truth, and contemplating the arising and passing of feeling."
-        },
-        "transcriptLanguages": [
+      "topics": [
+        "vo-nga",
+        "luan-hoi",
+        "thoat-kho",
+        "doi-song"
+      ]
+    },
+    "Mogok::Sayadaw Parami::20261114-sayadaw-parami-02": {
+      "number": "20261114-sayadaw-parami-02",
+      "slugTitle": "Bốn lớp Duyên Khởi và cắt đứt mối liên hệ thọ–ái",
+      "dateRaw": "14.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Bốn lớp Duyên Khởi và cắt đứt mối liên hệ thọ–ái",
+        "en": "The Four Layers of Dependent Origination and Breaking the Feeling–Craving Link"
+      },
+      "summary": {
+        "vi": "Bốn nhóm nhân quả trong Duyên Khởi, phân biệt tục đế và chân đế, thực hành quán sự sanh diệt của thọ.",
+        "en": "The four groups of causes and results in dependent origination, the distinction between conventional and ultimate truth, and contemplating the arising and passing of feeling."
+      },
+      "transcriptLanguages": [
+        "viet"
+      ],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "indexed-review",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/14_11_26_Sayadaw_Parami_Toi.m4a",
+        "languages": [
+          "eng",
           "viet"
-        ],
-        "transcriptAlignment": "independent",
-        "readingCoverage": "indexed-review",
-        "originalRecording": {
-          "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/14_11_26_Sayadaw_Parami_Toi.m4a",
-          "languages": [
-            "eng",
-            "viet"
-          ]
-        },
-        "topics": [
-          "luan-hoi",
-          "thoat-kho",
-          "vo-nga",
-          "chinh-sua"
         ]
       },
-      "Mogok::Sayadaw Parami::20261111-sayadaw-parami-02": {
-        "number": "20261111-sayadaw-parami-02",
-        "slugTitle": "Mười hai nhân duyên và cắt đứt ái",
-        "dateRaw": "11.11.2026",
-        "lineageId": "mogok-tradition",
-        "sayadawId": "ven-parami",
-        "lineage": "Mogok Tradition",
-        "sayadaw": "Ven. Parami",
-        "title": {
-          "vi": "Mười hai nhân duyên và cắt đứt ái",
-          "en": "The Twelve Links of Dependent Origination and the Ending of Craving"
-        },
-        "summary": {
-          "vi": "Mười hai mắt xích của Duyên Khởi, ba thời và cách cắt đứt ái qua trí tuệ minh sát.",
-          "en": "The twelve links of dependent origination across three periods and the ending of craving through insight."
-        },
-        "transcriptLanguages": [
+      "topics": [
+        "luan-hoi",
+        "thoat-kho",
+        "vo-nga",
+        "chinh-sua"
+      ]
+    },
+    "Mogok::Sayadaw Parami::20261111-sayadaw-parami-02": {
+      "number": "20261111-sayadaw-parami-02",
+      "slugTitle": "Mười hai nhân duyên và cắt đứt ái",
+      "dateRaw": "11.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Mười hai nhân duyên và cắt đứt ái",
+        "en": "The Twelve Links of Dependent Origination and the Ending of Craving"
+      },
+      "summary": {
+        "vi": "Mười hai mắt xích của Duyên Khởi, ba thời và cách cắt đứt ái qua trí tuệ minh sát.",
+        "en": "The twelve links of dependent origination across three periods and the ending of craving through insight."
+      },
+      "transcriptLanguages": [
+        "viet"
+      ],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "indexed-review",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/11_11_26_Sayadaw_Parami_Toi.m4a",
+        "languages": [
+          "eng",
           "viet"
-        ],
-        "transcriptAlignment": "independent",
-        "readingCoverage": "indexed-review",
-        "originalRecording": {
-          "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/11_11_26_Sayadaw_Parami_Toi.m4a",
-          "languages": [
-            "eng",
-            "viet"
-          ]
-        },
-        "topics": [
-          "luan-hoi",
-          "thoat-kho",
-          "vo-nga"
         ]
       },
-      "Mogok::Sayadaw Parami::20261113-sayadaw-parami-01": {
-        "number": "20261113-sayadaw-parami-01",
-        "slugTitle": "Quán sắc và quán thọ trong thiền minh sát",
-        "dateRaw": "13.11.2026",
-        "lineageId": "mogok-tradition",
-        "sayadawId": "ven-parami",
-        "lineage": "Mogok Tradition",
-        "sayadaw": "Ven. Parami",
-        "title": {
-          "vi": "Quán sắc và quán thọ trong thiền minh sát",
-          "en": "Contemplating Form and Feeling in Insight Meditation"
-        },
-        "summary": {
-          "vi": "Quán sắc uẩn, ba loại thọ, sự sanh diệt và sự phối hợp của chánh niệm với trí tuệ.",
-          "en": "Contemplating the form aggregate and three types of feeling, arising and passing away, with mindfulness and wisdom."
-        },
-        "transcriptLanguages": [
+      "topics": [
+        "luan-hoi",
+        "thoat-kho",
+        "vo-nga"
+      ]
+    },
+    "Mogok::Sayadaw Parami::20261113-sayadaw-parami-01": {
+      "number": "20261113-sayadaw-parami-01",
+      "slugTitle": "Quán sắc và quán thọ trong thiền minh sát",
+      "dateRaw": "13.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Quán sắc và quán thọ trong thiền minh sát",
+        "en": "Contemplating Form and Feeling in Insight Meditation"
+      },
+      "summary": {
+        "vi": "Quán sắc uẩn, ba loại thọ, sự sanh diệt và sự phối hợp của chánh niệm với trí tuệ.",
+        "en": "Contemplating the form aggregate and three types of feeling, arising and passing away, with mindfulness and wisdom."
+      },
+      "transcriptLanguages": [
+        "viet"
+      ],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "indexed-review",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/13_11_26_Sayadaw_Parami_Sang.m4a",
+        "languages": [
+          "eng",
           "viet"
-        ],
-        "transcriptAlignment": "independent",
-        "readingCoverage": "indexed-review",
-        "originalRecording": {
-          "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/13_11_26_Sayadaw_Parami_Sang.m4a",
-          "languages": [
-            "eng",
-            "viet"
-          ]
-        },
-        "topics": [
-          "vo-nga",
-          "chinh-sua",
-          "thoat-kho"
         ]
       },
-      "Mogok::Sayadaw Parami::20261113-sayadaw-parami-02": {
-        "number": "20261113-sayadaw-parami-02",
-        "slugTitle": "Hiểu Tứ Diệu Đế trước khi bố thí",
-        "dateRaw": "13.11.2026",
-        "lineageId": "mogok-tradition",
-        "sayadawId": "ven-parami",
-        "lineage": "Mogok Tradition",
-        "sayadaw": "Ven. Parami",
-        "title": {
-          "vi": "Hiểu Tứ Diệu Đế trước khi bố thí",
-          "en": "Understanding the Four Noble Truths Before Giving"
-        },
-        "summary": {
-          "vi": "Duyên Khởi, nghiệp thiện, bố thí và sự hiểu biết về Tứ Diệu Đế để không tiếp tục vòng luân hồi.",
-          "en": "Dependent origination, wholesome action, giving, and understanding the Four Noble Truths without perpetuating the round of rebirth."
-        },
-        "transcriptLanguages": [
+      "topics": [
+        "vo-nga",
+        "chinh-sua",
+        "thoat-kho"
+      ]
+    },
+    "Mogok::Sayadaw Parami::20261113-sayadaw-parami-02": {
+      "number": "20261113-sayadaw-parami-02",
+      "slugTitle": "Hiểu Tứ Diệu Đế trước khi bố thí",
+      "dateRaw": "13.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Hiểu Tứ Diệu Đế trước khi bố thí",
+        "en": "Understanding the Four Noble Truths Before Giving"
+      },
+      "summary": {
+        "vi": "Duyên Khởi, nghiệp thiện, bố thí và sự hiểu biết về Tứ Diệu Đế để không tiếp tục vòng luân hồi.",
+        "en": "Dependent origination, wholesome action, giving, and understanding the Four Noble Truths without perpetuating the round of rebirth."
+      },
+      "transcriptLanguages": [
+        "viet"
+      ],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "indexed-review",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/13_11_26_Sayadaw_Parami_Toi.m4a",
+        "languages": [
+          "eng",
           "viet"
-        ],
-        "transcriptAlignment": "independent",
-        "readingCoverage": "indexed-review",
-        "originalRecording": {
-          "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/13_11_26_Sayadaw_Parami_Toi.m4a",
-          "languages": [
-            "eng",
-            "viet"
-          ]
-        },
-        "topics": [
-          "thoat-kho",
-          "luan-hoi",
-          "doi-song"
         ]
       },
-      "Mogok::Sayadaw Parami::20261112-sayadaw-parami-01": {
-        "number": "20261112-sayadaw-parami-01",
-        "slugTitle": "Uẩn, xứ, giới và ba trí tuệ",
-        "dateRaw": "12.11.2026",
-        "lineageId": "mogok-tradition",
-        "sayadawId": "ven-parami",
-        "lineage": "Mogok Tradition",
-        "sayadaw": "Ven. Parami",
-        "title": {
-          "vi": "Uẩn, xứ, giới và ba trí tuệ",
-          "en": "Aggregates, Sense Bases, Elements and the Three Levels of Understanding"
-        },
-        "summary": {
-          "vi": "Ba mức trí tuệ, ngũ uẩn, tứ đại và sự phân biệt giữa tục đế và chân đế.",
-          "en": "Three levels of understanding, the five aggregates, four elements, and the distinction between conventional and ultimate truth."
-        },
-        "transcriptLanguages": [
+      "topics": [
+        "thoat-kho",
+        "luan-hoi",
+        "doi-song"
+      ]
+    },
+    "Mogok::Sayadaw Parami::20261112-sayadaw-parami-01": {
+      "number": "20261112-sayadaw-parami-01",
+      "slugTitle": "Uẩn, xứ, giới và ba trí tuệ",
+      "dateRaw": "12.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Uẩn, xứ, giới và ba trí tuệ",
+        "en": "Aggregates, Sense Bases, Elements and the Three Levels of Understanding"
+      },
+      "summary": {
+        "vi": "Ba mức trí tuệ, ngũ uẩn, tứ đại và sự phân biệt giữa tục đế và chân đế.",
+        "en": "Three levels of understanding, the five aggregates, four elements, and the distinction between conventional and ultimate truth."
+      },
+      "transcriptLanguages": [
+        "viet"
+      ],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "indexed-review",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/12_11_26_Sayadaw_Parami_Sang.m4a",
+        "languages": [
+          "eng",
           "viet"
-        ],
-        "transcriptAlignment": "independent",
-        "readingCoverage": "indexed-review",
-        "originalRecording": {
-          "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/12_11_26_Sayadaw_Parami_Sang.m4a",
-          "languages": [
-            "eng",
-            "viet"
-          ]
-        },
-        "topics": [
-          "vo-nga",
-          "thoat-kho",
-          "chinh-sua"
         ]
       },
-      "Mogok::Sayadaw Parami::20261112-sayadaw-parami-02": {
-        "number": "20261112-sayadaw-parami-02",
-        "slugTitle": "Cắt đứt mối liên hệ giữa thọ và ái",
-        "dateRaw": "12.11.2026",
-        "lineageId": "mogok-tradition",
-        "sayadawId": "ven-parami",
-        "lineage": "Mogok Tradition",
-        "sayadaw": "Ven. Parami",
-        "title": {
-          "vi": "Cắt đứt mối liên hệ giữa thọ và ái",
-          "en": "Breaking the Link Between Feeling and Craving"
-        },
-        "summary": {
-          "vi": "Quán tại sáu cửa giác quan, cắt mối liên hệ thọ–ái và hiểu Duyên Khởi, Tứ Diệu Đế.",
-          "en": "Mindful observation at the six sense doors, breaking the feeling–craving link, and understanding dependent origination and the Four Noble Truths."
-        },
-        "transcriptLanguages": [
+      "topics": [
+        "vo-nga",
+        "thoat-kho",
+        "chinh-sua"
+      ]
+    },
+    "Mogok::Sayadaw Parami::20261112-sayadaw-parami-02": {
+      "number": "20261112-sayadaw-parami-02",
+      "slugTitle": "Cắt đứt mối liên hệ giữa thọ và ái",
+      "dateRaw": "12.11.2026",
+      "lineageId": "mogok-tradition",
+      "sayadawId": "ven-parami",
+      "lineage": "Mogok Tradition",
+      "sayadaw": "Ven. Parami",
+      "title": {
+        "vi": "Cắt đứt mối liên hệ giữa thọ và ái",
+        "en": "Breaking the Link Between Feeling and Craving"
+      },
+      "summary": {
+        "vi": "Quán tại sáu cửa giác quan, cắt mối liên hệ thọ–ái và hiểu Duyên Khởi, Tứ Diệu Đế.",
+        "en": "Mindful observation at the six sense doors, breaking the feeling–craving link, and understanding dependent origination and the Four Noble Truths."
+      },
+      "transcriptLanguages": [
+        "viet"
+      ],
+      "transcriptAlignment": "independent",
+      "readingCoverage": "indexed-review",
+      "originalRecording": {
+        "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/12_11_26_Sayadaw_Parami_Toi.m4a",
+        "languages": [
+          "eng",
           "viet"
-        ],
-        "transcriptAlignment": "independent",
-        "readingCoverage": "indexed-review",
-        "originalRecording": {
-          "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/12_11_26_Sayadaw_Parami_Toi.m4a",
-          "languages": [
-            "eng",
-            "viet"
-          ]
-        },
-        "topics": [
-          "thoat-kho",
-          "vo-nga",
-          "luan-hoi",
-          "chinh-sua"
         ]
       },
+      "topics": [
+        "thoat-kho",
+        "vo-nga",
+        "luan-hoi",
+        "chinh-sua"
+      ]
+    },
     "Mogok::Sayadaw Parami::20261111-sayadaw-parami-01": {
       "number": "20261111-sayadaw-parami-01",
       "slugTitle": "Khai mạc khoá thiền và hướng dẫn hành thiền",
@@ -689,7 +693,10 @@
       "transcriptAlignment": "independent",
       "originalRecording": {
         "url": "https://archive.org/download/theartofnoting-mogok-sayadaw-parami-2026-11/11_11_26_Sayadaw_Parami_Sang.m4a",
-        "languages": ["eng", "viet"]
+        "languages": [
+          "eng",
+          "viet"
+        ]
       },
       "topics": [
         "bat-dau",
@@ -985,7 +992,7 @@
       "sayadaw": "Ven. Aung Thu Kha",
       "externalAudioUrls": {
         "burm": "https://archive.org/download/theartofnoting-aung-thu-kha-burmese/1.001_Dhamma_Talk_burm.mp3",
-        "viet": "https://archive.org/download/1.001-dhamma-talk-viet-1/1.001_Dhamma_Talk_viet%20%281%29.mp3",
+        "viet": "https://archive.org/download/vipassana-bhavana-discourses/1.001_Dhamma_Talk_viet.mp3",
         "eng": "https://archive.org/download/vipassana-bhavana-discourses/1.001_Dhamma_Talk_eng.mp3"
       },
       "topics": [

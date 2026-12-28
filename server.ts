@@ -256,7 +256,7 @@ async function createServer() {
     "img-src 'self' data: blob: https://raw.githubusercontent.com https://avatars.githubusercontent.com https://lh3.googleusercontent.com",
     "media-src 'self' blob: https://raw.githubusercontent.com https://drive.usercontent.google.com https://*.googleusercontent.com https://drive.google.com https://archive.org https://*.archive.org",
     "worker-src 'self' blob:",
-    "connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss://*.firebaseio.com",
+    "connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss://*.firebaseio.com https://archive.org https://*.archive.org",
     "frame-src 'self' https://docs.google.com https://drive.google.com https://*.firebaseapp.com https://accounts.google.com",
     "object-src 'none'",
     "base-uri 'self'",

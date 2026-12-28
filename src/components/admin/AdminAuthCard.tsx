@@ -1,6 +1,7 @@
 import {
   AlertCircle,
   ArrowLeft,
+  HardDrive,
   Loader2,
   ShieldCheck,
 } from "lucide-react";
@@ -12,12 +13,14 @@ interface AdminAuthCardProps {
   initialRepoTarget: GitHubRepoTarget;
   onLoginSuccess: (session: AdminSession) => void;
   onBackToSite: () => void;
+  onOpenDriveBackup?: () => void;
 }
 
 export function AdminAuthCard({
   initialRepoTarget,
   onLoginSuccess,
   onBackToSite,
+  onOpenDriveBackup,
 }: AdminAuthCardProps) {
   const [pat, setPat] = useState("");
   const [owner, setOwner] = useState("");
@@ -193,6 +196,19 @@ export function AdminAuthCard({
             <span>Sign In</span>
           </button>
         </form>
+
+        {onOpenDriveBackup && (
+          <div className="mt-6 border-t border-[var(--border-subtle)] pt-5">
+            <button
+              type="button"
+              onClick={onOpenDriveBackup}
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
+            >
+              <HardDrive className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+              <span>Google Drive Audio Backup</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

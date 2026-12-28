@@ -91,6 +91,11 @@ const BurmeseEditingPortal = lazy(() =>
     default: m.BurmeseEditingPortal,
   }))
 );
+const DriveAudioBackupPanel = lazy(() =>
+  import("./components/DriveAudioBackupPanel").then((m) => ({
+    default: m.DriveAudioBackupPanel,
+  }))
+);
 
 const EMPTY_ARCHIVE: ArchiveStoreData = {
   version: 2,
@@ -116,7 +121,8 @@ type AppViewMode =
   | "discourse-reader"
   | "practice-reader"
   | "admin"
-  | "burmese-editing";
+  | "burmese-editing"
+  | "drive-backup";
 
 const SITE_LOCALE_STORAGE_KEY = "vb-site-locale-v1";
 
@@ -519,6 +525,10 @@ export default function App() {
         setViewMode("admin");
         return;
       }
+      if (relPath === "drive-backup" || relPath.endsWith("/drive-backup")) {
+        setViewMode("drive-backup");
+        return;
+      }
       const editRoute = parseBurmeseEditingRoute(relPath);
       if (editRoute) {
         setEditingRoute(editRoute);
@@ -630,6 +640,11 @@ export default function App() {
       if (hash === "admin") {
         setViewMode("admin");
         window.history.replaceState(null, "", resolvePublicUrl("/admin"));
+        return;
+      }
+      if (hash === "drive-backup") {
+        setViewMode("drive-backup");
+        window.history.replaceState(null, "", resolvePublicUrl("/drive-backup"));
         return;
       }
       const [hashPath, hashQuery = ""] = hash.split("?");
@@ -927,7 +942,9 @@ export default function App() {
     const pageTitle =
       viewMode === "admin"
         ? `${dict.navAdmin} — ${dict.brand}`
-        : viewMode === "burmese-editing"
+        : viewMode === "drive-backup"
+          ? `Google Drive Audio Backup — ${dict.brand}`
+          : viewMode === "burmese-editing"
             ? `Burmese Proofreading — ${dict.brand}`
             : isTeacherPlaylistView
             ? `${selectedSayadawFilter} — ${dict.navDiscourses} — ${dict.brand}`
@@ -962,6 +979,7 @@ export default function App() {
       events: upcomingEvents,
       noIndex:
         viewMode === "admin" ||
+        viewMode === "drive-backup" ||
         viewMode === "burmese-editing" ||
         activePage === "favorites",
     });
@@ -1181,6 +1199,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
+  const handleOpenDriveBackup = useCallback(() => {
+    setViewMode("drive-backup");
+    window.history.pushState(null, "", resolvePublicUrl("/drive-backup"));
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
+
   const handleNavigateEditingPath = useCallback((path: string) => {
     const normalizedPath = path.startsWith("/") ? path : `/${path}`;
     const parsed = parseBurmeseEditingRoute(normalizedPath);
@@ -1383,14 +1407,14 @@ export default function App() {
   );
 
   const topBarViewMode: "public" | "reader" | "admin" =
-    viewMode === "admin"
+    viewMode === "admin" || viewMode === "drive-backup"
       ? "admin"
       : viewMode === "public"
         ? "public"
         : "reader";
 
   const topBarActiveSection: PublicSectionId | "home" | "admin" =
-    viewMode === "admin"
+    viewMode === "admin" || viewMode === "drive-backup"
       ? "admin"
       : viewMode === "discourse-reader"
         ? "discourses"
@@ -1484,6 +1508,7 @@ export default function App() {
               archive={archive}
               allDiscourses={allDiscourses}
               allPracticeGuides={allPracticeGuides}
+              audioBooks={audioBooks}
               transcriptCache={transcriptCache}
               hasPendingChanges={hasPendingAdminChanges}
               onLoginSuccess={(nextSession) => {
@@ -1518,6 +1543,7 @@ export default function App() {
               onHydrateTranscript={handleHydrateTranscript}
               onBackToSite={handleGoHome}
               onOpenProofreadPage={() => handleOpenBurmeseProofread()}
+              onOpenDriveBackup={handleOpenDriveBackup}
             />
           </Suspense>
         ) : isLoadingInitial ? (
@@ -1543,6 +1569,25 @@ export default function App() {
               {dict.retry}
             </button>
           </div>
+        ) : viewMode === "drive-backup" ? (
+          <Suspense
+            fallback={
+              <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-center px-5 py-28 text-center">
+                <Loader2
+                  className="h-6 w-6 animate-spin text-[var(--accent)]"
+                  aria-hidden="true"
+                />
+              </div>
+            }
+          >
+            <DriveAudioBackupPanel
+              locale={locale}
+              books={audioBooks}
+              allDiscourses={allDiscourses}
+              allPracticeGuides={allPracticeGuides}
+              onBackToSite={handleGoHome}
+            />
+          </Suspense>
         ) : viewMode === "burmese-editing" ? (
           <Suspense
             fallback={

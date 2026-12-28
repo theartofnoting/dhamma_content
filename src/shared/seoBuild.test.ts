@@ -68,6 +68,7 @@ test("buildRobotsTxt allows indexing, disallows /admin and /proofread, and point
   assert.ok(robots.includes("Allow: /"));
   assert.ok(robots.includes("Disallow: /admin"));
   assert.ok(robots.includes("Disallow: /proofread"));
+  assert.ok(robots.includes("Disallow: /drive-backup"));
   assert.ok(robots.includes("Sitemap: https://theartofnoting.com/sitemap.xml"));
 });
 

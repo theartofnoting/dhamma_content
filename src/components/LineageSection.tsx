@@ -3,13 +3,24 @@ import {
   BookMarked,
   BookOpen,
   Check,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Pause,
   Play,
   Share2,
   Users,
 } from "lucide-react";
-import { useMemo, useRef, useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type WheelEvent as ReactWheelEvent,
+} from "react";
 import lineageBodhiSkyImg from "../assets/images/lineage_bodhi_sky_1796803542077.jpg";
 import lineageLotusMinimalImg from "../assets/images/lineage_lotus_minimal_1796803541643.jpg";
 import lineageStupaMistImg from "../assets/images/lineage_stupa_mist_1796803545097.jpg";
@@ -51,6 +62,13 @@ import { countDiscourseRecordings } from "../utils/archiveFilters";
 import { AudioLangButton } from "./AudioLangButton";
 import type { ResolvedBook } from "../utils/audioBooks";
 import { getTeacherBookLinks, type TeacherBookLink } from "../utils/teacherBookLinks";
+import {
+  computeHorizontalRailMetrics,
+  computeHoverPanScrollLeft,
+  computeScrollLeftFromTrackRatio,
+  stepDampedScroll,
+  type HorizontalRailMetrics,
+} from "../utils/horizontalRail";
 
 interface LineageSectionProps {
   dict: UiDictionary;
@@ -103,6 +121,9 @@ interface LineageSectionMicroCopy {
   otherSayadawsLabel: string;
   listenNow: string;
   featuredTalksHeading: string;
+  scrollPrevLineages: string;
+  scrollNextLineages: string;
+  scrollTrackLabel: string;
 }
 
 const LINEAGE_MICRO_COPY: Record<SiteLocale, LineageSectionMicroCopy> = {
@@ -118,6 +139,9 @@ const LINEAGE_MICRO_COPY: Record<SiteLocale, LineageSectionMicroCopy> = {
     otherSayadawsLabel: "Các vị Thiền sư khác",
     listenNow: "Nghe ngay",
     featuredTalksHeading: "Nghe nhanh pháp thoại tiêu biểu",
+    scrollPrevLineages: "Cuộn sang trái",
+    scrollNextLineages: "Cuộn sang phải",
+    scrollTrackLabel: "Thanh cuộn danh sách dòng thiền",
   },
   en: {
     introHint:
@@ -131,6 +155,9 @@ const LINEAGE_MICRO_COPY: Record<SiteLocale, LineageSectionMicroCopy> = {
     otherSayadawsLabel: "Other Sayadaws",
     listenNow: "Listen",
     featuredTalksHeading: "Quick-listen representative discourses",
+    scrollPrevLineages: "Scroll lineages left",
+    scrollNextLineages: "Scroll lineages right",
+    scrollTrackLabel: "Lineage gallery scroll position",
   },
   my: {
     introHint:
@@ -143,6 +170,9 @@ const LINEAGE_MICRO_COPY: Record<SiteLocale, LineageSectionMicroCopy> = {
     otherSayadawsLabel: "အခြား ဆရာတော်များ",
     listenNow: "နားထောင်ရန်",
     featuredTalksHeading: "အမြန်နားထောင်ရန် တရားတော်များ",
+    scrollPrevLineages: "ဘယ်ဘက်သို့ ရွှေ့ရန်",
+    scrollNextLineages: "ညာဘက်သို့ ရွှေ့ရန်",
+    scrollTrackLabel: "တရားအစဉ်အလာ ရွှေ့ရန် ဘား",
   },
 };
 
@@ -248,7 +278,35 @@ export function LineageSection({
     outcome: "shared" | "copied";
   } | null>(null);
   const sanctuaryRef = useRef<HTMLElement | null>(null);
+  const railRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const isDraggingTrackRef = useRef(false);
+  const hoverGlideRafRef = useRef<number | null>(null);
+  const hoverGlideTargetRef = useRef<number | null>(null);
+  const hoverGlideCurrentRef = useRef<number | null>(null);
+  const hoverGlideLastTimeRef = useRef<number>(0);
+  const lastHoverPointerRef = useRef<{ x: number; y: number } | null>(null);
+  const hoverGlideActiveRef = useRef(false);
   const shareTimerRef = useRef<number | null>(null);
+  const [railMetrics, setRailMetrics] = useState<HorizontalRailMetrics>({
+    hasOverflow: false,
+    canScrollLeft: false,
+    canScrollRight: false,
+    thumbWidthPct: 100,
+    thumbOffsetPct: 0,
+  });
+
+  const syncRailMetrics = useCallback(() => {
+    const el = railRef.current;
+    if (!el) return;
+    setRailMetrics(
+      computeHorizontalRailMetrics({
+        scrollLeft: el.scrollLeft,
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+      })
+    );
+  }, []);
   const handleShareSayadaw = async (
     sayadawId: string,
     sayadawName: string,
@@ -561,12 +619,180 @@ export function LineageSection({
     return lineageGroups[0];
   }, [lineageGroups, selectedLineageId]);
 
+  const stopHoverGlide = useCallback(() => {
+    if (hoverGlideRafRef.current !== null) {
+      window.cancelAnimationFrame(hoverGlideRafRef.current);
+      hoverGlideRafRef.current = null;
+    }
+    hoverGlideTargetRef.current = null;
+    hoverGlideCurrentRef.current = null;
+    hoverGlideActiveRef.current = false;
+  }, []);
+
+  const startHoverGlideLoop = useCallback(() => {
+    if (hoverGlideRafRef.current !== null) return;
+    const el = railRef.current;
+    if (!el) return;
+    hoverGlideCurrentRef.current = el.scrollLeft;
+    hoverGlideLastTimeRef.current = performance.now();
+
+    const tick = (now: number) => {
+      const rail = railRef.current;
+      const target = hoverGlideTargetRef.current;
+      if (!rail || target === null) {
+        hoverGlideRafRef.current = null;
+        hoverGlideCurrentRef.current = null;
+        return;
+      }
+
+      const deltaMs = now - hoverGlideLastTimeRef.current;
+      hoverGlideLastTimeRef.current = now;
+      const current = hoverGlideCurrentRef.current ?? rail.scrollLeft;
+      const { next, settled } = stepDampedScroll({
+        current,
+        target,
+        deltaMs,
+        smoothing: 0.12,
+      });
+
+      hoverGlideCurrentRef.current = next;
+      rail.scrollLeft = next;
+
+      if (settled) {
+        rail.scrollLeft = target;
+        hoverGlideRafRef.current = null;
+        hoverGlideCurrentRef.current = null;
+        syncRailMetrics();
+        return;
+      }
+
+      hoverGlideRafRef.current = window.requestAnimationFrame(tick);
+    };
+
+    hoverGlideRafRef.current = window.requestAnimationFrame(tick);
+  }, [syncRailMetrics]);
+
+  useEffect(() => {
+    syncRailMetrics();
+    const el = railRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => syncRailMetrics());
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      stopHoverGlide();
+    };
+  }, [lineageGroups.length, stopHoverGlide, syncRailMetrics]);
+
+  const handleRailPointerEnter = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    lastHoverPointerRef.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handleRailPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || isDraggingTrackRef.current) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    const rail = railRef.current;
+    if (!rail || rail.scrollWidth - rail.clientWidth <= 2) return;
+
+    const prev = lastHoverPointerRef.current;
+    if (!prev) {
+      lastHoverPointerRef.current = { x: e.clientX, y: e.clientY };
+      return;
+    }
+
+    const dx = Math.abs(e.clientX - prev.x);
+    const dy = Math.abs(e.clientY - prev.y);
+    if (!hoverGlideActiveRef.current && (dx < 3 || dy > dx * 1.4)) {
+      lastHoverPointerRef.current = { x: e.clientX, y: e.clientY };
+      return;
+    }
+    if (dx < 1.5) return;
+
+    lastHoverPointerRef.current = { x: e.clientX, y: e.clientY };
+    hoverGlideActiveRef.current = true;
+
+    const rect = rail.getBoundingClientRect();
+    hoverGlideTargetRef.current = computeHoverPanScrollLeft({
+      pointerX: e.clientX,
+      containerLeft: rect.left,
+      containerWidth: rect.width,
+      scrollWidth: rail.scrollWidth,
+      clientWidth: rail.clientWidth,
+      edgeMarginRatio: 0.12,
+    });
+    startHoverGlideLoop();
+  };
+
+  const handleRailPointerLeave = () => {
+    lastHoverPointerRef.current = null;
+    stopHoverGlide();
+  };
+
+  const handleRailWheel = (e: ReactWheelEvent<HTMLDivElement>) => {
+    if (Math.abs(e.deltaX) > 2) {
+      stopHoverGlide();
+    }
+  };
+
+  const scrollRailByStep = (direction: -1 | 1) => {
+    stopHoverGlide();
+    const el = railRef.current;
+    if (!el) return;
+    const step = Math.max(220, Math.round(el.clientWidth * 0.55));
+    el.scrollBy({ left: direction * step, behavior: "smooth" });
+  };
+
+  const scrubRailToClientX = (clientX: number, behavior: ScrollBehavior) => {
+    const rail = railRef.current;
+    const track = trackRef.current;
+    if (!rail || !track) return;
+    const rect = track.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = (clientX - rect.left) / rect.width;
+    const targetLeft = computeScrollLeftFromTrackRatio({
+      ratio,
+      scrollWidth: rail.scrollWidth,
+      clientWidth: rail.clientWidth,
+    });
+    rail.scrollTo({ left: targetLeft, behavior });
+  };
+
+  const handleTrackPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    stopHoverGlide();
+    isDraggingTrackRef.current = true;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    scrubRailToClientX(e.clientX, "smooth");
+  };
+
+  const handleTrackPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isDraggingTrackRef.current) return;
+    scrubRailToClientX(e.clientX, "auto");
+  };
+
+  const handleTrackPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!isDraggingTrackRef.current) return;
+    isDraggingTrackRef.current = false;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
   const handleSelectLineage = (
     lineageId: string,
-    shouldScrollOnRepeat: boolean
+    shouldScrollOnRepeat: boolean,
+    cardEl?: HTMLButtonElement | null
   ) => {
+    stopHoverGlide();
     const isAlreadyActive = activeLineageGroup?.lineage.id === lineageId;
     setSelectedLineageId(lineageId);
+    cardEl?.scrollIntoView({
+      behavior: "smooth",
+      inline: "nearest",
+      block: "nearest",
+    });
     if ((isAlreadyActive && shouldScrollOnRepeat) || window.innerWidth < 768) {
       window.requestAnimationFrame(() => {
         sanctuaryRef.current?.scrollIntoView({
@@ -662,85 +888,194 @@ export function LineageSection({
           {micro.introHint}
         </p>
 
-        {/* Layer 1: Lineage cards — every card is visible, so nothing needs scrolling sideways */}
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-5 gap-y-9 px-1 py-7 sm:grid-cols-[repeat(auto-fill,232px)]">
-          {lineageGroups.map((group) => {
-            const isSelected =
-              activeLineageGroup?.lineage.id === group.lineage.id;
-            const summaryLine = formatLineageCardSummary(group);
-            const hasContent =
-              group.totalDiscourses > 0 || group.totalBooks > 0;
-            const teacherCountLine =
-              group.sayadaws.length > 0
-                ? `${group.sayadaws.length} ${dict.sayadawLabel}`
-                : micro.traditionKicker;
+        {/* Layer 1: Single-row horizontal editorial lineage gallery with serene bottom scroll track */}
+        <div className="relative mt-1">
+          <div
+            ref={railRef}
+            role="region"
+            aria-label={dict.navLineage}
+            onScroll={syncRailMetrics}
+            onPointerEnter={handleRailPointerEnter}
+            onPointerMove={handleRailPointerMove}
+            onPointerLeave={handleRailPointerLeave}
+            onWheel={handleRailWheel}
+            className="no-scrollbar flex flex-nowrap gap-5 overflow-x-auto max-md:snap-x max-md:snap-proximity px-1.5 py-7"
+          >
+            {lineageGroups.map((group) => {
+              const isSelected =
+                activeLineageGroup?.lineage.id === group.lineage.id;
+              const summaryLine = formatLineageCardSummary(group);
+              const hasContent =
+                group.totalDiscourses > 0 || group.totalBooks > 0;
+              const teacherCountLine =
+                group.sayadaws.length > 0
+                  ? `${group.sayadaws.length} ${dict.sayadawLabel}`
+                  : micro.traditionKicker;
 
-            return (
-              <button
-                key={group.lineage.id}
-                type="button"
-                onClick={() => handleSelectLineage(group.lineage.id, true)}
-                aria-pressed={isSelected}
-                className="group relative text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
-              >
-                <div
-                  className={`relative h-[216px] w-full origin-center skew-y-[5deg] overflow-hidden rounded-[22px] bg-[var(--bg-surface)] transition-all duration-300 ease-out sm:h-[288px] ${
-                    isSelected
-                      ? "-translate-y-2 ring-2 ring-[var(--accent)] ring-offset-4 ring-offset-[var(--bg-canvas)] shadow-[0_22px_38px_-18px_rgba(38,56,58,0.34)]"
-                      : "shadow-[0_12px_26px_-16px_rgba(38,56,58,0.22)] group-hover:-translate-y-1 group-hover:shadow-[0_18px_32px_-16px_rgba(38,56,58,0.28)]"
-                  }`}
+              return (
+                <button
+                  key={group.lineage.id}
+                  type="button"
+                  onClick={(e) =>
+                    handleSelectLineage(group.lineage.id, true, e.currentTarget)
+                  }
+                  aria-pressed={isSelected}
+                  className="group relative w-[204px] shrink-0 snap-start text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] sm:w-[244px]"
                 >
-                  <img
-                    src={group.coverImage}
-                    alt={group.lineage.name}
-                    draggable={false}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full -skew-y-[5deg] scale-[1.18] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.22]"
-                  />
-
-                  {/* Deep editorial bottom scrim for WCAG AA contrast */}
                   <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a100d]/92 via-[#1a100d]/40 to-transparent"
-                  />
+                    className={`relative h-[228px] w-full origin-center skew-y-[5deg] overflow-hidden rounded-[22px] bg-[var(--bg-surface)] transition-all duration-300 ease-out sm:h-[286px] ${
+                      isSelected
+                        ? "-translate-y-2 ring-2 ring-[var(--accent)] ring-offset-4 ring-offset-[var(--bg-canvas)] shadow-[0_22px_38px_-18px_rgba(38,56,58,0.34)]"
+                        : "shadow-[0_12px_26px_-16px_rgba(38,56,58,0.22)] group-hover:-translate-y-1 group-hover:shadow-[0_18px_32px_-16px_rgba(38,56,58,0.28)]"
+                    }`}
+                  >
+                    <img
+                      src={group.coverImage}
+                      alt={group.lineage.name}
+                      draggable={false}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full -skew-y-[5deg] scale-[1.18] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.22]"
+                    />
 
-                  {/* Upright Counter-Skewed Lineage Typography */}
-                  <div className="absolute inset-x-0 bottom-0 -skew-y-[5deg] px-4 pb-6 pt-10 sm:px-5 sm:pb-7">
-                    <p className="line-clamp-1 text-[11px] font-medium tracking-wide text-white/80 tabular-nums">
-                      {teacherCountLine}
-                    </p>
-                    <h2 className="mt-1 line-clamp-2 font-serif text-[17px] font-medium leading-[1.25] text-white sm:text-[20px]">
-                      {group.lineage.name}
-                    </h2>
-                    <p
-                      className={`mt-2 flex items-center justify-between gap-2 text-xs tabular-nums ${
-                        hasContent ? "text-white/90" : "text-white/65"
-                      }`}
-                    >
-                      <span className="truncate">{summaryLine}</span>
-                      {isSelected ? (
-                        <Check
-                          className="h-3.5 w-3.5 shrink-0 text-white"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <ArrowRight
-                          className="h-3.5 w-3.5 shrink-0 text-white/75 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </p>
+                    {/* Deep editorial bottom scrim for WCAG AA contrast */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a100d]/92 via-[#1a100d]/40 to-transparent"
+                    />
+
+                    {/* Upright Counter-Skewed Lineage Typography */}
+                    <div className="absolute inset-x-0 bottom-0 -skew-y-[5deg] px-4 pb-6 pt-10 sm:px-5 sm:pb-7">
+                      <p className="line-clamp-1 text-[11px] font-medium tracking-wide text-white/80 tabular-nums">
+                        {teacherCountLine}
+                      </p>
+                      <h2 className="mt-1 line-clamp-2 font-serif text-[17px] font-medium leading-[1.25] text-white sm:text-[20px]">
+                        {group.lineage.name}
+                      </h2>
+                      <p
+                        className={`mt-2 flex items-center justify-between gap-2 text-xs tabular-nums ${
+                          hasContent ? "text-white/90" : "text-white/65"
+                        }`}
+                      >
+                        <span className="truncate">{summaryLine}</span>
+                        {isSelected ? (
+                          <Check
+                            className="h-3.5 w-3.5 shrink-0 text-white"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <ArrowRight
+                            className="h-3.5 w-3.5 shrink-0 text-white/75 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Whisper-soft edge fades signaling horizontal continuity */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-4 left-0 w-10 bg-gradient-to-r from-[var(--bg-canvas)] to-transparent transition-opacity duration-200 ${
+              railMetrics.canScrollLeft ? "opacity-100" : "opacity-0"
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-4 right-0 w-14 bg-gradient-to-l from-[var(--bg-canvas)] via-[var(--bg-canvas)]/70 to-transparent transition-opacity duration-200 ${
+              railMetrics.canScrollRight ? "opacity-100" : "opacity-0"
+            }`}
+          />
         </div>
 
-        {upcomingLineageNames.length > 0 && (
-          <p className="mb-6 text-sm text-[var(--text-muted)]">
-            {dict.lineagesComingSoon}: {upcomingLineageNames.join(" · ")}
-          </p>
+        {/* Serene editorial bottom scroll rail + quiet prev/next controls */}
+        {(railMetrics.hasOverflow || upcomingLineageNames.length > 0) && (
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            {railMetrics.hasOverflow ? (
+              <div className="flex flex-1 items-center gap-3.5">
+                <div
+                  ref={trackRef}
+                  role="scrollbar"
+                  aria-label={micro.scrollTrackLabel}
+                  aria-orientation="horizontal"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(
+                    railMetrics.thumbWidthPct < 100
+                      ? (railMetrics.thumbOffsetPct /
+                          (100 - railMetrics.thumbWidthPct)) *
+                          100
+                      : 0
+                  )}
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowLeft") {
+                      e.preventDefault();
+                      scrollRailByStep(-1);
+                    } else if (e.key === "ArrowRight") {
+                      e.preventDefault();
+                      scrollRailByStep(1);
+                    }
+                  }}
+                  onPointerDown={handleTrackPointerDown}
+                  onPointerMove={handleTrackPointerMove}
+                  onPointerUp={handleTrackPointerUp}
+                  onPointerCancel={handleTrackPointerUp}
+                  className="group/track relative flex-1 cursor-pointer select-none py-3 touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                >
+                  <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
+                    <div
+                      className="h-full rounded-full bg-[var(--accent)]/80 transition-colors duration-200 group-hover/track:bg-[var(--accent)]"
+                      style={{
+                        width: `${railMetrics.thumbWidthPct}%`,
+                        transform: `translateX(${
+                          railMetrics.thumbWidthPct > 0
+                            ? (railMetrics.thumbOffsetPct /
+                                railMetrics.thumbWidthPct) *
+                              100
+                            : 0
+                        }%)`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={!railMetrics.canScrollLeft}
+                    onClick={() => scrollRailByStep(-1)}
+                    aria-label={micro.scrollPrevLineages}
+                    title={micro.scrollPrevLineages}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-35"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!railMetrics.canScrollRight}
+                    onClick={() => scrollRailByStep(1)}
+                    aria-label={micro.scrollNextLineages}
+                    title={micro.scrollNextLineages}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-35"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <span />
+            )}
+
+            {upcomingLineageNames.length > 0 && (
+              <p className="shrink-0 text-xs text-[var(--text-muted)]">
+                {dict.lineagesComingSoon}: {upcomingLineageNames.join(" · ")}
+              </p>
+            )}
+          </div>
         )}
 
         {/* Layer 2: Unified Curated Lineage Sanctuary — 1-Click Sayadaw Filter + Instant Play */}
