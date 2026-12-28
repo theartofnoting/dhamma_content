@@ -3,7 +3,7 @@
   "folderCode": "01",
   "folderTitle": "01 အထွေထွေ",
   "seriesFolder": "Aung Thu Kha",
-  "updatedAt": "2026-12-17T06:38:00.000Z",
+  "updatedAt": "2026-12-28T22:59:46.128Z",
   "talks": {
     "001": {
       "number": "001",
@@ -16,12 +16,12 @@
         "engTxt": true,
         "vietTxt": true,
         "paliTerms": true,
-        "engAudio": false,
-        "vietAudio": false
+        "engAudio": true,
+        "vietAudio": true
       },
-      "completed": false,
-      "updatedAt": "2026-12-16T08:33:00.000Z",
-      "lastMessage": "Mounted temporary ~2.5-min CIT TTS test sample (v3turbo fp32, Thái Sơn) in 1_viet/ for web QA; pending full Colab GPU render."
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "All 3 verbatim transcripts & Archive.org burm/eng/viet audio verified."
     },
     "002": {
       "number": "002",
@@ -34,12 +34,12 @@
         "engTxt": true,
         "vietTxt": true,
         "paliTerms": true,
-        "engAudio": false,
-        "vietAudio": false
+        "engAudio": true,
+        "vietAudio": true
       },
-      "completed": false,
-      "updatedAt": "2026-12-16T08:33:00.000Z",
-      "lastMessage": "Mounted temporary ~2.5-min CIT TTS test sample (v3turbo fp32, Thái Sơn) in 1_viet/ for web QA; pending full Colab GPU render."
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "All 3 verbatim transcripts & Archive.org burm/eng/viet audio verified."
     },
     "003": {
       "number": "003",
@@ -52,12 +52,12 @@
         "engTxt": true,
         "vietTxt": true,
         "paliTerms": true,
-        "engAudio": false,
-        "vietAudio": false
+        "engAudio": true,
+        "vietAudio": true
       },
-      "completed": false,
-      "updatedAt": "2026-12-15T19:24:02.596Z",
-      "lastMessage": "All 3 verbatim transcripts & Pāli flashcards saved."
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "All 3 verbatim transcripts & Archive.org burm/eng/viet audio verified."
     },
     "004": {
       "number": "004",
@@ -160,12 +160,12 @@
         "engTxt": true,
         "vietTxt": true,
         "paliTerms": true,
-        "engAudio": false,
-        "vietAudio": false
+        "engAudio": true,
+        "vietAudio": true
       },
-      "completed": false,
-      "updatedAt": "2026-12-15T21:57:00.170Z",
-      "lastMessage": "All 3 verbatim transcripts & 6 Pāli flashcards saved (pending EN/VI TTS)."
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "All 3 verbatim transcripts & Archive.org burm/eng/viet audio verified."
     },
     "010": {
       "number": "010",
@@ -178,12 +178,228 @@
         "engTxt": true,
         "vietTxt": true,
         "paliTerms": true,
-        "engAudio": false,
-        "vietAudio": false
+        "engAudio": true,
+        "vietAudio": true
       },
-      "completed": false,
-      "updatedAt": "2026-12-15T21:57:00.170Z",
-      "lastMessage": "All 3 verbatim transcripts & 5 Pāli flashcards saved (pending EN/VI TTS)."
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "All 3 verbatim transcripts & Archive.org burm/eng/viet audio verified."
+    },
+    "012": {
+      "number": "012",
+      "fileId": "1M1JUKJDjLVhLw8r4p02NrkG0pgZLutdE",
+      "originalTitle": "(012) ကောင်းကင်ဘုံက ဘုရား၊ ပညတ်နဲ့ ပရမတ်၊ မိန်းမ မကောင်းပုံ။",
+      "fileStem": "1.012_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/1M1JUKJDjLVhLw8r4p02NrkG0pgZLutdE/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": true,
+        "vietAudio": true
+      },
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "Relocated from 5.004 to 1.012 (Ven. Aung Thu Kha) with all 3 transcripts & Archive.org burm/eng/viet audio."
+    },
+    "014": {
+      "number": "014",
+      "fileId": "15dG7swad0d-MHQIGlbfq544BqTItr8ce",
+      "originalTitle": "(014) ကျားစားခံရတဲ့ ရဟန်း၊ဝေဒနာ ဒယ်အိုး ၊ ဒါန (၆)မျိုး၊ အနာတပိဏ် သူဌေးကြီး။",
+      "fileStem": "1.014_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/15dG7swad0d-MHQIGlbfq544BqTItr8ce/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": true,
+        "vietAudio": true
+      },
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "Relocated from 5.006 to 1.014 (Ven. Aung Thu Kha) with all 3 transcripts & Archive.org burm/eng/viet audio."
+    },
+    "015": {
+      "number": "015",
+      "fileId": "176NIOPkinhcK0BVHtrvZWXsEQ657qBsP",
+      "originalTitle": "(015) တက်ကပ်ဆုတ်ကပ်၊ ပုတီးခန်း၊ ဓာတ်ကြီး (၄)ပါး၊ အမှောင်နှင့် အလင်း၊ ကုန်သည် (၃) ယောက်။",
+      "fileStem": "1.015_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/176NIOPkinhcK0BVHtrvZWXsEQ657qBsP/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": true,
+        "vietAudio": true
+      },
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "Relocated from 5.007 to 1.015 (Ven. Aung Thu Kha) with all 3 transcripts & Archive.org burm/eng/viet audio."
+    },
+    "016": {
+      "number": "016",
+      "fileId": "1aGWaYENuc5bjeIevtQ64NM47B94iRS8d",
+      "originalTitle": "(016) မိဘကျေးဇူး၊ အယူလွဲပုံ၊ ဣရိပတ္လပ် (၄) ပါး၊ တရားဖော်၊ လင်မယားချစ်ပုံ၊ တန်ခိုးရှင်။",
+      "fileStem": "1.016_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/1aGWaYENuc5bjeIevtQ64NM47B94iRS8d/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": true,
+        "vietAudio": true
+      },
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "Relocated from 5.008 to 1.016 (Ven. Aung Thu Kha) with all 3 transcripts & Archive.org burm/eng/viet audio."
+    },
+    "017": {
+      "number": "017",
+      "fileId": "1gXqHdsznVrlkHZcDVziz0Dtn9AsOKWqw",
+      "originalTitle": "(017) ကုန်သည်(၃)ယောက်၊ မိလက္ခ မုဆိုး၊ မဖော်ကောင်းတာ(၃)မျိုး၊ သာသနာကွယ်ပုံ၊ ဆရာဝန်။",
+      "fileStem": "1.017_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/1gXqHdsznVrlkHZcDVziz0Dtn9AsOKWqw/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": true,
+        "vietAudio": true
+      },
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "Relocated from 5.009 to 1.017 (Ven. Aung Thu Kha) with all 3 transcripts & Archive.org burm/eng/viet audio."
+    },
+    "018": {
+      "number": "018",
+      "fileId": "1FqEK_4qefoBZGa4dkHMITd12PHZxPjwE",
+      "originalTitle": "(018) သူခိုးနှင့်စုံထောက်၊ ဆရာတော်တရား အားထုတ်ပုံ၊ ဦးဟာစိ၊ ဝေဒနာ ၊ အရိယာများအားထုတ်ပုံ။",
+      "fileStem": "1.018_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/1FqEK_4qefoBZGa4dkHMITd12PHZxPjwE/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": true,
+        "vietAudio": true
+      },
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "Relocated from 5.010 to 1.018 (Ven. Aung Thu Kha) with all 3 transcripts & Archive.org burm/eng/viet audio."
+    },
+    "020": {
+      "number": "020",
+      "fileId": "1KyRbBt1WBYCSbeCXcA5k_4szI3F8szDH",
+      "originalTitle": "(020) ဉာဏ်စဥ္ အကျဥ္း(၁မှ ၈ ထိ)၊ တရုတ်ဗမာ ဆင်စီးပုံ၊ အဖိုးကြိးအဖွားကြီး၊ ကာမဂုဏ် အကြောင်း။",
+      "fileStem": "1.020_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/1KyRbBt1WBYCSbeCXcA5k_4szI3F8szDH/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": true,
+        "vietAudio": true
+      },
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "Relocated from 5.012 to 1.020 (Ven. Aung Thu Kha) with all 3 transcripts & Archive.org burm/eng/viet audio."
+    },
+    "021": {
+      "number": "021",
+      "fileId": "1A1RUHrng_OunvVTKYTwtGGQktLCfg83J",
+      "originalTitle": "(021) လူသတ်ဗိုလ်ကြီး၊ ဗဟုသုတခန်း၊ ကမ္ဘာတည်ပုံ။",
+      "fileStem": "1.021_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/1A1RUHrng_OunvVTKYTwtGGQktLCfg83J/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": true,
+        "vietAudio": true
+      },
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "Relocated from 5.013 to 1.021 (Ven. Aung Thu Kha) with all 3 transcripts & Archive.org burm/eng/viet audio."
+    },
+    "023": {
+      "number": "023",
+      "fileId": "1_22y5T3er8x5u43cmFdFfWrWr8dBHLu3",
+      "originalTitle": "(023) ဝိဉာဏ်၊ ခန္ဓာပြောတာယုံ၊ တိတ်သ၊ ချက်မှ သာတဲ့လ။",
+      "fileStem": "1.023_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/1_22y5T3er8x5u43cmFdFfWrWr8dBHLu3/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": true,
+        "vietAudio": true
+      },
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "Relocated from 5.015 to 1.023 (Ven. Aung Thu Kha) with all 3 transcripts & Archive.org burm/eng/viet audio."
+    },
+    "024": {
+      "number": "024",
+      "fileId": "14cuhKTURbTxXvpHaeu-4J0CpdOG5DxAo",
+      "originalTitle": "(024) တိသာရဟန်း၊ မောနေယျ အကျင့်၊ စိတ်စိတ် အတိုင်း။",
+      "fileStem": "1.024_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/14cuhKTURbTxXvpHaeu-4J0CpdOG5DxAo/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": true,
+        "vietAudio": true
+      },
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "Relocated from 5.016 to 1.024 (Ven. Aung Thu Kha) with all 3 transcripts & Archive.org burm/eng/viet audio."
+    },
+    "025": {
+      "number": "025",
+      "fileId": "1HGQCTu14dx6cVoGP7ScYBWzmoKhVL8Wr",
+      "originalTitle": "(025) အနာထပိဏ် သူဌေးကြီး အဆက်၊ ကြွေးချေ၊ နွားကောင်းနဲ့ နွားကပ်၊",
+      "fileStem": "1.025_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/1HGQCTu14dx6cVoGP7ScYBWzmoKhVL8Wr/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": true,
+        "vietAudio": true
+      },
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "Relocated from 5.017 to 1.025 (Ven. Aung Thu Kha) with all 3 transcripts & Archive.org burm/eng/viet audio."
+    },
+    "026": {
+      "number": "026",
+      "fileId": "1b-KgmeYmvOXlr9QzdGSGjY2lVdUZTpLa",
+      "originalTitle": "(026) အမျှဝေ၊ သောတာပန်သူဌေးသမီးနှင့် မုဆိုးကြီး၊ သောတာပန် (၃)မျိုး",
+      "fileStem": "1.026_Dhamma_Talk",
+      "driveViewUrl": "https://drive.google.com/file/d/1b-KgmeYmvOXlr9QzdGSGjY2lVdUZTpLa/view",
+      "stages": {
+        "burmTxt": true,
+        "engTxt": true,
+        "vietTxt": true,
+        "paliTerms": true,
+        "engAudio": true,
+        "vietAudio": true
+      },
+      "completed": true,
+      "updatedAt": "2026-12-28T22:59:46.128Z",
+      "lastMessage": "Relocated from 5.018 to 1.026 (Ven. Aung Thu Kha) with all 3 transcripts & Archive.org burm/eng/viet audio."
     }
   },
   "seriesNumber": "1"
