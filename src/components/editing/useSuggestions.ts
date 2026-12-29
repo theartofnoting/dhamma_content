@@ -9,6 +9,7 @@ import {
 } from "../../services/suggestionLocalStore";
 import { getSegmentAnchorTag, type DraftSegment } from "../../shared/burmeseEditingPortal";
 import {
+  adoptImported,
   buildContext,
   findOverlaps,
   indexSuggestions,
@@ -380,9 +381,15 @@ export function useSuggestions(
     [act, drafts, index, isReviewer, path, refresh, setDrafts, shared, sharedIds]
   );
 
-  /** Device-only mode: takes in a file another yogi shared. */
+  /** Takes in a shared file. Signed in, its suggestions wait here until sent. */
   const importFile = useCallback(
     (incoming: readonly TextSuggestion[]): number => {
+      if (isShared) {
+        const ids = new Set([...sharedRef.current, ...draftsRef.current].map((s) => s.id));
+        const adopted = adoptImported(incoming, ids);
+        setDrafts([...draftsRef.current, ...adopted]);
+        return adopted.length;
+      }
       const known = new Map(draftsRef.current.map((d) => [d.id, d]));
       const accepted = incoming.filter((s) => {
         const mine = known.get(s.id);
@@ -392,7 +399,7 @@ export function useSuggestions(
       setDrafts(mergeById(draftsRef.current, accepted));
       return accepted.length;
     },
-    [setDrafts]
+    [isShared, setDrafts]
   );
 
   const reload = useCallback(async () => {

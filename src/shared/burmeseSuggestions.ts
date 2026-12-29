@@ -591,6 +591,20 @@ export function sanitizeSuggestionList(raw: unknown): TextSuggestion[] {
 }
 
 /**
+ * A signed-in yogi opening a suggestion file: its open suggestions become unsent
+ * drafts, sent under this account. The id is kept, so opening the same file twice
+ * cannot create a second copy; the name the yogi wrote stays.
+ */
+export function adoptImported(
+  incoming: readonly TextSuggestion[],
+  knownIds: ReadonlySet<string>
+): TextSuggestion[] {
+  return incoming
+    .filter((s) => s.status === "pending" && !knownIds.has(s.id))
+    .map((s) => ({ ...s, authorUid: "", supporterUids: [], resolvedById: "" }));
+}
+
+/**
  * The first version of this page only saved to the browser although its button said
  * "send". Recover what yogis wrote so it can really be sent. Demo and automatic
  * entries are skipped, as is anything whose phrase is no longer in the transcript.
