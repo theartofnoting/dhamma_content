@@ -435,5 +435,157 @@ service cloud.firestore {
 
       allow delete: if isOwnerAdmin() && isValidId(revisionId);
     }
+
+    // -------------------------------------------------------------------------
+    // Yogi Suggestions for `/burmese_editing` (ADR-019)
+    // Any verified Google account may PROPOSE; nothing here reaches the public
+    // transcript. Only the owner or an active proofreader decides. No emails are
+    // stored. One sub-collection per transcript keeps each visit to a few reads.
+    // -------------------------------------------------------------------------
+    function isValidTranscriptKey(key) {
+      return key is string
+        && key.size() >= 20
+        && key.size() <= 260
+        && key.matches('^public_assets_(discourses|practice)_[a-zA-Z0-9_\\-]+_burm_txt$');
+    }
+
+    function isReviewer() {
+      return isOwnerAdmin() || isActiveProofreader();
+    }
+
+    function isValidSuggestion(data) {
+      return data.keys().hasAll([
+          'segmentIndex', 'anchorTag', 'start', 'wrongText', 'rightText',
+          'contextBefore', 'contextAfter', 'comment', 'errorType', 'audioSeconds',
+          'authorUid', 'authorName', 'status', 'supporterUids', 'resolvedById',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'segmentIndex', 'anchorTag', 'start', 'wrongText', 'rightText',
+          'contextBefore', 'contextAfter', 'comment', 'errorType', 'audioSeconds',
+          'authorUid', 'authorName', 'status', 'supporterUids', 'resolvedById',
+          'createdAt', 'updatedAt'
+        ])
+        && data.segmentIndex is int && data.segmentIndex >= 0 && data.segmentIndex <= 5000
+        && data.anchorTag is string && data.anchorTag.size() <= 24
+        && data.start is int && data.start >= 0 && data.start <= 450000
+        && data.wrongText is string && data.wrongText.size() >= 1 && data.wrongText.size() <= 400
+        && data.rightText is string && data.rightText.size() <= 600
+        && data.wrongText != data.rightText
+        && data.contextBefore is string && data.contextBefore.size() <= 24
+        && data.contextAfter is string && data.contextAfter.size() <= 24
+        && data.comment is string && data.comment.size() <= 500
+        && data.errorType in ['pali_loanword', 'homophone', 'spelling', 'punctuation', 'missing_phrase', 'asr_repetition']
+        && data.audioSeconds is int && data.audioSeconds >= -1 && data.audioSeconds <= 86400
+        && data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60
+        && !data.authorName.matches('.*@.*')
+        && data.status in ['pending', 'accepted', 'rejected', 'withdrawn']
+        && data.supporterUids is list && data.supporterUids.size() <= 50
+        && data.resolvedById is string && data.resolvedById.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Author changes their own wording. Agreement given to the old wording is void.
+    function isAuthorEdit() {
+      return existing().authorUid == request.auth.uid
+        && existing().status == 'pending'
+        && incoming().status == 'pending'
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'rightText', 'comment', 'errorType', 'supporterUids', 'updatedAt'
+        ])
+        && (
+          incoming().rightText == existing().rightText
+            ? incoming().supporterUids == existing().supporterUids
+            : incoming().supporterUids == []
+        );
+    }
+
+    // Withdrawing is final and only possible before a decision.
+    function isAuthorWithdrawal() {
+      return existing().authorUid == request.auth.uid
+        && existing().status == 'pending'
+        && incoming().status == 'withdrawn'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+    }
+
+    // Everyone else may only add or remove their own agreement.
+    function isSupportToggle() {
+      return existing().authorUid != request.auth.uid
+        && existing().status == 'pending'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['supporterUids', 'updatedAt'])
+        && (
+          (
+            incoming().supporterUids.size() == existing().supporterUids.size() + 1
+            && incoming().supporterUids.hasAll(existing().supporterUids)
+            && request.auth.uid in incoming().supporterUids
+            && !(request.auth.uid in existing().supporterUids)
+          )
+          || (
+            incoming().supporterUids.size() == existing().supporterUids.size() - 1
+            && existing().supporterUids.hasAll(incoming().supporterUids)
+            && request.auth.uid in existing().supporterUids
+            && !(request.auth.uid in incoming().supporterUids)
+          )
+        );
+    }
+
+    function isReviewDecision() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['status', 'resolvedById', 'updatedAt'])
+        && (
+          (existing().status == 'pending' && incoming().status in ['accepted', 'rejected'])
+          || (existing().status in ['accepted', 'rejected'] && incoming().status == 'pending')
+        )
+        && isReviewer();
+    }
+
+    match /burmese_editing_talks/{talkKey} {
+      allow read: if isVerifiedAuth();
+
+      // Activity marker only: lets the talk list show what needs review in one read per talk.
+      allow create, update: if isVerifiedAuth()
+        && isValidTranscriptKey(talkKey)
+        && incoming().keys().hasOnly(['lastActivityAt', 'reviewedAt'])
+        && (
+          resource == null
+            ? incoming().keys().hasAny(['lastActivityAt', 'reviewedAt'])
+            : incoming().diff(existing()).affectedKeys().size() > 0
+        )
+        && (
+          !('lastActivityAt' in incoming())
+          || incoming().lastActivityAt == request.time
+          || (resource != null && 'lastActivityAt' in existing() && incoming().lastActivityAt == existing().lastActivityAt)
+        )
+        && (
+          !('reviewedAt' in incoming())
+          || (resource != null && 'reviewedAt' in existing() && incoming().reviewedAt == existing().reviewedAt)
+          || (incoming().reviewedAt == request.time && isReviewer())
+        );
+
+      allow delete: if isOwnerAdmin();
+
+      match /suggestions/{suggestionId} {
+        allow read: if isVerifiedAuth();
+
+        allow create: if isVerifiedAuth()
+          && isValidTranscriptKey(talkKey)
+          && isValidId(suggestionId)
+          && isValidSuggestion(incoming())
+          && incoming().authorUid == request.auth.uid
+          && incoming().status == 'pending'
+          && incoming().supporterUids == []
+          && incoming().resolvedById == ''
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedAuth()
+          && isValidSuggestion(incoming())
+          && incoming().updatedAt == request.time
+          && (isAuthorEdit() || isAuthorWithdrawal() || isSupportToggle() || isReviewDecision());
+
+        allow delete: if isOwnerAdmin();
+      }
+    }
   }
 }
