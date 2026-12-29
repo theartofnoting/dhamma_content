@@ -38,6 +38,14 @@ jobs:
           VITE_SITE_URL: https://theartofnoting.com
           VITE_GITHUB_OWNER: theartofnoting
           VITE_GITHUB_REPO: dhamma_content
+          # Public Firebase web config; unset variables leave the site device-only.
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_DATABASE_ID: ${{ vars.VITE_FIREBASE_DATABASE_ID }}
         run: npm run build
       - name: Add SPA fallback for GitHub Pages
         run: cp dist/index.html dist/404.html

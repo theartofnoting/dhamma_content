@@ -238,6 +238,12 @@ export function EditingWorkbench({
   };
 
   const ownLocal = isLocal ? all.filter(isMine) : [];
+  const importButton = (
+    <label className={`${quietBtn} cursor-pointer focus-within:ring-2 focus-within:ring-[var(--accent)]`}>
+      {copy.importFileBtn}
+      <input type="file" accept=".json,application/json" onChange={(e) => void importFile(e)} className="sr-only" />
+    </label>
+  );
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -258,6 +264,7 @@ export function EditingWorkbench({
           </button>
         </div>
       )}
+      {account.status === "signedIn" && <div className="mt-4">{importButton}</div>}
       {account.status === "signedIn" && api.unsentCount > 0 && !api.busy && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-950">
           <span>
@@ -294,10 +301,7 @@ export function EditingWorkbench({
                 {copy.shareFileBtn(api.unsentCount)}
               </button>
             )}
-            <label className={`${quietBtn} cursor-pointer focus-within:ring-2 focus-within:ring-[var(--accent)]`}>
-              {copy.importFileBtn}
-              <input type="file" accept=".json,application/json" onChange={(e) => void importFile(e)} className="sr-only" />
-            </label>
+            {importButton}
           </div>
         </div>
       )}

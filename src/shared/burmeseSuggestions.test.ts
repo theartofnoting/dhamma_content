@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { parseBurmeseDraftSegments, replaceSegmentBodies } from "./burmeseEditingPortal";
 import {
+  adoptImported,
   applyEdit,
   buildAcceptedJsonl,
   buildContext,
@@ -244,4 +245,20 @@ test("every real Burmese transcript round-trips byte for byte", () => {
     assert.equal(replaceSegmentBodies(changed, parseBurmeseDraftSegments(changed), new Map([[0, seg.text]])), raw, file);
     assert.equal(getAcceptedTextByIndex(parsed, indexSuggestions(parsed, [])).size, 0);
   }
+});
+
+test("a signed-in import becomes unsent drafts once, keeping id and name", () => {
+  const file = (id: string, status: SuggestionStatus) =>
+    sanitizeSuggestion({
+      id, status, segmentIndex: 0, start: 0, wrongText: "a", rightText: "b",
+      authorUid: "device", authorName: "U Kelasa", supporterUids: ["x"],
+    }) as TextSuggestion;
+  const out = adoptImported(
+    [file("new", "pending"), file("sent", "pending"), file("gone", "withdrawn")],
+    new Set(["sent"])
+  );
+  assert.deepEqual(out.map((s) => s.id), ["new"]);
+  assert.equal(out[0].authorUid, "");
+  assert.equal(out[0].authorName, "U Kelasa");
+  assert.deepEqual(out[0].supporterUids, []);
 });
