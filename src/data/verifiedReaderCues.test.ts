@@ -23,7 +23,9 @@ test("pinned language reader cues bind exact text and spoken MP3, preserve parag
       if (source.filter(s=>s.text===text).length===1) assert.equal(cues.get(text),row.seconds);
     }
     assert.ok(cues.size > 0);
-    assert.equal((await resolveVerifiedReaderCues(record,m.language,raw+"\n")).size,0);
+    assert.equal(hash(Buffer.from(raw.trim())),m.trimmedTextSha256);
+    assert.equal((await resolveVerifiedReaderCues(record,m.language,raw.trim())).size,cues.size);
+    assert.equal((await resolveVerifiedReaderCues(record,m.language,raw+"\nCHANGED CONTENT")).size,0);
     assert.equal((await resolveVerifiedReaderCues(record,"burm",raw)).size,0);
     const wrong = {...record,audioFiles:{[m.language]:{path:"public/assets/wrong.mp3",url:"/wrong.mp3"}}} as unknown as DiscourseRecord;
     assert.equal((await resolveVerifiedReaderCues(wrong,m.language,raw)).size,0);

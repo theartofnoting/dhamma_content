@@ -187,7 +187,8 @@
           "seconds": 1567.9,
           "firstCueEnd": 1571.94
         }
-      ]
+      ],
+      "trimmedTextSha256": "1f6c513c07ac8014c1ef423bd2379afc2360e80609b3f514b3f3dc638ff7da8d"
     },
     {
       "language": "viet",
@@ -354,7 +355,8 @@
           "seconds": 1230.77,
           "firstCueEnd": 1237.125
         }
-      ]
+      ],
+      "trimmedTextSha256": "171474244453d200d83e63ae490e2052e9477fd18f65422eb7cf3158337bdb99"
     },
     {
       "language": "eng",
@@ -535,7 +537,8 @@
           "seconds": 1245.07,
           "firstCueEnd": 1248.97
         }
-      ]
+      ],
+      "trimmedTextSha256": "1c52780ea2e58fbf24058dbeb9a9911c40e12717bf54bcd4b3970e8adffa4a7f"
     },
     {
       "language": "eng",
@@ -730,7 +733,8 @@
           "seconds": 1213.74,
           "firstCueEnd": 1219.99
         }
-      ]
+      ],
+      "trimmedTextSha256": "c6a8395c9d6ce97e82dff807081bfacf30bd742bceda93318791a8401bd17243"
     },
     {
       "language": "eng",
@@ -897,7 +901,8 @@
           "seconds": 1119,
           "firstCueEnd": 1125.095
         }
-      ]
+      ],
+      "trimmedTextSha256": "2b852eb87d849992e8460081eec6d30dd55f391710cc0af1c2180345292a89d8"
     },
     {
       "language": "eng",
@@ -1078,7 +1083,8 @@
           "seconds": 1437.02,
           "firstCueEnd": 1443.04
         }
-      ]
+      ],
+      "trimmedTextSha256": "846aa0fd1d5f18838f64c67ce2f1b4314d180b09cf036be3a547a7d6f18b55bc"
     },
     {
       "language": "viet",
@@ -1259,7 +1265,8 @@
           "seconds": 1103.48,
           "firstCueEnd": 1106.76
         }
-      ]
+      ],
+      "trimmedTextSha256": "7dcdbd3ab1e2fd469215071e18cbbfe1a93e751cf9d72a75c1883e1906507ba8"
     },
     {
       "language": "viet",
@@ -1454,7 +1461,8 @@
           "seconds": 1263.98,
           "firstCueEnd": 1270.41
         }
-      ]
+      ],
+      "trimmedTextSha256": "7158e250b63761d095699b3e3cf85001c18ac9dd63b00c8327a66929eb565013"
     },
     {
       "language": "viet",
@@ -1621,7 +1629,8 @@
           "seconds": 1053.4,
           "firstCueEnd": 1059.705
         }
-      ]
+      ],
+      "trimmedTextSha256": "78bc9bb83223b6f0c01caac34e90d555ec63822fbd03a0b710b95b39bc65a9eb"
     },
     {
       "language": "viet",
@@ -1802,7 +1811,8 @@
           "seconds": 1303.28,
           "firstCueEnd": 1309.545
         }
-      ]
+      ],
+      "trimmedTextSha256": "b9787109f8b3820af42b06b8d526b5c105f4b1d5f3bcd7a621dee6cb1f7fd623"
     },
     {
       "language": "eng",
@@ -1969,7 +1979,8 @@
           "seconds": 1062.64,
           "firstCueEnd": 1067.22
         }
-      ]
+      ],
+      "trimmedTextSha256": "07a1008d04895faa76e505771de7e829ff67be3d29b9f6403bcaf114336579f3"
     }
   ]
 }

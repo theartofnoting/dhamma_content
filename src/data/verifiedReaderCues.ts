@@ -13,6 +13,7 @@ export interface VerifiedReaderCueMap {
   textPath: string;
   textBlob: string;
   textSha256: string;
+  trimmedTextSha256: string;
   audioPath: string;
   audioBlob: string;
   audioSha256: string;
@@ -41,7 +42,10 @@ export async function resolveVerifiedReaderCues(
     repoPath(item.audioPath) === repoPath(record.audioFiles[lang]?.path));
   if (!m || !Number.isFinite(m.duration) || m.duration <= 0) return empty;
   try {
-    if (await sha256Text(raw) !== m.textSha256) return empty;
+    // Catalog fetch trims surrounding whitespace before exposing raw text. Accept that
+    // exact pinned normalization (nothing else), not edited or incomplete paragraphs.
+    if (await sha256Text(raw) !== m.textSha256 &&
+        await sha256Text(raw.trim()) !== m.trimmedTextSha256) return empty;
     const segments = parseTranscript(raw).segments;
     const occurrences = new Map<string, number>();
     for (const seg of segments) occurrences.set(seg.text, (occurrences.get(seg.text) ?? 0) + 1);
