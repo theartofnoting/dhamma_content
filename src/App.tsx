@@ -1281,13 +1281,13 @@ export default function App() {
     [handleOpenBook, handleOpenDiscourse, handleOpenPractice]
   );
 
-  // DECISION (ADR-021): transcript times were taken from the Burmese recording, and the Vietnamese and
-  // English readings have different lengths. A time therefore always opens the Burmese recording.
+  // ADR-021: original transcript cues default to Burmese. A verified language-specific
+  // reading cue supplies its own language explicitly; never apply original time to that reading.
   const handleSeekAudio = useCallback(
-    (seconds: number) => {
-      if (!activeReaderRecord?.audioFiles.burm) return;
-      if (activeTrack?.id !== `${activeReaderRecord.id}:burm`) {
-        handlePlayAudio(activeReaderRecord, "burm");
+    (seconds: number, lang: LanguageKey = "burm") => {
+      if (!activeReaderRecord?.audioFiles[lang] || !Number.isFinite(seconds) || seconds < 0) return;
+      if (activeTrack?.id !== `${activeReaderRecord.id}:${lang}`) {
+        handlePlayAudio(activeReaderRecord, lang);
       }
       setSeekRequest({ seconds, nonce: Date.now() });
     },

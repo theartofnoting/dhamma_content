@@ -1,0 +1,1975 @@
+{
+  "version": 1,
+  "maps": [
+    {
+      "language": "eng",
+      "textPath": "public/assets/discourses/text/Aung Thu Kha/4.008_Vedana_Anupassana_18.1.2026_eng.txt",
+      "textBlob": "f966b551a91189f01bbe8d54c03fd224d7a5c68d",
+      "textSha256": "8abf31380751d9263d3755262d591d42cb5f51b5893c391edeebfeb4ce4b52d2",
+      "audioPath": "public/assets/discourses/audio/Aung Thu Kha/4_eng/4.008_Vedana_Anupassana_18.1.2026_eng.mp3",
+      "audioBlob": "684dd539f351fcbe1121828178ef55598fa14a13",
+      "audioSha256": "430fcb3fa5dcdba57d5adbb98a4ed72c7b03dfa8e045a86d6430fa68e7d6b2de",
+      "duration": 1599.4286875,
+      "srtSha256": "6b61017dda644054378477c9f5234e136f59110b017eb2353927badf23697b11",
+      "rows": [
+        {
+          "ordinal": 1,
+          "paragraphSha256": "b84999ae7ecd3d80cfaa44676f265717c495f448ef8c346b72cd297836a53c03",
+          "cue": 3,
+          "seconds": 9.68,
+          "firstCueEnd": 15.6
+        },
+        {
+          "ordinal": 2,
+          "paragraphSha256": "c30e7a7b8b1339a5202e15d3e3824d6d97a733f6ea2816f4e4e9ee50b4f320e2",
+          "cue": 14,
+          "seconds": 67.06,
+          "firstCueEnd": 73.125
+        },
+        {
+          "ordinal": 3,
+          "paragraphSha256": "af236f0c900af7a118bd496526583e62ae7372bd54153ee511a326673987491e",
+          "cue": 24,
+          "seconds": 110.749,
+          "firstCueEnd": 115.78
+        },
+        {
+          "ordinal": 4,
+          "paragraphSha256": "3608e081e03a1aa8c012cf2763f67ef37eb72aec5cc66692220afb8524e75072",
+          "cue": 33,
+          "seconds": 155.32,
+          "firstCueEnd": 161.32
+        },
+        {
+          "ordinal": 5,
+          "paragraphSha256": "b3a12d727188d81170e10c8f1f68eed9c4b4d760c2796adfc32e3b15d818d4df",
+          "cue": 45,
+          "seconds": 206.96,
+          "firstCueEnd": 212.245
+        },
+        {
+          "ordinal": 6,
+          "paragraphSha256": "ae0c522d1df8baeb9ad164a77babbb48613fd1e4bdb6a34c63540263a2dcb989",
+          "cue": 58,
+          "seconds": 271.98,
+          "firstCueEnd": 277.845
+        },
+        {
+          "ordinal": 7,
+          "paragraphSha256": "9afe3426149d15980512872f8307383a6ad97a2d8baf9a9f4f79ed00fcb30a19",
+          "cue": 76,
+          "seconds": 364.3,
+          "firstCueEnd": 366.34
+        },
+        {
+          "ordinal": 8,
+          "paragraphSha256": "e5c67e6e17577deeccc91cb8acae89826e4cac70cadd24b1c1c591dbb7820721",
+          "cue": 93,
+          "seconds": 437.32,
+          "firstCueEnd": 443.385
+        },
+        {
+          "ordinal": 9,
+          "paragraphSha256": "6fd17cac5828da357f1b0fdcc8beb0b0e0cb503205dff7d488b749498b925034",
+          "cue": 106,
+          "seconds": 505.64,
+          "firstCueEnd": 510.74
+        },
+        {
+          "ordinal": 10,
+          "paragraphSha256": "aa3b0d3b5be2b5326116ceab69b8857fe49156c731505c6ff74db94624fa52ba",
+          "cue": 120,
+          "seconds": 575.3,
+          "firstCueEnd": 579.48
+        },
+        {
+          "ordinal": 11,
+          "paragraphSha256": "d43e807d9b5f61b5c7af580d0e5df439b2e3803fa816b91f89e8d6d2b3b14bb6",
+          "cue": 137,
+          "seconds": 655.88,
+          "firstCueEnd": 662.265
+        },
+        {
+          "ordinal": 12,
+          "paragraphSha256": "fb7277b29cd088c33c3098a88ac3ba141bb52a4aa4d1fad76722204defe841ab",
+          "cue": 146,
+          "seconds": 696.34,
+          "firstCueEnd": 700.145
+        },
+        {
+          "ordinal": 13,
+          "paragraphSha256": "0bc8f28a3f734ccf02a16838fb22ea9b82ea569f4b668511e963a06e9daf4e7a",
+          "cue": 165,
+          "seconds": 791.92,
+          "firstCueEnd": 796.625
+        },
+        {
+          "ordinal": 14,
+          "paragraphSha256": "311801ac984d519aa4fff779d0e990a6b7633ffd384c9dfe2b0fb92f44dc3bc5",
+          "cue": 177,
+          "seconds": 855.36,
+          "firstCueEnd": 861.825
+        },
+        {
+          "ordinal": 15,
+          "paragraphSha256": "7394d39e50371785a1ac4945534cd2f1559cc17953219575b06d9cbca43e0d5b",
+          "cue": 193,
+          "seconds": 932.16,
+          "firstCueEnd": 937.265
+        },
+        {
+          "ordinal": 16,
+          "paragraphSha256": "f898354bd6af9f55c91f0ae548e5a98a6f6e95fa051684d3251cd62b4401e935",
+          "cue": 209,
+          "seconds": 1005.92,
+          "firstCueEnd": 1010.945
+        },
+        {
+          "ordinal": 17,
+          "paragraphSha256": "029e59a16afd23b0e530e2a135829d95a172421d6a67f0f0bfaa021b85b921d1",
+          "cue": 226,
+          "seconds": 1075.22,
+          "firstCueEnd": 1076.86
+        },
+        {
+          "ordinal": 18,
+          "paragraphSha256": "6cf93a393b2283e2f8c8fbccf584ba005c3a6430d21f57812c8eb695cc16e0b0",
+          "cue": 239,
+          "seconds": 1136.1,
+          "firstCueEnd": 1141.145
+        },
+        {
+          "ordinal": 19,
+          "paragraphSha256": "5f17584a60c8f5028d066318f4628e4b9495f62e028ce3d83b88d84ba80714cf",
+          "cue": 252,
+          "seconds": 1195.94,
+          "firstCueEnd": 1201.625
+        },
+        {
+          "ordinal": 20,
+          "paragraphSha256": "e7e3d07f25c512bd2227439a5c0247226f88a6c2d09f29b69f783df1c7b32201",
+          "cue": 265,
+          "seconds": 1261.62,
+          "firstCueEnd": 1265.92
+        },
+        {
+          "ordinal": 21,
+          "paragraphSha256": "d1cbb9feb00281b017208481ab1817533d8baecd4783e315639b984bf0ad8b13",
+          "cue": 278,
+          "seconds": 1325.02,
+          "firstCueEnd": 1330.6
+        },
+        {
+          "ordinal": 22,
+          "paragraphSha256": "7a8ab41412b1a096d66c77018411c237d2881bff7eee8951ae7dced4d78041d2",
+          "cue": 290,
+          "seconds": 1383.76,
+          "firstCueEnd": 1389.365
+        },
+        {
+          "ordinal": 23,
+          "paragraphSha256": "7db019d3254dd74487044e65d279189bfa1a59bff7ef544b89013d8fb2d33461",
+          "cue": 302,
+          "seconds": 1441.14,
+          "firstCueEnd": 1445.885
+        },
+        {
+          "ordinal": 24,
+          "paragraphSha256": "b83759ec1831ce9950ddcc4c577895d57e662e048e032853ce8131389fab8e42",
+          "cue": 320,
+          "seconds": 1520.9,
+          "firstCueEnd": 1525.425
+        },
+        {
+          "ordinal": 25,
+          "paragraphSha256": "95a0354a28935aeb198d6d905991049147f891313f15d3f74343efc14009b8d6",
+          "cue": 330,
+          "seconds": 1567.9,
+          "firstCueEnd": 1571.94
+        }
+      ]
+    },
+    {
+      "language": "viet",
+      "textPath": "public/assets/discourses/text/Aung Thu Kha/4.001_Kilesa_Thone_Myo_22.9.2024_viet.txt",
+      "textBlob": "dc881ae103ef6aaa37f48b978b818d20f52143bb",
+      "textSha256": "f99f86260f11ea902fdfeaab2defc2bd6b5180a614fa74b0566473d55ace36a2",
+      "audioPath": "public/assets/discourses/audio/Aung Thu Kha/4_viet/4.001_Kilesa_Thone_Myo_22.9.2024_viet.mp3",
+      "audioBlob": "97c5358fe3503872e7f9ee79f301382a2b4570a2",
+      "audioSha256": "ba090e8ee2a03f53623e205a4c227621fec23afe562d498e7d1ba568d0f936c4",
+      "duration": 1311.321625,
+      "srtSha256": "5f34bb1f1545e7f5ad1b80d2be11d604d8d909a48e54df55d1eb201d187ef3c6",
+      "rows": [
+        {
+          "ordinal": 1,
+          "paragraphSha256": "1b3bfe59ba33fbd7220bea44208632c6ba492a782269c143b52654902c87f149",
+          "cue": 4,
+          "seconds": 8.7,
+          "firstCueEnd": 14.68
+        },
+        {
+          "ordinal": 2,
+          "paragraphSha256": "ac79ea06f919c431af2706dfc999ec8fd7fa90ad78dad98a5e3938770f7a966b",
+          "cue": 11,
+          "seconds": 47.55,
+          "firstCueEnd": 54.05
+        },
+        {
+          "ordinal": 3,
+          "paragraphSha256": "a1a4cdd7af306568036faaa3d53d8a51132b86b4aab94899604517819d9583c4",
+          "cue": 15,
+          "seconds": 71.6,
+          "firstCueEnd": 78.025
+        },
+        {
+          "ordinal": 4,
+          "paragraphSha256": "8527ca6e8a13d24685c802f4db2477f4c1ca55d9edbbc4b14c6427ff3fce90f4",
+          "cue": 28,
+          "seconds": 143.64,
+          "firstCueEnd": 149.387
+        },
+        {
+          "ordinal": 5,
+          "paragraphSha256": "23f8ec15d31f9fd491c9feb433da73ebd29a5db4e103d0e66e9204c669f334d4",
+          "cue": 41,
+          "seconds": 216.26,
+          "firstCueEnd": 222.82
+        },
+        {
+          "ordinal": 6,
+          "paragraphSha256": "4568e3e3f6b0882a899ee9ab6f491daa0411eb898045a991f3f4896fea34d485",
+          "cue": 50,
+          "seconds": 265.256,
+          "firstCueEnd": 268.69
+        },
+        {
+          "ordinal": 7,
+          "paragraphSha256": "dc4408031075e32d72f8ca8e400625f7dd0683da4c96486b91a618ef8ece05f8",
+          "cue": 59,
+          "seconds": 316.84,
+          "firstCueEnd": 323.025
+        },
+        {
+          "ordinal": 8,
+          "paragraphSha256": "7214f068e2fa38269a420103626e1e517876a26e31c8fbe031c182efb64deba0",
+          "cue": 69,
+          "seconds": 369.02,
+          "firstCueEnd": 370.6
+        },
+        {
+          "ordinal": 9,
+          "paragraphSha256": "3b0c44af147d39e383cf688746fc59e8b601cf3ece1ee20084bf0c70f7a24232",
+          "cue": 82,
+          "seconds": 425.94,
+          "firstCueEnd": 431.44
+        },
+        {
+          "ordinal": 10,
+          "paragraphSha256": "738eb1c69d43020101553351127c8a070decadf48d9184e37107bfc80eafc42b",
+          "cue": 92,
+          "seconds": 477.2,
+          "firstCueEnd": 481.96
+        },
+        {
+          "ordinal": 11,
+          "paragraphSha256": "a395a09206d4f1fd04e31b7b5631557efff9d181a1a13945d3bc721732909799",
+          "cue": 100,
+          "seconds": 516.6,
+          "firstCueEnd": 521.298
+        },
+        {
+          "ordinal": 12,
+          "paragraphSha256": "e5dec229ac82192558956b9abf85a61551ea3121c4d5e64fb7f6d78f0048050b",
+          "cue": 116,
+          "seconds": 606.83,
+          "firstCueEnd": 612.865
+        },
+        {
+          "ordinal": 13,
+          "paragraphSha256": "69ce921d46038bce5e9a5f3fb4db1fcdee0b2648547770a5ee12f59e5b23a201",
+          "cue": 128,
+          "seconds": 668.55,
+          "firstCueEnd": 672.01
+        },
+        {
+          "ordinal": 14,
+          "paragraphSha256": "120bf13cacf2129e9151c12693a20f81f61c8f67ba8f75e7d57877562dd6b6dc",
+          "cue": 135,
+          "seconds": 704.72,
+          "firstCueEnd": 708.68
+        },
+        {
+          "ordinal": 15,
+          "paragraphSha256": "e51ff9c925495dee38a5c0934b1f175cc832831609d722c9b95df5e34d1a2c3e",
+          "cue": 146,
+          "seconds": 766.07,
+          "firstCueEnd": 769.09
+        },
+        {
+          "ordinal": 16,
+          "paragraphSha256": "e3d31b1f0ac0286293efa01c7aad528cdb10cadba81f82f5ace93604ecfcad9f",
+          "cue": 158,
+          "seconds": 824.65,
+          "firstCueEnd": 830.65
+        },
+        {
+          "ordinal": 17,
+          "paragraphSha256": "d78bab5d84df425dd6017540170cb313231dfe96baec61a0f406190203cd2819",
+          "cue": 171,
+          "seconds": 889.15,
+          "firstCueEnd": 895.605
+        },
+        {
+          "ordinal": 18,
+          "paragraphSha256": "0f794d51071b2f6b85a8fc73490399ea7f9fd73695a37b00bc2d7d325fd1f0ff",
+          "cue": 191,
+          "seconds": 984.88,
+          "firstCueEnd": 991.44
+        },
+        {
+          "ordinal": 19,
+          "paragraphSha256": "e439a422f234f5230fe953cfa7093886d209e0ce4018e669ab17c0014facd799",
+          "cue": 204,
+          "seconds": 1054.93,
+          "firstCueEnd": 1057.79
+        },
+        {
+          "ordinal": 20,
+          "paragraphSha256": "0e4efd66e11e31186a8705f1bbe291558cea3b01b7556e21626acb594dab2356",
+          "cue": 217,
+          "seconds": 1123.63,
+          "firstCueEnd": 1127.89
+        },
+        {
+          "ordinal": 21,
+          "paragraphSha256": "20e50c25895156aa9c7e5cb7901bb224725074a36221cd0c0e7c5351d96d9e38",
+          "cue": 227,
+          "seconds": 1172.96,
+          "firstCueEnd": 1179.285
+        },
+        {
+          "ordinal": 22,
+          "paragraphSha256": "5dcef4834ee747ae3cd0f25fdb31e2b7d8d7dc4e132495f6dbd7cfc1e536f6ae",
+          "cue": 237,
+          "seconds": 1230.77,
+          "firstCueEnd": 1237.125
+        }
+      ]
+    },
+    {
+      "language": "eng",
+      "textPath": "public/assets/discourses/text/Aung Thu Kha/4.002_Upadanakkhandha_17.11.2024_eng.txt",
+      "textBlob": "809e94fce7e33993e21efbb4dc18e6b420bd86b0",
+      "textSha256": "8c3a66ec82885140c439e945ea5ac31836c978c939666d73fd3e3e1bfb0971cc",
+      "audioPath": "public/assets/discourses/audio/Aung Thu Kha/4_eng/4.002_Upadanakkhandha_17.11.2024_eng.mp3",
+      "audioBlob": "363be2d523fa82210fec999034deb99b8becb7d4",
+      "audioSha256": "84187ad4fab6e5a87d20e409a39a1be5a8dd9a18601aee9082347e966d2a4f9a",
+      "duration": 1317.116375,
+      "srtSha256": "e049ab93ce9c40447e254daeeb59c5827b1c732ee88114fe7bc4e9c0b70b6d6f",
+      "rows": [
+        {
+          "ordinal": 1,
+          "paragraphSha256": "afacc70fe00b637ee68c45e5cc6d0807f79d7ded929d504718edee4e14fed6e9",
+          "cue": 3,
+          "seconds": 6.7,
+          "firstCueEnd": 13.035
+        },
+        {
+          "ordinal": 2,
+          "paragraphSha256": "3a604885555b52aef3215bf5bbc7e72cd956a0962881093be6ba9ffcd60d6e46",
+          "cue": 17,
+          "seconds": 80.48,
+          "firstCueEnd": 85.475
+        },
+        {
+          "ordinal": 3,
+          "paragraphSha256": "effcf163b6c740938f78809b645d2c06ca980b5f74c746e7f2d8bf81647fd416",
+          "cue": 29,
+          "seconds": 136.6,
+          "firstCueEnd": 141.66
+        },
+        {
+          "ordinal": 4,
+          "paragraphSha256": "03360f4e0c3247556df9b5ebd62df71e55cf13e9550cd0bdb1aa9b4329d8f731",
+          "cue": 45,
+          "seconds": 216.96,
+          "firstCueEnd": 223.02
+        },
+        {
+          "ordinal": 5,
+          "paragraphSha256": "98124ef2a948780109d23f6953d18bd5b16212e397dd52755c9eddf7961aafa1",
+          "cue": 58,
+          "seconds": 283.66,
+          "firstCueEnd": 289.46
+        },
+        {
+          "ordinal": 6,
+          "paragraphSha256": "0419ba3d6d47bfc41874d17740937a88e63147cb143981eaaf7ce37110c87c4c",
+          "cue": 72,
+          "seconds": 351.81,
+          "firstCueEnd": 357.675
+        },
+        {
+          "ordinal": 7,
+          "paragraphSha256": "8400028f43dc5bd537ad588ed8b16bb05cfa74ac0e9eb7c0525314fd54e74fcd",
+          "cue": 84,
+          "seconds": 416.96,
+          "firstCueEnd": 422.86
+        },
+        {
+          "ordinal": 8,
+          "paragraphSha256": "c49ac1d258cdd2e1fce701286c587c6cac0a8d7e2960ad20c3f5bc6a0596bd3e",
+          "cue": 96,
+          "seconds": 476.22,
+          "firstCueEnd": 481.805
+        },
+        {
+          "ordinal": 9,
+          "paragraphSha256": "f44129ec77c9ea28f0bf088a11d605ec4727aa25c5fb30872a767c8562503277",
+          "cue": 109,
+          "seconds": 539.43,
+          "firstCueEnd": 544.075
+        },
+        {
+          "ordinal": 10,
+          "paragraphSha256": "77fbed3961b3ac45ed0b5da268e96eccaae2a3a4db8e759814e6f37d8a71d12e",
+          "cue": 117,
+          "seconds": 584.94,
+          "firstCueEnd": 590.18
+        },
+        {
+          "ordinal": 11,
+          "paragraphSha256": "94723eb536b031395579f16a4f2f5633ae3e2f4ccba901c498fe9121bea37758",
+          "cue": 129,
+          "seconds": 641.21,
+          "firstCueEnd": 647.055
+        },
+        {
+          "ordinal": 12,
+          "paragraphSha256": "209d436b2fc36afd04adb4e5f156848f863798d14f41ff465982e634aace0d63",
+          "cue": 141,
+          "seconds": 703.75,
+          "firstCueEnd": 709.215
+        },
+        {
+          "ordinal": 13,
+          "paragraphSha256": "2aaf2700da569f04dc0f0d51425f241eeecc4fff989c499f13670bb677a35394",
+          "cue": 152,
+          "seconds": 765.26,
+          "firstCueEnd": 771.325
+        },
+        {
+          "ordinal": 14,
+          "paragraphSha256": "f59b827f1039eb85efd0a14f0a8e6ec85a499eef179e5dab79270392f306b7dd",
+          "cue": 159,
+          "seconds": 804.44,
+          "firstCueEnd": 809.06
+        },
+        {
+          "ordinal": 15,
+          "paragraphSha256": "b49efb172d23d6a3e1256fa68c373bd5ef804bbf97787721041982828cba8433",
+          "cue": 171,
+          "seconds": 855.28,
+          "firstCueEnd": 858.5
+        },
+        {
+          "ordinal": 16,
+          "paragraphSha256": "025f1391084a709afa932edd3f537c3cb34b7a1cd9658c3cad122e394374d77f",
+          "cue": 181,
+          "seconds": 907.02,
+          "firstCueEnd": 910.92
+        },
+        {
+          "ordinal": 17,
+          "paragraphSha256": "cf472c5998cef9a8e72c8f41501edc9420899664114c1bf1b57f8cfa2f1a5b19",
+          "cue": 192,
+          "seconds": 966.28,
+          "firstCueEnd": 971.12
+        },
+        {
+          "ordinal": 18,
+          "paragraphSha256": "69cf022acfbdd9db8e7ee6bc1488fbc5385be462762bf6bbc8d1521a3dba429a",
+          "cue": 200,
+          "seconds": 1004.14,
+          "firstCueEnd": 1007.04
+        },
+        {
+          "ordinal": 19,
+          "paragraphSha256": "e35a3b725fc53785dc09a4ca27b9564c111eff2870fd2a5cc7c54e108ed88b11",
+          "cue": 210,
+          "seconds": 1050.83,
+          "firstCueEnd": 1054.33
+        },
+        {
+          "ordinal": 20,
+          "paragraphSha256": "f26ec0e956bd0720bc5ba56e3f42cfaf81592e013341af26c7fcb33974923842",
+          "cue": 217,
+          "seconds": 1080.59,
+          "firstCueEnd": 1083.49
+        },
+        {
+          "ordinal": 21,
+          "paragraphSha256": "a96082566bca1a7574a5615ec2f6efb07b7a438c4712c5b49bed8b756eacfdf2",
+          "cue": 223,
+          "seconds": 1111.07,
+          "firstCueEnd": 1116.935
+        },
+        {
+          "ordinal": 22,
+          "paragraphSha256": "e3182aa7258bc13b94d2d9833e7a972d8bafbf5e6fbd5e57bbf8242eb8b9eb14",
+          "cue": 231,
+          "seconds": 1149.87,
+          "firstCueEnd": 1154.575
+        },
+        {
+          "ordinal": 23,
+          "paragraphSha256": "62563ff7d896ff4607528899240d645d68b3bf693305935b3698826306cf54dc",
+          "cue": 239,
+          "seconds": 1194.46,
+          "firstCueEnd": 1196.1
+        },
+        {
+          "ordinal": 24,
+          "paragraphSha256": "c544aeba52fc4ad400d0b88b8caf0718af8cbf555384580b5f5ac358602327c3",
+          "cue": 250,
+          "seconds": 1245.07,
+          "firstCueEnd": 1248.97
+        }
+      ]
+    },
+    {
+      "language": "eng",
+      "textPath": "public/assets/discourses/text/Aung Thu Kha/4.003_Bhava_31_19.2.2025_eng.txt",
+      "textBlob": "7eb8dc386bf417f393c535db81bb12a94debd427",
+      "textSha256": "728f756a03a8e7074e459bce40f8a956be0c9890ebf41a0ecdfc123af9786742",
+      "audioPath": "public/assets/discourses/audio/Aung Thu Kha/4_eng/4.003_Bhava_31_19.2.2025_eng.mp3",
+      "audioBlob": "2f645efcfa29b1f913f70b10907a0a0b01d358a2",
+      "audioSha256": "aecc9f111631388152568ea6c7c11402832578a0ef0e13544be981596ffe84c6",
+      "duration": 1256.978,
+      "srtSha256": "2da905784dd3dd40680b6718c029b6fe394668e0cb0cdb8e8b26787797b170cf",
+      "rows": [
+        {
+          "ordinal": 1,
+          "paragraphSha256": "f8ea24b5877f993f67b4c29cd3de22b96bf3d124feb26c3f7854e3c7050e91c1",
+          "cue": 3,
+          "seconds": 10.66,
+          "firstCueEnd": 16.125
+        },
+        {
+          "ordinal": 2,
+          "paragraphSha256": "82f97dbfe1eb6e52fd8b5fa5fc7e461d74565a93d7934234992c5348c32882d3",
+          "cue": 10,
+          "seconds": 44.23,
+          "firstCueEnd": 46.03
+        },
+        {
+          "ordinal": 3,
+          "paragraphSha256": "b4831adad07834b42f1e084471daca1b99368673365a720c5e778256a646ada8",
+          "cue": 22,
+          "seconds": 100.43,
+          "firstCueEnd": 105.175
+        },
+        {
+          "ordinal": 4,
+          "paragraphSha256": "af2b10d9a86f73c73987164e8319c975a72317319b6caaa2af24a152a1cdff8f",
+          "cue": 32,
+          "seconds": 150.78,
+          "firstCueEnd": 154.63
+        },
+        {
+          "ordinal": 5,
+          "paragraphSha256": "1db6594e7085d29956fc49f14d12f56805774a1ad69494d11853eec02e6b9668",
+          "cue": 41,
+          "seconds": 196.86,
+          "firstCueEnd": 202.4
+        },
+        {
+          "ordinal": 6,
+          "paragraphSha256": "2381aded6c49025820f245e4aaccd1c9dfb8b703c26a800923b192bd9dd16b4a",
+          "cue": 51,
+          "seconds": 253.87,
+          "firstCueEnd": 259.27
+        },
+        {
+          "ordinal": 7,
+          "paragraphSha256": "939438698298104cec069d122aa32aec9bb339577af93d9d4b1a71e1866d277b",
+          "cue": 59,
+          "seconds": 298.98,
+          "firstCueEnd": 305.275
+        },
+        {
+          "ordinal": 8,
+          "paragraphSha256": "a61f8c16923dafe29efc66039e3b07964df94cbe1dc4b1d52e8011022b9e16df",
+          "cue": 71,
+          "seconds": 359.4,
+          "firstCueEnd": 365.685
+        },
+        {
+          "ordinal": 9,
+          "paragraphSha256": "b4e9c4b20cabb5cf9bb5b4f48a51edf8269a7ca94ef266baf5ac94ee736b0012",
+          "cue": 84,
+          "seconds": 428.62,
+          "firstCueEnd": 431.88
+        },
+        {
+          "ordinal": 10,
+          "paragraphSha256": "c8ce696a889ae6cf0de789f31f6322b204fc1d041b0951ff1543629539489eca",
+          "cue": 91,
+          "seconds": 468.64,
+          "firstCueEnd": 472.68
+        },
+        {
+          "ordinal": 11,
+          "paragraphSha256": "b6b9e220ed58c8bd93f8b2cab61e4d28620fa8355764bbd62d1bbfa80549d9a8",
+          "cue": 101,
+          "seconds": 522.63,
+          "firstCueEnd": 525.595
+        },
+        {
+          "ordinal": 12,
+          "paragraphSha256": "ef74e88bac32e0a5811bc5c9d2de190204c0f8ed8ee94c2b0925d09a00ae2ad2",
+          "cue": 108,
+          "seconds": 558.9,
+          "firstCueEnd": 564.875
+        },
+        {
+          "ordinal": 13,
+          "paragraphSha256": "f02822de7fb2203efb5b4c9c8a08e8437e3fefe0df6d967bb6aa168126d468ab",
+          "cue": 118,
+          "seconds": 610.58,
+          "firstCueEnd": 617.045
+        },
+        {
+          "ordinal": 14,
+          "paragraphSha256": "c0b578c57ddf0ef3b0534e741151cd1389a56a599a9c3147982c0e5c548cf8e4",
+          "cue": 129,
+          "seconds": 672.42,
+          "firstCueEnd": 675.8
+        },
+        {
+          "ordinal": 15,
+          "paragraphSha256": "9ac4d9fd2a0f5e7d6b57b1c0a4574b9c5f1044193b72aead62c5a02e66a7346a",
+          "cue": 141,
+          "seconds": 727.97,
+          "firstCueEnd": 732.335
+        },
+        {
+          "ordinal": 16,
+          "paragraphSha256": "69a3447fd6924852c63729717016a9b1bafc33b930977dddaeee7345dcfed7fb",
+          "cue": 150,
+          "seconds": 772.5,
+          "firstCueEnd": 779.14
+        },
+        {
+          "ordinal": 17,
+          "paragraphSha256": "13fa7ddcc208c927fec456d76f8cb9a9aa5a46b4ebc4e0d96fd48d0ff2b76b2c",
+          "cue": 158,
+          "seconds": 814.85,
+          "firstCueEnd": 818.795
+        },
+        {
+          "ordinal": 18,
+          "paragraphSha256": "a969361a2f74f64eacc98280823981633a4a0a99353fb2e994c4367fbb4c2648",
+          "cue": 166,
+          "seconds": 859.38,
+          "firstCueEnd": 861.72
+        },
+        {
+          "ordinal": 19,
+          "paragraphSha256": "06214f549227ccbed4fbcef64ef1578e687edd811c38d07b7e0944072aa8bc15",
+          "cue": 172,
+          "seconds": 891.45,
+          "firstCueEnd": 895.25
+        },
+        {
+          "ordinal": 20,
+          "paragraphSha256": "5e848c527bc237e30a334d221bf46c61d493240b1e47cb5ec48a868d76466a42",
+          "cue": 182,
+          "seconds": 946.07,
+          "firstCueEnd": 952.62
+        },
+        {
+          "ordinal": 21,
+          "paragraphSha256": "dde221372728c9a13b1146d4514d12b7934dc5a92e9659bb635ff5c67bbf8e49",
+          "cue": 196,
+          "seconds": 1020.84,
+          "firstCueEnd": 1022.86
+        },
+        {
+          "ordinal": 22,
+          "paragraphSha256": "357e967d268918a9e1bf6a63ce80f16b7cef474adc0df0f0736d12b27e993d53",
+          "cue": 203,
+          "seconds": 1053.97,
+          "firstCueEnd": 1059.675
+        },
+        {
+          "ordinal": 23,
+          "paragraphSha256": "f05b233288b2fb3f0ad5ac6455ae86438400d95a4f949a7ff92fae18067f91bc",
+          "cue": 210,
+          "seconds": 1087.34,
+          "firstCueEnd": 1093.08
+        },
+        {
+          "ordinal": 24,
+          "paragraphSha256": "53f9bb2f04f6cd2767979fd0db883f468cbe544fb438ba47598137a2dc9404d8",
+          "cue": 218,
+          "seconds": 1127.35,
+          "firstCueEnd": 1132.83
+        },
+        {
+          "ordinal": 25,
+          "paragraphSha256": "a98fd3595956420b60a0062bfe09d74bbaa96147e63ff6e10dd0dffd54b7fc2c",
+          "cue": 227,
+          "seconds": 1172.44,
+          "firstCueEnd": 1176.46
+        },
+        {
+          "ordinal": 26,
+          "paragraphSha256": "c7a7a6fa5d766a9d7cd7dd31cee5594d97e7fd5e05ea94b657f7af48a426af75",
+          "cue": 235,
+          "seconds": 1213.74,
+          "firstCueEnd": 1219.99
+        }
+      ]
+    },
+    {
+      "language": "eng",
+      "textPath": "public/assets/discourses/text/Aung Thu Kha/4.004_Bhavanga_Citta_19.7.2025_eng.txt",
+      "textBlob": "4254539e68668414e5978ae5840d2d913554b528",
+      "textSha256": "11818bd7ea93b75452209b68a4dff07123ac8113726f14248ff331a8ab95b7ef",
+      "audioPath": "public/assets/discourses/audio/Aung Thu Kha/4_eng/4.004_Bhavanga_Citta_19.7.2025_eng.mp3",
+      "audioBlob": "edccfc6ba8f96fe29e6c3e89416039cc4d6f7c39",
+      "audioSha256": "4fc86c9234b7f85f125cbdf4727f199e1c3ceec9e775687d62c48d21c6a3b16f",
+      "duration": 1180.77,
+      "srtSha256": "510604bdd0f90f7038496bf65c8296b87155dac25a637336004108df593c42b8",
+      "rows": [
+        {
+          "ordinal": 1,
+          "paragraphSha256": "0020fb3c544ca13e0414643d25b6a3cb27eede53f26130aba9c61c047264edce",
+          "cue": 3,
+          "seconds": 9.05,
+          "firstCueEnd": 12.19
+        },
+        {
+          "ordinal": 2,
+          "paragraphSha256": "483fe02a17a8f8cddac9bd20ee0d47cbc6c7fd8eb3c1a17e52f84d2cbb0df798",
+          "cue": 12,
+          "seconds": 47.81,
+          "firstCueEnd": 53.735
+        },
+        {
+          "ordinal": 3,
+          "paragraphSha256": "427181ff0dc69bcdecae688e66c105299455ddd21e147082f9c14553c92ddf0f",
+          "cue": 20,
+          "seconds": 93.58,
+          "firstCueEnd": 97.22
+        },
+        {
+          "ordinal": 4,
+          "paragraphSha256": "d89599bb6bfc7cf4a7085ba527477417d9955c3f7891b1a586cb645266b2eb68",
+          "cue": 28,
+          "seconds": 132.52,
+          "firstCueEnd": 136.62
+        },
+        {
+          "ordinal": 5,
+          "paragraphSha256": "cad3d3f2322c8e6a73d518d63f498f7047d4c73f0e1798a93ad86eed69072bcd",
+          "cue": 43,
+          "seconds": 202.89,
+          "firstCueEnd": 205.95
+        },
+        {
+          "ordinal": 6,
+          "paragraphSha256": "2c3532405354b0a52c9b42d832b68534edc3af1824ffd89d8d8dcb201b606d9c",
+          "cue": 51,
+          "seconds": 244.35,
+          "firstCueEnd": 249.465
+        },
+        {
+          "ordinal": 7,
+          "paragraphSha256": "6a48813672db2b4eccd02918e36e2903dab54d7136e2c7f8da0e4a5cdcfdc54c",
+          "cue": 61,
+          "seconds": 300.36,
+          "firstCueEnd": 306.755
+        },
+        {
+          "ordinal": 8,
+          "paragraphSha256": "161a07e65479032dda75e9d83ed56a476c109c650ad0c68f07bdbbb2e3924e65",
+          "cue": 69,
+          "seconds": 345.39,
+          "firstCueEnd": 352.05
+        },
+        {
+          "ordinal": 9,
+          "paragraphSha256": "ff3bf0de40097b171539fb0d2eef172bb320b16bd38281a587f31be3053e3262",
+          "cue": 81,
+          "seconds": 400.46,
+          "firstCueEnd": 404.8
+        },
+        {
+          "ordinal": 10,
+          "paragraphSha256": "f9134687dc047d0fc2c575d6dd3f2679c03bef4035662bd907522048970b0467",
+          "cue": 93,
+          "seconds": 460.74,
+          "firstCueEnd": 465.7
+        },
+        {
+          "ordinal": 11,
+          "paragraphSha256": "c7773ab309767f7896d6d5d2c200005300c23da45bf94290fb5a187f76dd5a46",
+          "cue": 105,
+          "seconds": 519.43,
+          "firstCueEnd": 523.27
+        },
+        {
+          "ordinal": 12,
+          "paragraphSha256": "6fff57a5634d37187a225b275780b819885b5698021a7ba795239561a6e4862b",
+          "cue": 117,
+          "seconds": 575.32,
+          "firstCueEnd": 581.805
+        },
+        {
+          "ordinal": 13,
+          "paragraphSha256": "81ef4a305a3bf6992b6c296611ac3dcd35b1add412f638b574c3e6f920ba3825",
+          "cue": 125,
+          "seconds": 617.7,
+          "firstCueEnd": 624.035
+        },
+        {
+          "ordinal": 14,
+          "paragraphSha256": "3c8236ade809e9007fd1e28680732e95835da18ad55ee2ca0b51c509afceade8",
+          "cue": 138,
+          "seconds": 690.76,
+          "firstCueEnd": 695.605
+        },
+        {
+          "ordinal": 15,
+          "paragraphSha256": "b851c40e7f814ca9634f650868138d63c0bfb5f4993314de4db30604ee429adb",
+          "cue": 150,
+          "seconds": 753.41,
+          "firstCueEnd": 759.535
+        },
+        {
+          "ordinal": 16,
+          "paragraphSha256": "06c9823fa1a0e2ea747c4e456688f2a716502bec7fd368bb5c593e5fdbbeb54f",
+          "cue": 164,
+          "seconds": 826.33,
+          "firstCueEnd": 832.595
+        },
+        {
+          "ordinal": 17,
+          "paragraphSha256": "fce927f688c9abdad407d9f51005dd5882aca4635b42d110d285eec81b89acc3",
+          "cue": 172,
+          "seconds": 865.24,
+          "firstCueEnd": 871.48
+        },
+        {
+          "ordinal": 18,
+          "paragraphSha256": "dcdc1906e6656c816f3a6c1c97354f93bd6b4567764c0d39854c130a7fb16998",
+          "cue": 180,
+          "seconds": 908.32,
+          "firstCueEnd": 914.11
+        },
+        {
+          "ordinal": 19,
+          "paragraphSha256": "1e37886552dde9d81a89a239cad24edf1cd4da28e0b1ed1b2ed61fb702d8780e",
+          "cue": 189,
+          "seconds": 960.85,
+          "firstCueEnd": 967.255
+        },
+        {
+          "ordinal": 20,
+          "paragraphSha256": "14a50be2e56b3d23c7130c752022327b0f4a998a6afcfb035b23b5ac9ef12bc6",
+          "cue": 198,
+          "seconds": 1012.12,
+          "firstCueEnd": 1018.545
+        },
+        {
+          "ordinal": 21,
+          "paragraphSha256": "4a29ef2a5d4ea38fc7e78747967677d742768871a792885220e9696c0e18a9d8",
+          "cue": 208,
+          "seconds": 1071.02,
+          "firstCueEnd": 1075.22
+        },
+        {
+          "ordinal": 22,
+          "paragraphSha256": "d722b590ccac0a72233c0b5ea395e83fa2b9e07ee759b1227bb583c7c419161d",
+          "cue": 216,
+          "seconds": 1119,
+          "firstCueEnd": 1125.095
+        }
+      ]
+    },
+    {
+      "language": "eng",
+      "textPath": "public/assets/discourses/text/Aung Thu Kha/4.005_Avijja_Tanha_19.8.2025_eng.txt",
+      "textBlob": "fb20ebb51b0bed12d13d064cbbd4763299483d4f",
+      "textSha256": "e9cb58bf6ec43de15d3141a787548b265cd7836dcf013ec82bfa5a475eb24597",
+      "audioPath": "public/assets/discourses/audio/Aung Thu Kha/4_eng/4.005_Avijja_Tanha_19.8.2025_eng.mp3",
+      "audioBlob": "6a96303a517ce2df6762e23c087f7637ed948a3e",
+      "audioSha256": "b0cacbda88f7a90fb69ecaddcf8149f1c3a8aaea04282001c277b108f4fd39e1",
+      "duration": 1605.5846875,
+      "srtSha256": "d0757b5066ac9075c6e6584c74cbd823b0660571dce325d84d3450b91fc95da1",
+      "rows": [
+        {
+          "ordinal": 1,
+          "paragraphSha256": "2929b7ae42a8ae16f3efe8505b4c3e87743b309f8e3e7362415eba546d5d7cc1",
+          "cue": 2,
+          "seconds": 7.36,
+          "firstCueEnd": 12.465
+        },
+        {
+          "ordinal": 2,
+          "paragraphSha256": "75231f7b9ea7ac25aaa286ef72c6a9cb9b4680f5bfe68ec3ca813843bd8cb222",
+          "cue": 12,
+          "seconds": 60.18,
+          "firstCueEnd": 65.425
+        },
+        {
+          "ordinal": 3,
+          "paragraphSha256": "9405118aa84b7c389e00f9648ce02846b5544a26817aaadd3fff50a3fce84b0e",
+          "cue": 24,
+          "seconds": 124.71,
+          "firstCueEnd": 130.11
+        },
+        {
+          "ordinal": 4,
+          "paragraphSha256": "87309a10ab5fa65d11cb727c61887fd11633993786d7dfb5c9d54131ccc6e9ef",
+          "cue": 35,
+          "seconds": 178.57,
+          "firstCueEnd": 181.79
+        },
+        {
+          "ordinal": 5,
+          "paragraphSha256": "35458918710575e1324d0470cb7040b211243ff4c041cb2890d145ce13f42cfd",
+          "cue": 44,
+          "seconds": 226.16,
+          "firstCueEnd": 231.02
+        },
+        {
+          "ordinal": 6,
+          "paragraphSha256": "712c2d7dd6818233809ca7b5c5d7cb9063b2ac2c2ca396dbbab6c43922d9c1be",
+          "cue": 58,
+          "seconds": 298.79,
+          "firstCueEnd": 304.315
+        },
+        {
+          "ordinal": 7,
+          "paragraphSha256": "88896c496cf8f963a8a20f2a192db4c361490fa57251f9d92919630c6b4a1776",
+          "cue": 70,
+          "seconds": 362.26,
+          "firstCueEnd": 367.7
+        },
+        {
+          "ordinal": 8,
+          "paragraphSha256": "8558b7f3ca0ffd8c65496d2442774a9e8e96cdea5339cd4b7bbe344f6db4a12a",
+          "cue": 80,
+          "seconds": 416.3,
+          "firstCueEnd": 422.705
+        },
+        {
+          "ordinal": 9,
+          "paragraphSha256": "81e68d3dda1030350e9df05ba0b191a11d3efb67a3cf57822a8eb4a1e4c86611",
+          "cue": 91,
+          "seconds": 467.14,
+          "firstCueEnd": 471.54
+        },
+        {
+          "ordinal": 10,
+          "paragraphSha256": "114fc96724714f4190bd346a2867a5cbfded0f8fda76f1ad5fad4f4b6dda535b",
+          "cue": 105,
+          "seconds": 538.17,
+          "firstCueEnd": 541.49
+        },
+        {
+          "ordinal": 11,
+          "paragraphSha256": "60c810d048e25c50830b81c0dd9eeea4a7d161f4dcec486f7fa98b235e64c966",
+          "cue": 119,
+          "seconds": 604.02,
+          "firstCueEnd": 607.76
+        },
+        {
+          "ordinal": 12,
+          "paragraphSha256": "4c3e500f59eee420e1c97c66e64a275c8b5f8c8d3c80431b376f0232af01eda1",
+          "cue": 131,
+          "seconds": 660.74,
+          "firstCueEnd": 666.045
+        },
+        {
+          "ordinal": 13,
+          "paragraphSha256": "bc5756dcadd39d7cc30a0c4e0965406bec3b54ec919468285d74cdf2645e842c",
+          "cue": 140,
+          "seconds": 708.84,
+          "firstCueEnd": 712.235
+        },
+        {
+          "ordinal": 14,
+          "paragraphSha256": "67fee587ac9a0c52b82ac49bc706ab3de89fc3d6c35f91514effe1ad3114d688",
+          "cue": 154,
+          "seconds": 775.62,
+          "firstCueEnd": 782.025
+        },
+        {
+          "ordinal": 15,
+          "paragraphSha256": "1915b3ae2b9172d5c5f890921baadefefedc8ea485bf2bcf9af4abec038c765e",
+          "cue": 165,
+          "seconds": 840.45,
+          "firstCueEnd": 846.395
+        },
+        {
+          "ordinal": 16,
+          "paragraphSha256": "f04fb27ab905062634952f9959c3b00b746aab22ea74b1f02026f1fd01b33651",
+          "cue": 177,
+          "seconds": 896.55,
+          "firstCueEnd": 900.65
+        },
+        {
+          "ordinal": 17,
+          "paragraphSha256": "ca061c82ecf678e7f5b40649e927aad748fdc79a3e6f4d24f71bae839c2e9def",
+          "cue": 193,
+          "seconds": 966.03,
+          "firstCueEnd": 971.555
+        },
+        {
+          "ordinal": 18,
+          "paragraphSha256": "68af36b9a10c81f1b2d73215bc79f0a8e4c15df810aba7e527e9973963cea7b1",
+          "cue": 206,
+          "seconds": 1031.61,
+          "firstCueEnd": 1037.01
+        },
+        {
+          "ordinal": 19,
+          "paragraphSha256": "f91fe3bd6262dd2da51c1ce7ba2b17d94b1684d250b7be215e11c7863e699962",
+          "cue": 219,
+          "seconds": 1095.98,
+          "firstCueEnd": 1098.72
+        },
+        {
+          "ordinal": 20,
+          "paragraphSha256": "1e5e3213b31cc7ad2dead99d8e18367aaf0d1e4b21c4afde6bd5f3bb7279acb9",
+          "cue": 230,
+          "seconds": 1156.56,
+          "firstCueEnd": 1160.48
+        },
+        {
+          "ordinal": 21,
+          "paragraphSha256": "e45ab1f147d676b8d5f77f8e4a011db23632d3b10ebeffa1ab14d2ca474de47b",
+          "cue": 245,
+          "seconds": 1224.85,
+          "firstCueEnd": 1230.575
+        },
+        {
+          "ordinal": 22,
+          "paragraphSha256": "bcf04a78128d7d3161cbcfb38658251a530aeb11dd74a42a84f23810803d5c73",
+          "cue": 261,
+          "seconds": 1301.11,
+          "firstCueEnd": 1305.49
+        },
+        {
+          "ordinal": 23,
+          "paragraphSha256": "ba5ea60d2607698fde3cce0e890f59c31046198099e888032e1596839a563795",
+          "cue": 275,
+          "seconds": 1375.37,
+          "firstCueEnd": 1380.395
+        },
+        {
+          "ordinal": 24,
+          "paragraphSha256": "3125d7c4e9a4bba18cdabe0fc36bad5cb82076b5e0a252a91952f4c04ed75a98",
+          "cue": 289,
+          "seconds": 1437.02,
+          "firstCueEnd": 1443.04
+        }
+      ]
+    },
+    {
+      "language": "viet",
+      "textPath": "public/assets/discourses/text/Aung Thu Kha/4.002_Upadanakkhandha_17.11.2024_viet.txt",
+      "textBlob": "1679855559f989d0d17c093e4087b5a2d1548ec3",
+      "textSha256": "189b5b310a5140a157fbcc6bbff6d018c3096db2a693e105e73981d1cc0edaa7",
+      "audioPath": "public/assets/discourses/audio/Aung Thu Kha/4_viet/4.002_Upadanakkhandha_17.11.2024_viet.mp3",
+      "audioBlob": "b664fc5913fa617acfd1534f83061ad6a6c83898",
+      "audioSha256": "0b315b84bc0f8aa64bb881223556a7699848530f1b29ccd88da8afe4e9fcf251",
+      "duration": 1180.234375,
+      "srtSha256": "2e3c426240512588b7226872850429d7e96f86c06bed0c6632d3daeea8139e27",
+      "rows": [
+        {
+          "ordinal": 1,
+          "paragraphSha256": "685ea9eb91a56419e6b28950ad5d88663bc73f989807372baf8892f6b4c6c962",
+          "cue": 3,
+          "seconds": 10.3,
+          "firstCueEnd": 16.4
+        },
+        {
+          "ordinal": 2,
+          "paragraphSha256": "b8ecc8bb608e373fd62c5c3cfc2fa5ea321e5b3277b8fdf17200096b5bcbaf7a",
+          "cue": 16,
+          "seconds": 82.2,
+          "firstCueEnd": 87.9
+        },
+        {
+          "ordinal": 3,
+          "paragraphSha256": "66b56903cfc3ec8a2b092951d524fa9b73881a8cbd32c2f0f43f5e1360f92d48",
+          "cue": 26,
+          "seconds": 130.02,
+          "firstCueEnd": 133.1
+        },
+        {
+          "ordinal": 4,
+          "paragraphSha256": "290b9eb46858128cdad70db27889c1b3b6b244dbf743cabb9245547e68c639a9",
+          "cue": 39,
+          "seconds": 194.26,
+          "firstCueEnd": 200.405
+        },
+        {
+          "ordinal": 5,
+          "paragraphSha256": "2ec9bd5d823e4baec9e5f85849e31902b740af13dcc1b23175ef176798e124e9",
+          "cue": 52,
+          "seconds": 258.06,
+          "firstCueEnd": 264.445
+        },
+        {
+          "ordinal": 6,
+          "paragraphSha256": "0b0b10eaff77f1a1b413f10e41bc0435e3f88de32ce94e18603c028d3455f9d7",
+          "cue": 61,
+          "seconds": 310.88,
+          "firstCueEnd": 317.285
+        },
+        {
+          "ordinal": 7,
+          "paragraphSha256": "9404c8efdd468237795fe5df7237662f32a653c607954aa9aa88b6e236ef2758",
+          "cue": 71,
+          "seconds": 363.33,
+          "firstCueEnd": 367.51
+        },
+        {
+          "ordinal": 8,
+          "paragraphSha256": "956f245172d1baea060c285e398a421123d65c0a03540a16c821781acd4261de",
+          "cue": 81,
+          "seconds": 414.21,
+          "firstCueEnd": 420.35
+        },
+        {
+          "ordinal": 9,
+          "paragraphSha256": "eeea0e3d0d8f10c70c47b35e13876b32ff4360bc0c1de9fd944cf4db471ae3f3",
+          "cue": 93,
+          "seconds": 473.32,
+          "firstCueEnd": 479.5
+        },
+        {
+          "ordinal": 10,
+          "paragraphSha256": "31e7fcff7af5bf0aa33ce9632f58cb4cd7b7caca2a1922bbf2729c0e9fe60e8b",
+          "cue": 101,
+          "seconds": 516.06,
+          "firstCueEnd": 522.16
+        },
+        {
+          "ordinal": 11,
+          "paragraphSha256": "af7772ccce1b9106df4de865ac71472fb1dcd9ec704684dd69e86c7d0f2818da",
+          "cue": 109,
+          "seconds": 562.878,
+          "firstCueEnd": 568.02
+        },
+        {
+          "ordinal": 12,
+          "paragraphSha256": "1987d3f6aba1d57580d5954376875c8808691279187799e795bb5878f227b2f8",
+          "cue": 118,
+          "seconds": 610.37,
+          "firstCueEnd": 615.455
+        },
+        {
+          "ordinal": 13,
+          "paragraphSha256": "439f1b48cde528a921824bec2e18a6b4884c62810816016d4a40097b2ee13c5b",
+          "cue": 127,
+          "seconds": 662.76,
+          "firstCueEnd": 669.28
+        },
+        {
+          "ordinal": 14,
+          "paragraphSha256": "bf2faf6b19336aa558c495cc4cd0f5f3bd7c0a3f6bba31cb9dc50fe0393deade",
+          "cue": 133,
+          "seconds": 696.86,
+          "firstCueEnd": 699.7
+        },
+        {
+          "ordinal": 15,
+          "paragraphSha256": "453e9e2338df5d2a8158623f981e3dc613f3edb68cdf725ddda114737fd87da2",
+          "cue": 144,
+          "seconds": 741.52,
+          "firstCueEnd": 748
+        },
+        {
+          "ordinal": 16,
+          "paragraphSha256": "bb5ff8457e3cee67a60bc8916540a17ba93419e240b77cd4bfa1ce481c1a8af1",
+          "cue": 153,
+          "seconds": 785.37,
+          "firstCueEnd": 787.97
+        },
+        {
+          "ordinal": 17,
+          "paragraphSha256": "a490b3736914917f8154b61fc4133cc93ff646347aff4ae52f4e389c46b1619b",
+          "cue": 163,
+          "seconds": 836.15,
+          "firstCueEnd": 840.11
+        },
+        {
+          "ordinal": 18,
+          "paragraphSha256": "4509696c1b5d9cd7f38f543366dc86922a881d8f56533238c7cc5fa23b4feff2",
+          "cue": 171,
+          "seconds": 873.86,
+          "firstCueEnd": 876.92
+        },
+        {
+          "ordinal": 19,
+          "paragraphSha256": "10730e0213ffad468e80c279a3bb828d751af513e32e83b46cb5ee5d3273ad5e",
+          "cue": 181,
+          "seconds": 916.442,
+          "firstCueEnd": 919.47
+        },
+        {
+          "ordinal": 20,
+          "paragraphSha256": "f4f468ba0ba9cae729dfdb73e7c578b270704807e21662fe8392c5c6eb828702",
+          "cue": 188,
+          "seconds": 945.15,
+          "firstCueEnd": 948.16
+        },
+        {
+          "ordinal": 21,
+          "paragraphSha256": "9b8cc52f791b5032799ab9746f8c8fd61fc2546376d81fdf966ac3ace99605b1",
+          "cue": 194,
+          "seconds": 975.62,
+          "firstCueEnd": 982.26
+        },
+        {
+          "ordinal": 22,
+          "paragraphSha256": "d39d02a9f5ce8713e68316209eea91ade16d218aab8e579c22e96bc5bb145885",
+          "cue": 202,
+          "seconds": 1010.71,
+          "firstCueEnd": 1017.035
+        },
+        {
+          "ordinal": 23,
+          "paragraphSha256": "f313d9fd1b3c28c143cf7bca695d3d5a7721415596a9809b24f598a303614955",
+          "cue": 211,
+          "seconds": 1053.9,
+          "firstCueEnd": 1056
+        },
+        {
+          "ordinal": 24,
+          "paragraphSha256": "f43d0b4734d09631dfe17b22084ff3312ab6e705464c8bde3ec9b859daeaa53e",
+          "cue": 223,
+          "seconds": 1103.48,
+          "firstCueEnd": 1106.76
+        }
+      ]
+    },
+    {
+      "language": "viet",
+      "textPath": "public/assets/discourses/text/Aung Thu Kha/4.003_Bhava_31_19.2.2025_viet.txt",
+      "textBlob": "01bc0c796edd94e1256539f60494d153a196d973",
+      "textSha256": "7f293f5f4afecb261cdaedbee83245da4656fbde62e8d2210bdefaabd70b7bf2",
+      "audioPath": "public/assets/discourses/audio/Aung Thu Kha/4_viet/4.003_Bhava_31_19.2.2025_viet.mp3",
+      "audioBlob": "5fa5173b93187fded91ffb101bb1f24d6fefc442",
+      "audioSha256": "13476be7541504f6712eb0f6158f9b12579c5434324e61467e5c7a6b34e83a5c",
+      "duration": 1302.53,
+      "srtSha256": "97f113372ac78f159e5ce5d0dcec5805eef9f450da37744b4c184633c61e5f4e",
+      "rows": [
+        {
+          "ordinal": 1,
+          "paragraphSha256": "0027b0d5cca7510f692ad719693a89e570abfd76774a5ecc2405b20d4c23291b",
+          "cue": 4,
+          "seconds": 11.6,
+          "firstCueEnd": 17.613
+        },
+        {
+          "ordinal": 2,
+          "paragraphSha256": "b2305faa62add32ae44f20c2e8054c1549283a2ce1920ca9c3c92ffe8e319085",
+          "cue": 12,
+          "seconds": 51.88,
+          "firstCueEnd": 54.24
+        },
+        {
+          "ordinal": 3,
+          "paragraphSha256": "6ebdc90c751d691958558eeb2d2ae1b7704de5d9cfe71305cafa8cf209f52252",
+          "cue": 23,
+          "seconds": 111.53,
+          "firstCueEnd": 117.935
+        },
+        {
+          "ordinal": 4,
+          "paragraphSha256": "6e4d2116aaee361b04b57515bd45b14ad852d4b8238b45b840066e12139149e9",
+          "cue": 33,
+          "seconds": 164.92,
+          "firstCueEnd": 168.78
+        },
+        {
+          "ordinal": 5,
+          "paragraphSha256": "4a1aec0d5d7777a44be91ffc652525122222a0f6888997b13f257c79a02c48c6",
+          "cue": 41,
+          "seconds": 206.87,
+          "firstCueEnd": 211.91
+        },
+        {
+          "ordinal": 6,
+          "paragraphSha256": "02ec8165c9eb849248f892d9a728b8f5ec2b4b5420eccadafe1e0c735b4677ca",
+          "cue": 51,
+          "seconds": 260.54,
+          "firstCueEnd": 266.965
+        },
+        {
+          "ordinal": 7,
+          "paragraphSha256": "498a4a3e81e7b701ec020db0b6958bc0e24e547d96264dcde23693c58c13542d",
+          "cue": 60,
+          "seconds": 312.15,
+          "firstCueEnd": 318.415
+        },
+        {
+          "ordinal": 8,
+          "paragraphSha256": "64a505440481c4fe3d2d1c128e1d898885490b08940703df8e378e4d9662f7bc",
+          "cue": 69,
+          "seconds": 366.08,
+          "firstCueEnd": 371.6
+        },
+        {
+          "ordinal": 9,
+          "paragraphSha256": "b048a034ce5a245161a56ec555bab5dfb2539596a808457a2863d3977b430fb9",
+          "cue": 81,
+          "seconds": 425.62,
+          "firstCueEnd": 429.64
+        },
+        {
+          "ordinal": 10,
+          "paragraphSha256": "1c7ee24573d5dee4a34a078e14efc02a8b2a8f4129ad5fb972d0724e39917216",
+          "cue": 89,
+          "seconds": 467.52,
+          "firstCueEnd": 470.6
+        },
+        {
+          "ordinal": 11,
+          "paragraphSha256": "08c9dc5caf602425d50c13cd8bd6f3d93ec71732ff789dc83417a12188e93e02",
+          "cue": 99,
+          "seconds": 522.36,
+          "firstCueEnd": 526.44
+        },
+        {
+          "ordinal": 12,
+          "paragraphSha256": "6a1eb5b5fefc607a86ae665b1a660594f461707c69a44ddd1b1ab2003466769c",
+          "cue": 105,
+          "seconds": 556.18,
+          "firstCueEnd": 561.86
+        },
+        {
+          "ordinal": 13,
+          "paragraphSha256": "4d830dcbb43cc1cd1d1db9c27928ac94375622e8c407c4cf2948ed7a074d5524",
+          "cue": 115,
+          "seconds": 611.79,
+          "firstCueEnd": 618.215
+        },
+        {
+          "ordinal": 14,
+          "paragraphSha256": "8717092282481369748b23ecbf74d7bcc8f1b0d553a1ca1168ad809263df308f",
+          "cue": 127,
+          "seconds": 677.98,
+          "firstCueEnd": 680.88
+        },
+        {
+          "ordinal": 15,
+          "paragraphSha256": "bb669b8758a5b61cc02cee56029936353bbc366e58108c21a4dded053199ed67",
+          "cue": 140,
+          "seconds": 744.23,
+          "firstCueEnd": 750.675
+        },
+        {
+          "ordinal": 16,
+          "paragraphSha256": "fe17c7288f3a916d1525580a7ebb552736e9af9bc1195f340693ca6d1fd82bda",
+          "cue": 150,
+          "seconds": 799.35,
+          "firstCueEnd": 805.436
+        },
+        {
+          "ordinal": 17,
+          "paragraphSha256": "4e058eb3cc447784c29d310a1a5659c8b5fb16ce1b4b9745d726cc4e09eda2c9",
+          "cue": 157,
+          "seconds": 837.97,
+          "firstCueEnd": 844.155
+        },
+        {
+          "ordinal": 18,
+          "paragraphSha256": "8062adb183e0a3b987048a548bd85526329a3a062702d3a15754170453504c01",
+          "cue": 165,
+          "seconds": 879.9,
+          "firstCueEnd": 882.62
+        },
+        {
+          "ordinal": 19,
+          "paragraphSha256": "418492d8c3ed38b52300f7ccf20ff8235b2c195ecb67dac5d4c6e45ea200ab27",
+          "cue": 171,
+          "seconds": 908.06,
+          "firstCueEnd": 911.48
+        },
+        {
+          "ordinal": 20,
+          "paragraphSha256": "eb846e11fb73fa85f929ff913f4b881d2f43c3108baf18e4e8d33198562b574b",
+          "cue": 181,
+          "seconds": 962.81,
+          "firstCueEnd": 969.275
+        },
+        {
+          "ordinal": 21,
+          "paragraphSha256": "ad433f9bd9c9b7e6c0fe066c4fb88bc77af40922b7081924a4127dc5d81ec4ed",
+          "cue": 195,
+          "seconds": 1041.17,
+          "firstCueEnd": 1044.61
+        },
+        {
+          "ordinal": 22,
+          "paragraphSha256": "7a6d8a95ceee59f76a4207d49d69b3ebf64e98c95b28ff77b65f179bf6b43a5c",
+          "cue": 202,
+          "seconds": 1082.91,
+          "firstCueEnd": 1089.375
+        },
+        {
+          "ordinal": 23,
+          "paragraphSha256": "37671c1d87837e814336adddf22f577133dee7193cb7fd47511cc5f38c2f094c",
+          "cue": 211,
+          "seconds": 1130.54,
+          "firstCueEnd": 1136.965
+        },
+        {
+          "ordinal": 24,
+          "paragraphSha256": "566693348df94bbf2b7da5851e535cfc6582c483a4bb317769aa3188a32b254a",
+          "cue": 220,
+          "seconds": 1178.395,
+          "firstCueEnd": 1184.695
+        },
+        {
+          "ordinal": 25,
+          "paragraphSha256": "14511d4addb3277d2d1d53e78c8e73ef1108d0929ea3c411efabc871a7b7480d",
+          "cue": 228,
+          "seconds": 1219.92,
+          "firstCueEnd": 1224.65
+        },
+        {
+          "ordinal": 26,
+          "paragraphSha256": "1616f6bbdda4805e8791134137c8fa504c952bb1bb9b551b5c2180d1250f31f0",
+          "cue": 237,
+          "seconds": 1263.98,
+          "firstCueEnd": 1270.41
+        }
+      ]
+    },
+    {
+      "language": "viet",
+      "textPath": "public/assets/discourses/text/Aung Thu Kha/4.004_Bhavanga_Citta_19.7.2025_viet.txt",
+      "textBlob": "0870ea34146106b00b51eb4e6b57795980e97a71",
+      "textSha256": "b6dd89e0a8d34032f181675878ba89f996f92da01492c7d9182b814a0bd1ec13",
+      "audioPath": "public/assets/discourses/audio/Aung Thu Kha/4_viet/4.004_Bhavanga_Citta_19.7.2025_viet.mp3",
+      "audioBlob": "0d522755111effa49c9d41c71b6c0d53d51a96d2",
+      "audioSha256": "c0e33b8cb95fb06565684de43486af07c6bb7d1d356d1c27f70c21fff2df62bb",
+      "duration": 1104.818,
+      "srtSha256": "f31a2c1b460c6e5b33f47165f936612575d58d6f28315e39572d9346d4c36efa",
+      "rows": [
+        {
+          "ordinal": 1,
+          "paragraphSha256": "0b5a05398f07ff44ff0452092bd217b9b5478184ea2e7981cc67d8b4b2d2feac",
+          "cue": 4,
+          "seconds": 11.96,
+          "firstCueEnd": 15.2
+        },
+        {
+          "ordinal": 2,
+          "paragraphSha256": "d2cd70d1b241f21316a4daaac0d8ca102944cd2c1888865e99ba78edf5907802",
+          "cue": 12,
+          "seconds": 51.9,
+          "firstCueEnd": 57.465
+        },
+        {
+          "ordinal": 3,
+          "paragraphSha256": "a6f303ddd08ae8611643c5a5d58b5314b20fa6955bc11a0377f745862a8b0d9a",
+          "cue": 21,
+          "seconds": 93.8,
+          "firstCueEnd": 98.48
+        },
+        {
+          "ordinal": 4,
+          "paragraphSha256": "58939d3c72bffe75d1308971bb310f5ed541b298ec20968372b30b7ed5ab698b",
+          "cue": 28,
+          "seconds": 135.55,
+          "firstCueEnd": 139.81
+        },
+        {
+          "ordinal": 5,
+          "paragraphSha256": "af3d21ab36396461ad20eec9af58ee1c7cd41e1ae3f3dc68315b542ec0592566",
+          "cue": 39,
+          "seconds": 192.74,
+          "firstCueEnd": 194.78
+        },
+        {
+          "ordinal": 6,
+          "paragraphSha256": "fd6e192fc32540b58c5e4b3ee3fcff4eba985325aee9fab27b9aa4665bae194c",
+          "cue": 48,
+          "seconds": 229.47,
+          "firstCueEnd": 235.625
+        },
+        {
+          "ordinal": 7,
+          "paragraphSha256": "72aa4b6f2a3ed7b75f55c9f2f9ee7bd463d035014143d2ad973d15c0f4d394f8",
+          "cue": 57,
+          "seconds": 280.45,
+          "firstCueEnd": 286.875
+        },
+        {
+          "ordinal": 8,
+          "paragraphSha256": "8b8358b93df6ec46c14c3ae0555a0091b1c0562d58d55cd8e2ceeb2219f53d1c",
+          "cue": 65,
+          "seconds": 321.49,
+          "firstCueEnd": 327.11
+        },
+        {
+          "ordinal": 9,
+          "paragraphSha256": "d87f82838833ee9161a948c9877577c64513208163993bb1b598f16c72028b17",
+          "cue": 75,
+          "seconds": 371.62,
+          "firstCueEnd": 375.18
+        },
+        {
+          "ordinal": 10,
+          "paragraphSha256": "f923764be88ca737244d171e51a60632e7f86031b877518f3b9f6526868d2a28",
+          "cue": 85,
+          "seconds": 425.09,
+          "firstCueEnd": 429.39
+        },
+        {
+          "ordinal": 11,
+          "paragraphSha256": "d1d0b88a92f84f87216133930b203ad521616f330048060bdeaba7be41d72c5f",
+          "cue": 95,
+          "seconds": 479.75,
+          "firstCueEnd": 485.1
+        },
+        {
+          "ordinal": 12,
+          "paragraphSha256": "64603efb622dc0493fbe5c6f4181b2bf2dc7f2c14181467ad615103c800a7935",
+          "cue": 107,
+          "seconds": 544.22,
+          "firstCueEnd": 550.67
+        },
+        {
+          "ordinal": 13,
+          "paragraphSha256": "ef6bec80eee10dfa942b2ec622cc0a9fa1e4f5cef09d2c91babdd8132a890528",
+          "cue": 114,
+          "seconds": 575.92,
+          "firstCueEnd": 582.325
+        },
+        {
+          "ordinal": 14,
+          "paragraphSha256": "6f61f8262f0e0b176767d379bc0499e944c3a3521d49c520c4a4d6ff848c86ed",
+          "cue": 127,
+          "seconds": 647.33,
+          "firstCueEnd": 653.725
+        },
+        {
+          "ordinal": 15,
+          "paragraphSha256": "cfe54ad35fbf36e72e92744983e58820ac14239fa5a68ebcee209db93f07385e",
+          "cue": 138,
+          "seconds": 712.08,
+          "firstCueEnd": 718.335
+        },
+        {
+          "ordinal": 16,
+          "paragraphSha256": "afcb21a8f9e11107a71bbc103aef1c79941e25efd45251b9261f24b5ef8356e2",
+          "cue": 152,
+          "seconds": 784.25,
+          "firstCueEnd": 790.55
+        },
+        {
+          "ordinal": 17,
+          "paragraphSha256": "fc6fd83d4c79c94fc4f37856f15cb06f185a8a761bb90e360856b7b041da9318",
+          "cue": 161,
+          "seconds": 833.01,
+          "firstCueEnd": 839.455
+        },
+        {
+          "ordinal": 18,
+          "paragraphSha256": "cfd27a7e2122953700de65b0faf9b12214dfd678a49e3363f316f0f060fe4fe7",
+          "cue": 168,
+          "seconds": 868.62,
+          "firstCueEnd": 874.64
+        },
+        {
+          "ordinal": 19,
+          "paragraphSha256": "35f9b1194db7d7cc1c37f89618cef00ac4cddd9da740cd0b73c135cd3f2b1fbe",
+          "cue": 176,
+          "seconds": 914.43,
+          "firstCueEnd": 920.75
+        },
+        {
+          "ordinal": 20,
+          "paragraphSha256": "d9578b779d35df8b901a428a7ba5482645971a0b87c0fa8671f4cf24eb980492",
+          "cue": 184,
+          "seconds": 961.95,
+          "firstCueEnd": 967.83
+        },
+        {
+          "ordinal": 21,
+          "paragraphSha256": "4ffcd8ae18f0c986365b71b2bc2830e1f7b5f1257d66e4575f3ab02b80d73627",
+          "cue": 193,
+          "seconds": 1012.74,
+          "firstCueEnd": 1016.62
+        },
+        {
+          "ordinal": 22,
+          "paragraphSha256": "23d34f4b52d80212753234d297e8afc28cc90e8820471dd4c93f0cc38e0d7e79",
+          "cue": 200,
+          "seconds": 1053.4,
+          "firstCueEnd": 1059.705
+        }
+      ]
+    },
+    {
+      "language": "viet",
+      "textPath": "public/assets/discourses/text/Aung Thu Kha/4.005_Avijja_Tanha_19.8.2025_viet.txt",
+      "textBlob": "f1c2983341fb53b9ca0fc220fd834c9534028a2e",
+      "textSha256": "a845188d76161e9d482283abbc9bf0d99e5cae26eaf3a76ab9d124f66732f929",
+      "audioPath": "public/assets/discourses/audio/Aung Thu Kha/4_viet/4.005_Avijja_Tanha_19.8.2025_viet.mp3",
+      "audioBlob": "9830f53a7267b0f2b5d7d3fd341903765a95640d",
+      "audioSha256": "1b8c403faa7c81a45d4824c961998b6e43d426617a346aa5323b7465a835f8f2",
+      "duration": 1453.4366875,
+      "srtSha256": "f560244a595a7111a64dd71e5735047356dacef94f95810557538e2f366de229",
+      "rows": [
+        {
+          "ordinal": 1,
+          "paragraphSha256": "4bbbb4c833c8a37846a6bbe01502ef27f6241b9e5ecd0d1db5375ac22419c0d3",
+          "cue": 4,
+          "seconds": 13.56,
+          "firstCueEnd": 19.225
+        },
+        {
+          "ordinal": 2,
+          "paragraphSha256": "b3ea99a587a42696798fdc65f627b90d8303d29f2ee4f6a9a54dd3086ec82953",
+          "cue": 14,
+          "seconds": 63.5,
+          "firstCueEnd": 69.885
+        },
+        {
+          "ordinal": 3,
+          "paragraphSha256": "5770e88bb62cc2ac3d3bb10b18c27a06f356bb9eb9e2d6f2f373e9390576bef5",
+          "cue": 26,
+          "seconds": 121.97,
+          "firstCueEnd": 127.055
+        },
+        {
+          "ordinal": 4,
+          "paragraphSha256": "6c2e8dec5d80852e02529d122cbf668559ed5d59851278dcb0c2d832d9df2c15",
+          "cue": 36,
+          "seconds": 171.01,
+          "firstCueEnd": 176.27
+        },
+        {
+          "ordinal": 5,
+          "paragraphSha256": "2cd1dadb47fff0e56a842e9fe17ce06e4e89048cd5f1cdc8af7c299c8abe02aa",
+          "cue": 45,
+          "seconds": 215.3,
+          "firstCueEnd": 221.162
+        },
+        {
+          "ordinal": 6,
+          "paragraphSha256": "f5b7e78e950242ed06c076f28c3a3dfe680cb1fd48d0a60ba0fa7264918eb369",
+          "cue": 58,
+          "seconds": 276.29,
+          "firstCueEnd": 282.215
+        },
+        {
+          "ordinal": 7,
+          "paragraphSha256": "57f21ba24d30c951219a83f46a1bb676c1499fbc740cfc54105bfda904ea9092",
+          "cue": 69,
+          "seconds": 332.44,
+          "firstCueEnd": 336.82
+        },
+        {
+          "ordinal": 8,
+          "paragraphSha256": "d11b94f947c1a23674dd33c367c6351510329e739b96230f6af08976cd8f08a6",
+          "cue": 79,
+          "seconds": 375.86,
+          "firstCueEnd": 377.24
+        },
+        {
+          "ordinal": 9,
+          "paragraphSha256": "4998b7c4e03219aa16dc6a0774816130ba512b9c1b3da6c24d0ed8ebdc403252",
+          "cue": 93,
+          "seconds": 432.18,
+          "firstCueEnd": 435.94
+        },
+        {
+          "ordinal": 10,
+          "paragraphSha256": "78deae0a7d75a6571b42a4889f156af1c99c3677aee917b70156ab047e2c40a1",
+          "cue": 105,
+          "seconds": 490.32,
+          "firstCueEnd": 491.72
+        },
+        {
+          "ordinal": 11,
+          "paragraphSha256": "87ae111e9620a7c542f913e7057e66638404a4a02dc7031f1052898185120e8a",
+          "cue": 120,
+          "seconds": 556.76,
+          "firstCueEnd": 560.26
+        },
+        {
+          "ordinal": 12,
+          "paragraphSha256": "32bc769b4824c13d2b419d352ba73f0aba5e173d313bc3cd4cf6801be5e752b3",
+          "cue": 131,
+          "seconds": 608.54,
+          "firstCueEnd": 614.52
+        },
+        {
+          "ordinal": 13,
+          "paragraphSha256": "2284a4f0c9d00c48716d0c1f159e89d282245ac5307b5cfbd321bb2ee0387635",
+          "cue": 142,
+          "seconds": 661.22,
+          "firstCueEnd": 664.82
+        },
+        {
+          "ordinal": 14,
+          "paragraphSha256": "761c61a17e87d8756e5d01a85a913b8380fede96aff7ee9d1119d393cc7bbd23",
+          "cue": 158,
+          "seconds": 727.7,
+          "firstCueEnd": 733.505
+        },
+        {
+          "ordinal": 15,
+          "paragraphSha256": "759177f1f57ffc45eecc8778be486b263bd978a3a394a9eb6095184ba91c6d78",
+          "cue": 169,
+          "seconds": 782.01,
+          "firstCueEnd": 788.155
+        },
+        {
+          "ordinal": 16,
+          "paragraphSha256": "6f9a4cec90d769f1b43a1e055d96db3f196a38404f9e587d4b9067ad3941d01f",
+          "cue": 180,
+          "seconds": 832.35,
+          "firstCueEnd": 838.785
+        },
+        {
+          "ordinal": 17,
+          "paragraphSha256": "3d857c50e5fd089db5b3339232a18a42425af0549fc4dc254043696cfd4bed86",
+          "cue": 193,
+          "seconds": 894.99,
+          "firstCueEnd": 901.41
+        },
+        {
+          "ordinal": 18,
+          "paragraphSha256": "03ca7ef013b1725557a48d651706838086da087d9af7ca518b11075741d59653",
+          "cue": 204,
+          "seconds": 953.124,
+          "firstCueEnd": 959.065
+        },
+        {
+          "ordinal": 19,
+          "paragraphSha256": "058681792b6f9fb8e344e6da1e3b66b94f56ffa92f42cf890defb7fff8e81b7b",
+          "cue": 215,
+          "seconds": 1007.58,
+          "firstCueEnd": 1009.5
+        },
+        {
+          "ordinal": 20,
+          "paragraphSha256": "6b602b99286121a29670ba5e451299b2ad3ac7b42eb7bd56c525efdefaa1beed",
+          "cue": 224,
+          "seconds": 1056,
+          "firstCueEnd": 1058.28
+        },
+        {
+          "ordinal": 21,
+          "paragraphSha256": "22d17c227286d3fa92cec97dd8410b14c0f5ad501ca97dbb6a37e9fb0faa9ea0",
+          "cue": 239,
+          "seconds": 1114.39,
+          "firstCueEnd": 1120.085
+        },
+        {
+          "ordinal": 22,
+          "paragraphSha256": "c6bb8a049f166c212e7ec2a9793ca5534e5df23517516a7f065bd76f1170137a",
+          "cue": 254,
+          "seconds": 1187.71,
+          "firstCueEnd": 1192.01
+        },
+        {
+          "ordinal": 23,
+          "paragraphSha256": "03b281379acd0ad70f052f0f8a88d6a9dc7c3281a41c3868c5a68bccb12b4670",
+          "cue": 267,
+          "seconds": 1254.1,
+          "firstCueEnd": 1259.74
+        },
+        {
+          "ordinal": 24,
+          "paragraphSha256": "4dd25d04e7261eeadb0deb1a2126ecf4a3cfe4942d2e7f6c568dc0475ee2d2a4",
+          "cue": 277,
+          "seconds": 1303.28,
+          "firstCueEnd": 1309.545
+        }
+      ]
+    },
+    {
+      "language": "eng",
+      "textPath": "public/assets/discourses/text/Aung Thu Kha/4.001_Kilesa_Thone_Myo_22.9.2024_eng.txt",
+      "textBlob": "b94c72474d180912b50c51641af447280996c61d",
+      "textSha256": "8679028ec0334d25a7b57429846ae9522b5a9b5cc31cf1a6b393960d6462d68f",
+      "audioPath": "public/assets/discourses/audio/Aung Thu Kha/4_eng/4.001_Kilesa_Thone_Myo_22.9.2024_eng.mp3",
+      "audioBlob": "4e41de3058cc48932298a4c1b4d33c88ca716d56",
+      "audioSha256": "9694608070b4029c4fc9367c3fee30ed1e7c2bc52a3bbb897dd7b101d90b37af",
+      "duration": 1110.025958,
+      "srtSha256": "8df03e269fa88d4d01174c87b384496fabd5ce148a4ac125d55f3616acc6cb1b",
+      "rows": [
+        {
+          "ordinal": 1,
+          "paragraphSha256": "127f815954544964ee67a5f86b22ca386541c96c03bc728d0791eeb5b96e0d67",
+          "cue": 2,
+          "seconds": 6.62,
+          "firstCueEnd": 11.66
+        },
+        {
+          "ordinal": 2,
+          "paragraphSha256": "161b9d5217fb0946857b210ae21985f13a21fd61343f3287a1386adaf4054ae2",
+          "cue": 9,
+          "seconds": 43.94,
+          "firstCueEnd": 49.12
+        },
+        {
+          "ordinal": 3,
+          "paragraphSha256": "997985d37ebccb1b8a8022ef2c70011cde971f3a7b9d090d39f4088c9fe28d7a",
+          "cue": 14,
+          "seconds": 69.34,
+          "firstCueEnd": 74.42
+        },
+        {
+          "ordinal": 4,
+          "paragraphSha256": "c383e7d84a3d4a3675ceee693389b27be523e59ce54af05b2646d595384e1964",
+          "cue": 25,
+          "seconds": 124.9,
+          "firstCueEnd": 127.82
+        },
+        {
+          "ordinal": 5,
+          "paragraphSha256": "a4f66ef6678cdd8f053ab9bfb888727fa359fe8058eef9be98d57a5e43558147",
+          "cue": 37,
+          "seconds": 189.18,
+          "firstCueEnd": 194.62
+        },
+        {
+          "ordinal": 6,
+          "paragraphSha256": "cb88d928a86e6c6faaf22416c30325906ca9f56f292eda9fc435cbef87767934",
+          "cue": 47,
+          "seconds": 235.64,
+          "firstCueEnd": 239.06
+        },
+        {
+          "ordinal": 7,
+          "paragraphSha256": "5a644c704ded65abdefd3874362f056559c58dabce265259090682c53484e35b",
+          "cue": 58,
+          "seconds": 286.68,
+          "firstCueEnd": 292.72
+        },
+        {
+          "ordinal": 8,
+          "paragraphSha256": "f80ab4353e7a03acc322c26fac54bc9b6e8673e8716480712fac72c4203643f9",
+          "cue": 68,
+          "seconds": 331.12,
+          "firstCueEnd": 333.78
+        },
+        {
+          "ordinal": 9,
+          "paragraphSha256": "85aab8ab693b451c7a65ed3183d92eb3a50e3127e129c6c6ce33dc1130a90fdf",
+          "cue": 80,
+          "seconds": 384.54,
+          "firstCueEnd": 386.56
+        },
+        {
+          "ordinal": 10,
+          "paragraphSha256": "5368e3eed0dbc006d50fc29735b34cb01210f223f21e2fc676d3e79730ad0200",
+          "cue": 90,
+          "seconds": 425.6,
+          "firstCueEnd": 429.66
+        },
+        {
+          "ordinal": 11,
+          "paragraphSha256": "08373e23e05351302959df4c8038da4b0a7926800cc47b0bba524be11ee2358f",
+          "cue": 98,
+          "seconds": 457.66,
+          "firstCueEnd": 462.5
+        },
+        {
+          "ordinal": 12,
+          "paragraphSha256": "f0974e9798a13a63626f8cb5ca15de062dc324b4486af1999797074fc0afeac7",
+          "cue": 115,
+          "seconds": 543.78,
+          "firstCueEnd": 549.085
+        },
+        {
+          "ordinal": 13,
+          "paragraphSha256": "1b47c32ee464508a96ec5f9643ffb9684a0dc39ec791bf411d8d8dee70892fe9",
+          "cue": 124,
+          "seconds": 589.92,
+          "firstCueEnd": 593.965
+        },
+        {
+          "ordinal": 14,
+          "paragraphSha256": "046ef4b27d15f0b8b566f25c66d2acbb32be09e8bb998ce921175c5e09711f8d",
+          "cue": 132,
+          "seconds": 622.46,
+          "firstCueEnd": 626.18
+        },
+        {
+          "ordinal": 15,
+          "paragraphSha256": "5351b573f5a9514bd65a49cda2778b09cabb83c9db3ce9c203ccdb4e950cc688",
+          "cue": 143,
+          "seconds": 673.46,
+          "firstCueEnd": 676.44
+        },
+        {
+          "ordinal": 16,
+          "paragraphSha256": "85acf72551349ecb0d3d036b53f45fff65ee955176e3053388f976f2c1c7636c",
+          "cue": 154,
+          "seconds": 723.44,
+          "firstCueEnd": 729.06
+        },
+        {
+          "ordinal": 17,
+          "paragraphSha256": "2e5f9c9944314be72746c81b874469829d1da45255e347d28e395110b4daa7d1",
+          "cue": 166,
+          "seconds": 782.04,
+          "firstCueEnd": 787.6
+        },
+        {
+          "ordinal": 18,
+          "paragraphSha256": "a653b126235f97001d4bbd64207a7be62f0e716dabbe994bb211d1e8e17ec79a",
+          "cue": 182,
+          "seconds": 860.18,
+          "firstCueEnd": 863.745
+        },
+        {
+          "ordinal": 19,
+          "paragraphSha256": "63c404289d71518521274108fc009f4913fb12f87dbfa31991a29d2eceaac7b0",
+          "cue": 193,
+          "seconds": 907.9,
+          "firstCueEnd": 910.64
+        },
+        {
+          "ordinal": 20,
+          "paragraphSha256": "d9c33a43ce169c43c39d74afe42e9aa6cb9a08cde34188c74a0804f0e3145446",
+          "cue": 206,
+          "seconds": 969.12,
+          "firstCueEnd": 972.205
+        },
+        {
+          "ordinal": 21,
+          "paragraphSha256": "2ca1f112e8bbca8f17f26536fb5687a0f7b2f275b32785e2c4ea7c6bb8a2b558",
+          "cue": 216,
+          "seconds": 1013.06,
+          "firstCueEnd": 1018.96
+        },
+        {
+          "ordinal": 22,
+          "paragraphSha256": "5169579aa74f864fd9ce8464c192ae410e816116239b13137a1edf2700df179a",
+          "cue": 226,
+          "seconds": 1062.64,
+          "firstCueEnd": 1067.22
+        }
+      ]
+    }
+  ]
+}

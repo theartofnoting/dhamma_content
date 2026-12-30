@@ -17,7 +17,8 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { resolveVerifiedReaderCues } from "../data/verifiedReaderCues";
 import type { SiteLocale, UiDictionary } from "../data/i18n";
 import {
   formatFileSize,
@@ -72,7 +73,7 @@ interface BilingualReaderProps {
   onBrowseCatalog?: (lineage: string, sayadaw: string) => void;
   onSelectDiscourse: (discourse: DiscourseRecord) => void;
   onPlayAudio: (discourse: DiscourseRecord, lang: LanguageKey) => void;
-  onSeekAudio: (seconds: number) => void;
+  onSeekAudio: (seconds: number, lang?: LanguageKey) => void;
   activeAudioId: string | null;
   isAudioPlaying: boolean;
   isFavorite?: boolean;
@@ -349,6 +350,32 @@ export function BilingualReader({
       : discourse.sayadaw;
 
   const rows = transcripts?.rows ?? [];
+  const [verifiedCueState, setVerifiedCueState] = useState<{
+    record: DiscourseRecord;
+    raw: LoadedTranscripts["raw"];
+    byLanguage: Partial<Record<LanguageKey, ReadonlyMap<string, number>>>;
+  } | null>(null);
+  useEffect(() => {
+    if (!transcripts?.raw) return;
+    const raw = transcripts.raw;
+    let cancelled = false;
+    void Promise.all((["eng", "viet"] as const).map(async (lang) =>
+      [lang, await resolveVerifiedReaderCues(discourse, lang, raw[lang])] as const
+    )).then(entries => {
+      if (!cancelled) setVerifiedCueState({ record: discourse, raw, byLanguage: Object.fromEntries(entries) });
+    });
+    return () => { cancelled = true; };
+  }, [discourse, transcripts]);
+  const verifiedCues = verifiedCueState?.record === discourse &&
+    verifiedCueState.raw === transcripts?.raw ? verifiedCueState.byLanguage : undefined;
+  const renderVerifiedCue = (lang: LanguageKey, seconds: number) => (
+    <button type="button" onClick={() => onSeekAudio(seconds, lang)}
+      title={`${langLabel(lang)} · ${formatTimecode(seconds)}`} aria-label={`${langLabel(lang)} · ${formatTimecode(seconds)}`}
+      className="inline-flex items-center gap-1 font-mono text-[11.5px] tabular-nums text-[var(--text-muted)] hover:text-[var(--accent)]">
+      <Clock className="h-3 w-3" aria-hidden="true" />
+      <span>{formatTimecode(seconds)}</span>
+    </button>
+  );
   // Independent streams are displayed one language at a time, so report the
   // selected stream's paragraph count rather than the sum of all languages.
   const displayedSegmentCount = independent && resolvedSingleLang
@@ -359,8 +386,8 @@ export function BilingualReader({
     [rows]
   );
 
-  // DECISION (ADR-021): times follow the Burmese recording only. They stay locked while another
-  // language of this talk is loaded, because the same minute is a different passage there.
+  // ADR-021 fallback: unverified/source times still refer only to Burmese. The verified
+  // reading buttons above explicitly select their matching language audio.
   const isOtherReadingLoaded = (["viet", "eng"] as LanguageKey[]).some(
     (l) => activeAudioId === `${discourse.id}:${l}`
   );
@@ -492,10 +519,12 @@ export function BilingualReader({
   const renderTranscriptNotes = () => {
     const showTimeNote =
       hasAnyTimestamp && Boolean(discourse.audioFiles.burm) && rows.length > 0;
-    if (!showTimeNote && !isCondensed) return null;
+    const showReadingNote = Object.values(verifiedCues ?? {}).some(map => map && map.size > 0);
+    if (!showTimeNote && !isCondensed && !showReadingNote) return null;
     return (
       <div className="mt-4 space-y-1 text-xs leading-relaxed text-[var(--text-muted)]">
         {isCondensed && <p>{dict.condensedNotice}</p>}
+        {showReadingNote && <p>{dict.timestampReadingHint}</p>}
         {showTimeNote && (
           <p>{canSeek ? dict.timestampHint : dict.timestampLocked}</p>
         )}
@@ -954,18 +983,19 @@ export function BilingualReader({
                   {rows.map((row) => {
                     const seg = row[resolvedSingleLang];
                     if (!seg) return null;
+                    const readingSeconds = verifiedCues?.[resolvedSingleLang]?.get(seg.text);
                     return (
                       <div
                         key={row.key}
                         className={
-                          hasAnyTimestamp
+                          hasAnyTimestamp || readingSeconds !== undefined
                             ? "sm:grid sm:grid-cols-[54px_minmax(0,1fr)] sm:items-baseline sm:gap-x-4"
                             : ""
                         }
                       >
-                        {hasAnyTimestamp && (
+                        {(hasAnyTimestamp || readingSeconds !== undefined) && (
                           <div className="mb-1 sm:mb-0">
-                            {row.timestamp ? (
+                            {readingSeconds !== undefined ? renderVerifiedCue(resolvedSingleLang, readingSeconds) : row.timestamp ? (
                               canSeek && row.seconds !== null ? (
                                 <button
                                   type="button"
@@ -1491,6 +1521,7 @@ export function BilingualReader({
                     >
                       {effectiveParallelLangs.map((lang, colIdx) => {
                         const seg = row[lang];
+                        const readingSeconds = seg ? verifiedCues?.[lang]?.get(seg.text) : undefined;
                         return (
                           <div
                             key={lang}
@@ -1507,6 +1538,7 @@ export function BilingualReader({
                             <p className="mb-1.5 text-xs font-semibold text-[var(--text-muted)] lg:hidden">
                               {langLabel(lang)}
                             </p>
+                            {readingSeconds !== undefined && <div className="mb-1">{renderVerifiedCue(lang, readingSeconds)}</div>}
                             <p
                               lang={htmlLang(lang)}
                               className={`${parallelProseClass} text-[var(--text-primary)]`}

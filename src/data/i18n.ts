@@ -200,6 +200,7 @@ export interface UiDictionary {
   playModeNext: string;
   playModeLoop: string;
   playModeStop: string;
+  timestampReadingHint: string;
   timestampHint: string;
   timestampLocked: string;
   condensedNotice: string;
@@ -442,6 +443,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     playModeNext: "Hết bài: phát bài tiếp theo",
     playModeLoop: "Hết bài: phát tiếp và lặp lại cả danh sách",
     playModeStop: "Hết bài: dừng lại",
+    timestampReadingHint: "Mốc đã căn theo giọng đọc của từng ngôn ngữ. Bấm để nghe đúng đoạn tương ứng.",
     timestampHint: "Mốc giờ theo bản giảng tiếng Miến. Bấm vào mốc để nghe bản gốc từ chỗ đó.",
     timestampLocked: "Mốc giờ theo bản giảng tiếng Miến, không khớp với bản đọc bạn đang nghe nên tạm khóa.",
     condensedNotice: "Văn bản này ngắn hơn nhiều so với bài giảng gốc, có thể là bản tóm lược.",
@@ -682,6 +684,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     playModeNext: "When finished: play the next talk",
     playModeLoop: "When finished: continue and repeat the whole list",
     playModeStop: "When finished: stop",
+    timestampReadingHint: "Verified reading times follow each language’s audio. Select one to hear the matching passage.",
     timestampHint: "Times follow the original Burmese recording. Select one to hear the original from there.",
     timestampLocked: "Times follow the original Burmese recording. They do not match the reading you are hearing, so they are locked for now.",
     condensedNotice: "This text is much shorter than the original talk and may be a condensed version.",
@@ -922,6 +925,7 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     playModeNext: "ပြီးလျှင် နောက်တစ်ပုဒ် ဖွင့်မည်",
     playModeLoop: "ပြီးလျှင် စာရင်းတစ်ခုလုံး ပြန်ကျော့မည်",
     playModeStop: "ပြီးလျှင် ရပ်မည်",
+    timestampReadingHint: "စစ်ဆေးပြီးသော အချိန်မှတ်များသည် ဘာသာစကားတစ်ခုချင်းစီ၏ အသံဖတ်ကြားချက်နှင့် ကိုက်ညီသည်။ နှိပ်၍ နားထောင်နိုင်သည်။",
     timestampHint: "အချိန်မှတ်များသည် မူရင်းမြန်မာအသံအတိုင်း ဖြစ်သည်။ နှိပ်၍ ထိုနေရာမှ နားထောင်နိုင်သည်။",
     timestampLocked: "အချိန်မှတ်များသည် မူရင်းမြန်မာအသံအတိုင်း ဖြစ်ပြီး ယခုနားထောင်နေသော အသံနှင့် မကိုက်ညီသဖြင့် ခေတ္တပိတ်ထားသည်။",
     condensedNotice: "ဤစာသားသည် မူရင်းတရားတော်ထက် များစွာတိုသဖြင့် အကျဉ်းချုပ် ဖြစ်နိုင်ပါသည်။",
