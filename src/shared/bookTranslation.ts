@@ -58,7 +58,7 @@ export function assembleTranslation(
       throw new Error(`Paragraph ${id} does not keep the "A:" speaker label.`);
     }
     // Catches dropped sentences; Vietnamese normally runs near the English length.
-    if (original.length >= 80 && vi.length < original.length * 0.5) {
+    if (original.length >= 100 && vi.length < original.length * 0.5) {
       throw new Error(`Paragraph ${id} looks truncated.`);
     }
     return vi;

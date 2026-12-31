@@ -1,0 +1,13 @@
+Bảng viết tắt
+
+AN Aṅguttara Nikāya (Tăng Chi Bộ)
+
+Dhp Dhammapada (Kinh Pháp Cú)
+
+DN Dīgha Nikāya (Trường Bộ)
+
+MN Majjhima Nikāya (Trung Bộ)
+
+SN Saṃyutta Nikāya (Tương Ưng Bộ)
+
+Các dẫn chiếu đến DN và MN là theo bài kinh (sutta). Các dẫn chiếu đến Dhp là theo câu kệ. Các dẫn chiếu đến các kinh văn khác là theo phần (saṃyutta, nipāta, hoặc vagga) và bài kinh.
