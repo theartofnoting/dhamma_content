@@ -50,3 +50,20 @@
 | knowledge (nana) | tuệ, tuệ giác |
 | loka | thế gian (loka) |
 | celestial | cõi trời |
+| to acknowledge, acknowledgement (trong hành thiền) | ghi nhận, sự ghi nhận |
+| mindful walking | kinh hành |
+| Right goes thus, left goes thus | phải bước, trái bước |
+| heel up, lifting, moving, dropping, touching, treading, pressing | nhấc gót, dở, bước, hạ, chạm, đạp, ấn |
+| rising, falling, sitting, touching | phồng, xẹp, ngồi, chạm |
+| to make a wish, resolve (trước khi ngồi) | phát nguyện |
+| arising and ceasing | sinh và diệt |
+| Four Foundations of Mindfulness | Tứ Niệm Xứ |
+| greed, hatred, delusion | tham, sân, si |
+| aggregates | uẩn |
+| Path, Fruition | Đạo, Quả |
+| Stream Winner, Once Returner, Never Returner | bậc Dự lưu, bậc Nhất lai, bậc Bất lai |
+| Vipassana trance (samapati) | thiền quả (phala-samāpatti) |
+| paccavekkhana nana | Paccavekkhaṇa-ñāṇa (Tuệ Phản Khán) |
+| upatthana | upaṭṭhāna (niệm) |
+| Phra Dhamma Theerarach Mahamuni, Wat Mahadhatu | giữ nguyên tên riêng |
+| Front (tiêu đề phần đầu sách) | Trang đầu sách |
