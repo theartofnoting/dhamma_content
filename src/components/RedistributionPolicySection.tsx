@@ -1,6 +1,7 @@
 import { ArrowLeft, Check, Copy } from "lucide-react";
 import { useState } from "react";
 import type { SiteLocale } from "../data/i18n";
+import { copyTextToClipboard } from "../utils/shareDiscourse";
 
 interface PolicyRule {
   num: string;
@@ -18,10 +19,13 @@ interface PolicyCopy {
   allowBody: string;
   rulesHeading: string;
   rules: PolicyRule[];
+  /** What happens when the rules are not followed. */
+  conditionNotice: string;
   citationLabel: string;
   citationTemplate: string;
   copyLabel: string;
   copiedLabel: string;
+  copyCreditLabel: string;
   contactPrefix: string;
   contactLink: string;
   readerWhisperPrefix: string;
@@ -38,7 +42,7 @@ export const REDISTRIBUTION_POLICY_COPY: Record<SiteLocale, PolicyCopy> = {
     allowTitle: "Được phép ngay · Không cần xin phép",
     allowBody:
       "Quý vị có thể chia sẻ trực tiếp đường dẫn gốc từ theartofnoting.com lên mạng xã hội, nhóm tu học hoặc tin nhắn mà không cần xin phép trước.",
-    rulesHeading: "Khi đăng tải lại nội dung (âm thanh hoặc văn bản)",
+    rulesHeading: "Điều kiện bắt buộc khi đăng lại nội dung (âm thanh hoặc văn bản)",
     rules: [
       {
         num: "01",
@@ -47,8 +51,8 @@ export const REDISTRIBUTION_POLICY_COPY: Record<SiteLocale, PolicyCopy> = {
       },
       {
         num: "02",
-        title: "Ghi rõ ngày giảng & nguồn gốc",
-        body: "Luôn ghi đầy đủ tên Thiền sư, ngày giảng theo đúng thông tin của bản gốc và dẫn nguồn theartofnoting.com để người học tiện tra cứu đối chiếu.",
+        title: "Bắt buộc dẫn link về bài gốc",
+        body: "Mỗi bản đăng lại phải ghi tên bài, tên Thiền sư, ngày giảng (nếu bản gốc có ghi) và link bấm được về đúng trang của bài trên theartofnoting.com, không chỉ trang chủ. Đặt ở đầu bài đăng hoặc phần mô tả, không để trong bình luận hay trang cá nhân. Không rút gọn, che, gỡ hay thay link. Với bản in hoặc âm thanh, phải in hoặc đọc rõ địa chỉ trang.",
       },
       {
         num: "03",
@@ -61,29 +65,32 @@ export const REDISTRIBUTION_POLICY_COPY: Record<SiteLocale, PolicyCopy> = {
         body: "Không bật kiếm tiền, gắn quảng cáo, thu phí hay sử dụng Pháp bảo cho mục đích thương mại, gây quỹ hoặc quảng bá cá nhân/nhóm riêng.",
       },
     ],
-    citationLabel: "Mẫu trích dẫn chuẩn (gợi ý khi đăng lại)",
+    conditionNotice:
+      "Việc cho phép đăng lại phụ thuộc vào các điều kiện trên. Nếu không tuân thủ, sự cho phép chấm dứt và chúng tôi có thể yêu cầu gỡ bản đăng lại.",
+    citationLabel: "Mẫu ghi nguồn bắt buộc",
     citationTemplate:
-      "Nguồn: [Tên bài Pháp thoại] — [Tên Thiền sư] (Ngày giảng: DD/MM/YYYY) · theartofnoting.com",
+      "Nguồn: [Tên bài Pháp thoại] — [Tên Thiền sư] (Ngày giảng: DD/MM/YYYY) · https://theartofnoting.com/[trang-của-bài]",
     copyLabel: "Sao chép",
     copiedLabel: "Đã sao chép",
+    copyCreditLabel: "Sao chép dòng ghi nguồn",
     contactPrefix:
       "Cần xin phép in ấn ấn tống, trích dẫn dài hoặc sử dụng kèm hình ảnh?",
     contactLink: "Gửi yêu cầu qua Biểu mẫu",
     readerWhisperPrefix:
-      "Pháp thí miễn phí · Khi đăng lại, xin giữ nguyên nội dung và ghi rõ ngày giảng theo nguồn gốc ·",
+      "Pháp thí miễn phí · Khi đăng lại, bắt buộc giữ nguyên nội dung và dẫn link về trang này ·",
     seoDescription:
-      "Quy định chia sẻ Pháp bảo (Redistribution Policy) tại theartofnoting.com: khuyến khích chia sẻ link gốc miễn phí, yêu cầu giữ nguyên vẹn nội dung, ghi rõ ngày giảng theo nguồn gốc và không tự ý cắt ghép hay chèn hình ảnh khi chưa được phép.",
+      "Quy định chia sẻ Pháp bảo (Redistribution Policy) tại theartofnoting.com: khuyến khích chia sẻ link gốc miễn phí, khi đăng lại bắt buộc giữ nguyên vẹn nội dung, dẫn link về bài gốc, phi thương mại và không tự ý cắt ghép hay chèn hình ảnh khi chưa được phép.",
   },
   en: {
     navLabel: "Redistribution Policy",
     backLabel: "Dhamma Library",
     kicker: "Dhamma-dāna · Free Distribution",
     title: "Redistribution Policy",
-    lead: "All discourses, translations, and audio recordings here are offered freely as a gift of Dhamma. These concise guidelines exist solely to preserve the accuracy and integrity of the teachings—never for commercial control.",
+    lead: "All discourses, translations, and audio recordings here are offered freely as a gift of Dhamma. These rules exist solely to preserve the accuracy and integrity of the teachings—never for commercial control.",
     allowTitle: "Always Permitted · No Permission Needed",
     allowBody:
       "You are warmly welcome to share direct links from theartofnoting.com across social media, study groups, and messages without prior permission.",
-    rulesHeading: "When reposting text or audio elsewhere",
+    rulesHeading: "Required when reposting text or audio elsewhere",
     rules: [
       {
         num: "01",
@@ -92,8 +99,8 @@ export const REDISTRIBUTION_POLICY_COPY: Record<SiteLocale, PolicyCopy> = {
       },
       {
         num: "02",
-        title: "Credit the original teaching date & source",
-        body: "Always state the teacher's name, the original discourse date as recorded at the source, and attribute theartofnoting.com.",
+        title: "A link to the original page is required",
+        body: "Every repost must state the title, the teacher's name, the discourse date (where the source gives one), and a working link to that exact page on theartofnoting.com, not only the homepage. Place it at the start of the post or description, not in a comment or on a profile page. Do not shorten, hide, remove, or replace the link. In print or audio, show or read out the page address.",
       },
       {
         num: "03",
@@ -106,18 +113,21 @@ export const REDISTRIBUTION_POLICY_COPY: Record<SiteLocale, PolicyCopy> = {
         body: "Do not monetize, attach ads, charge fees, or use these Dhamma materials for commercial gain, fundraising, or promotional purposes.",
       },
     ],
-    citationLabel: "Suggested attribution format",
+    conditionNotice:
+      "Permission to repost depends on these conditions. It ends if they are not met, and we may ask for the copy to be removed.",
+    citationLabel: "Required credit format",
     citationTemplate:
-      "Source: [Discourse Title] — [Teacher Name] (Date: DD/MM/YYYY) · theartofnoting.com",
+      "Source: [Discourse Title] — [Teacher Name] (Date: DD/MM/YYYY) · https://theartofnoting.com/[page]",
     copyLabel: "Copy",
     copiedLabel: "Copied",
+    copyCreditLabel: "Copy credit line",
     contactPrefix:
       "Requesting permission for print editions, extended excerpts, or accompanying artwork?",
     contactLink: "Contact via Forms",
     readerWhisperPrefix:
-      "Free Dhamma gift · When reposting, please keep intact and credit the original teaching date ·",
+      "Free Dhamma gift · Reposts must be kept intact and link to this page ·",
     seoDescription:
-      "Redistribution Policy for theartofnoting.com: free direct link sharing, keep teachings intact with original discourse date and attribution, no unauthorized edits, images, or AI alteration.",
+      "Redistribution Policy for theartofnoting.com: share direct links freely; reposts must link to the original page, stay intact and non-commercial, with no unauthorized edits, images, or AI alteration.",
   },
   my: {
     navLabel: "မျှဝေခြင်း စည်းမျဉ်း",
@@ -128,7 +138,7 @@ export const REDISTRIBUTION_POLICY_COPY: Record<SiteLocale, PolicyCopy> = {
     allowTitle: "ခွင့်ပြုချက်မလိုဘဲ ချက်ချင်းမျှဝေနိုင်သည်",
     allowBody:
       "theartofnoting.com မှ မူရင်းလင့်ခ်များကို လူမှုကွန်ရက်နှင့် တရားအဖွဲ့များတွင် ခွင့်ပြုချက်မတောင်းဘဲ တိုက်ရိုက်မျှဝေနိုင်ပါသည်။",
-    rulesHeading: "စာသား သို့မဟုတ် အသံဖိုင် ပြန်လည်တင်လိုပါက",
+    rulesHeading: "စာသား သို့မဟုတ် အသံဖိုင် ပြန်လည်တင်ရာတွင် မဖြစ်မနေ လိုက်နာရမည့် စည်းကမ်းများ",
     rules: [
       {
         num: "01",
@@ -137,8 +147,8 @@ export const REDISTRIBUTION_POLICY_COPY: Record<SiteLocale, PolicyCopy> = {
       },
       {
         num: "02",
-        title: "ဟောကြားသည့်ရက်စွဲနှင့် မူရင်းအရင်းအမြစ် ဖော်ပြပါ",
-        body: "ဆရာတော်အမည်၊ မူရင်းဟောကြားသည့်ရက်စွဲနှင့် theartofnoting.com အရင်းအမြစ်ကို အမြဲတမ်း ထင်ရှားစွာ ဖော်ပြပါ။",
+        title: "မူရင်းစာမျက်နှာသို့ လင့်ခ် မဖြစ်မနေ ထည့်ရမည်",
+        body: "ပြန်လည်တင်တိုင်း တရားခေါင်းစဉ်၊ ဆရာတော်အမည်၊ ဟောကြားသည့်ရက်စွဲ (မူရင်းတွင် ပါရှိပါက) နှင့် theartofnoting.com ရှိ ထိုတရား၏ မူရင်းစာမျက်နှာသို့ နှိပ်၍ရသော လင့်ခ်ကို ဖော်ပြရမည်။ ပင်မစာမျက်နှာလင့်ခ်သာ ထည့်ခြင်းဖြင့် မလုံလောက်ပါ။ ပို့စ် သို့မဟုတ် ဖော်ပြချက်၏ အစတွင် ထည့်ပါ၊ မှတ်ချက်ထဲတွင် မထည့်ပါနှင့်။ လင့်ခ်ကို အတိုချုံ့ခြင်း၊ ဖျောက်ခြင်း၊ ဖယ်ရှားခြင်း၊ အစားထိုးခြင်း မပြုရ။ ပုံနှိပ် သို့မဟုတ် အသံဖြင့် မျှဝေပါက စာမျက်နှာလိပ်စာကို ဖော်ပြရမည်။",
       },
       {
         num: "03",
@@ -151,17 +161,20 @@ export const REDISTRIBUTION_POLICY_COPY: Record<SiteLocale, PolicyCopy> = {
         body: "ကြော်ငြာဝင်ငွေရှာခြင်း၊ အခကြေးငွေကောက်ခံခြင်း သို့မဟုတ် စီးပွားရေးအတွက် အသုံးပြုခြင်း မပြုလုပ်ပါနှင့်။",
       },
     ],
-    citationLabel: "ကိုးကားဖော်ပြရန် နမူနာပုံစံ",
+    conditionNotice:
+      "ပြန်လည်တင်ခွင့်သည် အထက်ပါ စည်းကမ်းများကို လိုက်နာမှုအပေါ် မူတည်ပါသည်။ မလိုက်နာပါက ခွင့်ပြုချက် ရပ်စဲပြီး ဖယ်ရှားပေးရန် တောင်းဆိုနိုင်ပါသည်။",
+    citationLabel: "မဖြစ်မနေ ဖော်ပြရမည့် အရင်းအမြစ် ပုံစံ",
     citationTemplate:
-      "အရင်းအမြစ်: [တရားခေါင်းစဉ်] — [ဆရာတော်အမည်] (ရက်စွဲ: DD/MM/YYYY) · theartofnoting.com",
+      "အရင်းအမြစ်: [တရားခေါင်းစဉ်] — [ဆရာတော်အမည်] (ရက်စွဲ: DD/MM/YYYY) · https://theartofnoting.com/[page]",
     copyLabel: "ကူးယူရန်",
     copiedLabel: "ကူးယူပြီး",
+    copyCreditLabel: "အရင်းအမြစ်စာကြောင်း ကူးယူရန်",
     contactPrefix: "စာအုပ်ပုံနှိပ်ရန် သို့မဟုတ် ဓာတ်ပုံဖြင့် တွဲဖက်အသုံးပြုရန် ခွင့်တောင်းလိုပါသလား?",
     contactLink: "ဖောင်မှတစ်ဆင့် ဆက်သွယ်ရန်",
     readerWhisperPrefix:
-      "အခမဲ့ ဓမ္မဒါန · ပြန်လည်မျှဝေပါက မူရင်းအတိုင်းနှင့် ဟောကြားရက်စွဲကို ဖော်ပြပေးပါ ·",
+      "အခမဲ့ ဓမ္မဒါန · ပြန်လည်တင်ပါက မူရင်းအတိုင်း ထားရှိပြီး ဤစာမျက်နှာသို့ လင့်ခ် ထည့်ရမည် ·",
     seoDescription:
-      "theartofnoting.com တရားတော် ပြန်လည်မျှဝေခြင်း စည်းမျဉ်း (Redistribution Policy) — မူရင်းအတိုင်း ထိန်းသိမ်းခြင်းနှင့် ဟောကြားရက်စွဲ ဖော်ပြခြင်း။",
+      "theartofnoting.com တရားတော် ပြန်လည်မျှဝေခြင်း စည်းမျဉ်း (Redistribution Policy) — မူရင်းအတိုင်း ထိန်းသိမ်းခြင်းနှင့် မူရင်းစာမျက်နှာသို့ လင့်ခ် မဖြစ်မနေ ထည့်ခြင်း။",
   },
 };
 
@@ -181,24 +194,9 @@ export function RedistributionPolicySection({
   const [copied, setCopied] = useState(false);
 
   const handleCopyCitation = async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(copy.citationTemplate);
-      } else {
-        const ta = document.createElement("textarea");
-        ta.value = copy.citationTemplate;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-      }
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Ignore clipboard permission errors in restricted contexts
-    }
+    if (!(await copyTextToClipboard(copy.citationTemplate))) return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -264,6 +262,9 @@ export function RedistributionPolicySection({
               </li>
             ))}
           </ol>
+          <p className="border-t border-[var(--border-subtle)] py-4 text-sm font-medium leading-relaxed text-[var(--text-primary)]">
+            {copy.conditionNotice}
+          </p>
         </div>
 
         {/* 1-click Copy attribution template */}

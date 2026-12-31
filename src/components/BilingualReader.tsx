@@ -41,7 +41,8 @@ import {
   UNKNOWN_SAYADAW_KEY,
 } from "../shared/catalog";
 import type { GitHubRepoTarget, VisualGuide } from "../types/archive";
-import type { ShareOutcome } from "../utils/shareDiscourse";
+import { buildCreditLine, type ShareOutcome } from "../utils/shareDiscourse";
+import { CopyCreditButton } from "./CopyCreditButton";
 import { isCondensedText } from "../utils/condensedText";
 import { getDiscourseDisplayTitle } from "../utils/discourseTitle";
 import { PaliHighlightedText, PaliTermQuickModal } from "./PaliHighlightedText";
@@ -1623,7 +1624,7 @@ export function BilingualReader({
 
       {/* Quiet Dhamma-dāna redistribution whisper (zero visual clutter) */}
       {onOpenRedistributionPolicy && (
-        <p className="mt-10 border-t border-[var(--border-subtle)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">
+        <div className="mt-10 border-t border-[var(--border-subtle)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">
           <span>{REDISTRIBUTION_POLICY_COPY[locale].readerWhisperPrefix}</span>{" "}
           <button
             type="button"
@@ -1632,7 +1633,20 @@ export function BilingualReader({
           >
             {REDISTRIBUTION_POLICY_COPY[locale].navLabel}
           </button>
-        </p>
+          <CopyCreditButton
+            locale={locale}
+            credit={buildCreditLine({
+              record: discourse,
+              title: primaryTitle,
+              sayadaw:
+                discourse.sayadaw === UNKNOWN_SAYADAW_KEY
+                  ? undefined
+                  : discourse.sayadaw,
+              date: discourse.dateRaw ? displayDate : undefined,
+              locale,
+            })}
+          />
+        </div>
       )}
 
       {/* Related Discourses Strip */}
