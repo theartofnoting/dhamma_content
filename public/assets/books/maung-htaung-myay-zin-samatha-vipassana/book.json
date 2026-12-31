@@ -20,6 +20,13 @@
   },
   "sayadawId": "sayadaw-mxfs3qz2-5dzctt",
   "chapters": {
+    "front": {
+      "label": {
+        "vi": "Trang nhan đề",
+        "en": "Title page",
+        "my": "ခေါင်းစဉ်စာမျက်နှာ"
+      }
+    },
     "foreword": {
       "title": {
         "vi": "Lời nói đầu",
