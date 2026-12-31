@@ -35,6 +35,11 @@ interface BooksCopy {
   source: string;
   rights: string;
   downloadMp3: string;
+  images: string;
+  openImage: string;
+  imagesTrack: string;
+  previousImage: string;
+  nextImage: string;
 }
 
 export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
@@ -71,6 +76,11 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     source: "Nguồn",
     rights: "Bản quyền",
     downloadMp3: "Tải MP3",
+    images: "Hình trong bài",
+    openImage: "Mở hình lớn",
+    imagesTrack: "Thanh cuộn hình",
+    previousImage: "Hình trước",
+    nextImage: "Hình tiếp theo",
   },
   en: {
     nav: "Books",
@@ -105,6 +115,11 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     source: "Source",
     rights: "Rights",
     downloadMp3: "Download MP3",
+    images: "Pictures in this lesson",
+    openImage: "Open full-size picture",
+    imagesTrack: "Picture scroll position",
+    previousImage: "Previous picture",
+    nextImage: "Next picture",
   },
   // PENDING: native Burmese review of this whole block.
   my: {
@@ -140,6 +155,11 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     source: "ရင်းမြစ်",
     rights: "မူပိုင်ခွင့်",
     downloadMp3: "MP3 ဒေါင်းလုဒ်",
+    images: "ပုံများ",
+    openImage: "ပုံကြီးကို ဖွင့်ရန်",
+    imagesTrack: "ပုံများ ရွှေ့ရန် ဘား",
+    previousImage: "ယခင်ပုံ",
+    nextImage: "နောက်ပုံ",
   },
 };
 

@@ -18,7 +18,8 @@
     "tts:discourses": "tsx scripts/generate-gemini-tts.ts --missing",
     "tts:chirp": "tsx scripts/generate-chirp-tts.ts",
     "archive:upload": "tsx scripts/upload-archive-org.ts",
-    "drive:process": "tsx scripts/process-drive-discourses.ts"
+    "drive:process": "tsx scripts/process-drive-discourses.ts",
+    "book:translate": "tsx scripts/translate-book.ts"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",

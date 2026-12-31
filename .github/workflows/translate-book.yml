@@ -1,0 +1,45 @@
+# Translates new English book drafts on work branches; main is never translated or deployed from here.
+name: Translate Book Drafts (EN → VI)
+
+on:
+  push:
+    branches: ["claude/**", "translate/**"]
+    paths:
+      - "training/drafts/books/**_eng.txt"
+      - "training/drafts/books/**_viet.txt"
+      - ".github/workflows/translate-book.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: translate-book-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # Branch tip, so a re-run sees the batch submitted by an earlier attempt.
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - run: npm install --no-audit --no-fund --no-save
+      - name: Submit files that have no Vietnamese draft as one batch job
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npm run book:translate -- --batch-submit
+      - name: Record the batch job
+        run: bash .github/scripts/commit-book-drafts.sh
+      - name: Wait for the batch and write the drafts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npm run book:translate -- --batch-collect
+      - name: Commit Vietnamese drafts
+        # Keeps finished files even if some failed; the next run submits only the rest.
+        if: always()
+        run: bash .github/scripts/commit-book-drafts.sh

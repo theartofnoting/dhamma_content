@@ -51,6 +51,8 @@ export interface DiscourseRecord {
   indexedReadingExcerpt?: true;
   textFiles: Partial<Record<LanguageKey, TextAssetRef>>;
   audioFiles: Partial<Record<LanguageKey, AudioAssetRef>>;
+  /** Pictures shown above the text of a book lesson, in order (fileBooks.ts). */
+  images?: TextAssetRef[];
 }
 
 export interface TeacherCatalog {
