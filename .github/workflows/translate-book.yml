@@ -9,10 +9,6 @@ on:
       - "training/drafts/books/**_viet.txt"
       - ".github/workflows/translate-book.yml"
 
-env:
-  # 23:50 on 31/12/2026 in Vietnam: Gemini prices double on 1/1/2027. Remove to translate later.
-  TRANSLATE_STOP_AT: "2026-12-31T16:50:00Z"
-
 permissions:
   contents: write
 

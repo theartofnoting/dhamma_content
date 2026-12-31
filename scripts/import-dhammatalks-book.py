@@ -15,7 +15,7 @@ from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
 DRAFTS = Path(__file__).resolve().parent.parent / "training" / "drafts" / "books"
-BLOCKS = {"h1", "h2", "h3", "h4", "p", "li", "blockquote", "dt", "dd", "td", "th", "section", "div", "hgroup"}
+BLOCKS = {"h1", "h2", "h3", "h4", "p", "li", "blockquote", "dt", "dd", "tr", "section", "div", "hgroup"}
 
 
 def fetch(url):
@@ -42,7 +42,7 @@ class Page(HTMLParser):
             self.inside = True
         elif self.inside and tag in BLOCKS:
             self.flush()
-        elif tag == "br":
+        elif tag in ("br", "td", "th"):
             self.current += " "
 
     def handle_endtag(self, tag):
@@ -83,7 +83,7 @@ def main(url, book_id):
     front = out / "00-front"
     write(front, 1, "title-page", pages[0])
     write(front, 2, "copyright", pages[1])
-    cover = re.search(r'src="([^"]*cover[^"]*\.(jpg|jpeg|png|webp))"', index, re.I)
+    cover = re.search(r'<img[^>]*src="([^"]+\.(jpg|jpeg|png|webp))"[^>]*alt="Book cover', index, re.I)
     if not cover:
         sys.exit("No cover found.")
     (front / f"001-title-page.{cover[2].lower()}").write_bytes(fetch(urljoin(url, cover[1])))

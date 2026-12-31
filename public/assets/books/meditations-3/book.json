@@ -1,0 +1,314 @@
+{
+  "title": {
+    "vi": "Thiền Tập 3",
+    "en": "Meditations 3"
+  },
+  "author": "Thanissaro Bhikkhu",
+  "translator": "Gemini (bản dịch máy, chưa có người duyệt)",
+  "originalTitle": "Meditations3: Dhamma Talks",
+  "source": "dhammatalks.org, 2006 · https://www.dhammatalks.org/books/Meditations3/",
+  "rights": {
+    "vi": "© 2006 Thanissaro Bhikkhu. Giấy phép CC BY-NC 4.0 (http://creativecommons.org/licenses/by-nc/4.0/): được chia sẻ khi ghi nguồn, không được bán dưới mọi hình thức. Bản Việt được dịch từ nguyên tác tiếng Anh, tác giả chưa xem hay xác nhận.",
+    "en": "© 2006 Thanissaro Bhikkhu. Licensed under CC BY-NC 4.0 (http://creativecommons.org/licenses/by-nc/4.0/): share with credit, never for sale. The Vietnamese text is a translation of the English original and has not been reviewed or endorsed by the author."
+  },
+  "description": {
+    "vi": "Các bài pháp thoại trong giờ thiền buổi tối tại Metta Forest Monastery. Bản Việt do máy dịch, chưa có người đọc duyệt.",
+    "en": "Dhamma talks from evening meditation sessions at Metta Forest Monastery. The Vietnamese text is an unreviewed machine translation."
+  },
+  "chapters": {
+    "front": {
+      "label": {
+        "vi": "Bìa và bản quyền",
+        "en": "Cover and copyright"
+      }
+    },
+    "introduction": {
+      "label": {
+        "vi": "Lời giới thiệu",
+        "en": "Introduction"
+      }
+    },
+    "a-decent-education": {
+      "title": {
+        "vi": "Một Nền Giáo Dục Đúng Nghĩa",
+        "en": "A Decent Education"
+      }
+    },
+    "the-grass-at-the-gate": {
+      "title": {
+        "vi": "Đám Cỏ Nơi Cánh Cổng",
+        "en": "The Grass at the Gate"
+      }
+    },
+    "mental-experiments": {
+      "title": {
+        "vi": "Những Cuộc Thử Nghiệm Tâm Trí",
+        "en": "Mental Experiments"
+      }
+    },
+    "of-past-future": {
+      "title": {
+        "vi": "Về Quá khứ & Tương lai",
+        "en": "Of Past & Future"
+      }
+    },
+    "get-real": {
+      "title": {
+        "vi": "Trở Về Với Thực Tại",
+        "en": "Get Real"
+      }
+    },
+    "sticking-with-an-intention": {
+      "title": {
+        "vi": "Kiên định với một tác ý",
+        "en": "Sticking with an Intention"
+      }
+    },
+    "the-karma-that-ends-karma": {
+      "title": {
+        "vi": "Nghiệp Chấm Dứt Nghiệp",
+        "en": "The Karma that Ends Karma"
+      }
+    },
+    "analyzing-the-breath": {
+      "title": {
+        "vi": "Phân Tích Hơi Thở",
+        "en": "Analyzing the Breath"
+      }
+    },
+    "immersed-in-the-body": {
+      "title": {
+        "vi": "Tràn Ngập Trong Thân",
+        "en": "Immersed in the Body"
+      }
+    },
+    "marshalling-the-emotions": {
+      "title": {
+        "vi": "Huy Động Cảm Xúc",
+        "en": "Marshalling the Emotions"
+      }
+    },
+    "good-humor": {
+      "title": {
+        "vi": "Khiếu Hài Hước",
+        "en": "Good Humor"
+      }
+    },
+    "suppressed-emotions": {
+      "title": {
+        "vi": "Cảm Xúc Bị Dồn Nén",
+        "en": "Suppressed Emotions"
+      }
+    },
+    "resistance": {
+      "title": {
+        "vi": "Sự Kháng Cự",
+        "en": "Resistance"
+      }
+    },
+    "gladdening-the-mind": {
+      "title": {
+        "vi": "Làm Tâm Hoan Hỷ",
+        "en": "Gladdening the Mind"
+      }
+    },
+    "cherish-your-friends": {
+      "title": {
+        "vi": "Trân Quý Những Người Bạn",
+        "en": "Cherish Your Friends"
+      }
+    },
+    "your-inner-mob": {
+      "title": {
+        "vi": "Đám đông hỗn loạn bên trong quý vị",
+        "en": "Your Inner Mob"
+      }
+    },
+    "mindstorms": {
+      "title": {
+        "vi": "Những Cơn Bão Trong Tâm",
+        "en": "Mindstorms"
+      }
+    },
+    "the-story-behind-impatience": {
+      "title": {
+        "vi": "Câu chuyện đằng sau sự nôn nóng",
+        "en": "The Story behind Impatience"
+      }
+    },
+    "little-things": {
+      "title": {
+        "vi": "Những Điều Nhỏ Nhặt",
+        "en": "Little Things"
+      }
+    },
+    "nuclear-thinking": {
+      "title": {
+        "vi": "Tư duy Hạt nhân",
+        "en": "Nuclear Thinking"
+      }
+    },
+    "stepping-back": {
+      "title": {
+        "vi": "Lùi Lại Một Bước",
+        "en": "Stepping Back"
+      }
+    },
+    "taking-a-stance": {
+      "title": {
+        "vi": "Xác lập thế đứng",
+        "en": "Taking a Stance"
+      }
+    },
+    "social-anxiety": {
+      "title": {
+        "vi": "Nỗi lo âu xã hội",
+        "en": "Social Anxiety"
+      }
+    },
+    "the-minds-song": {
+      "title": {
+        "vi": "Bài Ca Của Tâm",
+        "en": "The Mind’s Song"
+      }
+    },
+    "intelligent-equanimity": {
+      "title": {
+        "vi": "Tâm Xả Sáng Suốt",
+        "en": "Intelligent Equanimity"
+      }
+    },
+    "intelligent-design": {
+      "title": {
+        "vi": "Thiết Kế Thông Minh",
+        "en": "Intelligent Design"
+      }
+    },
+    "the-saints-dont-grieve": {
+      "title": {
+        "vi": "Các Bậc Thánh Không Buồn Đau",
+        "en": "The Saints Don’t Grieve"
+      }
+    },
+    "a-culture-of-restraint": {
+      "title": {
+        "vi": "Văn Hóa Thu Thúc",
+        "en": "A Culture of Restraint"
+      }
+    },
+    "self-esteem": {
+      "title": {
+        "vi": "Lòng Tự Trọng",
+        "en": "Self Esteem"
+      }
+    },
+    "the-middleness-of-the-path": {
+      "title": {
+        "vi": "Tính Trung Đạo của Con Đường",
+        "en": "The Middleness of the Path"
+      }
+    },
+    "active-truth": {
+      "title": {
+        "vi": "Chân lý mang tính tác động",
+        "en": "Active Truth"
+      }
+    },
+    "no-preferences": {
+      "title": {
+        "vi": "Không Kén Chọn",
+        "en": "No Preferences"
+      }
+    },
+    "licking-yourself-clean": {
+      "title": {
+        "vi": "Tự Liếm Sạch Mình",
+        "en": "Licking Yourself Clean"
+      }
+    },
+    "the-end-of-uncertainty": {
+      "title": {
+        "vi": "Chấm dứt sự bất định",
+        "en": "The End of Uncertainty"
+      }
+    },
+    "habits-of-perception": {
+      "title": {
+        "vi": "Những Thói Quen Của Tưởng",
+        "en": "Habits of Perception"
+      }
+    },
+    "a-multilingual-mind": {
+      "title": {
+        "vi": "Tâm Trí Đa Ngôn Ngữ",
+        "en": "A Multilingual Mind"
+      }
+    },
+    "the-meaning-of-the-body": {
+      "title": {
+        "vi": "Ý Nghĩa Của Thân Thể",
+        "en": "The Meaning of the Body"
+      }
+    },
+    "pleasure-pain": {
+      "title": {
+        "vi": "Lạc & Khổ",
+        "en": "Pleasure & Pain"
+      }
+    },
+    "investing-your-happiness": {
+      "title": {
+        "vi": "Đầu Tư Hạnh Phúc Của Quý Vị",
+        "en": "Investing Your Happiness"
+      }
+    },
+    "things-as-theyve-come-to-be": {
+      "title": {
+        "vi": "Các Pháp Đúng Như Chúng Đã Trở Thành",
+        "en": "Things as They’ve Come to Be"
+      }
+    },
+    "fabricating-the-present": {
+      "title": {
+        "vi": "Tạo Tác Hiện Tại",
+        "en": "Fabricating the Present"
+      }
+    },
+    "standing-where-the-buddha-stood": {
+      "title": {
+        "vi": "Đứng Nơi Đức Phật Từng Đứng",
+        "en": "Standing Where the Buddha Stood"
+      }
+    },
+    "battling-darkness": {
+      "title": {
+        "vi": "Chiến Đấu Với Bóng Tối",
+        "en": "Battling Darkness"
+      }
+    },
+    "perception": {
+      "title": {
+        "vi": "Tưởng",
+        "en": "Perception"
+      }
+    },
+    "strategies-for-happiness": {
+      "title": {
+        "vi": "Chiến Lược Cho Hạnh Phúc",
+        "en": "Strategies for Happiness"
+      }
+    },
+    "freedom-undefined": {
+      "title": {
+        "vi": "Tự Do Không Bị Định Nghĩa",
+        "en": "Freedom Undefined"
+      }
+    },
+    "glossary": {
+      "label": {
+        "vi": "Bảng thuật ngữ",
+        "en": "Glossary"
+      }
+    }
+  }
+}

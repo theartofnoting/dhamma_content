@@ -1,0 +1,122 @@
+{
+  "title": {
+    "vi": "Tâm Thanh Tịnh",
+    "en": "Purity of Heart"
+  },
+  "author": "Thanissaro Bhikkhu",
+  "translator": "Gemini (bản dịch máy, chưa có người duyệt)",
+  "originalTitle": "Purity of Heart: Essays on the Buddhist Path",
+  "source": "dhammatalks.org, 2006 · https://www.dhammatalks.org/books/PurityOfHeart/",
+  "rights": {
+    "vi": "© 2006 Thanissaro Bhikkhu. Giấy phép CC BY-NC 4.0 (http://creativecommons.org/licenses/by-nc/4.0/): được chia sẻ khi ghi nguồn, không được bán dưới mọi hình thức. Bản Việt được dịch từ nguyên tác tiếng Anh, tác giả chưa xem hay xác nhận.",
+    "en": "© 2006 Thanissaro Bhikkhu. Licensed under CC BY-NC 4.0 (http://creativecommons.org/licenses/by-nc/4.0/): share with credit, never for sale. The Vietnamese text is a translation of the English original and has not been reviewed or endorsed by the author."
+  },
+  "description": {
+    "vi": "Các tiểu luận về con đường tu tập của Phật giáo. Bản Việt do máy dịch, chưa có người đọc duyệt.",
+    "en": "Essays on the Buddhist path. The Vietnamese text is an unreviewed machine translation."
+  },
+  "chapters": {
+    "front": {
+      "label": {
+        "vi": "Bìa và bản quyền",
+        "en": "Cover and copyright"
+      }
+    },
+    "acknowledgements": {
+      "label": {
+        "vi": "Lời tri ân",
+        "en": "Acknowledgements"
+      }
+    },
+    "purity-of-heart": {
+      "title": {
+        "vi": "Tâm Thanh Tịnh",
+        "en": "Purity of Heart"
+      }
+    },
+    "faith-in-awakening": {
+      "title": {
+        "vi": "Niềm Tin Nơi Sự Giác Ngộ",
+        "en": "Faith in Awakening"
+      }
+    },
+    "untangling-the-present": {
+      "title": {
+        "vi": "Gỡ Rối Hiện Tại",
+        "en": "Untangling the Present"
+      }
+    },
+    "pushing-the-limits": {
+      "title": {
+        "vi": "Vượt Qua Những Giới Hạn",
+        "en": "Pushing the Limits"
+      }
+    },
+    "all-about-change": {
+      "title": {
+        "vi": "Tất Cả Về Sự Biến Đổi",
+        "en": "All About Change"
+      }
+    },
+    "the-roots-of-buddhist-romanticism": {
+      "title": {
+        "vi": "Cội Rễ của Chủ Nghĩa Lãng Mạn Phật Giáo",
+        "en": "The Roots of Buddhist Romanticism"
+      }
+    },
+    "reconciliation-right-wrong": {
+      "title": {
+        "vi": "Hòa Giải: Đúng và Sai",
+        "en": "Reconciliation, Right & Wrong"
+      }
+    },
+    "getting-the-message": {
+      "title": {
+        "vi": "Hiểu Rõ Thông Điệp",
+        "en": "Getting the Message"
+      }
+    },
+    "educating-compassion": {
+      "title": {
+        "vi": "Rèn luyện lòng từ bi",
+        "en": "Educating Compassion"
+      }
+    },
+    "jhana-not-by-the-numbers": {
+      "title": {
+        "vi": "Jhāna Không Theo Những Con Số",
+        "en": "Jhana Not by the Numbers"
+      }
+    },
+    "the-integrity-of-emptiness": {
+      "title": {
+        "vi": "Tính Liêm Chính của Tính Không",
+        "en": "The Integrity of Emptiness"
+      }
+    },
+    "a-verb-for-nirvana": {
+      "title": {
+        "vi": "Một Động Từ Cho Niết-Bàn",
+        "en": "A Verb for Nirvana"
+      }
+    },
+    "the-practice-in-a-word": {
+      "title": {
+        "vi": "Sự Thực Hành Gói Gọn Trong Một Từ",
+        "en": "The Practice in a Word"
+      }
+    },
+    "glossary": {
+      "label": {
+        "vi": "Bảng thuật ngữ",
+        "en": "Glossary"
+      }
+    },
+    "abbreviations": {
+      "label": {
+        "vi": "Bảng viết tắt",
+        "en": "Abbreviations"
+      }
+    }
+  }
+}

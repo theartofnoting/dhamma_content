@@ -79,3 +79,10 @@
 | the deathless | bất tử |
 | Ajaan, tên các vị Ajaan | giữ nguyên |
 | Titlepage, Copyright | Trang tên sách, Bản quyền |
+| Purity of Heart (tên sách) | Tâm Thanh Tịnh |
+| Acknowledgements, Glossary, Abbreviations | Lời tri ân, Bảng thuật ngữ, Bảng viết tắt |
+| appamada | không phóng dật (appamāda) |
+| nibbana, unbinding | Niết-bàn, sự cởi trói (unbinding) |
+| samvega, pasada | saṁvega (xúc động mạnh), pasāda (niềm tin trong sáng) |
+| you (nói với người nghe, người đọc) | quý vị, dùng thống nhất cả quyển; không đổi sang "bạn" |
+| Meditations3, Dhamma Talks (tên sách) | Thiền Tập 3, Pháp thoại |

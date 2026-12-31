@@ -11,3 +11,11 @@
 3. Push lên nhánh `claude/**` hoặc `translate/**`. Workflow **Translate Book Drafts** gửi mọi bài chưa có `_viet.txt` thành một Gemini batch job và tự commit bản dịch. Nếu lỗi, bấm **Re-run failed jobs**.
 4. Muốn dịch lại một bài: xóa file `_viet.txt` của bài đó rồi push.
 5. Đọc duyệt, xin phép, rồi chuyển sang `public/assets/books/` theo `docs/FILE_BOOKS.md`.
+
+## Sách từ dhammatalks.org
+
+```bash
+python3 scripts/import-dhammatalks-book.py https://www.dhammatalks.org/books/<Ten_sach>/ <ma-sach>
+```
+
+Lệnh này lấy chữ, chia bài và giữ bìa. Đọc trang bản quyền (`00-front/002-copyright_eng.txt`) trước khi đăng.
