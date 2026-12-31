@@ -1,0 +1,290 @@
+{
+  "title": {
+    "vi": "Thiền Tập 5",
+    "en": "Meditations 5"
+  },
+  "author": "Thanissaro Bhikkhu",
+  "translator": "Gemini (bản dịch máy, chưa có người duyệt)",
+  "originalTitle": "Meditations5: Dhamma Talks",
+  "source": "dhammatalks.org, 2010 · https://www.dhammatalks.org/books/Meditations5/",
+  "rights": {
+    "vi": "© 2010 Thanissaro Bhikkhu. Giấy phép CC BY-NC 4.0 (http://creativecommons.org/licenses/by-nc/4.0/): được chia sẻ khi ghi nguồn, không được bán dưới mọi hình thức. Bản Việt được dịch từ nguyên tác tiếng Anh, tác giả chưa xem hay xác nhận.",
+    "en": "© 2010 Thanissaro Bhikkhu. Licensed under CC BY-NC 4.0 (http://creativecommons.org/licenses/by-nc/4.0/): share with credit, never for sale. The Vietnamese text is a translation of the English original and has not been reviewed or endorsed by the author."
+  },
+  "description": {
+    "vi": "Các bài pháp thoại trong giờ thiền buổi tối tại Metta Forest Monastery. Bản Việt do máy dịch, chưa có người đọc duyệt.",
+    "en": "Dhamma talks from evening meditation sessions at Metta Forest Monastery. The Vietnamese text is an unreviewed machine translation."
+  },
+  "chapters": {
+    "front": {
+      "label": {
+        "vi": "Bìa và bản quyền",
+        "en": "Cover and copyright"
+      }
+    },
+    "introduction": {
+      "label": {
+        "vi": "Lời giới thiệu",
+        "en": "Introduction"
+      }
+    },
+    "wisdom-for-dummies": {
+      "title": {
+        "vi": "Trí tuệ dành cho người khờ",
+        "en": "Wisdom for Dummies"
+      }
+    },
+    "adult-dhamma": {
+      "title": {
+        "vi": "Pháp Cho Người Trưởng Thành",
+        "en": "Adult Dhamma"
+      }
+    },
+    "precept-meditation": {
+      "title": {
+        "vi": "Thiền Giới",
+        "en": "Precept Meditation"
+      }
+    },
+    "meditation-prep": {
+      "title": {
+        "vi": "Chuẩn Bị Thiền Tập",
+        "en": "Meditation Prep"
+      }
+    },
+    "establishing-priorities": {
+      "title": {
+        "vi": "Xác Lập Các Việc Ưu Tiên",
+        "en": "Establishing Priorities"
+      }
+    },
+    "how-to-feed-mindfulness": {
+      "title": {
+        "vi": "Cách Nuôi Dưỡng Chánh Niệm",
+        "en": "How to Feed Mindfulness"
+      }
+    },
+    "permission-to-play": {
+      "title": {
+        "vi": "Được Phép Chơi Đùa",
+        "en": "Permission to Play"
+      }
+    },
+    "levels-of-the-breath": {
+      "title": {
+        "vi": "Các Tầng Mức Của Hơi Thở",
+        "en": "Levels of the Breath"
+      }
+    },
+    "the-four-jhanas": {
+      "title": {
+        "vi": "Bốn Tầng Thiền",
+        "en": "The Four Jhanas"
+      }
+    },
+    "knowing-the-body-from-within": {
+      "title": {
+        "vi": "Nhận biết thân từ bên trong",
+        "en": "Knowing the Body from Within"
+      }
+    },
+    "right-concentration": {
+      "title": {
+        "vi": "Chánh Định",
+        "en": "Right Concentration"
+      }
+    },
+    "jhana-responsible-happiness": {
+      "title": {
+        "vi": "Jhāna: Hạnh Phúc Có Trách Nhiệm",
+        "en": "Jhana: Responsible Happiness"
+      }
+    },
+    "the-uses-of-concentration": {
+      "title": {
+        "vi": "Những Công Dụng Của Định",
+        "en": "The Uses of Concentration"
+      }
+    },
+    "working-at-home": {
+      "title": {
+        "vi": "Làm Việc Tại Nhà",
+        "en": "Working at Home"
+      }
+    },
+    "the-practice-of-right-view": {
+      "title": {
+        "vi": "Thực Hành Chánh Kiến",
+        "en": "The Practice of Right View"
+      }
+    },
+    "abusing-pleasure-pain": {
+      "title": {
+        "vi": "Lạm Dụng Lạc và Khổ",
+        "en": "Abusing Pleasure & Pain"
+      }
+    },
+    "the-fourth-frame-of-reference": {
+      "title": {
+        "vi": "Khung Quán Niệm Thứ Tư",
+        "en": "The Fourth Frame of Reference"
+      }
+    },
+    "taking-the-buddha-at-his-word": {
+      "title": {
+        "vi": "Tin vào lời dạy của Đức Phật",
+        "en": "Taking the Buddha at his Word"
+      }
+    },
+    "questioning-conviction": {
+      "title": {
+        "vi": "Tra vấn & Lòng tin quyết",
+        "en": "Questioning & Conviction"
+      }
+    },
+    "whats-not-on-the-map": {
+      "title": {
+        "vi": "Những Gì Không Có Trên Bản Đồ",
+        "en": "What’s Not on the Map"
+      }
+    },
+    "always-willing-to-learn": {
+      "title": {
+        "vi": "Luôn Sẵn Sàng Học Hỏi",
+        "en": "Always Willing to Learn"
+      }
+    },
+    "joy-in-effort": {
+      "title": {
+        "vi": "Niềm Vui Trong Nỗ Lực",
+        "en": "Joy in Effort"
+      }
+    },
+    "generating-desire": {
+      "title": {
+        "vi": "Khơi Dậy Ước Muốn",
+        "en": "Generating Desire"
+      }
+    },
+    "when-things-arent-going-well": {
+      "title": {
+        "vi": "Khi Mọi Chuyện Không Suôn Sẻ",
+        "en": "When Things Aren’t Going Well"
+      }
+    },
+    "endurance-made-easier": {
+      "title": {
+        "vi": "Kham Nhẫn Dễ Dàng Hơn",
+        "en": "Endurance Made Easier"
+      }
+    },
+    "thinking-your-way-to-stillness": {
+      "title": {
+        "vi": "Dùng Tư Duy Để Đi Đến Tĩnh Lặng",
+        "en": "Thinking Your Way to Stillness"
+      }
+    },
+    "acceptance": {
+      "title": {
+        "vi": "Sự chấp nhận",
+        "en": "Acceptance"
+      }
+    },
+    "perfections-as-priorities": {
+      "title": {
+        "vi": "Ba-la-mật là Những Ưu Tiên Hàng Đầu",
+        "en": "Perfections as Priorities"
+      }
+    },
+    "an-anthropologist-from-mars": {
+      "title": {
+        "vi": "Một Nhà Nhân Học Đến Từ Sao Hỏa",
+        "en": "An Anthropologist from Mars"
+      }
+    },
+    "a-well-thatched-roof": {
+      "title": {
+        "vi": "Mái Nhà Lợp Kỹ",
+        "en": "A Well-Thatched Roof"
+      }
+    },
+    "dealing-with-limitations": {
+      "title": {
+        "vi": "Ứng phó với những giới hạn",
+        "en": "Dealing with Limitations"
+      }
+    },
+    "attachment-vs-affection": {
+      "title": {
+        "vi": "Dính mắc và Tình thương mến",
+        "en": "Attachment vs. Affection"
+      }
+    },
+    "the-reality-of-emotions": {
+      "title": {
+        "vi": "Thực Tại của Cảm Xúc",
+        "en": "The Reality of Emotions"
+      }
+    },
+    "moving-between-thought-worlds": {
+      "title": {
+        "vi": "Chuyển Đổi Giữa Các Thế Giới Tư Tưởng",
+        "en": "Moving Between Thought Worlds"
+      }
+    },
+    "shame-acceptance": {
+      "title": {
+        "vi": "Hổ thẹn & Chấp nhận",
+        "en": "Shame & Acceptance"
+      }
+    },
+    "lust": {
+      "title": {
+        "vi": "Ái Dục",
+        "en": "Lust"
+      }
+    },
+    "fear-anger": {
+      "title": {
+        "vi": "Sợ Hãi và Sân Hận",
+        "en": "Fear & Anger"
+      }
+    },
+    "the-uses-of-fear": {
+      "title": {
+        "vi": "Lợi Ích của Nỗi Sợ",
+        "en": "The Uses of Fear"
+      }
+    },
+    "medicine-timely-timeless": {
+      "title": {
+        "vi": "Thuốc – Hợp Thời & Vượt Thời Gian",
+        "en": "Medicine – Timely & Timeless"
+      }
+    },
+    "preparing-to-die-well": {
+      "title": {
+        "vi": "Chuẩn Bị Để Ra Đi Tốt Đẹp",
+        "en": "Preparing to Die Well"
+      }
+    },
+    "equanimity-isnt-nibbana": {
+      "title": {
+        "vi": "Tâm Xả Không Phải Là Niết-bàn",
+        "en": "Equanimity Isn’t Nibbana"
+      }
+    },
+    "you-cant-eat-the-buddha": {
+      "title": {
+        "vi": "Quý vị không thể ăn Đức Phật",
+        "en": "You Can’t Eat the Buddha"
+      }
+    },
+    "glossary": {
+      "label": {
+        "vi": "Bảng thuật ngữ",
+        "en": "Glossary"
+      }
+    }
+  }
+}
