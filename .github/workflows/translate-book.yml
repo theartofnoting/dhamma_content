@@ -7,6 +7,7 @@ on:
     paths:
       - "training/drafts/books/**_eng.txt"
       - "training/drafts/books/**_viet.txt"
+      - ".github/workflows/translate-book.yml"
 
 permissions:
   contents: write
@@ -38,5 +39,6 @@ jobs:
           git add training/drafts/books
           git diff --cached --quiet && exit 0
           git commit -m "chore(book): add Vietnamese translation drafts"
-          git pull --rebase
+          # npm install may rewrite package-lock.json; set that aside.
+          git pull --rebase --autostash
           git push
