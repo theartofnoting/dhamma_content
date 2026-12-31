@@ -157,6 +157,14 @@ describe("file books", () => {
     assert.equal(queueIds(result, "sach-thu", null, "viet").length, 3);
   });
 
+  it("plays recordings that keep their own names on another site", () => {
+    const url = "https://example.org/Archive/y2005/050518%20Decent%20Education,%20A.mp3";
+    const links = { "audio.json": JSON.stringify({ links: { "01-chuong-a/001-a-1_viet.mp3": url } }) };
+    const result = scan({ "sach-thu": { ...BASE, ...links } });
+    assert.deepEqual(result.problems, []);
+    assert.deepEqual(queueIds(result, "sach-thu", null, "viet"), [url]);
+  });
+
   it("leaves out only the book that has a problem", () => {
     const { books, problems } = scan({ "sach-hong": { ...BASE, "x.txt": "x" }, "sach-thu": BASE });
     assert.deepEqual(books.map((b) => b.book.id), ["sach-thu"]);
@@ -212,6 +220,10 @@ describe("file books", () => {
     ["external audio with a bad path", /unexpected name/, audioJson(["../001-a-1_viet.mp3"])],
     ["external audio on Google Drive", /Google Drive/, audioJson(["01-chuong-a/001-a-1_viet.mp3"], "https://drive.google.com/x/")],
     ["external audio without https", /baseUrl/, audioJson(["01-chuong-a/001-a-1_viet.mp3"], "http://archive.org/x/")],
+    ["linked audio without a track", /no text file has the same/, { "audio.json": JSON.stringify({ links: { "01-chuong-a/001-khac_viet.mp3": "https://example.org/a.mp3" } }) }],
+    ["linked audio without https", /must be an https/, { "audio.json": JSON.stringify({ links: { "01-chuong-a/001-a-1_viet.mp3": "http://example.org/a.mp3" } }) }],
+    ["linked audio on Google Drive", /Google Drive/, { "audio.json": JSON.stringify({ links: { "01-chuong-a/001-a-1_viet.mp3": "https://drive.google.com/a" } }) }],
+    ["no linked audio", /"links" must map/, { "audio.json": JSON.stringify({ links: {} }) }],
     ["book without title", /"title" is required/, meta({ title: {} })],
     ["book without author", /"author" is required/, meta({ author: " " })],
     ["book without rights", /"rights" is required/, meta({ rights: undefined })],
