@@ -1,3 +1,4 @@
+import type { SiteLocale } from "../data/i18n";
 import type { DiscourseRecord } from "../data/lectures";
 import { buildTeacherUrlSlug } from "../shared/catalog";
 import { buildCanonicalUrl } from "../shared/seoBuild";
@@ -10,10 +11,36 @@ function getCurrentOrigin(): string {
     : "https://theartofnoting.com";
 }
 
-export function buildRecordShareUrl(record: DiscourseRecord): string {
+export function buildRecordShareUrl(
+  record: Pick<DiscourseRecord, "collection" | "urlSlug">,
+  origin = getCurrentOrigin()
+): string {
   const prefix = record.collection === "practice" ? "practice" : "discourse";
   const path = `/${prefix}/${record.urlSlug}`;
-  return buildCanonicalUrl(getCurrentOrigin(), path);
+  return buildCanonicalUrl(origin, path);
+}
+
+const CREDIT_WORDS: Record<SiteLocale, { source: string; date: string }> = {
+  vi: { source: "Nguồn", date: "Ngày giảng" },
+  en: { source: "Source", date: "Date" },
+  my: { source: "အရင်းအမြစ်", date: "ရက်စွဲ" },
+};
+
+/** The credit line that the redistribution policy requires, filled in for one talk. */
+export function buildCreditLine(params: {
+  record: Pick<DiscourseRecord, "collection" | "urlSlug">;
+  title: string;
+  /** Left out when the source does not name a teacher or date. */
+  sayadaw?: string;
+  date?: string;
+  locale: SiteLocale;
+}): string {
+  const { record, title, sayadaw, date, locale } = params;
+  const words = CREDIT_WORDS[locale];
+  const url = buildRecordShareUrl(record, "https://theartofnoting.com");
+  return `${words.source}: ${title}${sayadaw ? ` — ${sayadaw}` : ""}${
+    date ? ` (${words.date}: ${date})` : ""
+  } · ${url}`;
 }
 
 export function buildTeacherShareUrl(sayadawName: string): string {
@@ -21,7 +48,7 @@ export function buildTeacherShareUrl(sayadawName: string): string {
   return buildCanonicalUrl(getCurrentOrigin(), `/teacher/${slug}`);
 }
 
-async function copyTextToClipboard(text: string): Promise<boolean> {
+export async function copyTextToClipboard(text: string): Promise<boolean> {
   if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(text);

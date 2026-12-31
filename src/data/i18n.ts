@@ -89,7 +89,6 @@ export interface UiDictionary {
   noEventsYet: string;
   openExternalForm: string;
   formNotConfigured: string;
-  footerLicense: string;
   footerAdminLink: string;
   adminBannerSignedIn: string;
   adminBannerOpen: string;
@@ -318,7 +317,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     openExternalForm: "Mở biểu mẫu trong tab mới",
     formNotConfigured:
       "Biểu mẫu này chưa được gắn liên kết Google Form. Quản trị viên có thể cấu hình tại trang Quản trị.",
-    footerLicense: "Pháp thí miễn phí · CC BY-NC-SA 4.0",
     footerAdminLink: "Trang Quản trị",
     adminBannerSignedIn: "Đã đăng nhập Quản trị",
     adminBannerOpen: "Mở Quản trị",
@@ -559,7 +557,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     openExternalForm: "Open form in new tab",
     formNotConfigured:
       "No Google Form link is attached to this tab yet. Sign in to the Admin page to embed one.",
-    footerLicense: "Offered freely · CC BY-NC-SA 4.0",
     footerAdminLink: "Admin",
     adminBannerSignedIn: "Signed in as Admin",
     adminBannerOpen: "Open Admin",
@@ -800,7 +797,6 @@ export const UI_DICTIONARY: Record<SiteLocale, UiDictionary> = {
     openExternalForm: "ဖောင်ကို တဘ်အသစ်တွင် ဖွင့်ရန်",
     formNotConfigured:
       "ဤဖောင်တွင် Google Form လင့်ခ် မထည့်ရသေးပါ။ စီမံခန့်ခွဲမှု စာမျက်နှာမှ ထည့်သွင်းနိုင်ပါသည်။",
-    footerLicense: "ဓမ္မဒါန · CC BY-NC-SA 4.0",
     footerAdminLink: "စီမံခန့်ခွဲရန်",
     adminBannerSignedIn: "စီမံခန့်ခွဲသူ ဝင်ရောက်ထားသည်",
     adminBannerOpen: "စီမံခန့်ခွဲရန်",
