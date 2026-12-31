@@ -14,18 +14,40 @@ export function splitBookText(raw: string): string[] {
     .filter(Boolean);
 }
 
+/** Splits long lessons so one request never has to return too much text. */
+export function chunkParagraphs(
+  paragraphs: string[],
+  maxParagraphs = 40,
+  maxWords = 1200
+): string[][] {
+  const chunks: string[][] = [];
+  let words = 0;
+  for (const paragraph of paragraphs) {
+    const count = paragraph.split(/\s+/).length;
+    const current = chunks.at(-1);
+    if (!current || current.length >= maxParagraphs || words + count > maxWords) {
+      chunks.push([paragraph]);
+      words = count;
+    } else {
+      current.push(paragraph);
+      words += count;
+    }
+  }
+  return chunks;
+}
+
 /** Orders the model's paragraphs, throwing if any is missing, extra or malformed. */
 export function assembleTranslation(
   source: string[],
   translated: TranslatedParagraph[]
-): string {
+): string[] {
   if (!Array.isArray(translated) || translated.length !== source.length) {
     throw new Error(
       `Expected ${source.length} paragraphs, received ${Array.isArray(translated) ? translated.length : "none"}.`
     );
   }
   const byId = new Map(translated.map((p) => [p.id, p.vi]));
-  const lines = source.map((original, index) => {
+  return source.map((original, index) => {
     const id = index + 1;
     const vi = byId.get(id)?.replace(/\s+/g, " ").trim();
     if (!vi) throw new Error(`Paragraph ${id} is missing or empty.`);
@@ -41,6 +63,4 @@ export function assembleTranslation(
     }
     return vi;
   });
-  if (lines[0].length > 200) throw new Error("Title exceeds 200 characters.");
-  return `${lines.join("\n\n")}\n`;
 }

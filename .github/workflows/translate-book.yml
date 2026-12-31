@@ -19,26 +19,27 @@ concurrency:
 jobs:
   translate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v6
+        with:
+          # Branch tip, so a re-run sees the batch submitted by an earlier attempt.
+          ref: ${{ github.ref }}
       - uses: actions/setup-node@v5
         with:
           node-version: "24"
-      - run: npm install --no-audit --no-fund
-      - name: Translate files that have no Vietnamese draft
+      - run: npm install --no-audit --no-fund --no-save
+      - name: Submit files that have no Vietnamese draft as one batch job
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: npm run book:translate
+        run: npm run book:translate -- --batch-submit
+      - name: Record the batch job
+        run: bash .github/scripts/commit-book-drafts.sh
+      - name: Wait for the batch and write the drafts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npm run book:translate -- --batch-collect
       - name: Commit Vietnamese drafts
-        # Keeps files finished before a quota error; the next run resumes after them.
+        # Keeps finished files even if some failed; the next run submits only the rest.
         if: always()
-        run: |
-          git config user.name "dhamma-pipeline-bot"
-          git config user.email "dhamma-pipeline-bot@users.noreply.github.com"
-          git add training/drafts/books
-          git diff --cached --quiet && exit 0
-          git commit -m "chore(book): add Vietnamese translation drafts"
-          # npm install may rewrite package-lock.json; set that aside.
-          git pull --rebase --autostash
-          git push
+        run: bash .github/scripts/commit-book-drafts.sh
