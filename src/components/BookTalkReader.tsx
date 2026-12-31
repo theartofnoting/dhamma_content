@@ -9,6 +9,7 @@ import { LANG_ORDER, type ResolvedBook } from "../utils/audioBooks";
 import { getDiscourseDisplayTitle } from "../utils/discourseTitle";
 import { isSafePublicDownloadUrl } from "../utils/driveAudioCatalog";
 import { localeToLangKey } from "./BilingualReader";
+import { BookImages } from "./BookImages";
 
 interface BookTalkReaderProps {
   dict: UiDictionary;
@@ -176,6 +177,8 @@ export function BookTalkReader({
           <span className="text-[13px] text-[var(--text-muted)]">{copy.noAudio}</span>
         )}
       </div>
+
+      {record.images && <BookImages images={record.images} title={title} locale={locale} />}
 
       {content ? (
         <div

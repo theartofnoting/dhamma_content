@@ -6,6 +6,7 @@ import {
   type DiscourseRecord,
   type LanguageKey,
   type RawAssetEntry,
+  type TextAssetRef,
 } from "./catalog";
 
 /**
@@ -14,6 +15,7 @@ import {
  *   public/assets/books/<book>/book.json
  *   public/assets/books/<book>/audio.json                                  (optional)
  *   public/assets/books/<book>/chapters/<NN>-<chapter>/<NNN>-<track>_<lang>.txt|mp3|m4a
+ *   public/assets/books/<book>/chapters/<NN>-<chapter>/<NNN>-<track>[_<NN>].jpg|jpeg|png|webp   (optional)
  */
 export const BOOKS_ROOT = "public/assets/books/";
 
@@ -53,6 +55,7 @@ interface Track {
   titles: Partial<Record<LanguageKey, string>>;
   textFiles: DiscourseRecord["textFiles"];
   audioFiles: DiscourseRecord["audioFiles"];
+  images: Array<{ order: string; ref: TextAssetRef }>;
 }
 
 interface Chapter {
@@ -64,6 +67,10 @@ interface Chapter {
 const SLUG = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const TRACK_PATH = new RegExp(
   `^(\\d{2})-(${SLUG})/(\\d{3})-(${SLUG})_(viet|eng|burm)\\.(txt|mp3|m4a)$`
+);
+/** Pictures belong to every language of a track; `_01`, `_02`… order several. */
+const IMAGE_PATH = new RegExp(
+  `^(\\d{2}-${SLUG})/(\\d{3}-${SLUG})(?:_(\\d{2}))?\\.(?:jpg|jpeg|png|webp)$`
 );
 const BOOK_KEYS = [
   "title",
@@ -207,6 +214,7 @@ function readBook(
         titles: {},
         textFiles: {},
         audioFiles: {},
+        images: [],
       };
       chapter?.tracks.set(trackKey, track);
     }
@@ -225,14 +233,22 @@ function readBook(
   };
 
   const audioFiles: Array<[string, TrackFile]> = [];
+  const imageFiles: Array<[string, RegExpExecArray]> = [];
   for (const path of [...files.keys()].sort()) {
     if (path === "book.json" || path === "audio.json") continue;
+    const image = path.startsWith("chapters/")
+      ? IMAGE_PATH.exec(path.slice("chapters/".length))
+      : null;
+    if (image) {
+      imageFiles.push([path, image]);
+      continue;
+    }
     const file = path.startsWith("chapters/")
       ? parseTrackPath(path.slice("chapters/".length))
       : null;
     if (!file) {
       problems.push(
-        `${path}: unexpected name (use chapters/<NN>-<chapter>/<NNN>-<track>_viet|_eng|_burm.txt|.mp3|.m4a)`
+        `${path}: unexpected name (use chapters/<NN>-<chapter>/<NNN>-<track>_viet|_eng|_burm.txt|.mp3|.m4a, or <NNN>-<track>[_<NN>].jpg|.png|.webp)`
       );
       continue;
     }
@@ -275,6 +291,27 @@ function readBook(
       size: entry.size ?? 0,
       source: entry.source,
     });
+  }
+
+  for (const [path, [, chapterKey, trackKey, order = ""]] of imageFiles) {
+    const entry = files.get(path)!;
+    const track = chapters.get(chapterKey)?.tracks.get(trackKey);
+    if (entry.size === 0) problems.push(`${path}: is empty`);
+    if (!track) {
+      problems.push(`${path}: no text file has the same chapter, number and name`);
+    } else if (track.images.some((image) => image.order === order)) {
+      problems.push(`${path}: this track already has a picture with the same number`);
+    } else {
+      track.images.push({
+        order,
+        ref: {
+          path: entry.path,
+          url: entry.url,
+          filename: path.split("/").at(-1)!,
+          source: entry.source,
+        },
+      });
+    }
   }
 
   // 2. Audio hosted elsewhere: the same relative names under one base address.
@@ -419,6 +456,9 @@ function readBook(
         keywords: [],
         textFiles: track.textFiles,
         audioFiles: track.audioFiles,
+        ...(track.images.length > 0 && {
+          images: track.images.sort(byOrder).map(({ ref }) => ref),
+        }),
       };
     })
   );

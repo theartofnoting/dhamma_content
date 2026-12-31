@@ -203,6 +203,10 @@ describe("file books", () => {
     ["audio with a slightly different name", /no text file has the same/, { "chapters/01-chuong-a/001-a-mot_viet.mp3": "x" }],
     ["two audio files for one language", /already has "viet" audio/, { [`${A1}_viet.mp3`]: "x", [`${A1}_viet.m4a`]: "x" }],
     ["committed and external audio at once", /already has "viet" audio/, { [`${A1}_viet.mp3`]: "x", ...audioJson(["01-chuong-a/001-a-1_viet.mp3"]) }],
+    ["picture without a track", /001-khac_01\.jpg: no text file has the same/, { "chapters/01-chuong-a/001-khac_01.jpg": "x" }],
+    ["two pictures with one number", /picture with the same number/, { [`${A1}_01.jpg`]: "x", [`${A1}_01.png`]: "x" }],
+    ["picture with a bad number", /unexpected name/, { [`${A1}_1.jpg`]: "x" }],
+    ["empty picture", /is empty/, { [`${A1}.jpg`]: "" }],
     ["empty audio file", /is empty/, { [`${A1}_viet.mp3`]: "" }],
     ["external audio without a track", /no text file has the same/, audioJson(["01-chuong-a/001-khac_viet.mp3"])],
     ["external audio with a bad path", /unexpected name/, audioJson(["../001-a-1_viet.mp3"])],
@@ -225,6 +229,26 @@ describe("file books", () => {
       assert.deepEqual(books, []);
     });
   }
+
+  it("attaches pictures to the track they are named after, in order", () => {
+    const { books, problems } = scan({
+      "sach-thu": {
+        ...BASE,
+        [`${A1}_10.webp`]: "x",
+        [`${A1}_02.png`]: "x",
+        [`${A1}.jpg`]: "x",
+        [`${A1}_eng.txt`]: text("A one"),
+      },
+    });
+    assert.deepEqual(problems, []);
+    const { records } = books[0];
+    const withImages = records.filter((r) => r.images);
+    assert.deepEqual(withImages.map((r) => r.id), ["books::sach-thu/chuong-a/a-1"]);
+    assert.deepEqual(
+      withImages[0].images!.map((image) => image.url),
+      [".jpg", "_02.png", "_10.webp"].map((end) => `/assets/books/sach-thu/${A1}${end}`)
+    );
+  });
 
   it("rejects bad or used book ids, and a missing book.json", () => {
     const { "book.json": _, ...noMeta } = BASE;

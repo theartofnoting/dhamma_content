@@ -3,8 +3,6 @@ import {
   BookMarked,
   BookOpen,
   Check,
-  ChevronLeft,
-  ChevronRight,
   ExternalLink,
   Pause,
   Play,
@@ -60,14 +58,12 @@ import type { ShareOutcome } from "../utils/shareDiscourse";
 import { getDiscourseDisplayTitle } from "../utils/discourseTitle";
 import { countDiscourseRecordings } from "../utils/archiveFilters";
 import { AudioLangButton } from "./AudioLangButton";
+import { RailScrollTrack, useHorizontalRail } from "./RailScrollTrack";
 import type { ResolvedBook } from "../utils/audioBooks";
 import { getTeacherBookLinks, type TeacherBookLink } from "../utils/teacherBookLinks";
 import {
-  computeHorizontalRailMetrics,
   computeHoverPanScrollLeft,
-  computeScrollLeftFromTrackRatio,
   stepDampedScroll,
-  type HorizontalRailMetrics,
 } from "../utils/horizontalRail";
 
 interface LineageSectionProps {
@@ -278,9 +274,8 @@ export function LineageSection({
     outcome: "shared" | "copied";
   } | null>(null);
   const sanctuaryRef = useRef<HTMLElement | null>(null);
-  const railRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const isDraggingTrackRef = useRef(false);
+  const rail = useHorizontalRail();
+  const { railRef, isDraggingRef, metrics: railMetrics, syncMetrics: syncRailMetrics } = rail;
   const hoverGlideRafRef = useRef<number | null>(null);
   const hoverGlideTargetRef = useRef<number | null>(null);
   const hoverGlideCurrentRef = useRef<number | null>(null);
@@ -288,25 +283,6 @@ export function LineageSection({
   const lastHoverPointerRef = useRef<{ x: number; y: number } | null>(null);
   const hoverGlideActiveRef = useRef(false);
   const shareTimerRef = useRef<number | null>(null);
-  const [railMetrics, setRailMetrics] = useState<HorizontalRailMetrics>({
-    hasOverflow: false,
-    canScrollLeft: false,
-    canScrollRight: false,
-    thumbWidthPct: 100,
-    thumbOffsetPct: 0,
-  });
-
-  const syncRailMetrics = useCallback(() => {
-    const el = railRef.current;
-    if (!el) return;
-    setRailMetrics(
-      computeHorizontalRailMetrics({
-        scrollLeft: el.scrollLeft,
-        scrollWidth: el.scrollWidth,
-        clientWidth: el.clientWidth,
-      })
-    );
-  }, []);
   const handleShareSayadaw = async (
     sayadawId: string,
     sayadawName: string,
@@ -690,7 +666,7 @@ export function LineageSection({
   };
 
   const handleRailPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || isDraggingTrackRef.current) return;
+    if (e.pointerType !== "mouse" || isDraggingRef.current) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
     const rail = railRef.current;
@@ -733,50 +709,6 @@ export function LineageSection({
   const handleRailWheel = (e: ReactWheelEvent<HTMLDivElement>) => {
     if (Math.abs(e.deltaX) > 2) {
       stopHoverGlide();
-    }
-  };
-
-  const scrollRailByStep = (direction: -1 | 1) => {
-    stopHoverGlide();
-    const el = railRef.current;
-    if (!el) return;
-    const step = Math.max(220, Math.round(el.clientWidth * 0.55));
-    el.scrollBy({ left: direction * step, behavior: "smooth" });
-  };
-
-  const scrubRailToClientX = (clientX: number, behavior: ScrollBehavior) => {
-    const rail = railRef.current;
-    const track = trackRef.current;
-    if (!rail || !track) return;
-    const rect = track.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const ratio = (clientX - rect.left) / rect.width;
-    const targetLeft = computeScrollLeftFromTrackRatio({
-      ratio,
-      scrollWidth: rail.scrollWidth,
-      clientWidth: rail.clientWidth,
-    });
-    rail.scrollTo({ left: targetLeft, behavior });
-  };
-
-  const handleTrackPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
-    stopHoverGlide();
-    isDraggingTrackRef.current = true;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    scrubRailToClientX(e.clientX, "smooth");
-  };
-
-  const handleTrackPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!isDraggingTrackRef.current) return;
-    scrubRailToClientX(e.clientX, "auto");
-  };
-
-  const handleTrackPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!isDraggingTrackRef.current) return;
-    isDraggingTrackRef.current = false;
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
     }
   };
 
@@ -995,77 +927,13 @@ export function LineageSection({
         {(railMetrics.hasOverflow || upcomingLineageNames.length > 0) && (
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             {railMetrics.hasOverflow ? (
-              <div className="flex flex-1 items-center gap-3.5">
-                <div
-                  ref={trackRef}
-                  role="scrollbar"
-                  aria-label={micro.scrollTrackLabel}
-                  aria-orientation="horizontal"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={Math.round(
-                    railMetrics.thumbWidthPct < 100
-                      ? (railMetrics.thumbOffsetPct /
-                          (100 - railMetrics.thumbWidthPct)) *
-                          100
-                      : 0
-                  )}
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "ArrowLeft") {
-                      e.preventDefault();
-                      scrollRailByStep(-1);
-                    } else if (e.key === "ArrowRight") {
-                      e.preventDefault();
-                      scrollRailByStep(1);
-                    }
-                  }}
-                  onPointerDown={handleTrackPointerDown}
-                  onPointerMove={handleTrackPointerMove}
-                  onPointerUp={handleTrackPointerUp}
-                  onPointerCancel={handleTrackPointerUp}
-                  className="group/track relative flex-1 cursor-pointer select-none py-3 touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-                >
-                  <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
-                    <div
-                      className="h-full rounded-full bg-[var(--accent)]/80 transition-colors duration-200 group-hover/track:bg-[var(--accent)]"
-                      style={{
-                        width: `${railMetrics.thumbWidthPct}%`,
-                        transform: `translateX(${
-                          railMetrics.thumbWidthPct > 0
-                            ? (railMetrics.thumbOffsetPct /
-                                railMetrics.thumbWidthPct) *
-                              100
-                            : 0
-                        }%)`,
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={!railMetrics.canScrollLeft}
-                    onClick={() => scrollRailByStep(-1)}
-                    aria-label={micro.scrollPrevLineages}
-                    title={micro.scrollPrevLineages}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-35"
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!railMetrics.canScrollRight}
-                    onClick={() => scrollRailByStep(1)}
-                    aria-label={micro.scrollNextLineages}
-                    title={micro.scrollNextLineages}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)] disabled:pointer-events-none disabled:opacity-35"
-                  >
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
+              <RailScrollTrack
+                rail={rail}
+                label={micro.scrollTrackLabel}
+                previousLabel={micro.scrollPrevLineages}
+                nextLabel={micro.scrollNextLineages}
+                onInteract={stopHoverGlide}
+              />
             ) : (
               <span />
             )}

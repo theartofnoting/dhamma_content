@@ -105,12 +105,27 @@ Chưa có âm thanh thì trang vẫn cho đọc, ghi rõ chưa có âm thanh và
 - `baseUrl` bắt đầu bằng `https://` và kết thúc bằng `/`. Không dùng Google Drive, vì trình phát của Drive không tự sang bài sau.
 - Chỉ liệt kê file đã có thật. Audit không kiểm tra được file trên Archive.org có tồn tại hay không.
 
-## 6. Kiểm tra trước khi đăng
+## 6. Hình
+
+Đặt hình cạnh file chữ, cùng số và tên bài, **không** kèm đuôi ngôn ngữ. Trang tự nhận và hiện hình ở đầu bài, cho mọi ngôn ngữ.
+
+```text
+001-tieu-de-thu-nhat_viet.txt
+001-tieu-de-thu-nhat.jpg        ← một hình
+002-tieu-de-thu-hai_viet.txt
+002-tieu-de-thu-hai_01.jpg      ← nhiều hình: đánh số 2 chữ số theo thứ tự
+002-tieu-de-thu-hai_02.png
+```
+
+- Dùng `.jpg`, `.jpeg`, `.png` hoặc `.webp`. Nên dưới 500 KB mỗi hình.
+- Nhiều hình sẽ xếp thành một hàng ngang có thanh cuộn. Bấm vào hình để mở hình lớn.
+
+## 7. Kiểm tra trước khi đăng
 
 ```bash
 npm run audit:site
 ```
 
-Lệnh này báo lỗi và chặn việc đăng khi: tên sai mẫu, thiếu đuôi ngôn ngữ, trùng hoặc nhảy số, trùng tên, thiếu tiêu đề hay nội dung, file không phải UTF-8, hai file giống hệt nhau, âm thanh không khớp tên file chữ, một bài có hai file âm thanh cùng ngôn ngữ, hoặc `book.json` thiếu thông tin.
+Lệnh này báo lỗi và chặn việc đăng khi: tên sai mẫu, thiếu đuôi ngôn ngữ, trùng hoặc nhảy số, trùng tên, thiếu tiêu đề hay nội dung, file không phải UTF-8, hai file giống hệt nhau, âm thanh hay hình không khớp tên file chữ, hai hình trùng số, một bài có hai file âm thanh cùng ngôn ngữ, hoặc `book.json` thiếu thông tin.
 
 Sách xuất hiện ở `/books` sau lần triển khai kế tiếp của nhánh `main`.

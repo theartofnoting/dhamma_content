@@ -166,6 +166,9 @@ function normalizeCatalogUrls(catalog: CatalogResponse): CatalogResponse {
         ref ? { ...ref, url: resolvePublicUrl(ref.url) } : ref,
       ])
     ),
+    ...(d.images && {
+      images: d.images.map((ref) => ({ ...ref, url: resolvePublicUrl(ref.url) })),
+    }),
   });
   return {
     ...catalog,
