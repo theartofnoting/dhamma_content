@@ -1,0 +1,39 @@
+Bài tập 7
+
+1. Khi đã kinh hành đến cuối đoạn đường quy định, hãy dừng lại để quay lui. Tuy nhiên, trước khi dừng lại, hãy ghi nhận ý muốn của mình: “Muốn dừng”, và khi đã dừng lại, hãy ghi nhận động tác: “Dừng, dừng”. Trước khi quay lại, hãy ghi nhận ý muốn: “Muốn quay, muốn quay”, và trong lúc quay mình, hãy ghi nhận từng bước động tác: “Quay, quay”. Sau đó đứng yên và ghi nhận oai nghi của mình: “Đứng, đứng”. Tiếp theo, hãy thực hành kinh hành trở lại và ghi nhận các chuyển động như trước.
+
+2. Khi khởi lên ý muốn nhìn sang phải hoặc sang trái, hãy ghi nhận như sau: “Muốn nhìn sang bên, muốn nhìn sang bên”. Trong khi nhìn sang bên, hãy ghi nhận chuyển động: “Nhìn sang bên, nhìn sang bên”.
+
+3. Trước khi co hoặc duỗi, hãy ghi nhận ý muốn của mình: “Muốn co”, hoặc “Muốn duỗi”. Trong khi đang thực hiện động tác, hãy ghi nhận: “Co, co”, hoặc “Duỗi, duỗi”.
+
+4. Trước khi cầm nắm bất cứ vật gì như y áo, chăn mền, bình bát, nồi niêu, bình nước và chén đĩa, hãy ghi nhận ý muốn của mình: “Thấy, muốn cầm”. Trong khi đưa tay ra, hãy ghi nhận động tác: “Đưa, đưa”. Khi tay chạm vào vật, hãy ghi nhận động tác: “Chạm”. Trong khi cầm lấy vật và kéo lại gần mình, hãy ghi nhận động tác: “Đem lại, đem lại”.
+
+5. Trong khi ăn, uống, nhai, nếm hoặc liếm, hãy ghi nhận động tác theo cách tương tự.
+
+Ví dụ:
+
+a. Trong khi nhận biết thức ăn, hãy ghi nhận động tác: “Nhận biết, nhận biết”.
+
+b. Trong khi muốn ăn thức ấy, hãy ghi nhận ý muốn: “Muốn, muốn”.
+
+c. Trong khi đưa tay về phía thức ăn, hãy ghi nhận động tác: “Đưa, đưa”.
+
+d. Khi chạm vào thức ăn, hãy ghi nhận động tác: “Chạm, chạm”.
+
+e. Trong khi cầm hoặc nắm lấy thức ăn, hãy ghi nhận động tác: “Cầm” hoặc “nắm”.
+
+f. Trong khi nhấc thức ăn lên, hãy ghi nhận động tác: “Nhấc”.
+
+g. Trong khi há miệng, hãy ghi nhận động tác: “Há”.
+
+h. Khi thức ăn chạm vào miệng, hãy ghi nhận: “Chạm”.
+
+i. Trong khi nhai, hãy ghi nhận động tác: “Nhai”.
+
+j. Trong khi nuốt, hãy ghi nhận động tác: “Nuốt”.
+
+k. Khi ăn xong, hãy ghi nhận động tác: “Xong”.
+
+6. Khi muốn đi đại tiện hoặc tiểu tiện, hãy ghi nhận ý nghĩ của mình: “Muốn bài tiết”. Trong khi đang bài tiết, hãy ghi nhận động tác: “Bài tiết”.
+
+7. Khi muốn đi, đứng, ngồi, ngủ, dậy, nói năng hoặc giữ im lặng, hãy ghi nhận các ý nghĩ: “Muốn đi”, “Muốn đứng”, “Muốn ngồi”, “Muốn ngủ”, “Muốn dậy”, “Muốn nói”, hoặc “Muốn im lặng”.
