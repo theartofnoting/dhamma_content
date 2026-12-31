@@ -10,7 +10,7 @@ Mọi tên trong ví dụ dưới đây là tên mẫu, không phải sách th�
 public/assets/books/
 └── sach-mau/                               ← mã sách, cũng là địa chỉ /books/sach-mau
     ├── book.json                           ← bắt buộc
-    ├── audio.json                          ← chỉ khi âm thanh nằm ở Archive.org
+    ├── audio.json                          ← chỉ khi âm thanh nằm ở trang khác
     └── chapters/
         ├── 00-loi-mo-dau/
         │   └── 001-loi-mo-dau_viet.txt
@@ -104,6 +104,18 @@ Chưa có âm thanh thì trang vẫn cho đọc, ghi rõ chưa có âm thanh và
 
 - `baseUrl` bắt đầu bằng `https://` và kết thúc bằng `/`. Không dùng Google Drive, vì trình phát của Drive không tự sang bài sau.
 - Chỉ liệt kê file đã có thật. Audit không kiểm tra được file trên Archive.org có tồn tại hay không.
+
+**Cách C: bản ghi âm đã có sẵn trên trang khác** và đặt tên theo kiểu của họ. Ghi địa chỉ đầy đủ của từng file:
+
+```json
+{
+  "links": {
+    "01-ten-chuong-mot/001-tieu-de-thu-nhat_eng.mp3": "https://vi-du.org/2005/ban-ghi-am.mp3"
+  }
+}
+```
+
+- Chỉ dùng khi trang đó cho phép chia sẻ. Trang của họ đổi địa chỉ thì bài sẽ mất tiếng.
 
 ## 6. Hình
 

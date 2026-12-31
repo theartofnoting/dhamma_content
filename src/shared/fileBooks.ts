@@ -314,31 +314,55 @@ function readBook(
     }
   }
 
-  // 2. Audio hosted elsewhere: the same relative names under one base address.
+  // 2. Audio hosted elsewhere: the same relative names under one base address ("baseUrl" +
+  // "files"), or one full address per name ("links") when the host names its files differently.
   const audioList = files.has("audio.json") ? readJson("audio.json") : null;
   if (audioList) {
-    const baseUrl = isText(audioList.baseUrl) ? audioList.baseUrl.trim() : "";
-    const base = URL.canParse(baseUrl) ? new URL(baseUrl) : null;
-    if (
-      !base ||
-      base.protocol !== "https:" ||
-      base.search ||
-      base.hash ||
-      !base.pathname.endsWith("/")
-    ) {
-      problems.push('audio.json: "baseUrl" must be an https:// address ending with "/"');
-    } else if (isGoogleDriveUrl(baseUrl, base)) {
-      problems.push("audio.json: Google Drive cannot play on to the next track");
+    const remote: Array<[unknown, string]> = [];
+    const checkAddress = (value: unknown, label: string, folder: boolean): string => {
+      const address = isText(value) ? value.trim() : "";
+      const url = URL.canParse(address) ? new URL(address) : null;
+      if (
+        !url ||
+        url.protocol !== "https:" ||
+        url.search ||
+        url.hash ||
+        url.pathname.endsWith("/") !== folder
+      ) {
+        problems.push(
+          `audio.json: ${label} must be an https:// address ${folder ? 'ending with "/"' : "of one file"}`
+        );
+      } else if (isGoogleDriveUrl(address, url)) {
+        problems.push("audio.json: Google Drive cannot play on to the next track");
+      }
+      return address;
+    };
+    if (audioList.links === undefined || audioList.baseUrl !== undefined || audioList.files !== undefined) {
+      const baseUrl = checkAddress(audioList.baseUrl, '"baseUrl"', true);
+      if (!Array.isArray(audioList.files) || audioList.files.length === 0) {
+        problems.push('audio.json: "files" must list at least one audio file');
+      } else {
+        for (const name of audioList.files) {
+          remote.push([name, typeof name === "string" ? `${baseUrl}${encodeAssetPath(name)}` : ""]);
+        }
+      }
     }
-    if (!Array.isArray(audioList.files) || audioList.files.length === 0) {
-      problems.push('audio.json: "files" must list at least one audio file');
+    if (audioList.links !== undefined) {
+      const links = audioList.links;
+      if (!links || typeof links !== "object" || Array.isArray(links) || Object.keys(links).length === 0) {
+        problems.push('audio.json: "links" must map at least one audio name to its address');
+      } else {
+        for (const [name, address] of Object.entries(links)) {
+          remote.push([name, checkAddress(address, `the address of "${name}"`, false)]);
+        }
+      }
     }
     for (const key of Object.keys(audioList)) {
-      if (key !== "baseUrl" && key !== "files") {
+      if (key !== "baseUrl" && key !== "files" && key !== "links") {
         problems.push(`audio.json: unknown key "${key}"`);
       }
     }
-    for (const name of Array.isArray(audioList.files) ? audioList.files : []) {
+    for (const [name, url] of remote) {
       const file = typeof name === "string" ? parseTrackPath(name) : null;
       if (!file || file.ext === "txt") {
         problems.push(
@@ -348,8 +372,8 @@ function readBook(
       }
       addAudio(`audio.json "${name}"`, file, {
         path: "",
-        url: `${baseUrl}${encodeAssetPath(name)}`,
-        filename: name.split("/").at(-1)!,
+        url,
+        filename: (name as string).split("/").at(-1)!,
         size: 0,
         source: "github",
       });
