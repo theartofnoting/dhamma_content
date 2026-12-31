@@ -27,6 +27,14 @@ const GUIDES = ["en_viet_book_translation_guide.md", "gemini_burmese_correction_
 const MODEL = process.env.GEMINI_TRANSLATE_MODEL || "gemini-3.8-flash";
 const MAX_ATTEMPTS = 4;
 const POLL_MS = Number(process.env.BATCH_POLL_MS) || 60_000;
+/** After this time nothing is sent to Gemini, and a batch still running is cancelled. */
+const STOP_AT = process.env.TRANSLATE_STOP_AT ? Date.parse(process.env.TRANSLATE_STOP_AT) : Infinity;
+if (Number.isNaN(STOP_AT)) throw new Error("TRANSLATE_STOP_AT is not a date.");
+
+function assertBeforeStop(): void {
+  if (Date.now() >= STOP_AT) throw new Error("Past TRANSLATE_STOP_AT; nothing sent to Gemini.");
+}
+
 const MAX_WAIT_MS = 330 * 60_000; // below GitHub's 6-hour job limit
 const MAX_DIRECT_REPAIRS = 10;
 
@@ -87,6 +95,7 @@ function readResponse(source: string[], response?: GenerateContentResponse): str
 
 async function translateDirect(ai: GoogleGenAI, file: string, source: string[]): Promise<string[]> {
   for (let attempt = 1; ; attempt += 1) {
+    assertBeforeStop();
     try {
       const contents = promptFor(file, source);
       return readResponse(source, await ai.models.generateContent({ model: MODEL, contents, config }));
@@ -127,6 +136,7 @@ async function submitBatch(): Promise<void> {
     console.log("A batch job is already recorded; not submitting another.");
     return;
   }
+  assertBeforeStop();
   const files = pendingFiles();
   const src = files.flatMap(({ file, chunks }) =>
     chunks.map((chunk) => ({ contents: promptFor(file, chunk), config }))
@@ -174,6 +184,11 @@ async function collectBatch(): Promise<void> {
       console.log(`${new Date().toISOString()} ${state.name}: ${lastState}`);
     }
     if (job?.state && !running.includes(job.state)) break;
+    if (Date.now() >= STOP_AT) {
+      await ai.batches.cancel({ name: state.name });
+      fs.rmSync(BATCH_STATE);
+      throw new Error("Reached TRANSLATE_STOP_AT; the batch was cancelled.");
+    }
     if (Date.now() > deadline) {
       throw new Error("Batch is still running; re-run this workflow to keep waiting.");
     }

@@ -67,3 +67,15 @@
 | upatthana | upaṭṭhāna (niệm) |
 | Phra Dhamma Theerarach Mahamuni, Wat Mahadhatu | giữ nguyên tên riêng |
 | Front (tiêu đề phần đầu sách) | Trang đầu sách |
+| Bases for Success (tên sách) | Những Nền Tảng của Thành Tựu |
+| base for success (iddhipāda) | nền tảng thành tựu (iddhipāda, như ý túc) |
+| desire (chanda), persistence (viriya), intent (citta), circumspection (vīmaṃsā) | ước muốn, tinh tấn, chú tâm, xem xét kỹ |
+| skillful, unskillful | thiện xảo, không thiện xảo |
+| fabrication (saṅkhāra) | sự tạo tác (saṅkhāra) |
+| stress (dukkha) | khổ (dukkha) |
+| discernment (paññā) | tuệ (paññā) |
+| heedfulness | sự không phóng dật |
+| defilement | phiền não |
+| the deathless | bất tử |
+| Ajaan, tên các vị Ajaan | giữ nguyên |
+| Titlepage, Copyright | Trang tên sách, Bản quyền |
