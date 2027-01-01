@@ -1,7 +1,13 @@
 {
   "viet": {
     "default": "Thái Sơn",
-    "books": {}
+    "books": {
+      "contemplative-fitness": "Thục Đoan",
+      "manual-of-a-mystic": "Thục Đoan",
+      "meditation-teachers-diary": "Thục Đoan",
+      "the-ledi-dhamma-on-nibbana": "Thục Đoan",
+      "the-path-to-nibbana": "Thục Đoan"
+    }
   },
   "eng": {
     "default": "en-US-Wavenet-J",
