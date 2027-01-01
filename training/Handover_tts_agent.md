@@ -39,7 +39,7 @@
 | `public/content/archive.json` | Metadata tiêu đề, mô tả, từ khóa, link Drive tiếng Miến (`externalAudioUrls.burm`) | Đăng ký bài mới tại đây nếu thêm từ Google Drive |
 | `training/drive_pipeline_state.json` | Tiến độ Folder 01 (`1.001`–`1.010`) | Cập nhật ngay sau mỗi bài hoàn thành |
 | `training/drive_folder_02_state.json` | Tiến độ Folder 02 (`2.001`–`2.012`) | Cập nhật ngay sau mỗi bài hoàn thành |
-| `talks/notebooklm_dhamma_translation_playbook.md` (repo `dhamma-viet-tts-pipeline`) | Quy trình dùng NotebookLM dịch bài mới | Dùng khi phiên âm/dịch bài mới từ Drive |
+| `training/notebooklm_dhamma_translation_playbook.md` | Quy trình dùng NotebookLM dịch bài mới | Dùng khi phiên âm/dịch bài mới từ Drive |
 | `training/notebooklm_audio_overview_prompt.md` | Prompt chuẩn tạo Audio Overview trên NotebookLM với phát âm Pāli chuẩn | Luôn tích đúng 3 nguồn khi dùng NotebookLM |
 
 ---

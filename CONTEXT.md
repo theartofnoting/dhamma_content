@@ -28,7 +28,7 @@ The maintainer has **zero budget for recurring AI API billing**. Every agent MUS
    - All Gemini TTS synthesis MUST run only via the explicit offline CLI (`scripts/generate-gemini-tts.ts`):
      - `npm run tts:discourses` (missing discourse `.wav` files)
      - `npm run tts:pali` (missing Pāli flashcard `.wav` files; resumable across free-tier daily quota resets)
-     - `npm run drive:voice` (audio for Drive talks whose text is finished, one talk at a time; encodes EN/VI audio to compact 64kbps mono `.mp3`, never commits raw Drive Burmese MP3s or `training/.tts_resume/` to GitHub)
+     - `npm run voices` (Google Cloud WaveNet, not Gemini: one talk or one book, guide in `docs/MAKE_VOICES.md`; encodes EN/VI audio to compact 64kbps mono `.mp3`, never commits raw Drive Burmese MP3s or `training/.tts_resume/` to GitHub)
 3. **Never regenerate existing audio.**
    - Offline TTS scripts MUST strictly check if the target `.mp3`/`.wav` (or chunk in `training/.tts_resume/`) already exists and skip it unless `--force` is explicitly passed.
 4. **Static-First Playback Order (`src/utils/paliSpeech.ts`):**

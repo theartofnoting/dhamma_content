@@ -1,0 +1,109 @@
+# Makes audio for one talk or one book with Google Cloud WaveNet. Guide: docs/MAKE_VOICES.md.
+# Started by hand only: WaveNet is billed beyond Google's free monthly amount.
+name: Make voices (WaveNet)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Talk number (1.030) or book id (purity-of-heart)"
+        required: true
+      lang:
+        description: "Language"
+        type: choice
+        options: [viet, eng, both]
+        default: viet
+      mode:
+        description: "count = free; sample = a short clip to listen to; publish = put on the site"
+        type: choice
+        options: [count, sample, publish]
+        default: count
+      max_chars:
+        description: "Stop before this many characters"
+        default: "300000"
+      reviewed:
+        description: "Talks only: the text is reviewed (ADR-026) and has no original Pāli chant"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: make-voices
+  cancel-in-progress: false
+
+jobs:
+  make-voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      TARGET: ${{ inputs.target }}
+      VOICE_LANG: ${{ inputs.lang }}
+      MODE: ${{ inputs.mode }}
+      MAX_CHARS: ${{ inputs.max_chars }}
+      REVIEWED: ${{ inputs.reviewed }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm install --no-audit --no-fund
+      - name: Restore unfinished audio
+        uses: actions/cache/restore@v4
+        with:
+          path: training/.tts_resume
+          key: voices-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: voices-
+
+      - name: Make audio
+        env:
+          GOOGLE_CLOUD_API_KEY: ${{ secrets.GOOGLE_CLOUD_API_KEY }}
+          ARCHIVE_ACCESS_KEY: ${{ secrets.ARCHIVE_ACCESS_KEY }}
+          ARCHIVE_SECRET_KEY: ${{ secrets.ARCHIVE_SECRET_KEY }}
+        run: |
+          args=(--target="$TARGET" --lang="$VOICE_LANG" --max-chars="$MAX_CHARS")
+          if [ "$MODE" = count ]; then args+=(--dry-run); fi
+          if [ "$MODE" = sample ]; then args+=(--sample); fi
+          if [ "$REVIEWED" = true ]; then args+=(--reviewed); fi
+          npm run voices -- "${args[@]}"
+
+      - name: Keep unfinished audio for the next run
+        if: always() && inputs.mode == 'publish'
+        uses: actions/cache/save@v4
+        with:
+          path: training/.tts_resume
+          key: voices-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Keep the sample to listen to
+        if: inputs.mode == 'sample'
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-sample
+          path: training/.tts_samples/*.mp3
+          include-hidden-files: true
+          if-no-files-found: error
+
+      - name: Publish finished files
+        # Also after a failure: what is finished has been paid for.
+        if: always() && inputs.mode == 'publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "dhamma-pipeline-bot"
+          git config user.email "dhamma-pipeline-bot@users.noreply.github.com"
+          git add public/assets/discourses/audio public/assets/books public/content/archive.json
+          if git diff --cached --quiet; then
+            echo "Nothing finished to publish."
+            exit 0
+          fi
+          npm run audit:site
+          git commit -m "feat(audio): add WaveNet voices for $TARGET ($VOICE_LANG)"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
+          # A push made by a workflow does not start the deploy by itself.
+          gh workflow run pages.yml --ref main
