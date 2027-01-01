@@ -15,3 +15,4 @@ training/.tts_samples/
 training/tts_samples/
 training/.transcribe_resume/
 training/.translate_resume/
+training/book-review/*/parts/
