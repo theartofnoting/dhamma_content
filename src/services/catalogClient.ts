@@ -1,3 +1,4 @@
+import { sanitizeBookWarnings } from "../shared/bookWarnings";
 import {
   buildLoadedTranscripts,
   type CatalogResponse,
@@ -336,6 +337,7 @@ export async function fetchArchiveStore(
     tips: [],
     visualGuides: [],
     audioBooks: [],
+    bookWarnings: [],
     events: [],
     formTabs: [],
   };
@@ -385,6 +387,7 @@ export async function fetchArchiveStore(
             ? data.visualGuides
             : [],
           audioBooks: Array.isArray(data.audioBooks) ? data.audioBooks : [],
+          bookWarnings: sanitizeBookWarnings(data.bookWarnings),
           events: Array.isArray(data.events) ? data.events : [],
           formTabs: Array.isArray(data.formTabs) ? data.formTabs : [],
         };
@@ -412,6 +415,7 @@ export async function fetchArchiveStore(
             ? data.visualGuides
             : [],
           audioBooks: Array.isArray(data.audioBooks) ? data.audioBooks : [],
+          bookWarnings: sanitizeBookWarnings(data.bookWarnings),
           events: Array.isArray(data.events) ? data.events : [],
           formTabs: Array.isArray(data.formTabs) ? data.formTabs : [],
         };

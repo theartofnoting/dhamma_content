@@ -3760,6 +3760,22 @@
       ]
     }
   ],
+  "bookWarnings": [
+    {
+      "bookId": "meditation-teachers-diary",
+      "text": {
+        "vi": "Sách này viết cho thiền sư đã hành thiền lâu theo phương pháp Mahasi. Chính sách dặn: người chưa qua đủ 16 tầng tuệ không nên đọc.\n\nBiết trước các tầng tuệ dễ sinh mong đợi hoặc hoài nghi, và làm việc hành thiền chậm lại. Nếu đang hành thiền, bạn nên hỏi thầy trước khi đọc.\n\nNgoại lệ: người thật lòng muốn tu mà không có thầy có thể dùng sách làm chỉ dẫn, nhưng đừng nghĩ đến sách trong lúc hành thiền.",
+        "en": "This book was written for teachers with long practice in the Mahasi method. The book itself says that those who have not passed all 16 stages of insight should not read it.\n\nKnowing the stages in advance can bring expectation or doubt and slow your practice. If you are practising, ask your teacher before you read.\n\nOne exception: a sincere practitioner who has no teacher may use it as a guide, without thinking about it while meditating."
+      }
+    },
+    {
+      "bookId": "manual-of-a-mystic",
+      "text": {
+        "vi": "Sách mô tả một lối thiền cổ (borān kammaṭṭhāna): tạo hình ảnh sáng trong tâm rồi đưa từ chóp mũi xuống tim và rốn, kèm câu niệm “Arahaṃ” và nến sáp. Cách này khác nhiều so với thiền Vipassanā phổ biến ngày nay và Kinh tạng Pāli.\n\nTruyền thống này cần thầy có kinh nghiệm dạy trực tiếp, không tự tập chỉ theo sách. Tự tập có thể gây khó chịu trong người, rối loạn tâm trí, hoặc lầm ảo ảnh với chứng đắc.\n\nBạn hãy đọc để tìm hiểu, và chỉ thực hành khi có thầy hướng dẫn.",
+        "en": "This book describes an old style of meditation (borān kammaṭṭhāna): forming bright mental images and moving them from the nose tip to the heart and navel, with the “Arahaṃ” mantra and wax tapers. It differs greatly from mainstream modern Vipassanā and from the Pāli Canon.\n\nThe tradition is taught directly by an experienced teacher, not practised from a book alone. Practising without guidance can cause physical discomfort or mental disorientation, or lead you to mistake visions for attainments.\n\nRead it to learn about the tradition, and practise only with a teacher."
+      }
+    }
+  ],
   "events": [
     {
       "id": "evt-weekly-sunday-sitting",

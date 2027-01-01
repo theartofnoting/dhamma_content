@@ -10,6 +10,7 @@ import { isListeningTopicId } from "../src/shared/topicIds";
 import { isOriginalAudioOnly, resolveTranscriptAuditPolicy, type TranscriptLanguage } from "../src/shared/transcriptPolicy";
 import { findAudioBookProblems } from "../src/shared/audioBookAudit";
 import { scanFileBooksOnDisk } from "../src/server/fileBooks";
+import { sanitizeBookWarnings } from "../src/shared/bookWarnings";
 import {
   buildCatalogFromEntries,
   findIndexedTextOnlyAudioProblems,
@@ -477,6 +478,7 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
     sayadaws?: Array<{ id: string; name: string; portraitImage?: string }>;
     visualGuides?: Array<{ panels?: Array<{ imageUrl?: string }> }>;
     audioBooks?: unknown;
+    bookWarnings?: unknown;
     discourseMeta?: Record<string, DiscourseMetadataOverride>;
     practiceMeta?: Record<
       string,
@@ -491,13 +493,25 @@ function checkAudioCompletenessMetadataAndImages(discourseBurmFiles: string[]) {
   })) {
     recordError(problem);
   }
-  const { problems: fileBookProblems } = scanFileBooksOnDisk(PUBLIC_DIR, {
+  const { books: fileBooks, problems: fileBookProblems } = scanFileBooksOnDisk(PUBLIC_DIR, {
     audioBooks: Array.isArray(archive.audioBooks)
       ? (archive.audioBooks as AudioBook[]).filter(Boolean)
       : [],
     sayadaws: archive.sayadaws as SayadawProfile[] | undefined,
   });
   fileBookProblems.forEach(recordError);
+
+  const rawWarnings: unknown[] = Array.isArray(archive.bookWarnings) ? archive.bookWarnings : [];
+  const bookWarnings = sanitizeBookWarnings(rawWarnings);
+  if (bookWarnings.length !== rawWarnings.length) {
+    recordError("archive.json bookWarnings has an entry with a bad book id, no text, or a repeated book");
+  }
+  const bookIds = new Set(
+    [...fileBooks.map((b) => b.book), ...((archive.audioBooks ?? []) as AudioBook[])].map((b) => b.id),
+  );
+  for (const { bookId } of bookWarnings) {
+    if (!bookIds.has(bookId)) recordWarning(`bookWarnings names "${bookId}", which is not a book on the site`);
+  }
 
   for (const file of discourseBurmFiles) {
     const baseName = path.basename(file);

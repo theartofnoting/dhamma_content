@@ -1,0 +1,134 @@
+{
+  "title": {
+    "vi": "Nhật Ký của Thiền Sư",
+    "en": "Meditation Teacher’s Diary"
+  },
+  "author": "Mahasi Sayadaw, Saya Kyan, Saya Kywet",
+  "originalTitle": "Meditation Teacher’s Diary or Records (Mya Mya Myaing dịch sang tiếng Anh)",
+  "source": "github.com/edhamma/mahasi-diary",
+  "rights": {
+    "vi": "Bản dịch tiếng Anh chưa từng xuất bản; nguồn không kèm giấy phép. Chia sẻ miễn phí, không bán. Nếu là người giữ quyền và muốn thay đổi hoặc gỡ xuống, xin liên hệ trang này.",
+    "en": "The English translation was never published and its source gives no licence. Shared free, never for sale. Rights holders who want a change or removal, please contact this site."
+  },
+  "showRights": false,
+  "description": {
+    "vi": "Ghi chép các buổi trình pháp qua từng tầng tuệ giác theo phương pháp Mahasi. Sách viết cho thiền sư và người đã hành thiền lâu; xin đọc “Lưu ý đặc biệt” trước. Bản Việt do máy dịch, chưa có người đọc duyệt.",
+    "en": "Records of interviews through each stage of insight in the Mahasi method. Written for teachers and experienced meditators; please read the “Special note” first. The Vietnamese is an unreviewed machine translation."
+  },
+  "chapters": {
+    "opening": {
+      "label": {
+        "vi": "Lời mở đầu",
+        "en": "Opening notes"
+      }
+    },
+    "introduction": {
+      "title": {
+        "vi": "Giới thiệu",
+        "en": "Introduction"
+      }
+    },
+    "nama-rupa-pariccheda-nana": {
+      "title": {
+        "vi": "Nāmarūpa-pariccheda-ñāṇa (Tuệ Phân Định Danh Sắc)",
+        "en": "Nāmarūpa-pariccheda-ñāṇa"
+      }
+    },
+    "paccaya-pariggaha-nana": {
+      "title": {
+        "vi": "Paccaya-pariggaha-ñāṇa (Tuệ Phân Biệt Nhân Duyên)",
+        "en": "Paccaya-pariggaha-ñāṇa"
+      }
+    },
+    "sammasana-nana": {
+      "title": {
+        "vi": "Sammasana-ñāṇa (Tuệ Quán Xét Tổng Quát)",
+        "en": "Sammasana-ñāṇa"
+      }
+    },
+    "udayabbaya-nana": {
+      "title": {
+        "vi": "Udayabbaya-ñāṇa (Tuệ Quán Sinh Diệt)",
+        "en": "Udayabbaya-ñāṇa"
+      }
+    },
+    "bhanga-nana": {
+      "title": {
+        "vi": "Bhaṅga-ñāṇa (Tuệ Quán Diệt)",
+        "en": "Bhaṅga-ñāṇa"
+      }
+    },
+    "bhaya-nana": {
+      "title": {
+        "vi": "Bhaya-ñāṇa (Tuệ Quán Kinh Sợ)",
+        "en": "Bhaya-ñāṇa"
+      }
+    },
+    "adinava-nana": {
+      "title": {
+        "vi": "Ādīnava-ñāṇa (Tuệ Quán Nguy Hại)",
+        "en": "Ādīnava-ñāṇa"
+      }
+    },
+    "nibida-nana": {
+      "title": {
+        "vi": "Nibbidā-ñāṇa (Tuệ Nhàm Chán)",
+        "en": "Nibbidā-ñāṇa"
+      }
+    },
+    "muncitu-kamyata-nana": {
+      "title": {
+        "vi": "Muñcitukamyatā-ñāṇa (Tuệ Muốn Giải Thoát)",
+        "en": "Muñcitukamyatā-ñāṇa"
+      }
+    },
+    "patisankha-nana": {
+      "title": {
+        "vi": "Paṭisaṅkhā-ñāṇa (Tuệ Quán Xét Lại)",
+        "en": "Paṭisaṅkhā-ñāṇa"
+      }
+    },
+    "sankha-rupekkha-nana": {
+      "title": {
+        "vi": "Saṅkhārupekkhā-ñāṇa (Tuệ Hành Xả)",
+        "en": "Saṅkhārupekkhā-ñāṇa"
+      }
+    },
+    "anuloma-nana": {
+      "title": {
+        "vi": "Anuloma-ñāṇa (Tuệ Thuận Thứ)",
+        "en": "Anuloma-ñāṇa"
+      }
+    },
+    "gotrabhu-nana": {
+      "title": {
+        "vi": "Gotrabhū-ñāṇa (Tuệ Chuyển Tánh)",
+        "en": "Gotrabhū-ñāṇa"
+      }
+    },
+    "magga-nana": {
+      "title": {
+        "vi": "Magga-ñāṇa (Tuệ Đạo)",
+        "en": "Magga-ñāṇa"
+      }
+    },
+    "phala-nana": {
+      "title": {
+        "vi": "Phala-ñāṇa (Tuệ Quả)",
+        "en": "Phala-ñāṇa"
+      }
+    },
+    "ariya-bhumi": {
+      "title": {
+        "vi": "Ariya-bhūmi (Bậc Thánh)",
+        "en": "Ariya-bhūmi"
+      }
+    },
+    "special-note": {
+      "title": {
+        "vi": "Lưu ý đặc biệt và tóm tắt",
+        "en": "Special note and summary"
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@ import {
   type BatchedBurmeseFileUpdate,
   type BurmeseCorrectionEntry,
 } from "../shared/burmeseCorrectionLog";
+import { sanitizeBookWarnings } from "../shared/bookWarnings";
 import type {
   ArchiveStoreData,
   GitHubAuthUser,
@@ -270,6 +271,7 @@ export async function fetchArchiveStoreFromGitHub(params: {
     tips: Array.isArray(parsed.tips) ? parsed.tips : [],
     visualGuides: Array.isArray(parsed.visualGuides) ? parsed.visualGuides : [],
     audioBooks: Array.isArray(parsed.audioBooks) ? parsed.audioBooks : [],
+    bookWarnings: sanitizeBookWarnings(parsed.bookWarnings),
     events: Array.isArray(parsed.events) ? parsed.events : [],
     formTabs: Array.isArray(parsed.formTabs) ? parsed.formTabs : [],
   };

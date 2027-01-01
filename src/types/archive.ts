@@ -168,6 +168,12 @@ export interface AudioBook {
   chapters: AudioBookChapter[];
 }
 
+/** Shown before a book opens; the reader must accept it. Edited in Admin. */
+export interface BookWarning {
+  bookId: string;
+  text: LocalizedText;
+}
+
 export interface ArchiveStoreData {
   version: number;
   updatedAt: string;
@@ -178,6 +184,7 @@ export interface ArchiveStoreData {
   tips: PracticeTip[];
   visualGuides?: VisualGuide[];
   audioBooks?: AudioBook[];
+  bookWarnings?: BookWarning[];
   events: ActivityEvent[];
   formTabs: GoogleFormTab[];
 }

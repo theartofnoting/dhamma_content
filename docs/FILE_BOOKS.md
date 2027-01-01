@@ -132,7 +132,15 @@ Chưa có âm thanh thì trang vẫn cho đọc, ghi rõ chưa có âm thanh và
 - Dùng `.jpg`, `.jpeg`, `.png` hoặc `.webp`. Nên dưới 500 KB mỗi hình.
 - Nhiều hình sẽ xếp thành một hàng ngang có thanh cuộn. Bấm vào hình để mở hình lớn.
 
-## 7. Kiểm tra trước khi đăng
+## 7. Lời lưu ý trước khi đọc
+
+Sách nào cần nhắc người đọc trước thì thêm trong trang Admin, mục **Book Warnings**: chọn sách, viết lời lưu ý, bấm **Save Warning**. Sửa hay gỡ cũng ở đó, không cần sửa code.
+
+- Người đọc phải bấm đồng ý mới vào được sách, kể cả khi mở thẳng link của một bài.
+- Mỗi máy chỉ hỏi một lần. Nếu lời lưu ý được sửa, trang sẽ hỏi lại.
+- Lưu ở `bookWarnings` trong `public/content/archive.json`.
+
+## 8. Kiểm tra trước khi đăng
 
 ```bash
 npm run audit:site

@@ -107,6 +107,7 @@ const EMPTY_ARCHIVE: ArchiveStoreData = {
   tips: [],
   visualGuides: [],
   audioBooks: [],
+  bookWarnings: [],
   events: [],
   formTabs: [],
 };
@@ -1766,6 +1767,7 @@ export default function App() {
             dict={dict}
             locale={locale}
             books={audioBooks}
+            warnings={archive.bookWarnings ?? []}
             sayadaws={archive.sayadaws}
             activeBookPath={activeBookPath}
             onLoadText={loadBookText}

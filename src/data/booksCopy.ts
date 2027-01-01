@@ -40,6 +40,9 @@ interface BooksCopy {
   imagesTrack: string;
   previousImage: string;
   nextImage: string;
+  warningTitle: string;
+  warningAccept: string;
+  warningDecline: string;
 }
 
 export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
@@ -81,6 +84,9 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     imagesTrack: "Thanh cuộn hình",
     previousImage: "Hình trước",
     nextImage: "Hình tiếp theo",
+    warningTitle: "Trước khi đọc",
+    warningAccept: "Tôi đã hiểu, bắt đầu đọc",
+    warningDecline: "Quay lại",
   },
   en: {
     nav: "Books",
@@ -120,6 +126,9 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     imagesTrack: "Picture scroll position",
     previousImage: "Previous picture",
     nextImage: "Next picture",
+    warningTitle: "Before you read",
+    warningAccept: "I understand, start reading",
+    warningDecline: "Go back",
   },
   // PENDING: native Burmese review of this whole block.
   my: {
@@ -160,6 +169,9 @@ export const BOOKS_COPY: Record<SiteLocale, BooksCopy> = {
     imagesTrack: "ပုံများ ရွှေ့ရန် ဘား",
     previousImage: "ယခင်ပုံ",
     nextImage: "နောက်ပုံ",
+    warningTitle: "မဖတ်မီ",
+    warningAccept: "နားလည်ပါပြီ၊ စတင်ဖတ်ရန်",
+    warningDecline: "နောက်သို့ ပြန်ရန်",
   },
 };
 

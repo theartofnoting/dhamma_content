@@ -12,6 +12,7 @@ import {
   LogOut,
   RefreshCw,
   ScrollText,
+  TriangleAlert,
   X,
 } from "lucide-react";
 import { useCallback, useState } from "react";
@@ -26,6 +27,7 @@ import type {
 import type { ResolvedBook } from "../utils/audioBooks";
 import { DriveAudioBackupPanel } from "./DriveAudioBackupPanel";
 import { AdminAuthCard } from "./admin/AdminAuthCard";
+import { AdminBookWarningsTab } from "./admin/AdminBookWarningsTab";
 import { AdminDiscoursesTab } from "./admin/AdminDiscoursesTab";
 import { AdminEventsTab } from "./admin/AdminEventsTab";
 import { AdminFormsTab } from "./admin/AdminFormsTab";
@@ -61,6 +63,7 @@ type AdminTab =
   | "tips"
   | "events"
   | "forms"
+  | "book-warnings"
   | "proofread"
   | "drive-backup";
 
@@ -176,6 +179,12 @@ export function AdminPage({
       label: "Google Forms",
       count: archive.formTabs.length,
       icon: ClipboardList,
+    },
+    {
+      id: "book-warnings",
+      label: "Book Warnings",
+      count: archive.bookWarnings?.length ?? 0,
+      icon: TriangleAlert,
     },
     {
       id: "proofread",
@@ -436,6 +445,15 @@ export function AdminPage({
           {activeTab === "forms" && (
             <AdminFormsTab
               archive={archive}
+              onPersistArchive={persistArchive}
+              onNotify={notify}
+            />
+          )}
+          {activeTab === "book-warnings" && (
+            <AdminBookWarningsTab
+              locale={locale}
+              archive={archive}
+              books={audioBooks}
               onPersistArchive={persistArchive}
               onNotify={notify}
             />
