@@ -1,0 +1,104 @@
+{
+  "title": {
+    "vi": "Cẩm Nang của Một Nhà Huyền Môn",
+    "en": "Manual of a Mystic"
+  },
+  "author": "Khuyết danh; F. L. Woodward dịch sang tiếng Anh",
+  "originalTitle": "Manual of a Mystic (The Yogāvachara’s Manual)",
+  "source": "Pali Text Society, London, 1916 · archive.org/details/manualofmysticbe00wood",
+  "rights": {
+    "vi": "Bản in năm 1916, đã hết hạn bản quyền. F. L. Woodward mất năm 1952, Mrs. Rhys Davids năm 1942, D. B. Jayatilaka năm 1944.",
+    "en": "Printed in 1916 and out of copyright. F. L. Woodward died in 1952, Mrs. Rhys Davids in 1942 and D. B. Jayatilaka in 1944."
+  },
+  "showRights": false,
+  "description": {
+    "vi": "Cẩm nang thiền cổ của Tích Lan, tìm thấy ở chùa Bambaragala gần Kandy, kèm lời tựa của Mrs. Rhys Davids và phụ lục của D. B. Jayatilaka. Chữ tiếng Anh do máy đọc từ bản quét, bản Việt do máy dịch, chưa có người đọc duyệt.",
+    "en": "An old meditation manual from Ceylon, found at the Bambaragala temple near Kandy, with a preface by Mrs. Rhys Davids and an appendix by D. B. Jayatilaka. The English was machine-read from a scan and the Vietnamese is an unreviewed machine translation."
+  },
+  "chapters": {
+    "front": {
+      "label": {
+        "vi": "Trang đầu và lời nói đầu",
+        "en": "Opening pages"
+      }
+    },
+    "invocation": {
+      "title": {
+        "vi": "Lời mở đầu và tán tụng",
+        "en": "Preamble and Invocation"
+      }
+    },
+    "rapture": {
+      "title": {
+        "vi": "Thiền về năm thứ hỷ",
+        "en": "Meditation of the Fivefold Rapture"
+      }
+    },
+    "six-pairs": {
+      "title": {
+        "vi": "Nắm giữ sáu cặp pháp",
+        "en": "The Grasping of the Six Pairs"
+      }
+    },
+    "happiness": {
+      "title": {
+        "vi": "Thiền về lạc",
+        "en": "Meditation on Happiness"
+      }
+    },
+    "breathing": {
+      "title": {
+        "vi": "Tập thở để tâm trí sáng suốt",
+        "en": "Breathing Exercise for Mental Clarity"
+      }
+    },
+    "devices": {
+      "title": {
+        "vi": "Thực hành với các biến xứ",
+        "en": "The Exercise by “Devices”"
+      }
+    },
+    "ten-foul-things": {
+      "title": {
+        "vi": "Thiền về mười đề mục bất tịnh",
+        "en": "The Meditation on the Ten Foul Things"
+      }
+    },
+    "bodily-parts": {
+      "title": {
+        "vi": "Thiền về các thể phần",
+        "en": "The Meditation on the Bodily Parts"
+      }
+    },
+    "ten-recollections": {
+      "title": {
+        "vi": "Thiền về mười pháp tùy niệm",
+        "en": "Meditation on the Ten Recollections"
+      }
+    },
+    "immaterial-realms": {
+      "title": {
+        "vi": "Thiền về các cõi vô sắc",
+        "en": "Meditation on the Immaterial Realms"
+      }
+    },
+    "four-highest-states": {
+      "title": {
+        "vi": "Thiền về Bốn Phạm trú",
+        "en": "Meditation on the Four Highest States"
+      }
+    },
+    "ten-forms-of-knowledge": {
+      "title": {
+        "vi": "Mười thứ tuệ",
+        "en": "The Ten Forms of Knowledge"
+      }
+    },
+    "appendix": {
+      "label": {
+        "vi": "Phụ lục",
+        "en": "Appendix"
+      }
+    }
+  }
+}
