@@ -10,6 +10,7 @@
 - **App:** Vipassana Bhavana — Theravāda Dhamma Archive (`https://theartofnoting.com`).
 - **Production Runtime:** **100% static site on GitHub Pages** (built via `npm run build` → `dist/` in `.github/workflows/pages.yml`). There is **NO production Node.js backend** on GitHub Pages.
 - **Dev/Preview Server (`server.ts`):** Read-only Express + Vite helper for local development (`/api/catalog`, `/api/text`). Never add production write routes or server-side auth.
+- **Books:** Translate and check books in [`dhamma-viet-tts-pipeline/books/`](https://github.com/theartofnoting/dhamma-viet-tts-pipeline/tree/main/books), not here (ADR-028). This repository holds only finished book files.
 - **Admin CMS (`/admin`, lazy-loaded):** Writes directly to GitHub via Personal Access Token (`src/services/githubAdmin.ts`).
 - **Burmese Proofread (`/proofread`, lazy-loaded):** Optional Firebase Auth + Firestore allowlist (`firestore.rules`). Public site MUST boot cleanly when Firebase credentials are absent (`isFirebaseConfigured === false`).
 
