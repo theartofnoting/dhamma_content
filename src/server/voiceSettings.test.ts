@@ -17,6 +17,13 @@ test("the monthly WaveNet limit stays under Google's four million free character
   assert.ok(loadVoiceSettings(process.cwd()).eng.monthlyCharacterLimit < 4_000_000);
 });
 
+test("every book and voice named in voices.json exists", () => {
+  for (const [bookId, voice] of Object.entries(loadVoiceSettings(process.cwd()).viet.books)) {
+    assert.ok(fs.existsSync(path.join("public/assets/books", bookId, "book.json")), bookId);
+    assert.ok(["Thái Sơn", "Thục Đoan"].includes(voice), voice);
+  }
+});
+
 test("WaveNet characters are counted for each month", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "usage-"));
   fs.mkdirSync(path.join(root, "training"));
