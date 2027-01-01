@@ -1004,8 +1004,14 @@ const NEURAL2_VIET_PALI_R_IPA: Record<string, string> = {
   arupa: "arupa",
   arahato: "arahato",
   arahatta: "arahata",
+  // The owner chose the Pāli reading "arahan", not "A la hán", for every form of the word.
   arahant: "arahan",
+  arahants: "arahan",
+  arahanta: "arahan",
+  arahat: "arahan",
   arahan: "arahan",
+  arahattamagga: "arahatamaga",
+  arahattaphala: "arahatapala",
   vara: "vara",
   dvara: "dvara",
   arammana: "arammana",
@@ -1085,7 +1091,7 @@ export function paliWordToNeural2Ipa(paliToken: string): { asciiLabel: string; i
   const curated = NEURAL2_VIET_PALI_R_IPA[ascii];
   if (curated) {
     // Use `arahan` inner text for `arahant` so Chirp 3: HD never appends a trailing "-ta"
-    const label = ascii === "arahant" ? "arahan" : ascii;
+    const label = curated === "arahan" ? curated : ascii;
     return { asciiLabel: label, ipa: curated };
   }
 
