@@ -15,7 +15,11 @@ import {
   formatDiscourseNumberLabel,
   type TextAssetRef,
 } from "../shared/catalog";
-import { pickLocalizedText, type SayadawProfile } from "../types/archive";
+import {
+  pickLocalizedText,
+  type BookWarning,
+  type SayadawProfile,
+} from "../types/archive";
 import {
   buildBookQueue,
   getBookLanguages,
@@ -26,11 +30,13 @@ import { getDiscourseDisplayTitle } from "../utils/discourseTitle";
 import { isSafePublicDownloadUrl } from "../utils/driveAudioCatalog";
 import { localeToLangKey } from "./BilingualReader";
 import { BookTalkReader } from "./BookTalkReader";
+import { BookWarningGate } from "./BookWarningGate";
 
 interface BooksSectionProps {
   dict: UiDictionary;
   locale: SiteLocale;
   books: ResolvedBook[];
+  warnings: BookWarning[];
   sayadaws: SayadawProfile[];
   /** `<book>` or `<book>/<chapter>/<track>` from the address, or null for the list of books. */
   activeBookPath: string | null;
@@ -73,29 +79,37 @@ export function BooksSection(props: BooksSectionProps) {
             {record && book ? pickLocalizedText(book.title, locale) : copy.back}
           </span>
         </button>
-        {book && record ? (
-          <BookTalkReader
-            key={record.id}
-            dict={props.dict}
-            locale={locale}
-            book={book}
-            record={record}
-            preferredReadingLanguage={readingLanguageByBook.get(book.id)}
-            onChooseReadingLanguage={(lang)=>setReadingLanguageByBook(previous =>
-              new Map(previous).set(book.id, lang))}
-            activeAudioId={props.activeAudioId}
-            isAudioPlaying={props.isAudioPlaying}
-            onLoadText={props.onLoadText}
-            onOpenRecord={props.onOpenDiscourse}
-            onPressPlay={(target, lang) => pressTalk(props, book, target, lang)}
-          />
-        ) : book && activeBookPath === book.id ? (
-          <BookDetail key={book.id} {...props} book={book} />
-        ) : (
-          <p className="mt-8 text-sm text-[var(--text-secondary)]">
-            {copy.notFound}
-          </p>
-        )}
+        <BookWarningGate
+          key={book?.id}
+          locale={locale}
+          bookTitle={pickLocalizedText(book?.title, locale)}
+          warning={props.warnings.find((w) => w.bookId === book?.id)}
+          onDecline={() => onOpenBook(null)}
+        >
+          {book && record ? (
+            <BookTalkReader
+              key={record.id}
+              dict={props.dict}
+              locale={locale}
+              book={book}
+              record={record}
+              preferredReadingLanguage={readingLanguageByBook.get(book.id)}
+              onChooseReadingLanguage={(lang)=>setReadingLanguageByBook(previous =>
+                new Map(previous).set(book.id, lang))}
+              activeAudioId={props.activeAudioId}
+              isAudioPlaying={props.isAudioPlaying}
+              onLoadText={props.onLoadText}
+              onOpenRecord={props.onOpenDiscourse}
+              onPressPlay={(target, lang) => pressTalk(props, book, target, lang)}
+            />
+          ) : book && activeBookPath === book.id ? (
+            <BookDetail key={book.id} {...props} book={book} />
+          ) : (
+            <p className="mt-8 text-sm text-[var(--text-secondary)]">
+              {copy.notFound}
+            </p>
+          )}
+        </BookWarningGate>
       </section>
     );
   }

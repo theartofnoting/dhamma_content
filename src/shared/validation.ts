@@ -16,6 +16,7 @@ import type {
   VisualGuidePanel,
 } from "../types/archive";
 import { BOOK_ID_PATTERN } from "./audioBookAudit";
+import { sanitizeBookWarnings } from "./bookWarnings";
 
 const ALLOWED_ASSET_EXTENSIONS = new Set([
   ".txt",
@@ -615,6 +616,7 @@ export function validateAndSanitizeArchivePayload(raw: unknown): {
       tips,
       visualGuides,
       audioBooks,
+      bookWarnings: sanitizeBookWarnings(obj.bookWarnings),
       events,
       formTabs,
     },

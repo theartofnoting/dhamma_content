@@ -299,6 +299,12 @@ Follow these 7 rules on every PR or AI-assisted change:
 - **Decision:** Every new or revised Aung Thu Kha talk must pass the source-backed linguistic gate in `CONTEXT.md` §3 and `training/notebooklm_dhamma_translation_playbook.md` §3.5 before official publication. Preserve exact recording/raw index; check every Burmese paragraph for real vocabulary, grammatical intelligibility, correct contextual Pāli/meaning and coverage; independently review and listen to material uncertainties against original audio, record evidence and hashes, then translate full text from the approved Burmese. Distinguish actual audio evidence from indexed review. No publishing or TTS with material unresolved questions, missing teaching, or unresolved duplication. Verified glossary corrections only, via existing dictionary process.
 - **Consequences:** A review draft remains separate from public assets until its QA passes. A matching line count or an automated syntax/dictionary audit is necessary but not sufficient. No special-case logic or new runtime AI path; published originals are preserved, and historical talks are re-audited rather than assumed correct. For EN/VI audio, reuse the complete actual original Pāli chant with verified boundaries and repetitions, never synthetic chanting.
 
+### ADR-027: Book Warnings Are Data, Edited in Admin
+- **Date:** 2027-01-01
+- **Context:** Some books are meant for experienced teachers or for practice under a teacher. Readers should be told before they begin.
+- **Decision:** `archive.json` → `bookWarnings[]`: `{ bookId, text: { vi?, en?, my? } }`, at most one per book, edited under Admin → Book Warnings. `BookWarningGate` stands in place of the book page and of every lesson page until the reader accepts. No book id appears in code. Acceptance is kept in the browser with a fingerprint of the wording, so an edited warning is asked again.
+- **Consequences:** The gate informs; it does not protect the text, whose files stay public. Every reader and writer of `archive.json` must pass `bookWarnings` through `sanitizeBookWarnings`, or an Admin save would drop it. The audit fails on a malformed entry and warns on an unknown book.
+
 ---
 
 ## 4. Commit Message Convention (For Human & AI Agent Traceability)
