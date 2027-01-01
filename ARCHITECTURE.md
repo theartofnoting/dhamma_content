@@ -305,6 +305,12 @@ Follow these 7 rules on every PR or AI-assisted change:
 - **Decision:** `archive.json` → `bookWarnings[]`: `{ bookId, text: { vi?, en?, my? } }`, at most one per book, edited under Admin → Book Warnings. `BookWarningGate` stands in place of the book page and of every lesson page until the reader accepts. No book id appears in code. Acceptance is kept in the browser with a fingerprint of the wording, so an edited warning is asked again.
 - **Consequences:** The gate informs; it does not protect the text, whose files stay public. Every reader and writer of `archive.json` must pass `bookWarnings` through `sanitizeBookWarnings`, or an Admin save would drop it. The audit fails on a malformed entry and warns on an unknown book.
 
+### ADR-028: Book Translation and Checks Live in the Pipeline Repository
+- **Date:** 2027-01-01
+- **Context:** Importers, the Gemini batch workflow, the translation guide and the text checks had gathered among the website's own scripts and tests.
+- **Decision:** They live in [`dhamma-viet-tts-pipeline/books/`](https://github.com/theartofnoting/dhamma-viet-tts-pipeline/tree/main/books). This repository keeps the website, the published book files, and `npm run audit:site`, which decides whether the site can be deployed.
+- **Consequences:** Book drafts never enter this repository; a finished book arrives as a pull request with files for `public/assets/books/`. The pipeline reads `training/gemini_burmese_correction_guide.md` from here.
+
 ---
 
 ## 4. Commit Message Convention (For Human & AI Agent Traceability)

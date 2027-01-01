@@ -148,4 +148,8 @@ npm run audit:site
 
 Lệnh này báo lỗi và chặn việc đăng khi: tên sai mẫu, thiếu đuôi ngôn ngữ, trùng hoặc nhảy số, trùng tên, thiếu tiêu đề hay nội dung, file không phải UTF-8, hai file giống hệt nhau, âm thanh hay hình không khớp tên file chữ, hai hình trùng số, một bài có hai file âm thanh cùng ngôn ngữ, hoặc `book.json` thiếu thông tin.
 
+### Dịch sách và kiểm tra bản dịch
+
+Công cụ nằm ở kho [`dhamma-viet-tts-pipeline`, thư mục `books/`](https://github.com/theartofnoting/dhamma-viet-tts-pipeline/tree/main/books), không nằm trong kho này.
+
 Sách xuất hiện ở `/books` sau lần triển khai kế tiếp của nhánh `main`.
