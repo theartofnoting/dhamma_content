@@ -148,4 +148,25 @@ npm run audit:site
 
 Lệnh này báo lỗi và chặn việc đăng khi: tên sai mẫu, thiếu đuôi ngôn ngữ, trùng hoặc nhảy số, trùng tên, thiếu tiêu đề hay nội dung, file không phải UTF-8, hai file giống hệt nhau, âm thanh hay hình không khớp tên file chữ, hai hình trùng số, một bài có hai file âm thanh cùng ngôn ngữ, hoặc `book.json` thiếu thông tin.
 
+### Kiểm tra chữ và bản dịch
+
+```bash
+npm run book:check
+```
+
+Lệnh này dò mọi sách bằng quy tắc cố định, không dùng AI nên không tốn tiền. Thêm `-- --book=<mã sách>` để chỉ dò một quyển.
+
+- **Lỗi** (làm lệnh báo hỏng): đoạn còn nguyên tiếng Anh, ngắn hơn nửa bản gốc, lặp nguyên đoạn, danh sách dài dồn một dòng, ký tự hỏng, sót ký hiệu định dạng, chữ không phải Latin, từ sai trong `scripts/book-text-terms.json`.
+- **Nên xem lại** (không làm hỏng): số đoạn lệch, thiếu số, lặp chữ, dấu `"` thay chữ lặp, đoạn dài bất thường.
+
+GitHub tự chạy khi sách thay đổi. Muốn chạy tay: **Actions → Check Book Text → Run workflow**. Kết quả nằm ở trang tóm tắt của lần chạy.
+
+Gặp một từ dịch sai thì thêm vào `scripts/book-text-terms.json`, lần sau mọi sách đều được dò:
+
+```json
+{ "viet": "từ sai", "eng": "từ tiếng Anh trong cùng đoạn (không bắt buộc)", "suggestion": "từ đúng" }
+```
+
+Quy tắc không hiểu nghĩa câu. Câu dịch sai ý mà đủ chữ, đủ số thì vẫn cần người đọc.
+
 Sách xuất hiện ở `/books` sau lần triển khai kế tiếp của nhánh `main`.

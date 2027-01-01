@@ -1,0 +1,42 @@
+# Checks the text of the books with fixed rules. No AI, no API key, no cost.
+name: Check Book Text
+
+on:
+  push:
+    paths:
+      - "public/assets/books/**.txt"
+      - "scripts/book-text-terms.json"
+      - "scripts/check-book-text.ts"
+      - "src/shared/bookTextAudit.ts"
+      - ".github/workflows/check-book-text.yml"
+  workflow_dispatch:
+    inputs:
+      book:
+        description: "Book id, or empty for every book"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - run: npm install --no-audit --no-fund --no-save
+      - name: Check the books
+        env:
+          BOOK: ${{ inputs.book }}
+        run: npm run book:check -- --book="$BOOK" --report=book-text-report.md
+      - name: Keep the full report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: book-text-report
+          path: book-text-report.md
+          if-no-files-found: ignore
