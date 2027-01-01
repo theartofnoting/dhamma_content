@@ -8,7 +8,7 @@
 
 ## 1. Giải pháp TTS đọc nguyên văn 1-1 ($0 chi phí) cho toàn bộ Folder
 
-Sau khi dùng `training/notebooklm_dhamma_translation_playbook.md` để dịch ra đủ 3 file `.txt` (`_burm.txt`, `_eng.txt`, `_viet.txt`):
+Sau khi dùng `talks/notebooklm_dhamma_translation_playbook.md` (repo `dhamma-viet-tts-pipeline`) để dịch ra đủ 3 file `.txt` (`_burm.txt`, `_eng.txt`, `_viet.txt`):
 
 - **Audio tiếng Việt (`<series>_viet/*.mp3`):** Chạy trên **Google Colab miễn phí** bằng repo `theartofnoting/dhamma-viet-tts-pipeline` (CIT Voice Studio + bảng `dictionaries/pali_viet_tts_dictionary.csv` chuẩn phát âm Pāli, khớp nguyên văn 100%). Nhớ chạy `npm run dict:sync` bên `dhamma_content` trước để bổ sung từ Pāli mới vào CSV.
 - **Audio tiếng Anh (`<series>_eng/*.mp3`):**

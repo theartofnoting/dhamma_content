@@ -74,6 +74,11 @@ test("prepareVietnameseSsmlForNeural2 wraps every Pali R-word in colon-free IPA 
 
   assert.deepEqual(paliWordToNeural2Ipa("arahato"), { asciiLabel: "arahato", ipa: "arahato" });
   assert.deepEqual(paliWordToNeural2Ipa("Arahant"), { asciiLabel: "arahan", ipa: "arahan" });
+  for (const form of ["Arahants", "Arahanta", "Arahantā", "Arahat"]) {
+    const prepared = prepareVietnameseSsmlForNeural2(`Ngài là ${form} rồi.`);
+    const { ssml } = renderVietnameseNeural2SsmlChunk(prepared.tokenizedText, prepared.placeholders);
+    assert.ok(ssml.includes('<phoneme alphabet="ipa" ph="arahan">arahan</phoneme>'), `${form}: ${ssml}`);
+  }
   assert.deepEqual(paliWordToNeural2Ipa("saṃsāra"), { asciiLabel: "samsara", ipa: "samsara" });
   assert.deepEqual(paliWordToNeural2Ipa("rūpa"), { asciiLabel: "rupa", ipa: "rupa" });
 

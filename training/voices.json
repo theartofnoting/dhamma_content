@@ -1,0 +1,10 @@
+{
+  "viet": {
+    "default": "Thái Sơn",
+    "books": {}
+  },
+  "eng": {
+    "default": "en-US-Wavenet-J",
+    "monthlyCharacterLimit": 3500000
+  }
+}

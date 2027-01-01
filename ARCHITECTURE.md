@@ -296,7 +296,7 @@ Follow these 7 rules on every PR or AI-assisted change:
 ### ADR-026: Aung Thu Kha — Source-Backed Burmese Linguistic Approval Before Publication
 - **Date:** 2026-12-28
 - **Context:** Owner received feedback that transcribed Burmese words were not vocabulary-correct, and requested independent review and listening before any official GitHub upload. The current audit also found that 12 Ovāda Kathā Burmese originals last 42–51 minutes, while their English/Vietnamese reading files last only 1–4 minutes; earlier proofreading labels and structural CI cannot establish full content.
-- **Decision:** Every new or revised Aung Thu Kha talk must pass the source-backed linguistic gate in `CONTEXT.md` §3 and `training/notebooklm_dhamma_translation_playbook.md` §3.5 before official publication. Preserve exact recording/raw index; check every Burmese paragraph for real vocabulary, grammatical intelligibility, correct contextual Pāli/meaning and coverage; independently review and listen to material uncertainties against original audio, record evidence and hashes, then translate full text from the approved Burmese. Distinguish actual audio evidence from indexed review. No publishing or TTS with material unresolved questions, missing teaching, or unresolved duplication. Verified glossary corrections only, via existing dictionary process.
+- **Decision:** Every new or revised Aung Thu Kha talk must pass the source-backed linguistic gate in `CONTEXT.md` §3 and `talks/notebooklm_dhamma_translation_playbook.md` (repository `dhamma-viet-tts-pipeline`) §3.5 before official publication. Preserve exact recording/raw index; check every Burmese paragraph for real vocabulary, grammatical intelligibility, correct contextual Pāli/meaning and coverage; independently review and listen to material uncertainties against original audio, record evidence and hashes, then translate full text from the approved Burmese. Distinguish actual audio evidence from indexed review. No publishing or TTS with material unresolved questions, missing teaching, or unresolved duplication. Verified glossary corrections only, via existing dictionary process.
 - **Consequences:** A review draft remains separate from public assets until its QA passes. A matching line count or an automated syntax/dictionary audit is necessary but not sufficient. No special-case logic or new runtime AI path; published originals are preserved, and historical talks are re-audited rather than assumed correct. For EN/VI audio, reuse the complete actual original Pāli chant with verified boundaries and repetitions, never synthetic chanting.
 
 ### ADR-027: Book Warnings Are Data, Edited in Admin
@@ -305,11 +305,17 @@ Follow these 7 rules on every PR or AI-assisted change:
 - **Decision:** `archive.json` → `bookWarnings[]`: `{ bookId, text: { vi?, en?, my? } }`, at most one per book, edited under Admin → Book Warnings. `BookWarningGate` stands in place of the book page and of every lesson page until the reader accepts. No book id appears in code. Acceptance is kept in the browser with a fingerprint of the wording, so an edited warning is asked again.
 - **Consequences:** The gate informs; it does not protect the text, whose files stay public. Every reader and writer of `archive.json` must pass `bookWarnings` through `sanitizeBookWarnings`, or an Admin save would drop it. The audit fails on a malformed entry and warns on an unknown book.
 
-### ADR-028: Book Translation and Checks Live in the Pipeline Repository
+### ADR-028: Translation Lives in the Pipeline Repository, Voice Stays Here
 - **Date:** 2027-01-01
-- **Context:** Importers, the Gemini batch workflow, the translation guide and the text checks had gathered among the website's own scripts and tests.
-- **Decision:** They live in [`dhamma-viet-tts-pipeline/books/`](https://github.com/theartofnoting/dhamma-viet-tts-pipeline/tree/main/books). This repository keeps the website, the published book files, and `npm run audit:site`, which decides whether the site can be deployed.
-- **Consequences:** Book drafts never enter this repository; a finished book arrives as a pull request with files for `public/assets/books/`. The pipeline reads `training/gemini_burmese_correction_guide.md` from here.
+- **Context:** Talk transcription and translation, book importers, the Gemini batch workflow, translation guides and text checks had gathered among the website's own scripts.
+- **Decision:** Translation and its checks live in [`dhamma-viet-tts-pipeline`](https://github.com/theartofnoting/dhamma-viet-tts-pipeline/): `talks/` for talks (stages 1–4 of ADR-010) and `books/` for books. Voice generation (stages 5–6) stays here. `npm run audit:site` also stays, because it decides whether the site can be deployed.
+- **Consequences:** Finished text arrives here as a pull request. The pipeline reads `training/gemini_burmese_correction_guide.md` from here.
+
+### ADR-029: One Voice Flow for Talks and Books, at the Lowest Cost
+- **Date:** 2027-01-01
+- **Context:** The owner found the Vietnamese WaveNet accent northern and its Pāli unclear, asked for southern voices, and wants to spend as little as possible.
+- **Decision:** `npm run voices` (`scripts/make-voices.ts`) and the workflow "Make voices" make all new discourse and book audio. Vietnamese uses VieNeu-TTS v3 Turbo (Apache-2.0) with the southern voices Thái Sơn and Thục Đoan. It runs on GitHub's own computer without a key. English uses WaveNet `en-US-Wavenet-J`, and `training/wavenet_usage.json` keeps each month under Google's free amount. Voices are chosen in `training/voices.json`. Talks under 18 MB stay on GitHub and longer ones go to Archive.org (ADR-016). Books always go to Archive.org, because together they are larger than the 950 MB a site may hold.
+- **Consequences:** Vietnamese takes time instead of money, so each run stops after five hours and the next one continues. The nightly run covers books only and stays off until the repository variable `VOICES_NIGHTLY` is `on`. A talk needs a person to confirm ADR-026 and that it holds no original chant to splice. The Drive workflow is removed.
 
 ---
 

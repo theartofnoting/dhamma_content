@@ -1004,8 +1004,14 @@ const NEURAL2_VIET_PALI_R_IPA: Record<string, string> = {
   arupa: "arupa",
   arahato: "arahato",
   arahatta: "arahata",
+  // The owner chose the Pāli reading "arahan", not "A la hán", for every form of the word.
   arahant: "arahan",
+  arahants: "arahan",
+  arahanta: "arahan",
+  arahat: "arahan",
   arahan: "arahan",
+  arahattamagga: "arahatamaga",
+  arahattaphala: "arahatapala",
   vara: "vara",
   dvara: "dvara",
   arammana: "arammana",
@@ -1085,7 +1091,7 @@ export function paliWordToNeural2Ipa(paliToken: string): { asciiLabel: string; i
   const curated = NEURAL2_VIET_PALI_R_IPA[ascii];
   if (curated) {
     // Use `arahan` inner text for `arahant` so Chirp 3: HD never appends a trailing "-ta"
-    const label = ascii === "arahant" ? "arahan" : ascii;
+    const label = curated === "arahan" ? curated : ascii;
     return { asciiLabel: label, ipa: curated };
   }
 
@@ -1916,6 +1922,75 @@ export interface GenerateChirpDiscourseResult {
   qa: AudioQaMetrics;
 }
 
+export interface PreparedDiscourse {
+  chunks: ReturnType<typeof splitIntoParagraphChunks>;
+  charCount: number;
+  totalPronunciations: number;
+  /** What is sent to Cloud TTS for one chunk, and its length without SSML tags. */
+  render: (chunkText: string) => { input: string; plainCharCount: number; isSsml: boolean; phonemeCount: number };
+}
+
+/** Turns a transcript into the exact pieces sent to Cloud TTS, without calling it. */
+export function prepareDiscourseForTts(
+  rawText: string,
+  lang: ChirpTargetLang,
+  voiceName: string
+): PreparedDiscourse {
+  // Both vi-VN-Chirp3-HD-* (without <break>) and vi-VN-Neural2-* / Wavenet-*
+  // support colon-free pure-ASCII SSML <phoneme alphabet="ipa"> for authentic Pāli `r`.
+  const useVietPaliRSsml = lang === "viet";
+  const insertBreakInSsml = isNeural2OrWavenetVoice(voiceName);
+
+  let preparedText = "";
+  let totalPronunciations = 0;
+  let neural2Placeholders: Array<{ token: string; asciiLabel: string; ipa: string }> = [];
+
+  if (lang === "viet") {
+    if (useVietPaliRSsml) {
+      const ssmlPrep = prepareVietnameseSsmlForNeural2(rawText);
+      preparedText = ssmlPrep.tokenizedText;
+      neural2Placeholders = ssmlPrep.placeholders;
+      totalPronunciations = ssmlPrep.placeholders.length;
+    } else {
+      preparedText = prepareVietnameseTextForChirp(rawText);
+    }
+  } else {
+    const enPrep = prepareEnglishTextForChirp(rawText);
+    preparedText = enPrep.text;
+    totalPronunciations = enPrep.pronunciations.length;
+  }
+
+  // SSML expands PALIRTOKEN placeholders into <phoneme> XML tags; keep a
+  // comfortable 1300-byte plain chunk budget so SSML stays well under Cloud TTS 5000-byte limit.
+  const chunks = splitIntoParagraphChunks(preparedText, useVietPaliRSsml ? 1300 : 1800);
+
+  return {
+    chunks,
+    charCount: preparedText.length,
+    totalPronunciations,
+    render: (chunkText) => {
+      if (!useVietPaliRSsml) {
+        return { input: chunkText, plainCharCount: chunkText.length, isSsml: false, phonemeCount: 0 };
+      }
+      const rendered = renderVietnameseNeural2SsmlChunk(chunkText, neural2Placeholders, {
+        insertBreak: insertBreakInSsml,
+      });
+      return {
+        input: rendered.ssml,
+        plainCharCount: rendered.plainCharCount,
+        isSsml: true,
+        phonemeCount: rendered.phonemeCount,
+      };
+    },
+  };
+}
+
+/** Characters Google bills for a transcript: SSML tags count, retries are extra. */
+export function countBillableCharacters(rawText: string, lang: ChirpTargetLang, voiceName = DEFAULT_CHIRP_VOICES[lang]): number {
+  const prepared = prepareDiscourseForTts(rawText, lang, voiceName);
+  return prepared.chunks.reduce((sum, chunk) => sum + prepared.render(chunk.text).input.length, 0);
+}
+
 /**
  * Generates a full discourse MP3 (or bounded sample via `maxParagraphs`) using
  * Google Cloud TTS Chirp 3: HD with resumable WAV chunk caching, authentic Pāli
@@ -1954,33 +2029,8 @@ export async function generateChirpDiscourseMp3(
     rawPitch !== 0 && isNeural2OrWavenetVoice(voiceName)
       ? Math.max(-10, Math.min(10, rawPitch))
       : undefined;
-  // Both vi-VN-Chirp3-HD-* (without <break>) and vi-VN-Neural2-* / Wavenet-*
-  // support colon-free pure-ASCII SSML <phoneme alphabet="ipa"> for authentic Pāli `r`.
-  const useVietPaliRSsml = opts.lang === "viet";
-  const insertBreakInSsml = isNeural2OrWavenetVoice(voiceName);
-
-  let preparedText = "";
-  let totalPronunciations = 0;
-  let neural2Placeholders: Array<{ token: string; asciiLabel: string; ipa: string }> = [];
-
-  if (opts.lang === "viet") {
-    if (useVietPaliRSsml) {
-      const ssmlPrep = prepareVietnameseSsmlForNeural2(rawText);
-      preparedText = ssmlPrep.tokenizedText;
-      neural2Placeholders = ssmlPrep.placeholders;
-      totalPronunciations = ssmlPrep.placeholders.length;
-    } else {
-      preparedText = prepareVietnameseTextForChirp(rawText);
-    }
-  } else {
-    const enPrep = prepareEnglishTextForChirp(rawText);
-    preparedText = enPrep.text;
-    totalPronunciations = enPrep.pronunciations.length;
-  }
-
-  // SSML expands PALIRTOKEN placeholders into <phoneme> XML tags; keep a
-  // comfortable 1300-byte plain chunk budget so SSML stays well under Cloud TTS 5000-byte limit.
-  const chunks = splitIntoParagraphChunks(preparedText, useVietPaliRSsml ? 1300 : 1800);
+  const prepared = prepareDiscourseForTts(rawText, opts.lang, voiceName);
+  const { chunks, totalPronunciations } = prepared;
   if (chunks.length === 0) {
     throw new Error(`No speakable text found in ${opts.inputTextPath}`);
   }
@@ -2015,13 +2065,9 @@ export async function generateChirpDiscourseMp3(
       nextIndex += 1;
 
       const chunk = chunks[i];
-      const renderedSsml = useVietPaliRSsml
-        ? renderVietnameseNeural2SsmlChunk(chunk.text, neural2Placeholders, {
-            insertBreak: insertBreakInSsml,
-          })
-        : null;
-      const effectiveText = renderedSsml ? renderedSsml.ssml : chunk.text;
-      const effectiveCharCount = renderedSsml ? renderedSsml.plainCharCount : chunk.text.length;
+      const rendered = prepared.render(chunk.text);
+      const effectiveText = rendered.input;
+      const effectiveCharCount = rendered.plainCharCount;
 
       const cacheFile = opts.resumeDir
         ? path.join(opts.resumeDir, `chunk_${String(i).padStart(4, "0")}.wav`)
@@ -2056,7 +2102,7 @@ export async function generateChirpDiscourseMp3(
           speakingRate,
           pitch,
           pronunciations,
-          ssml: Boolean(renderedSsml),
+          ssml: rendered.isSsml,
           apiKey: opts.apiKey,
         });
         const check = evaluateChirpChunkDuration({
@@ -2088,7 +2134,7 @@ export async function generateChirpDiscourseMp3(
       }
 
       wavBuffers[i] = bestSynth.wavBuffer;
-      if (bestSynth.usedCustomPronunciations || (renderedSsml && renderedSsml.phonemeCount > 0)) {
+      if (bestSynth.usedCustomPronunciations || rendered.phonemeCount > 0) {
         usedCustomPronunciationsChunks += 1;
       }
       if (bestSynth.customPronunciationWarning) {
@@ -2129,7 +2175,7 @@ export async function generateChirpDiscourseMp3(
     speakingRate,
     ...(pitch !== undefined ? { pitch } : {}),
     chunkCount: chunks.length,
-    charCount: preparedText.length,
+    charCount: prepared.charCount,
     pronunciationCount: totalPronunciations,
     usedCustomPronunciationsChunks,
     customPronunciationWarnings,
