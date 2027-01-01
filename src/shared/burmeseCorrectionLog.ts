@@ -433,7 +433,7 @@ export function parseBurmeseCorrectionsJsonl(
 
 /**
  * Generates a ready-to-feed Markdown prompt & few-shot correction guide for Gemini
- * audio transcription models (injected automatically into `scripts/process-drive-discourses.ts`).
+ * audio transcription models (injected automatically by `talks/` in dhamma-viet-tts-pipeline).
  */
 export function buildGeminiBurmeseCorrectionGuideMarkdown(
   entries: BurmeseCorrectionEntry[],
