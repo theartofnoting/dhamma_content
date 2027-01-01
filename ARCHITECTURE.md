@@ -311,11 +311,11 @@ Follow these 7 rules on every PR or AI-assisted change:
 - **Decision:** Translation and its checks live in [`dhamma-viet-tts-pipeline`](https://github.com/theartofnoting/dhamma-viet-tts-pipeline/): `talks/` for talks (stages 1–4 of ADR-010) and `books/` for books. Voice generation (stages 5–6) stays here. `npm run audit:site` also stays, because it decides whether the site can be deployed.
 - **Consequences:** Finished text arrives here as a pull request. The pipeline reads `training/gemini_burmese_correction_guide.md` from here.
 
-### ADR-029: One WaveNet Voice Flow for Talks and Books
+### ADR-029: One Voice Flow for Talks and Books, at the Lowest Cost
 - **Date:** 2027-01-01
-- **Context:** The Drive pipeline still made audio with Gemini Flash Lite TTS, while the owner had chosen Google Cloud WaveNet, which already existed in `cloudChirpTts.ts`.
-- **Decision:** `npm run voices` (`scripts/make-voices.ts`) and the workflow "Make voices (WaveNet)" make all new discourse and book audio with `vi-VN-Wavenet-A` and `en-US-Wavenet-J`. `voiceTargets.ts` finds texts without audio in the repository, `archive.json` and `audio.json`. Talks under 18 MB stay on GitHub and longer ones go to Archive.org (ADR-016). Books always go to Archive.org, because together they are larger than the 950 MB a site may hold.
-- **Consequences:** WaveNet is billed beyond Google's free monthly amount, so the workflow starts by hand, defaults to a sample, and has a character limit per run. A talk needs a person to confirm ADR-026 and that it holds no original chant to splice. The Drive workflow is removed.
+- **Context:** The owner found the Vietnamese WaveNet accent northern and its Pāli unclear, asked for southern voices, and wants to spend as little as possible.
+- **Decision:** `npm run voices` (`scripts/make-voices.ts`) and the workflow "Make voices" make all new discourse and book audio. Vietnamese uses VieNeu-TTS v3 Turbo (Apache-2.0) with the southern voices Thái Sơn and Thục Đoan. It runs on GitHub's own computer without a key. English uses WaveNet `en-US-Wavenet-J`, and `training/wavenet_usage.json` keeps each month under Google's free amount. Voices are chosen in `training/voices.json`. Talks under 18 MB stay on GitHub and longer ones go to Archive.org (ADR-016). Books always go to Archive.org, because together they are larger than the 950 MB a site may hold.
+- **Consequences:** Vietnamese takes time instead of money, so each run stops after five hours and the next one continues. The nightly run covers books only and stays off until the repository variable `VOICES_NIGHTLY` is `on`. A talk needs a person to confirm ADR-026 and that it holds no original chant to splice. The Drive workflow is removed.
 
 ---
 

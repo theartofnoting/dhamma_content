@@ -1,25 +1,32 @@
-# Makes audio for one talk or one book with Google Cloud WaveNet. Guide: docs/MAKE_VOICES.md.
-# Started by hand only: WaveNet is billed beyond Google's free monthly amount.
-name: Make voices (WaveNet)
+# Makes audio for talks and books. Guide: docs/MAKE_VOICES.md.
+# Every night: Vietnamese for all books, free (VieNeu-TTS runs on GitHub's own computer).
+#   Off until the repository variable VOICES_NIGHTLY is set to on.
+# By hand: one talk or book, samples, and English (Google Cloud WaveNet, inside the free monthly amount).
+name: Make voices
 
 on:
+  schedule:
+    - cron: "17 18 * * *" # 01:17 in Vietnam
   workflow_dispatch:
     inputs:
       target:
-        description: "Talk number (1.030) or book id (purity-of-heart)"
-        required: true
+        description: "Talk number (1.030), book id (purity-of-heart), or all-books"
+        default: all-books
       lang:
-        description: "Language"
+        description: "viet is free; eng uses Google's free monthly characters"
         type: choice
         options: [viet, eng, both]
         default: viet
       mode:
-        description: "count = free; sample = a short clip to listen to; publish = put on the site"
+        description: "count = list only; sample = a short clip to listen to; publish = put on the site"
         type: choice
         options: [count, sample, publish]
         default: count
+      voice:
+        description: "Sample only: another voice to try, such as Thục Đoan"
+        default: ""
       max_chars:
-        description: "Stop before this many characters"
+        description: "English only: stop before this many characters"
         default: "300000"
       reviewed:
         description: "Talks only: the text is reviewed (ADR-026) and has no original Pāli chant"
@@ -34,16 +41,20 @@ concurrency:
   group: make-voices
   cancel-in-progress: false
 
+env:
+  # A scheduled run has no inputs.
+  TARGET: ${{ inputs.target || 'all-books' }}
+  VOICE_LANG: ${{ inputs.lang || 'viet' }}
+  MODE: ${{ inputs.mode || 'publish' }}
+  VOICE: ${{ inputs.voice }}
+  MAX_CHARS: ${{ inputs.max_chars || '300000' }}
+  REVIEWED: ${{ inputs.reviewed }}
+
 jobs:
   make-voices:
+    if: github.event_name != 'schedule' || vars.VOICES_NIGHTLY == 'on'
     runs-on: ubuntu-latest
-    timeout-minutes: 180
-    env:
-      TARGET: ${{ inputs.target }}
-      VOICE_LANG: ${{ inputs.lang }}
-      MODE: ${{ inputs.mode }}
-      MAX_CHARS: ${{ inputs.max_chars }}
-      REVIEWED: ${{ inputs.reviewed }}
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v6
         with:
@@ -51,9 +62,49 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "24"
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm install --no-audit --no-fund
+
+      - name: Count what is missing
+        id: count
+        run: npm run voices -- --target="$TARGET" --lang="$VOICE_LANG" --dry-run
+
+      - name: Decide whether to continue
+        id: work
+        env:
+          HAS_ARCHIVE_KEYS: ${{ secrets.ARCHIVE_ACCESS_KEY != '' && secrets.ARCHIVE_SECRET_KEY != '' }}
+          MISSING: ${{ steps.count.outputs.missing }}
+        run: |
+          go=true
+          if [ "$MODE" = count ] || [ "$MISSING" = 0 ]; then go=false; fi
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$HAS_ARCHIVE_KEYS" != true ]; then
+            echo "::warning::Add ARCHIVE_ACCESS_KEY and ARCHIVE_SECRET_KEY to start the nightly voices."
+            go=false
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+      - if: steps.work.outputs.go == 'true'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - if: steps.work.outputs.go == 'true' && env.VOICE_LANG != 'eng'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: scripts/vieneu_requirements.txt
+      - if: steps.work.outputs.go == 'true' && env.VOICE_LANG != 'eng'
+        run: pip install -r scripts/vieneu_requirements.txt
+      - name: Keep the voice model between runs
+        id: model
+        if: steps.work.outputs.go == 'true' && env.VOICE_LANG != 'eng'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: vieneu-model-${{ hashFiles('scripts/vieneu_requirements.txt') }}
+      - name: Download the voice model once
+        if: steps.work.outputs.go == 'true' && env.VOICE_LANG != 'eng' && steps.model.outputs.cache-hit != 'true'
+        # Reads one word so that every file the model needs is fetched here.
+        run: python -c "from vieneu import Vieneu; Vieneu(mode='v3turbo').infer('Xin chào.', voice='Thái Sơn')"
       - name: Restore unfinished audio
+        if: steps.work.outputs.go == 'true' && env.MODE == 'publish'
         uses: actions/cache/restore@v4
         with:
           path: training/.tts_resume
@@ -61,26 +112,28 @@ jobs:
           restore-keys: voices-
 
       - name: Make audio
+        if: steps.work.outputs.go == 'true'
         env:
+          HF_HUB_OFFLINE: "1"
           GOOGLE_CLOUD_API_KEY: ${{ secrets.GOOGLE_CLOUD_API_KEY }}
           ARCHIVE_ACCESS_KEY: ${{ secrets.ARCHIVE_ACCESS_KEY }}
           ARCHIVE_SECRET_KEY: ${{ secrets.ARCHIVE_SECRET_KEY }}
         run: |
-          args=(--target="$TARGET" --lang="$VOICE_LANG" --max-chars="$MAX_CHARS")
-          if [ "$MODE" = count ]; then args+=(--dry-run); fi
+          args=(--target="$TARGET" --lang="$VOICE_LANG" --max-chars="$MAX_CHARS" --max-minutes=300)
           if [ "$MODE" = sample ]; then args+=(--sample); fi
+          if [ -n "$VOICE" ]; then args+=(--voice="$VOICE"); fi
           if [ "$REVIEWED" = true ]; then args+=(--reviewed); fi
           npm run voices -- "${args[@]}"
 
       - name: Keep unfinished audio for the next run
-        if: always() && inputs.mode == 'publish'
+        if: always() && steps.work.outputs.go == 'true' && env.MODE == 'publish'
         uses: actions/cache/save@v4
         with:
           path: training/.tts_resume
           key: voices-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Keep the sample to listen to
-        if: inputs.mode == 'sample'
+        if: steps.work.outputs.go == 'true' && env.MODE == 'sample'
         uses: actions/upload-artifact@v4
         with:
           name: voice-sample
@@ -89,20 +142,21 @@ jobs:
           if-no-files-found: error
 
       - name: Publish finished files
-        # Also after a failure: what is finished has been paid for.
-        if: always() && inputs.mode == 'publish'
+        # Also after a failure: what is finished must not be made twice.
+        if: always() && steps.work.outputs.go == 'true' && env.MODE == 'publish'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "dhamma-pipeline-bot"
           git config user.email "dhamma-pipeline-bot@users.noreply.github.com"
           git add public/assets/discourses/audio public/assets/books public/content/archive.json
+          if [ -f training/wavenet_usage.json ]; then git add training/wavenet_usage.json; fi
           if git diff --cached --quiet; then
             echo "Nothing finished to publish."
             exit 0
           fi
           npm run audit:site
-          git commit -m "feat(audio): add WaveNet voices for $TARGET ($VOICE_LANG)"
+          git commit -m "feat(audio): add voices for $TARGET ($VOICE_LANG)"
           git pull --rebase --autostash origin main
           git push origin HEAD:main
           # A push made by a workflow does not start the deploy by itself.

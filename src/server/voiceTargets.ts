@@ -26,12 +26,22 @@ interface BookAudioList {
 const readJson = <T>(file: string): T => JSON.parse(fs.readFileSync(file, "utf8")) as T;
 
 /**
- * Texts of one talk (`1.030`) or one book (`purity-of-heart`) that have no audio anywhere:
+ * Texts of one talk (`1.030`), one book (`purity-of-heart`) or `all-books` that have no audio anywhere:
  * not in the repository, not in `archive.json`, not in the book's `audio.json`.
  */
 export function findTextsWithoutVoice(root: string, target: string, langs: ChirpTargetLang[]): VoiceText[] {
   const talk = target.match(TALK_NUMBER);
   if (talk) return findTalkTexts(root, target, talk[1], talk[2], langs);
+  if (target === "all-books") {
+    // The book with the least left comes first, so that whole books appear on the site sooner.
+    return fs
+      .readdirSync(path.join(root, "public", "assets", "books"))
+      .filter((id) => fs.existsSync(path.join(root, "public", "assets", "books", id, "chapters")))
+      .map((id) => findBookTexts(root, id, langs))
+      .map((texts) => ({ texts, bytes: texts.reduce((sum, t) => sum + fs.statSync(t.textPath).size, 0) }))
+      .sort((a, b) => a.bytes - b.bytes)
+      .flatMap(({ texts }) => texts);
+  }
   if (BOOK_ID.test(target)) return findBookTexts(root, target, langs);
   throw new Error(`"${target}" is neither a talk number such as 1.030 nor a book id such as purity-of-heart.`);
 }
