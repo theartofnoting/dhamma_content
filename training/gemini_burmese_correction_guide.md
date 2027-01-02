@@ -1,6 +1,6 @@
 # Gemini Burmese Dhamma Transcription, Translation & Pronunciation Guide
 
-> Auto-maintained from Sayadaw highlight-to-fix proofreading edits & linguistic audits (zero PII). Last updated: 2026-12-23.
+> Auto-maintained from Sayadaw highlight-to-fix proofreading edits & linguistic audits (zero PII). Last updated: 2027-01-02.
 > Total verified corrections captured: **42** (42 unique phrase/spelling fixes — fed automatically into Burmese ASR, EN/VI translation, and Pāli flashcard extraction).
 
 ## Instructions for Gemini Transcription Model (Burmese ASR)
@@ -57,6 +57,11 @@ When transcribing Theravāda Vipassanā Dhamma audio in Burmese (Myanmar Unicode
 | အပမာဒ | အပ္ပမာဒ | `pali_loanword` | 1 | Geminated ပ္ပ required for Appamāda |
 | အိန္ဒိယဗုဒ္ဓါကို ရှိခိုးတာ | အိန္ဒိယ ဗုဒ္ဓဂါယာကို ရှိခိုးတာ | `homophone` | 1 | P012; exact prostration-to-Bodh-Gayā context, same place explicitly named in P019 and corroborated by Jātaka 479. Do not use rule for Buddha in other contexts. Context-supported spelling/terminology, not audio-verified or Sayadaw-approved; no timestamp available. |
 | ဥဒယဗယ | ဥဒယဗ္ဗယ | `pali_loanword` | 1 | Stacked ဗ္ဗ required for Udayabbaya |
+
+### Context-sensitive lexical references (not substitutions)
+Do not autocorrect either valid form. Check each occurrence independently; unresolved polarity is UNCERTAIN.
+
+- `မြဲတယ်` / `မမြဲဘူး`: REFERENCE ONLY — polarity contrast, not a substitution. မြဲတယ် (affirmative): stable/permanent or lasts; VI: bền vững/thường tồn depending on context. မမြဲဘူး (negation မ…ဘူး): impermanent/not permanent or does not last; VI: vô thường/không bền lâu depending on context. ASR may omit initial မ; inspect both polarity markers, surrounding grammar and independently scoped audio evidence. If unclear, mark UNCERTAIN; do not add/delete negation or automatically replace either valid form. Local machine corroboration is not human acoustic verification.
 
 ## 2. Mandatory Burmese → English & Vietnamese Translation Rules
 When translating Burmese Dhamma transcripts into English or Vietnamese:

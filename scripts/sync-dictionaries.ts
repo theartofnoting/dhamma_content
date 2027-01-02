@@ -213,6 +213,12 @@ function main() {
 
   const missingInGuide: string[] = [];
   for (const entry of burmeseEntries) {
+    if (entry.referenceOnly) {
+      for (const form of [entry.before, entry.after]) {
+        if (form.trim() && !guideRaw.includes(form.trim())) missingInGuide.push(form.trim());
+      }
+      continue;
+    }
     const misheard = entry.phraseChange?.misheard?.trim();
     if (misheard && !guideRaw.includes(misheard)) {
       missingInGuide.push(misheard);

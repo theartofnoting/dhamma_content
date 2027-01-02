@@ -170,3 +170,22 @@ test("consolidateRevisionsForBatchPr keeps every editor's changes and refuses to
   const clash = makeRevision({ id: "c", authorUid: "u3", originalText, proposedText: "[00:00] ကိ\n\n[00:10] ခ", createdAtMs: 3 });
   assert.throws(() => consolidateRevisionsForBatchPr([first, second, clash]), /line 1/);
 });
+
+
+test("polarity reference survives JSONL and is never a correction pattern or verified few-shot", () => {
+  const ref = {"date":"2027-01-02","collection":"discourses","urlSlug":"","itemTitle":"Generic Burmese polarity reference","targetFilePath":"","kind":"segment","timestamp":null,"before":"မြဲတယ်","after":"မမြဲဘူး","phraseChange":null,"errorType":"missing_phrase","referenceOnly":true,"note":"REFERENCE ONLY — polarity contrast, not a substitution. မြဲတယ် (affirmative): stable/permanent or lasts; VI: bền vững/thường tồn depending on context. မမြဲဘူး (negation မ…ဘူး): impermanent/not permanent or does not last; VI: vô thường/không bền lâu depending on context. ASR may omit initial မ; inspect both polarity markers, surrounding grammar and independently scoped audio evidence. If unclear, mark UNCERTAIN; do not add/delete negation or automatically replace either valid form. Local machine corroboration is not human acoustic verification."};
+  const entries = parseBurmeseCorrectionsJsonl(JSON.stringify(ref) + "\n");
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].referenceOnly, true);
+  assert.equal(entries[0].phraseChange, null);
+  assert.deepEqual(extractRecurringMistakePatterns(entries), []);
+  const saved = mergeBurmeseCorrectionsJsonl(null, entries);
+  assert.equal(parseBurmeseCorrectionsJsonl(saved)[0].referenceOnly, true);
+  assert.equal(JSON.parse(saved.trim()).phraseChange, null);
+  const md = buildGeminiBurmeseCorrectionGuideMarkdown(entries, "2027-01-02");
+  assert.ok(md.includes("Context-sensitive lexical references (not substitutions)"));
+  assert.ok(md.includes("မြဲတယ်") && md.includes("မမြဲဘူး"));
+  assert.ok(md.includes("UNCERTAIN") && md.includes("do not add/delete negation"));
+  assert.ok(!md.includes("Wrong (AI draft)") && !md.includes("Correct (Verified)"));
+  assert.ok(md.includes("Total verified corrections captured: **0**"));
+});
