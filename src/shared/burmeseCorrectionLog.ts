@@ -406,6 +406,7 @@ export function parseBurmeseCorrectionsJsonl(
         before: obj.before,
         after: obj.after,
         phraseChange:
+          obj.referenceOnly === true ? null :
           obj.phraseChange &&
           typeof obj.phraseChange.misheard === "string" &&
           typeof obj.phraseChange.corrected === "string"
