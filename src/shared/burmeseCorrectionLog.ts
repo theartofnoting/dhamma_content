@@ -34,6 +34,8 @@ export interface BurmeseCorrectionEntry {
   after: string;
   phraseChange: PhraseReplacement | null;
   contextSnippet?: string;
+  /** Context-sensitive contrast; never a verified replacement or few-shot correction. */
+  referenceOnly?: boolean;
   errorType?: BurmeseErrorType;
   note: string;
   status: "live" | "pending" | "pr_created" | "rejected";
@@ -288,7 +290,7 @@ export function extractRecurringMistakePatterns(
 
   for (const entry of entries) {
     const pair = entry.phraseChange;
-    if (!pair) continue;
+    if (!pair || entry.referenceOnly) continue;
     const key = `${pair.misheard}=>${pair.corrected}`;
     const existing = map.get(key);
     if (existing) {
@@ -364,6 +366,7 @@ export function mergeBurmeseCorrectionsJsonl(
         after: entry.after,
         phraseChange: entry.phraseChange,
         errorType: entry.errorType ?? "spelling",
+        ...(entry.referenceOnly ? { referenceOnly: true } : {}),
         ...(entry.contextSnippet ? { contextSnippet: entry.contextSnippet } : {}),
         ...(entry.note ? { note: entry.note } : {}),
       })
@@ -421,6 +424,7 @@ export function parseBurmeseCorrectionsJsonl(
             ? obj.errorType
             : "spelling",
         note: typeof obj.note === "string" ? obj.note : "",
+        ...(obj.referenceOnly === true ? { referenceOnly: true } : {}),
         status: "pr_created",
       });
       idx += 1;
@@ -441,13 +445,15 @@ export function buildGeminiBurmeseCorrectionGuideMarkdown(
 ): string {
   const patterns = extractRecurringMistakePatterns(entries);
   const topPatterns = patterns.slice(0, 100);
-  const recentExamples = entries.slice(-40).reverse();
+  const references = entries.filter((entry) => entry.referenceOnly);
+  const corrections = entries.filter((entry) => !entry.referenceOnly);
+  const recentExamples = corrections.slice(-40).reverse();
 
   const lines: string[] = [
     `# Gemini Burmese Dhamma Transcription, Translation & Pronunciation Guide`,
     ``,
     `> Auto-maintained from Sayadaw highlight-to-fix proofreading edits & linguistic audits (zero PII). Last updated: ${updatedDate}.`,
-    `> Total verified corrections captured: **${entries.length}** (${patterns.length} unique phrase/spelling fixes — fed automatically into Burmese ASR, EN/VI translation, and Pāli flashcard extraction).`,
+    `> Total verified corrections captured: **${corrections.length}** (${patterns.length} unique phrase/spelling fixes — fed automatically into Burmese ASR, EN/VI translation, and Pāli flashcard extraction).`,
     ``,
     `## Instructions for Gemini Transcription Model (Burmese ASR)`,
     `When transcribing Theravāda Vipassanā Dhamma audio in Burmese (Myanmar Unicode):`,
@@ -471,6 +477,18 @@ export function buildGeminiBurmeseCorrectionGuideMarkdown(
       const use = p.corrected.replace(/\|/g, "\\|").replace(/\n/g, " ");
       const note = (p.sampleNote ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
       lines.push(`| ${avoid} | ${use} | \`${p.errorType}\` | ${p.count} | ${note} |`);
+    }
+    lines.push(``);
+  }
+
+  if (references.length > 0) {
+    lines.push(
+      `### Context-sensitive lexical references (not substitutions)`,
+      `Do not autocorrect either valid form. Check each occurrence independently; unresolved polarity is UNCERTAIN.`,
+      ``
+    );
+    for (const entry of references) {
+      lines.push(`- \`${entry.before}\` / \`${entry.after}\`: ${entry.note.replace(/\n/g, " ")}`);
     }
     lines.push(``);
   }
